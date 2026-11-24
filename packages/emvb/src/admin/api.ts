@@ -34,10 +34,11 @@ export const envelopeError = (response: Response, envelope: Envelope<unknown>) =
 export async function requestJson<T>(
   fetcher: Fetcher,
   path: string,
-  init?: { method?: string; body?: unknown },
+  init?: { method?: string; body?: unknown; signal?: AbortSignal },
 ): Promise<T> {
   const response = await fetcher(path, {
     method: init?.method ?? "GET",
+    ...(init?.signal ? { signal: init.signal } : {}),
     ...(init?.body === undefined
       ? {}
       : { headers: { "content-type": "application/json" }, body: JSON.stringify(init.body) }),

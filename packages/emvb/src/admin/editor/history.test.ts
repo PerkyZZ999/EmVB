@@ -1,4 +1,5 @@
 import { describe, expect, test } from "bun:test";
+import { encodeUndoCheckpoint, restoreUndoCheckpoint } from "./undo-checkpoint.ts";
 import { s1Page } from "../../../test/fixtures/layouts.ts";
 import { emptyDesign } from "../../core/index.ts";
 import {
@@ -168,4 +169,23 @@ describe("an edit after undo never reads as saved (W-255)", () => {
     history = historyReducer(history, { type: "set-page", patch: { title: "Dos" } });
     expect(isDirty(history.present)).toBe(true);
   });
+});
+
+test("W-1109: saved undo restores the previous draft without changing the loaded entry", () => {
+  const start = emptyHistory(initial());
+  const one = historyReducer(start, { type: "set-page", patch: { title: "Edited" } });
+  const two = historyReducer(one, { type: "set-page", patch: { title: "Redo" } });
+  const checkpoint = encodeUndoCheckpoint(historyReducer(two, { type: "undo" }));
+  const stored = { ...initial(), rev: "rev2", page: one.present.page };
+  const loaded = restoreUndoCheckpoint(stored, checkpoint);
+  expect(loaded.present.page).toBe(stored.page);
+  expect(isDirty(loaded.present)).toBe(false);
+  expect(title(historyReducer(loaded, { type: "redo" }))).toBe("Redo");
+  const undone = historyReducer(loaded, { type: "undo" });
+  expect(title(undone)).toBe("Home");
+  expect(undone.present.rev).toBe("rev2");
+  expect(isDirty(undone.present)).toBe(true);
+  const branched = historyReducer(undone, { type: "set-page", patch: { title: "Other edit" } });
+  expect(branched.present.version).toBeGreaterThan(two.present.version);
+  expect(isDirty(branched.present)).toBe(true);
 });

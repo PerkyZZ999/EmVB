@@ -41,6 +41,7 @@ import { extensionRenderRoute, extensionSourcesRoute } from "./extension-routes.
 import { TOOLS } from "../mcp/tools.ts";
 import { mcpRoutes, mcpToolConfig } from "./mcp-routes.ts";
 import { versionNameRoute, versionNamesRoute } from "./version-names.ts";
+import { undoCheckpointReadRoute, undoCheckpointWriteRoute } from "./undo-checkpoints.ts";
 
 /** W-1005: the name and description EmDash 1.5 shows for the plugin. */
 export const PLUGIN_META = {
@@ -93,6 +94,7 @@ export function createPlugin(
       agentlog: { indexes: ["at", "pageId"] },
       designhistory: { indexes: ["at"] },
       versionnames: { indexes: [] },
+      undo: { indexes: [] },
       // W-875 (D-060): saved sections, by name, per site.
       emvb_saved_sections: { indexes: ["updatedAt"] },
       emvb_proposals: { indexes: ["createdAt"] },
@@ -148,6 +150,8 @@ export function createPlugin(
       "editor/extensions/sources": extensionSourcesRoute(extensions),
       "editor/version-names": versionNamesRoute,
       "editor/version-name": versionNameRoute,
+      "editor/undo/read": undoCheckpointReadRoute,
+      "editor/undo/write": undoCheckpointWriteRoute,
       design: designRoute,
       "design/draft": designDraftRoute,
       "design/save": designSaveRoute,

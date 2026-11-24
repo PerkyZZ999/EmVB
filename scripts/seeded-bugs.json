@@ -35031,8 +35031,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useEditorData.ts",
-          "search": "  }, [fetcher, entryId, collection, attempt]);",
-          "replace": "  }, [fetcher, entryId, collection]);"
+          "search": "  }, [fetcher, entryId, collection, attempt, keepUndo]);",
+          "replace": "  }, [fetcher, entryId, collection, keepUndo]);"
         }
       ],
       "command": [
@@ -57153,6 +57153,62 @@
         "W-1120"
       ],
       "expect": "Expected:.*rgb\\(20, 40, 80\\)"
+    },
+    {
+      "id": "W-1109/skips-saved-undo-restore",
+      "requirement": "W-1109",
+      "description": "The editor cannot undo a change from a saved draft.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/undo-checkpoint.ts",
+          "search": "past: restoredPast.filter((step) => step !== null),",
+          "replace": "past: [],"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/history.test.ts"],
+      "expect": "\\(fail\\).*W-1109: saved undo restores"
+    },
+    {
+      "id": "W-1109/ignores-undo-revision",
+      "requirement": "W-1109",
+      "description": "A checkpoint can be written after the entry moved to another revision.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/undo-checkpoints.ts",
+          "search": "if ((await currentRevision(ctx, target)) !== revision)\n      throw PluginRouteError.conflict(\"The saved page has moved to another revision.\");",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/undo-checkpoints.test.ts"],
+      "expect": "\\(fail\\).*W-1109: a newer revision"
+    },
+    {
+      "id": "W-1109/lets-authors-write-undo",
+      "requirement": "W-1109",
+      "description": "A content author can call the undo checkpoint write route.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/undo-checkpoints.ts",
+          "search": "export const undoCheckpointWriteRoute: PluginRoute<z.infer<typeof Write>> = {\n  permission: \"content:edit_any\",",
+          "replace": "export const undoCheckpointWriteRoute: PluginRoute<z.infer<typeof Write>> = {\n  permission: \"content:edit_own\","
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/undo-checkpoints.test.ts"],
+      "expect": "\\(fail\\).*W-1109: content authors"
+    },
+    {
+      "id": "W-1109/shares-undo-with-other-accounts",
+      "requirement": "W-1109",
+      "description": "Undo history is visible to every editor on the entry.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/undo-checkpoints.ts",
+          "search": "JSON.stringify([ctx.user.id, target.collection, target.id])",
+          "replace": "JSON.stringify([target.collection, target.id])"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/history.e2e.ts", "--project=node", "-g", "W-1109"],
+      "expect": "Expected:\\s*disabled"
     }
   ]
 }

@@ -107,7 +107,7 @@ const arranged = (state: EditorState, result: Arranged): EditorState => {
 /** Page edits kept for undo. Save, publish and design stay on the live state (D-035, proposed). */
 const PAGE_HISTORY_LIMIT = 100;
 
-type PageSnapshot = {
+export type PageSnapshot = {
   page: PageDraft;
   selectedId: string | null;
   lastDeleted: Removed | null;

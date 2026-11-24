@@ -20,6 +20,7 @@ import {
 import { PAGES_COLLECTION, PLUGIN_ID, THEME_PARTS_COLLECTION } from "../../constants.ts";
 import { ApiError, requestJson, type Fetcher } from "../api.ts";
 import { entryStatus } from "../entry-status.ts";
+import { loadUndoCheckpoint } from "./undo-checkpoint.ts";
 
 export type EditorEntry = {
   id: string;
@@ -54,7 +55,7 @@ export type LoadedDesign = {
 
 export type EditorData =
   | { state: "loading" }
-  | { state: "ready"; entry: EditorEntry; design: LoadedDesign }
+  | { state: "ready"; entry: EditorEntry; design: LoadedDesign; checkpoint: string | null }
   | { state: "not-found" | "forbidden" }
   | { state: "error"; message: string; retry: () => void };
 
@@ -175,14 +176,23 @@ export function useEditorData(
   fetcher: Fetcher,
   entryId: string,
   collection: string = PAGES_COLLECTION,
+  keepUndo = true,
 ): EditorData {
   const [data, setData] = React.useState<EditorData>({ state: "loading" });
   const [attempt, setAttempt] = React.useState(0);
   React.useEffect(() => {
     let active = true;
     setData({ state: "loading" });
-    Promise.all([loadEntry(fetcher, entryId, collection), loadDesign(fetcher)]).then(
-      ([entry, design]) => active && setData({ state: "ready", entry, design }),
+    const loadPage = async () => {
+      const entry = await loadEntry(fetcher, entryId, collection);
+      const checkpoint =
+        active && keepUndo
+          ? await loadUndoCheckpoint(fetcher, collection, entry.id, entry.rev)
+          : null;
+      return { entry, checkpoint };
+    };
+    Promise.all([loadPage(), loadDesign(fetcher)]).then(
+      ([page, design]) => active && setData({ state: "ready", ...page, design }),
       (error: unknown) => {
         if (!active) return;
         if (error instanceof ApiError && error.status === 404) setData({ state: "not-found" });
@@ -200,6 +210,6 @@ export function useEditorData(
     return () => {
       active = false;
     };
-  }, [fetcher, entryId, collection, attempt]);
+  }, [fetcher, entryId, collection, attempt, keepUndo]);
   return data;
 }

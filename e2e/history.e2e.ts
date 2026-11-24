@@ -1,6 +1,7 @@
 import { expect, test } from "@playwright/test";
 import { createPage, setUpEmvbOnce, storedLayout } from "./support/api.ts";
-import { canvas, openEditor, saveDraft, unique } from "./support/helpers.ts";
+import { signInSecondDevUser } from "./support/roles.ts";
+import { canvas, openEditor, overlay, saveDraft, unique } from "./support/helpers.ts";
 
 const layoutFor = () => ({
   schemaVersion: 17,
@@ -41,4 +42,46 @@ test("Ctrl+Z restores a deleted element and Ctrl+Y removes it again", async ({ p
     root: { children: Array<{ id: string }> };
   }>(request, id);
   expect(redone.root.children.map((child) => child.id)).toEqual(["head0002"]);
+});
+
+test("W-1109: saved undo survives reopening, and discarded edits and other accounts are isolated", async ({
+  page,
+  request,
+  browser,
+}, testInfo) => {
+  const suffix = unique();
+  const id = await createPage(request, "Saved undo", layoutFor(), `saved-undo-${suffix}`);
+  const previous = () => canvas(page).getByRole("heading", { name: "Keep me" });
+  const other = () => canvas(page).getByRole("heading", { name: "Other" });
+  await openEditor(page, id);
+  await previous().click();
+  await page.keyboard.press("Delete");
+  await expect(previous()).toHaveCount(0);
+  await saveDraft(page);
+
+  await openEditor(page, id, "Other");
+  await other().click();
+  await page.keyboard.press("Delete");
+  await expect(other()).toHaveCount(0);
+  await overlay(page).getByRole("button", { name: "Exit", exact: true }).click();
+  await page.getByRole("button", { name: "Discard changes", exact: true }).click();
+  await expect(page).not.toHaveURL(/\/editor\?/);
+
+  await openEditor(page, id, "Other");
+  await page.keyboard.press("ControlOrMeta+z");
+  await expect(previous()).toBeVisible();
+  await expect(other()).toBeVisible();
+
+  const second = await browser.newContext();
+  try {
+    await signInSecondDevUser(second, testInfo.project.name, suffix);
+    const secondPage = await second.newPage();
+    await openEditor(secondPage, id, "Other");
+    await expect(
+      overlay(secondPage).getByRole("button", { name: "Undo", exact: true }),
+    ).toBeDisabled();
+    await expect(canvas(secondPage).getByRole("heading", { name: "Keep me" })).toHaveCount(0);
+  } finally {
+    await second.close();
+  }
 });

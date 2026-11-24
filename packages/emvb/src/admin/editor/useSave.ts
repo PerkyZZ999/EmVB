@@ -101,6 +101,11 @@ export function useSave(
   state: EditorState,
   dispatch: React.Dispatch<EditorAction>,
   collection: string = PAGES_COLLECTION,
+  undo?: {
+    initial: string | null;
+    capture: (version: number) => string | null;
+    persist: (revision: string, checkpoint: string) => Promise<void>;
+  },
 ) {
   const latest = React.useRef(state);
   latest.current = state;
@@ -111,6 +116,24 @@ export function useSave(
 
   // The last write's revision and version, known before the re-render puts them in `state`.
   const savedNow = React.useRef<{ rev: string; version: number } | null>(null);
+  const captureUndo = undo?.capture;
+  const persistUndo = undo?.persist;
+  const undoNow = React.useRef({ rev: state.rev, checkpoint: undo?.initial ?? null });
+  const recordUndo = React.useCallback(
+    async (rev: string, checkpoint: string | null) => {
+      undoNow.current = { rev, checkpoint };
+      if (checkpoint) await persistUndo?.(rev, checkpoint);
+    },
+    [persistUndo],
+  );
+  // Publish and schedule can replace the revision while saving the same draft.
+  const carryUndo = React.useCallback(
+    async (from: string | null, to: string) => {
+      if (from !== to && undoNow.current.rev === from)
+        await recordUndo(to, undoNow.current.checkpoint);
+    },
+    [recordUndo],
+  );
   // W-1052: the revision the editor's last write (save, publish, schedule) left, and the one
   // `state` held then. Until a re-render (or a reload) changes `state.rev`, this one is current:
   // `await save()` then `publish()` in one event sent the old revision and conflicted with itself.
@@ -131,6 +154,7 @@ export function useSave(
         setStatus({ kind: "error", message: tooLargeMessage(bytes), retry: false });
         return null;
       }
+      const checkpoint = captureUndo?.(current.version) ?? null;
       setStatus({ kind: "saving" });
       setSlugError(null);
       setRejection(null);
@@ -166,6 +190,7 @@ export function useSave(
         dispatch({ type: "saved", rev: next, version: current.version });
         savedNow.current = { rev: next, version: current.version };
         wrote(next);
+        await recordUndo(next, checkpoint);
         setStatus({ kind: "saved" });
         return next;
       } catch (error) {
@@ -178,7 +203,7 @@ export function useSave(
         return null;
       }
     },
-    [fetcher, dispatch, collection, wrote],
+    [fetcher, dispatch, collection, wrote, captureUndo, recordUndo],
   );
 
   // W-199, W-836, W-1052: the editor's own writes (save, overwrite, publish, schedule) run one at
@@ -259,6 +284,7 @@ export function useSave(
             : await publishPage(fetcher, latest.current.id, rev);
         dispatch({ type: "published", rev: result.rev });
         wrote(result.rev);
+        await carryUndo(rev, result.rev);
         setStatus({ kind: "saved" });
         published = true;
         return result.rev;
@@ -269,7 +295,7 @@ export function useSave(
       }
     });
     return published;
-  }, [fetcher, dispatch, serial, settle, collection, wrote]);
+  }, [fetcher, dispatch, serial, settle, collection, wrote, carryUndo]);
 
   /**
    * W-1027: has EmDash publish the saved draft at `at` (unsaved edits are saved first), or with
@@ -299,6 +325,7 @@ export function useSave(
             at: result.scheduledAt,
           });
           wrote(result.rev);
+          await carryUndo(rev, result.rev);
           setStatus({ kind: "saved" });
           return result.rev;
         } catch (error) {
@@ -313,7 +340,7 @@ export function useSave(
       });
       return message;
     },
-    [fetcher, dispatch, serial, settle, collection, revNow, wrote],
+    [fetcher, dispatch, serial, settle, collection, revNow, wrote, carryUndo],
   );
 
   return {

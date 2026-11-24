@@ -1,4 +1,6 @@
 import { DatabaseSync } from "node:sqlite";
+import type { BrowserContext } from "@playwright/test";
+import { api } from "./api.ts";
 import { demoDatabase } from "./demo-data.ts";
 
 /** The dev bypass always signs in this user (EmDash `auth/dev-bypass.ts`). */
@@ -23,6 +25,31 @@ export function setDevRole(platform: string, role: number) {
       .prepare("UPDATE users SET role = ? WHERE email = ?")
       .run(role, DEV_USER_EMAIL);
     if (result.changes !== 1) throw new Error(`Dev user ${DEV_USER_EMAIL} not found`);
+  } finally {
+    db.close();
+  }
+}
+
+/** Create a distinct authenticated session through EmDash's development sign-in route. */
+export async function signInSecondDevUser(
+  context: BrowserContext,
+  platform: string,
+  suffix: string,
+) {
+  const db = new DatabaseSync(demoDatabase(platform));
+  const parked = `dev+${suffix}@emdash.local`;
+  const second = `second+${suffix}@emdash.local`;
+  const setEmail = db.prepare("UPDATE users SET email = ? WHERE email = ?");
+  try {
+    if (setEmail.run(parked, DEV_USER_EMAIL).changes !== 1)
+      throw new Error("The primary development user is missing.");
+    try {
+      const { status } = await api(context.request, "GET", "/_emdash/api/auth/dev-bypass");
+      if (status !== 200) throw new Error(`Second development sign-in returned ${status}.`);
+    } finally {
+      setEmail.run(second, DEV_USER_EMAIL);
+      setEmail.run(DEV_USER_EMAIL, parked);
+    }
   } finally {
     db.close();
   }

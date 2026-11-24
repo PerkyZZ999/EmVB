@@ -52,7 +52,12 @@ import { adminExtensionDefaults } from "./extension-manifests.ts";
 import { ExtensionsProvider } from "./extensions-context.tsx";
 import { SettingsPanel } from "./panels/SettingsPanel.tsx";
 import { SmallScreenNotice } from "./SmallScreenNotice.tsx";
-import { emptyHistory, historyReducer, isDirty } from "./store.ts";
+import { historyReducer, isDirty } from "./store.ts";
+import {
+  encodeUndoCheckpoint,
+  restoreUndoCheckpoint,
+  writeUndoCheckpoint,
+} from "./undo-checkpoint.ts";
 import { TopBar } from "./TopBar.tsx";
 import {
   useEditorData,
@@ -100,7 +105,13 @@ export function Editor({
   collection?: string;
 }) {
   const wideEnough = useMediaQuery(EDITOR_MIN_WIDTH_QUERY);
-  const data = useEditorData(fetcher, entryId, collection);
+  const host = useEditorHost();
+  const data = useEditorData(
+    fetcher,
+    entryId,
+    collection,
+    !host.field && host.adminLinks !== false,
+  );
   return (
     <EditedNounContext.Provider value={editedNounOf(collection)}>
       <EditorBody data={data} fetcher={fetcher} wideEnough={wideEnough} collection={collection} />
@@ -127,6 +138,7 @@ function EditorBody({
           fetcher={fetcher}
           entry={data.entry}
           design={data.design}
+          checkpoint={data.checkpoint}
           wideEnough={wideEnough}
           collection={collection}
         />
@@ -147,17 +159,19 @@ function EditorApp({
   fetcher,
   entry,
   design,
+  checkpoint,
   wideEnough,
   collection,
 }: {
   fetcher: Fetcher;
   entry: EditorEntry;
   design: LoadedDesign;
+  checkpoint: string | null;
   wideEnough: boolean;
   collection: string;
 }) {
   const [history, dispatch] = React.useReducer(historyReducer, undefined, () =>
-    emptyHistory(initialState(entry, design)),
+    restoreUndoCheckpoint(initialState(entry, design), checkpoint),
   );
   const state = history.present;
   const dirty = isDirty(state);
@@ -168,13 +182,38 @@ function EditorApp({
   const extensionSources = useExtensionSourceValues(fetcher, extensionManifests);
   const inlinedStyles = useInlinedStyles(canvasStyles);
   const { exit } = host;
-  const saver = useSave(fetcher, state, dispatch, collection);
+  const latestHistory = React.useRef(history);
+  latestHistory.current = history;
+  const toasts = React.useMemo(() => createKumoToastManager(), []);
+  const captureUndo = React.useCallback(
+    (version: number) => {
+      const current = latestHistory.current;
+      if (host.field || host.adminLinks === false || current.present.version !== version)
+        return null;
+      return encodeUndoCheckpoint(current);
+    },
+    [host.field, host.adminLinks],
+  );
+  const persistUndo = React.useCallback(
+    async (revision: string, snapshot: string) => {
+      try {
+        await writeUndoCheckpoint(fetcher, collection, entry.id, revision, snapshot);
+      } catch {
+        toasts.add({ title: "Saved, but couldn't keep undo history for the next session." });
+      }
+    },
+    [collection, entry.id, fetcher, toasts],
+  );
+  const saver = useSave(fetcher, state, dispatch, collection, {
+    initial: checkpoint,
+    capture: captureUndo,
+    persist: persistUndo,
+  });
   // W-466: tell the person when an agent (or anyone) changed the page while they were idle.
   const remoteChange = useRemoteChange(fetcher, collection, entry.id, state.rev, !dirty);
   // W-929: agents propose instead of writing while the page is open here.
   useEditorPresence(fetcher, collection, entry.id);
   const noun = useEditedNoun();
-  const toasts = React.useMemo(() => createKumoToastManager(), []);
   const chrome = useChromeFlags();
   const [device, setDevice] = React.useState<EditorDevice>("desktop");
   const [zoom, setZoom] = React.useState<CanvasZoom>("fit");

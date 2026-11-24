@@ -11,3 +11,6 @@ export const DESIGN_KEY = "system";
 /** Editor working copy. The public route keeps reading `DESIGN_KEY` (W-100). */
 export const DESIGN_DRAFT_KEY = "draft";
 export const MAX_VERSION_NAME_LENGTH = 80;
+
+/** Leaves room for JSON escaping in a D1 plugin-storage row. */
+export const MAX_UNDO_CHECKPOINT_BYTES = 600 * 1024;
