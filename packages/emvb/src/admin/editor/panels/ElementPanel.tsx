@@ -802,7 +802,7 @@ function KnownElementPanel({
                       design={design}
                       fetcher={fetcher}
                       elementType={cls ? "container" : node.type}
-                      fillScope={`${cls?.id ?? "local"}:${responsive ?? "desktop"}`}
+                      fillScope={`${cls ? `class:${cls.id}` : `element:${node.id}`}:${responsive ?? "desktop"}:${styleState}`}
                       onPatch={patchStyle}
                       onDesignChange={onDesignChange}
                     />

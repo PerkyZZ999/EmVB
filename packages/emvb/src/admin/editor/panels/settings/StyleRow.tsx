@@ -303,30 +303,6 @@ export function StyleRow({
         onPatch={onPatch}
         onDesignChange={onDesignChange}
         memoryScope={fillScope}
-        reset={
-          <ResetButton
-            label="Background"
-            set={
-              style?.backgroundColor !== undefined ||
-              style?.gradient !== undefined ||
-              style?.backgroundImage !== undefined ||
-              style?.backgroundVideo !== undefined ||
-              style?.overlay !== undefined
-            }
-            onReset={() =>
-              onPatch({
-                backgroundColor: undefined,
-                backgroundImage: undefined,
-                backgroundSize: undefined,
-                backgroundPosition: undefined,
-                backgroundRepeat: undefined,
-                gradient: undefined,
-                overlay: undefined,
-                backgroundVideo: undefined,
-              })
-            }
-          />
-        }
       />
     );
   }

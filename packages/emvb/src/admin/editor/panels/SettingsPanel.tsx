@@ -1,4 +1,4 @@
-import type * as React from "react";
+import * as React from "react";
 import type { Deletion } from "../restore-deleted.ts";
 import type { DesignSystem, LayoutNode, EditorDevice } from "../../../core/index.ts";
 import type { Fetcher } from "../../api.ts";
@@ -10,6 +10,8 @@ import { PageSettings } from "./PageSettings.tsx";
 import { LanguagesSection } from "./LanguagesSection.tsx";
 import { PAGES_COLLECTION } from "../../../constants.ts";
 import { SiteStylesDrawer } from "./SiteStylesDrawer.tsx";
+import { FillMemoryContext } from "./settings/BackgroundFill.tsx";
+import type { FillMemory } from "./settings/background-mode.ts";
 
 /** The right panel: Site styles when open, else the selected element's settings, else page settings. */
 export function SettingsPanel({
@@ -58,6 +60,7 @@ export function SettingsPanel({
   /** Accordion and Tabs item actions (W-130). */
   items?: ItemActions;
 }) {
+  const fillMemory = React.useMemo(() => new Map<string, FillMemory>(), []);
   return (
     <aside
       className="emvb-panel emvb-panel-right"
@@ -85,36 +88,38 @@ export function SettingsPanel({
           fetcher={fetcher}
         />
       ) : selectedNode ? (
-        <ElementPanel
-          key={selectedNode.id}
-          node={selectedNode}
-          layout={state.page.layout}
-          design={state.design}
-          rejection={rejection}
-          fetcher={fetcher}
-          formsAvailable={formsAvailable}
-          onChange={(node: LayoutNode) =>
-            dispatch({ type: "update-node", id: node.id, update: () => node })
-          }
-          onDesignChange={onDesignChange}
-          onSelect={(id) => dispatch({ type: "select", id })}
-          onStyleState={onStyleState}
-          device={device}
-          items={items}
-          partType={state.page.partType}
-          onArrange={(run) => {
-            const layout = state.page.layout;
-            if (!layout) return;
-            const result = run(layout);
-            if (result.ok) {
-              dispatch({
-                type: "apply-arranged",
-                layout: result.layout,
-                selected: result.selected,
-              });
+        <FillMemoryContext.Provider value={fillMemory}>
+          <ElementPanel
+            key={selectedNode.id}
+            node={selectedNode}
+            layout={state.page.layout}
+            design={state.design}
+            rejection={rejection}
+            fetcher={fetcher}
+            formsAvailable={formsAvailable}
+            onChange={(node: LayoutNode) =>
+              dispatch({ type: "update-node", id: node.id, update: () => node })
             }
-          }}
-        />
+            onDesignChange={onDesignChange}
+            onSelect={(id) => dispatch({ type: "select", id })}
+            onStyleState={onStyleState}
+            device={device}
+            items={items}
+            partType={state.page.partType}
+            onArrange={(run) => {
+              const layout = state.page.layout;
+              if (!layout) return;
+              const result = run(layout);
+              if (result.ok) {
+                dispatch({
+                  type: "apply-arranged",
+                  layout: result.layout,
+                  selected: result.selected,
+                });
+              }
+            }}
+          />
+        </FillMemoryContext.Provider>
       ) : (
         <PageSettings
           page={state.page}

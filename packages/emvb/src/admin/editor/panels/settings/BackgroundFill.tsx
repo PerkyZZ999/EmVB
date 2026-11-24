@@ -4,15 +4,19 @@ import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
 import type { Fetcher } from "../../../api.ts";
 import { FIELD } from "../../../ui.ts";
 import { ColorControl } from "../ColorControl.tsx";
+import { ResetButton } from "./NumberRow.tsx";
 import { BackgroundImageControl, GradientControl, OverlayControl } from "./BackgroundControls.tsx";
 import {
   activeFill,
+  CLEARED_FILL,
   fillIsMixed,
   fillModes,
   switchFillRemembered,
   type FillMemory,
   type FillMode,
 } from "./background-mode.ts";
+
+export const FillMemoryContext = React.createContext<Map<string, FillMemory> | null>(null);
 
 const LABELS: Record<FillMode, string> = {
   color: "Color",
@@ -24,7 +28,7 @@ const LABELS: Record<FillMode, string> = {
 /**
  * One background type at a time (W-160). Switching type clears the other fills.
  * An image or a video can still carry an overlay. Switching back to a type restores what it last
- * held while the element stays selected (W-184).
+ * held during this editing session (W-1124).
  */
 export function BackgroundFill({
   style,
@@ -36,7 +40,6 @@ export function BackgroundFill({
   repeatOptions,
   onPatch,
   onDesignChange,
-  reset,
   memoryScope = "",
 }: {
   style: FlatStyleProps | undefined;
@@ -48,7 +51,6 @@ export function BackgroundFill({
   repeatOptions: { value: string; label: string }[];
   onPatch: (patch: Partial<FlatStyleProps>) => void;
   onDesignChange: (design: DesignSystem) => Promise<void>;
-  reset: React.ReactNode;
   /** Keeps remembered fills apart per class, device and state on one element (W-184). */
   memoryScope?: string;
 }) {
@@ -64,13 +66,15 @@ export function BackgroundFill({
 
   const modes = fillModes(elementType, style);
   const shown = modes.includes(mode) ? mode : derived;
-  const memory = React.useRef(new Map<string, FillMemory>());
+  const localMemory = React.useRef(new Map<string, FillMemory>());
+  const sessionMemory = React.useContext(FillMemoryContext);
+  const memory = memoryScope && sessionMemory ? sessionMemory : localMemory.current;
   const choose = (next: FillMode) => {
     setMode(next);
-    let slot = memory.current.get(memoryScope);
+    let slot = memory.get(memoryScope);
     if (!slot) {
       slot = {};
-      memory.current.set(memoryScope, slot);
+      memory.set(memoryScope, slot);
     }
     onPatch(switchFillRemembered(style, shown, next, slot));
   };
@@ -187,7 +191,16 @@ export function BackgroundFill({
           />
         )}
       </div>
-      {reset}
+      <ResetButton
+        label="Background"
+        set={Object.keys(CLEARED_FILL).some(
+          (key) => style?.[key as keyof FlatStyleProps] !== undefined,
+        )}
+        onReset={() => {
+          memory.delete(memoryScope);
+          onPatch(CLEARED_FILL);
+        }}
+      />
     </div>
   );
 }

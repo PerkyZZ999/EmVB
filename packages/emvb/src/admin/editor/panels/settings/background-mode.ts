@@ -47,7 +47,7 @@ export function fillIsMixed(style: FlatStyleProps | undefined): boolean {
   );
 }
 
-const CLEARED = {
+export const CLEARED_FILL = {
   backgroundColor: undefined,
   backgroundImage: undefined,
   backgroundSize: undefined,
@@ -60,10 +60,10 @@ const CLEARED = {
 
 /** Choosing a type removes the other fills. Overlay stays with an image or a video. */
 function switchFill(style: FlatStyleProps | undefined, mode: FillMode): Partial<FlatStyleProps> {
-  if (mode === "gradient") return { ...CLEARED, gradient: style?.gradient ?? NEW_GRADIENT };
+  if (mode === "gradient") return { ...CLEARED_FILL, gradient: style?.gradient ?? NEW_GRADIENT };
   if (mode === "image") {
     return {
-      ...CLEARED,
+      ...CLEARED_FILL,
       backgroundImage: style?.backgroundImage,
       backgroundSize: style?.backgroundSize,
       backgroundPosition: style?.backgroundPosition,
@@ -72,9 +72,9 @@ function switchFill(style: FlatStyleProps | undefined, mode: FillMode): Partial<
     };
   }
   if (mode === "video") {
-    return { ...CLEARED, backgroundVideo: style?.backgroundVideo, overlay: style?.overlay };
+    return { ...CLEARED_FILL, backgroundVideo: style?.backgroundVideo, overlay: style?.overlay };
   }
-  return { ...CLEARED, backgroundColor: style?.backgroundColor };
+  return { ...CLEARED_FILL, backgroundColor: style?.backgroundColor };
 }
 
 /** The fields a fill type owns as stored now, or undefined when that type has nothing set. */
@@ -110,6 +110,6 @@ export function switchFillRemembered(
   const held = heldFill(style, from);
   if (held) memory[from] = held;
   const remembered = memory[to];
-  if (remembered && heldFill(style, to) === undefined) return { ...CLEARED, ...remembered };
+  if (remembered && heldFill(style, to) === undefined) return { ...CLEARED_FILL, ...remembered };
   return switchFill(style, to);
 }

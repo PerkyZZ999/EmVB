@@ -57109,6 +57109,28 @@
         "W-1109"
       ],
       "expect": "Expected substring:.*Before redesign"
+    },
+    {
+      "id": "W-1124/forgets-fill-on-selection",
+      "requirement": "W-1124",
+      "description": "Switching elements drops the remembered background fill.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/BackgroundFill.tsx",
+          "search": "const memory = memoryScope && sessionMemory ? sessionMemory : localMemory.current;",
+          "replace": "const memory = localMemory.current;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/style-sections.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1124"
+      ],
+      "expect": "Expected substring:.*Radial"
     }
   ]
 }

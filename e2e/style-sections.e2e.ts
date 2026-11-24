@@ -86,6 +86,35 @@ const widthShare = (page: Page, selector: string, inCanvas: boolean) =>
     return (own ?? 0) / (parent ?? 1);
   });
 
+test("W-1124: remembered fills stay with their element across selection changes", async ({
+  page,
+  request,
+}) => {
+  const { id } = await openPage(page, request);
+  const choose = async (node: string, fill: string) => {
+    await canvas(page)
+      .locator(`[data-emvb-id="${node}"]`)
+      .click({ position: { x: 4, y: 4 } });
+    await showStyle(page);
+    await openSection(page, "background");
+    await overlay(page).getByRole("radio", { name: fill, exact: true }).click();
+  };
+  await choose("card0001", "Gradient");
+  await pick(page, "Gradient type", "Radial");
+  await choose("card0001", "Color");
+  await choose("head0001", "Gradient");
+  await expect(overlay(page).getByRole("combobox", { name: "Gradient type" })).toContainText(
+    "Linear",
+  );
+  await choose("card0001", "Gradient");
+  await expect(overlay(page).getByRole("combobox", { name: "Gradient type" })).toContainText(
+    "Radial",
+  );
+  await saveDraft(page);
+  const saved = await storedLayout<Stored>(request, id);
+  expect(saved.root.children?.[0]?.style?.["gradient"]).toMatchObject({ type: "radial" });
+});
+
 test("Size section sets width in %, max height, overflow and aspect ratio on canvas and published page", async ({
   page,
   request,
