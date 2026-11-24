@@ -1,4 +1,4 @@
-import { Button, Dialog } from "@cloudflare/kumo";
+import { Button, Dialog, Input } from "@cloudflare/kumo";
 import { RobotIcon, SquaresFourIcon, UserIcon, type Icon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
@@ -14,7 +14,7 @@ import {
   type SectionChange,
 } from "../../core/index.ts";
 import { ApiError, requestJson, type Fetcher } from "../api.ts";
-import { PLUGIN_ID } from "../../constants.ts";
+import { MAX_VERSION_NAME_LENGTH, PLUGIN_ID } from "../../constants.ts";
 import { ELEMENT_NAMES } from "./element-chrome.ts";
 import { BUTTON } from "../ui.ts";
 import { editedNounOf, type EditedNoun } from "./edited-noun.ts";
@@ -53,6 +53,20 @@ const agentVersions = (fetcher: Fetcher, entryId: string) =>
     () => new Map<string, AgentVersion>(),
   );
 
+const versionNames = (fetcher: Fetcher, collection: string, id: string, items: RevisionItem[]) =>
+  requestJson<{ names?: { revisionId: string; name: string }[] }>(
+    fetcher,
+    `/_emdash/api/plugins/${PLUGIN_ID}/editor/version-names`,
+    {
+      method: "POST",
+      body: { target: { collection, id }, revisionIds: items.map((item) => item.id) },
+    },
+  ).then(
+    ({ names }) =>
+      names ? new Map(names.map(({ revisionId, name }) => [revisionId, name])) : null,
+    () => null,
+  );
+
 type Who = "all" | "people" | "agents";
 const WHO_LABELS: Record<Who, string> = { all: "All", people: "People", agents: "Agents" };
 const WHO_ICONS: Record<Who, Icon> = { all: SquaresFourIcon, people: UserIcon, agents: RobotIcon };
@@ -80,7 +94,7 @@ function useRevisions(fetcher: Fetcher, collection: string, entryId: string, ope
   const [state, setState] = React.useState<
     | { kind: "loading" }
     | { kind: "error"; message: string; retry?: () => void }
-    | { kind: "ready"; versions: TimelineVersion[] }
+    | { kind: "ready"; versions: TimelineVersion[]; names: ReadonlyMap<string, string> | null }
   >({ kind: "loading" });
   const [attempt, setAttempt] = React.useState(0);
   React.useEffect(() => {
@@ -91,8 +105,14 @@ function useRevisions(fetcher: Fetcher, collection: string, entryId: string, ope
       fetcher,
       `/_emdash/api/content/${encodeURIComponent(collection)}/${encodeURIComponent(entryId)}/revisions?limit=50`,
     )
-      .then(async (body) => ({ body, agents: await agentVersions(fetcher, entryId) }))
-      .then(({ body, agents }) => {
+      .then(async (body) => {
+        const [names, agents] = await Promise.all([
+          versionNames(fetcher, collection, entryId, body?.items ?? []),
+          agentVersions(fetcher, entryId),
+        ]);
+        return { body, agents, names };
+      })
+      .then(({ body, agents, names }) => {
         if (cancelled) return;
         const versions = (body?.items ?? [])
           .map((item): TimelineVersion => {
@@ -107,7 +127,7 @@ function useRevisions(fetcher: Fetcher, collection: string, entryId: string, ope
           })
           // W-768: saves in the same second tie on the time; revision ids are ULIDs, so they settle it.
           .toSorted((a, b) => (a.at === b.at ? (a.id < b.id ? 1 : -1) : a.at < b.at ? 1 : -1));
-        setState({ kind: "ready", versions });
+        setState({ kind: "ready", versions, names });
       })
       .catch((error: unknown) => {
         if (cancelled) return;
@@ -126,7 +146,16 @@ function useRevisions(fetcher: Fetcher, collection: string, entryId: string, ope
       cancelled = true;
     };
   }, [fetcher, collection, entryId, open, attempt]);
-  return state;
+  const setVersionName = (id: string, name: string) => {
+    setState((current) => {
+      if (current.kind !== "ready" || !current.names) return current;
+      const names = new Map(current.names);
+      if (name) names.set(id, name);
+      else names.delete(id);
+      return { ...current, names };
+    });
+  };
+  return { revisions: state, setVersionName };
 }
 
 const KIND_LABELS: Record<SectionChange["kind"], string> = {
@@ -218,6 +247,57 @@ function duplicateTimeLabels(versions: readonly TimelineVersion[]): Map<string, 
   return labels;
 }
 
+function RevisionNameForm({
+  name,
+  save,
+}: {
+  name: string;
+  save: (name: string) => Promise<string>;
+}) {
+  const [value, setValue] = React.useState(name);
+  const [busy, setBusy] = React.useState(false);
+  const [message, setMessage] = React.useState<{ error: boolean; text: string } | null>(null);
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy || value.trim() === name) return;
+    setBusy(true);
+    try {
+      const saved = await save(value);
+      setValue(saved);
+      setMessage({ error: false, text: saved ? "Version name saved." : "Version name removed." });
+    } catch (error) {
+      setMessage({
+        error: true,
+        text: error instanceof Error ? error.message : "Couldn't save the version name.",
+      });
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form className="emvb-timeline-name" onSubmit={submit}>
+      <Input
+        label="Version name"
+        maxLength={MAX_VERSION_NAME_LENGTH}
+        value={value}
+        onChange={(event) => {
+          setValue(event.currentTarget.value);
+          setMessage(null);
+        }}
+        disabled={busy}
+      />
+      <Button type="submit" variant="secondary" disabled={busy || value.trim() === name}>
+        Save name
+      </Button>
+      {message && (
+        <p className="emvb-helper" role={message.error ? "alert" : "status"}>
+          {message.text}
+        </p>
+      )}
+    </form>
+  );
+}
+
 /**
  * Version timeline: compare a saved version with the current page or another saved version.
  * The current-page comparison offers restore for one section or the whole version.
@@ -245,7 +325,7 @@ export function TimelineDialog({
   /** Host stylesheets the canvas already loads (W-351). */
   canvasStyles?: readonly string[];
 }) {
-  const revisions = useRevisions(fetcher, collection, entryId, open);
+  const { revisions, setVersionName } = useRevisions(fetcher, collection, entryId, open);
   const actionsRef = React.useRef<HTMLDivElement>(null);
   const [pickedId, setPickedId] = React.useState<string | null>(null);
   const [comparisonId, setComparisonId] = React.useState(CURRENT_VERSION);
@@ -294,11 +374,17 @@ export function TimelineDialog({
     [picked, comparison],
   );
   const labels = duplicateTimeLabels(all);
+  const names = revisions.kind === "ready" ? revisions.names : null;
+  const versionCaption = (version: TimelineVersion) => {
+    const timestamp = when(version.at) + (labels.get(version.id) ?? "");
+    const name = names?.get(version.id);
+    return name ? `${name} · ${timestamp}` : timestamp;
+  };
   const comparisonOptions = [
     { value: CURRENT_VERSION, label: "Current page" },
     ...all
       .filter((v) => v.layout && v.id !== picked?.id)
-      .map((v) => ({ value: v.id, label: when(v.at) + (labels.get(v.id) ?? "") })),
+      .map((v) => ({ value: v.id, label: versionCaption(v) })),
   ];
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
@@ -393,6 +479,7 @@ export function TimelineDialog({
                       }}
                     >
                       <span className="emvb-timeline-when">
+                        {names?.get(v.id) && <strong>{names.get(v.id)}</strong>}
                         <span>{whenParts(v.at).day}</span>
                         <span className="emvb-timeline-time">
                           {whenParts(v.at).time}
@@ -434,10 +521,7 @@ export function TimelineDialog({
                     )}
                     <div className="emvb-timeline-frames">
                       <figure>
-                        <figcaption>
-                          {when(picked.at)}
-                          {labels.get(picked.id)}
-                        </figcaption>
+                        <figcaption>{versionCaption(picked)}</figcaption>
                         <Snapshot
                           layout={picked.layout}
                           design={design}
@@ -447,9 +531,7 @@ export function TimelineDialog({
                         />
                       </figure>
                       <figure>
-                        <figcaption>
-                          {compared ? when(compared.at) + (labels.get(compared.id) ?? "") : "Now"}
-                        </figcaption>
+                        <figcaption>{compared ? versionCaption(compared) : "Now"}</figcaption>
                         <Snapshot
                           layout={comparison}
                           design={design}
@@ -505,6 +587,28 @@ export function TimelineDialog({
                     )}
                     {!compared && (
                       <>
+                        {names && (
+                          <RevisionNameForm
+                            key={picked.id}
+                            name={names.get(picked.id) ?? ""}
+                            save={async (name) => {
+                              const saved = await requestJson<{ name: string }>(
+                                fetcher,
+                                `/_emdash/api/plugins/${PLUGIN_ID}/editor/version-name`,
+                                {
+                                  method: "POST",
+                                  body: {
+                                    target: { collection, id: entryId },
+                                    revisionId: picked.id,
+                                    name,
+                                  },
+                                },
+                              );
+                              setVersionName(picked.id, saved.name);
+                              return saved.name;
+                            }}
+                          />
+                        )}
                         <p className="emvb-helper">
                           Restoring changes the page here; undo takes it back, and nothing is saved
                           until you save.

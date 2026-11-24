@@ -22,6 +22,53 @@ const versionLayout = (text: string) => ({
   },
 });
 
+test("W-1109: name a saved revision and clear its name after reopening", async ({
+  page,
+  request,
+}) => {
+  const id = await createPage(
+    request,
+    "Named version",
+    versionLayout("Before"),
+    `named-${unique()}`,
+  );
+  const draft = await getPage(request, id);
+  const saved = await api(request, "PUT", `/_emdash/api/content/emvb_pages/${id}`, {
+    _rev: draft.rev,
+    data: { layout: versionLayout("Current draft") },
+  });
+  expect(saved.status).toBe(200);
+  const { rev } = await getPage(request, id);
+  const open = () =>
+    overlay(page).getByRole("button", { name: "Version timeline", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Version timeline", exact: true });
+  const input = dialog.getByRole("textbox", { name: "Version name" });
+  const save = dialog.getByRole("button", { name: "Save name", exact: true });
+  await openEditor(page, id, "Current draft");
+  await open();
+  await input.fill("Before redesign");
+  await save.click();
+  await expect(dialog.getByRole("status").filter({ hasText: "Version name saved." })).toBeVisible();
+  await expect(dialog.locator("[data-emvb-version][aria-current=true]")).toContainText(
+    "Before redesign",
+  );
+  await page.reload();
+  await expect(
+    overlay(page).getByRole("button", { name: "Version timeline", exact: true }),
+  ).toBeVisible();
+  await open();
+  await expect(input).toHaveValue("Before redesign");
+  await input.clear();
+  await save.click();
+  await expect(
+    dialog.getByRole("status").filter({ hasText: "Version name removed." }),
+  ).toBeVisible();
+  await expect(dialog.locator("[data-emvb-version][aria-current=true]")).not.toContainText(
+    "Before redesign",
+  );
+  expect((await getPage(request, id)).rev).toBe(rev);
+});
+
 test("W-1108: two saved versions compare with element outlines without changing the draft", async ({
   page,
   request,

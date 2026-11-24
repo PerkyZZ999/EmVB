@@ -171,6 +171,7 @@ describe("version timeline dialog (W-315)", () => {
     await settle();
     expect(calls).toEqual([
       "/_emdash/api/content/emvb_pages/01PAGE/revisions?limit=50",
+      "/_emdash/api/plugins/emvb/editor/version-names",
       "/_emdash/api/plugins/emvb/agents/page",
     ]);
     expect(document.querySelector("[data-emvb-timeline-who]")).toBeNull();

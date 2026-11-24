@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Name saved versions (W-1109).** Give any saved version a name in the timeline. The name also appears in the comparison picker. Leave the name blank and save to remove it.
+
 - **Compare saved versions (W-1108).** In the version timeline, choose a second saved version or the current page. Read-only previews sit side by side and outline the elements that changed. The current-page comparison also offers restore actions.
 
 ## [1.4.2] - 2026-11-24

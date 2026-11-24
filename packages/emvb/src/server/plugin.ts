@@ -40,6 +40,7 @@ import { manifestsFromOptions } from "../core/extensions/index.ts";
 import { extensionRenderRoute, extensionSourcesRoute } from "./extension-routes.ts";
 import { TOOLS } from "../mcp/tools.ts";
 import { mcpRoutes, mcpToolConfig } from "./mcp-routes.ts";
+import { versionNameRoute, versionNamesRoute } from "./version-names.ts";
 
 /** W-1005: the name and description EmDash 1.5 shows for the plugin. */
 export const PLUGIN_META = {
@@ -91,6 +92,7 @@ export function createPlugin(
       // D-057: agent changes and the site styles history.
       agentlog: { indexes: ["at", "pageId"] },
       designhistory: { indexes: ["at"] },
+      versionnames: { indexes: [] },
       // W-875 (D-060): saved sections, by name, per site.
       emvb_saved_sections: { indexes: ["updatedAt"] },
       emvb_proposals: { indexes: ["createdAt"] },
@@ -144,6 +146,8 @@ export function createPlugin(
       "editor/extensions/render": extensionRenderRoute,
       // W-1088 (#36): the values of the sources the extension panels name.
       "editor/extensions/sources": extensionSourcesRoute(extensions),
+      "editor/version-names": versionNamesRoute,
+      "editor/version-name": versionNameRoute,
       design: designRoute,
       "design/draft": designDraftRoute,
       "design/save": designSaveRoute,

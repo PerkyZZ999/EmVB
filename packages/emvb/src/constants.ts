@@ -10,3 +10,4 @@ export const EDITOR_ROLE = 40;
 export const DESIGN_KEY = "system";
 /** Editor working copy. The public route keeps reading `DESIGN_KEY` (W-100). */
 export const DESIGN_DRAFT_KEY = "draft";
+export const MAX_VERSION_NAME_LENGTH = 80;

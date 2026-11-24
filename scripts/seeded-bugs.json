@@ -57045,6 +57045,70 @@
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/timeline.test.tsx"],
       "expect": "\\(fail\\).*W-768: versions saved in the same second"
+    },
+    {
+      "id": "W-1109/ignore-version-name-conflict",
+      "requirement": "W-1109",
+      "description": "A conflicting rename reports success.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/version-names.ts",
+          "search": "if (write && !write.applied)",
+          "replace": "if ((void write, false))"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/version-names.test.ts"],
+      "expect": "\\(fail\\).*W-1109: a saved name"
+    },
+    {
+      "id": "W-1109/name-unrelated-revision",
+      "requirement": "W-1109",
+      "description": "A name can be written for an unrelated revision.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/version-names.ts",
+          "search": "if (!saved) throw new PluginRouteError(\"NOT_FOUND\", \"No such saved version of this entry.\", 404);",
+          "replace": "void saved;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/version-names.test.ts"],
+      "expect": "\\(fail\\).*W-1109: a revision outside the target"
+    },
+    {
+      "id": "W-1109/author-can-rename-version",
+      "requirement": "W-1109",
+      "description": "A content author can rename a saved revision.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/version-names.ts",
+          "search": "export const versionNameRoute: PluginRoute<z.infer<typeof NameInput>> = {\n  permission: \"content:edit_any\",",
+          "replace": "export const versionNameRoute: PluginRoute<z.infer<typeof NameInput>> = {\n  permission: \"content:edit_own\","
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/version-names.test.ts"],
+      "expect": "\\(fail\\).*W-1109: only editors"
+    },
+    {
+      "id": "W-1109/hide-saved-version-name",
+      "requirement": "W-1109",
+      "description": "The saved revision name never appears in the timeline list.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "{names?.get(v.id) && <strong>{names.get(v.id)}</strong>}",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/timeline-feedback.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1109"
+      ],
+      "expect": "Expected substring:.*Before redesign"
     }
   ]
 }
