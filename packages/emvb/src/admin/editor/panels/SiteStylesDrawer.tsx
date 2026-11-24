@@ -48,6 +48,7 @@ type Props = {
   /** Published design. With `unpublished`, the drawer lists what Publish styles will change. */
   published?: DesignSystem;
   onPublishStyles?: () => Promise<void>;
+  onCompareStyles?: (() => void) | undefined;
   onLayoutChange: (layout: Layout) => void;
   /** W-252: called with what a delete removes, before the page loses its uses. */
   onDeleted?: (deletion: Deletion) => void;
@@ -77,6 +78,7 @@ export function SiteStylesDrawer({
   unpublished = false,
   published,
   onPublishStyles,
+  onCompareStyles,
   onLayoutChange,
   onDeleted,
   onClose,
@@ -220,6 +222,11 @@ export function SiteStylesDrawer({
               ))}
             </ul>
           </details>
+        )}
+        {unpublished && onCompareStyles && (
+          <Button variant="secondary" size="sm" onClick={onCompareStyles}>
+            Compare styles
+          </Button>
         )}
         {unpublished && (
           <Button

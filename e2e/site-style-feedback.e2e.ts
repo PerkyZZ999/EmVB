@@ -90,3 +90,68 @@ test("W-724: publishing site styles shows stable pending feedback and recovers f
     release.resolve();
   }
 });
+
+const comparisonDesign = (value: string) => ({
+  schemaVersion: 17,
+  variables: { colors: [{ id: "comparison", name: "Comparison", value }] },
+});
+
+test("W-1120: compare published and draft Site styles without writing either", async ({
+  page,
+  request,
+}) => {
+  const id = await createPage(
+    request,
+    "Style comparison",
+    {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          {
+            id: "head0001",
+            type: "heading",
+            props: { text: "Preview heading", level: 1 },
+            style: { color: { var: "comparison" } },
+          },
+        ],
+      },
+    },
+    `style-compare-${unique()}`,
+  );
+  await page.route("**/_emdash/api/plugins/emvb/design/draft", (route) =>
+    route.fulfill({
+      json: {
+        data: {
+          published: comparisonDesign("#142850"),
+          design: comparisonDesign("#a04020"),
+          revision: "draft-test",
+          publishedRevision: "live-test",
+          unpublished: true,
+        },
+      },
+    }),
+  );
+  const writes: string[] = [];
+  page.on("request", (outgoing) => {
+    if (outgoing.method() !== "GET" && /\/design\/(save|publish)$/.test(outgoing.url()))
+      writes.push(outgoing.url());
+  });
+
+  await openEditor(page, id, "Preview heading");
+  await overlay(page).getByRole("button", { name: "Site styles", exact: true }).click();
+  await overlay(page).getByRole("button", { name: "Compare styles", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Compare Site styles" });
+  await expect(dialog).toBeVisible();
+  const heading = (label: string) =>
+    dialog
+      .frameLocator(`iframe[title="${label}"]`)
+      .getByRole("heading", { name: "Preview heading" });
+  await expect(heading("Published styles")).toHaveCSS("color", "rgb(20, 40, 80)");
+  await expect(heading("Draft styles")).toHaveCSS("color", "rgb(160, 64, 32)");
+  await page.keyboard.press("Escape");
+  await expect(dialog).toHaveCount(0);
+  expect(writes).toEqual([]);
+});

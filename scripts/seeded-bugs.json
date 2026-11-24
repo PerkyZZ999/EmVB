@@ -57131,6 +57131,28 @@
         "W-1124"
       ],
       "expect": "Expected substring:.*Radial"
+    },
+    {
+      "id": "W-1120/uses-draft-on-both-sides",
+      "requirement": "W-1120",
+      "description": "The published preview uses draft Site styles, obscuring unpublished differences.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Editor.tsx",
+          "search": "published={renderPreview(device, state.publishedDesign, true)}",
+          "replace": "published={renderPreview(device, state.design, true)}"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/site-style-feedback.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1120"
+      ],
+      "expect": "Expected:.*rgb\\(20, 40, 80\\)"
     }
   ]
 }

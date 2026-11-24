@@ -16,9 +16,9 @@ import {
   moveUp,
   renderPage,
   withPlainText,
+  type DesignSystem,
   type Layout,
   type LayoutNode,
-  type Device,
   type EditorDevice,
   hiddenOnDevice,
   wideHideIsOwn,
@@ -77,6 +77,8 @@ import { useNodeActions } from "./useNodeActions.ts";
 import { useSavedSections } from "./useSavedSections.ts";
 import { SaveSectionDialog } from "./SavedSectionDialogs.tsx";
 import { FieldPreview, previewDocument, useInlinedStyles } from "./FieldPreview.tsx";
+import { StyleCompareDialog } from "./StyleCompareDialog.tsx";
+import { inertLinks } from "./inert-links.ts";
 import { type PasteRefusal, useClipboardActions } from "./useClipboardActions.ts";
 import { ListError, LoadingStatus } from "../pages/list-kit.tsx";
 
@@ -331,9 +333,14 @@ function EditorApp({
   );
   // W-911: field mode previews the unsaved layout with the public renderer, in a sandboxed frame.
   const [fieldPreview, setFieldPreview] = React.useState(false);
-  const renderFieldPreview = (previewDevice: Device): string | null => {
+  const [compareStyles, setCompareStyles] = React.useState(false);
+  const renderPreview = (
+    previewDevice: EditorDevice,
+    previewDesign: DesignSystem = state.design,
+    readOnly = false,
+  ): string | null => {
     if (!state.page.layout) return null;
-    const result = renderPage(state.page.layout, state.design, {
+    const result = renderPage(state.page.layout, previewDesign, {
       mode: "public",
       scope: state.id,
       dynamic: {
@@ -351,7 +358,7 @@ function EditorApp({
       extensionPlaceholders: true,
     });
     return previewDocument({
-      html: result.html,
+      html: readOnly ? inertLinks(result.html) : result.html,
       css: result.css,
       canvasStyles,
       inlined: inlinedStyles,
@@ -359,6 +366,7 @@ function EditorApp({
       ...(result.dir === "ltr" || result.dir === "rtl" ? { dir: result.dir } : {}),
     });
   };
+  const canCompareStyles = state.publishedDesign && state.page.layout && state.designUnpublished;
   const layoutIndex = React.useMemo(
     () => (state.page.layout ? indexLayout(state.page.layout) : undefined),
     [state.page.layout],
@@ -687,6 +695,7 @@ function EditorApp({
                   onCloseSiteStyles={() => chrome.close("siteStyles")}
                   onDesignChange={changeDesign}
                   onPublishStyles={publishStyles}
+                  onCompareStyles={canCompareStyles ? () => setCompareStyles(true) : undefined}
                   onDesignItemDeleted={(deletion) => {
                     deletions.current = [...deletions.current.slice(-19), deletion];
                   }}
@@ -736,7 +745,15 @@ function EditorApp({
               open={fieldPreview}
               onOpenChange={setFieldPreview}
               device={device === "laptop" || device === "wide" ? "desktop" : device}
-              render={renderFieldPreview}
+              render={renderPreview}
+            />
+          )}
+          {compareStyles && state.publishedDesign && (
+            <StyleCompareDialog
+              device={device}
+              onClose={() => setCompareStyles(false)}
+              published={renderPreview(device, state.publishedDesign, true)}
+              draft={renderPreview(device, state.design, true)}
             />
           )}
           <SaveSectionDialog
