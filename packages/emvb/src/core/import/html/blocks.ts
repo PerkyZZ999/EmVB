@@ -12,7 +12,7 @@ import { sanitizeHref } from "../../sanitize/href.ts";
 import { sanitizeMediaUrl } from "../../sanitize/media-url.ts";
 import { cleanText, stripControl } from "../elementor/html.ts";
 import { color, isRecord, num, str } from "../elementor/values.ts";
-import type { N } from "../elementor/widgets.ts";
+import type { N } from "../elementor/widget-node.ts";
 import { cssLength, GAP, MAX_BOX_DEPTH, type Mapper, withStyle } from "./map.ts";
 import type { HtmlElement, HtmlNode, WpBlock } from "./parse.ts";
 

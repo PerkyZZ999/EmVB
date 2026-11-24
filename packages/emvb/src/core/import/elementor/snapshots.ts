@@ -1,7 +1,12 @@
 /** Elementor 4 global classes and variables, as a template export carries them (W-945). */
 import { isRecord, type Settings, str } from "./values.ts";
 
-export type Value = { $$type?: string; value?: unknown };
+type Value = { $$type?: string; value?: unknown };
+/** `{ $$type, value }` → value; plain values pass through. */
+export const un = (v: unknown): unknown => (isRecord(v) && "$$type" in v ? (v as Value).value : v);
+export const typeOf = (v: unknown) =>
+  isRecord(v) && typeof v["$$type"] === "string" ? (v["$$type"] as string) : undefined;
+
 export type ClassVariant = {
   meta?: { breakpoint?: string | null; state?: string | null };
   props?: Settings;

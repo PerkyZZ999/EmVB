@@ -33,17 +33,8 @@ import {
   widthReader,
 } from "./style.ts";
 import { isRecord, num, type Settings, slider, str } from "./values.ts";
-import {
-  box,
-  dynamicTag,
-  type Env,
-  genericWidget,
-  href,
-  type N,
-  node,
-  unwrap,
-  WIDGETS,
-} from "./widgets.ts";
+import { dynamicTag, genericWidget, unwrap, WIDGETS } from "./widgets.ts";
+import { box, type Env, href, type N, node } from "./widget-node.ts";
 
 export type { ImportedForm, ImportedFormField, ImportNote, ImportOptions } from "./context.ts";
 

@@ -12,7 +12,7 @@ import type { ImportContext } from "../elementor/context.ts";
 import { cleanText, embedVideoUrl, splitLong, stripControl } from "../elementor/html.ts";
 import { type Fmt, marksFromChars } from "../elementor/inline-marks.ts";
 import { altFromUrl, color } from "../elementor/values.ts";
-import type { N } from "../elementor/widgets.ts";
+import type { N } from "../elementor/widget-node.ts";
 import type { HtmlElement, HtmlNode, WpBlock } from "./parse.ts";
 
 type Style = Record<string, unknown>;

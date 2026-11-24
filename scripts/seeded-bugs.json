@@ -42975,7 +42975,7 @@
       "description": "An Elementor link's address is used without EmVB's href sanitizer.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/widget-node.ts",
           "search": "  const safe = ctx.href(l.url);",
           "replace": "  const safe = l.url;"
         }
@@ -43213,7 +43213,7 @@
       "description": "Elementor 4 colour variables aren't resolved.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "  if (typeOf(v) === \"global-color-variable\") {",
           "replace": "  if (typeOf(v) === \"global-color-variable\" && Math.random() > 2) {"
         }
@@ -43227,7 +43227,7 @@
       "description": "Fluid max(min()) sizes are dropped instead of staying fluid (W-955).",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "      if (large) return { len: large, ...(small ? { small } : {}), fluid: true };",
           "replace": "      void large;"
         }
@@ -43255,7 +43255,7 @@
       "description": "A capped wrapper loses its side gutters on narrow screens.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "          out.narrow = { width: \"auto\", marginLeft: half, marginRight: half };",
           "replace": "          void half;"
         }
@@ -43297,7 +43297,7 @@
       "description": "Unequal grid columns become equal columns.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "  return equal ? { count: tracks.length } : { count: tracks.length, tracks };",
           "replace": "  return { count: tracks.length };"
         }
@@ -43311,7 +43311,7 @@
       "description": "A grid child set to span every column stays in one column.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "        if (span === \"1/-1\" || span === \"span-1\" || span === \"1/span-1\") out.fullRow = true;",
           "replace": "        if (span === \"never\") out.fullRow = true;"
         }
@@ -43455,7 +43455,7 @@
       "description": "An Elementor 4 backdrop blur is left out.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "        if (px !== undefined && px >= 0 && px <= 100) style[\"backdropFilter\"] = { blur: px };",
           "replace": "        if (px === -1) style[\"backdropFilter\"] = { blur: px };"
         }
@@ -43529,7 +43529,7 @@
       "description": "An imported scrim is drawn under the image instead of over it.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "                if (imageAt > index) style[\"overlay\"] = { gradient };",
           "replace": "                if (imageAt > 1000) style[\"overlay\"] = { gradient };"
         }
@@ -43617,7 +43617,7 @@
       "description": "An Elementor 4 hover move is left out.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "        if (Object.keys(out3).length > 0) style[\"transform\"] = out3;",
           "replace": "        void out3;"
         }
@@ -43719,7 +43719,7 @@
       "description": "An Elementor 4 flex prop is left out.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "      case \"flex\": {\n",
           "replace": "      case \"flex-disabled\": {\n"
         }
@@ -44067,7 +44067,7 @@
       "description": "Imported fluid sizes are split into a desktop and a phone value again.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "file": "packages/emvb/src/core/import/elementor/atomic-properties.ts",
           "search": "  if (!FLUID_KEYS.has(key) || !s.small",
           "replace": "  if (FLUID_KEYS.has(key) || !s.small"
         }
@@ -48561,7 +48561,7 @@
       "description": "Imported menus keep links deeper than the Menu shows.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/menu-widgets.ts",
           "search": "      { children: depth < 2 && entry.children ? menuItems(ctx, entry.children, depth + 1) : [] },",
           "replace": "      { children: entry.children ? menuItems(ctx, entry.children, depth + 1) : [] },"
         }
@@ -48575,7 +48575,7 @@
       "description": "The Nav Menu stays empty though the site has its menu.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/menu-widgets.ts",
           "search": "  const links = name ? ctx.menuOf?.(name) : undefined;",
           "replace": "  const links: readonly MenuLink[] | undefined = undefined;"
         }
@@ -48589,7 +48589,7 @@
       "description": "The import doesn't say which menus the page asks for.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/menu-widgets.ts",
           "search": "  if (name) ctx.menus.add(name.slice(0, 100));\n",
           "replace": ""
         }
@@ -50229,7 +50229,7 @@
       "description": "An imported Price Table on sale loses its regular price.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/marketing-widgets.ts",
           "search": "  const regular = s[\"sale\"] === \"yes\" ? plain(s[\"original_price\"]).text.slice(0, 20) : \"\";",
           "replace": "  const regular = \"\";"
         }
@@ -52262,7 +52262,7 @@
       "description": "Elementor's Mega Menu dropdowns import under their item instead of across the menu.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/menu-widgets.ts",
           "search": "        ...(wide && panel.length > 0 ? { wide: true } : {}),\n",
           "replace": ""
         }
@@ -52282,7 +52282,7 @@
       "description": "Elementor's Fit to content still imports a wide panel.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/menu-widgets.ts",
           "search": "  const wide = str(s[\"content_width\"]) !== \"fit_to_content\";",
           "replace": "  const wide = true;"
         }
@@ -54919,7 +54919,7 @@
       "description": "Elementor Step fields are dropped and the form loses its steps.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/form-widget.ts",
           "search": "    if (type === \"step\") {\n",
           "replace": "    if (type === \"step\" && false) {\n"
         }
@@ -55470,7 +55470,7 @@
       "description": "#27: an Elementor form field without an id becomes field_2 instead of a name from its label.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/form-widget.ts",
           "search": "[{ text: str(raw[\"custom_id\"]) }, { text: label, lower: true }, { text: type }],",
           "replace": "[{ text: str(raw[\"custom_id\"]) }],"
         }
@@ -55490,7 +55490,7 @@
       "description": "#27: an Elementor email field is listed (and created) as a plain text field.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/form-widget.ts",
           "search": "const PLUGIN_FIELD_TYPES: Record<string, string> = {\n  text: \"text\",\n  email: \"email\",",
           "replace": "const PLUGIN_FIELD_TYPES: Record<string, string> = {\n  text: \"text\",\n  email: \"text\","
         }
@@ -55510,7 +55510,7 @@
       "description": "#27: the Elementor form's success message is dropped.",
       "edits": [
         {
-          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "file": "packages/emvb/src/core/import/elementor/form-widget.ts",
           "search": "    ...(successMessage ? { successMessage } : {}),",
           "replace": ""
         }
