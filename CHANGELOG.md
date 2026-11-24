@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Compare saved versions (W-1108).** In the version timeline, choose a second saved version or the current page. Read-only previews sit side by side and outline the elements that changed. The current-page comparison also offers restore actions.
+
 ## [1.4.2] - 2026-11-24
 
 This patch adds EmDash 1.6.0 support, fixes sticky Header and Footer theme parts, and speeds up the contributor and release checks. EmDash 1.4 and 1.5 remain supported. The layout and design schemas remain 18 and 17.

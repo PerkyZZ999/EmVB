@@ -3,7 +3,7 @@ import { RobotIcon, SquaresFourIcon, UserIcon, type Icon } from "@phosphor-icons
 import * as React from "react";
 import {
   canvasStyleUrls,
-  changedIds,
+  diffElementIds,
   diffSections,
   escapeAttr,
   renderPage,
@@ -20,6 +20,7 @@ import { BUTTON } from "../ui.ts";
 import { editedNounOf, type EditedNoun } from "./edited-noun.ts";
 import { DialogCloseButton } from "./DialogCloseButton.tsx";
 import { inertLinks } from "./inert-links.ts";
+import { PanelSelect } from "./panels/settings/PanelSelect.tsx";
 
 type RevisionItem = {
   id: string;
@@ -141,6 +142,7 @@ const DIFF_CSS = {
   removed: "outline:3px solid #dc2626;outline-offset:-3px",
   changed: "outline:3px solid #d97706;outline-offset:-3px",
 };
+const CURRENT_VERSION = "current";
 
 const when = (iso: string) => {
   const date = new Date(iso);
@@ -199,9 +201,26 @@ function Snapshot({
   );
 }
 
+/** Several saves can have the same visible timestamp. Give each a label in save order. */
+function duplicateTimeLabels(versions: readonly TimelineVersion[]): Map<string, string> {
+  const groups = new Map<string, string[]>();
+  for (const version of versions) {
+    const time = when(version.at);
+    const ids = groups.get(time);
+    if (ids) ids.push(version.id);
+    else groups.set(time, [version.id]);
+  }
+  const labels = new Map<string, string>();
+  for (const ids of groups.values()) {
+    if (ids.length === 1) continue;
+    for (const [i, id] of ids.entries()) labels.set(id, ` · Save ${ids.length - i}`);
+  }
+  return labels;
+}
+
 /**
- * Version timeline (W-315): every saved version of the page, a side-by-side picture against the
- * current page with what changed outlined, and restore for one section or the whole version.
+ * Version timeline: compare a saved version with the current page or another saved version.
+ * The current-page comparison offers restore for one section or the whole version.
  * Restoring is an ordinary edit: undo takes it back, and nothing is saved until you save.
  */
 export function TimelineDialog({
@@ -229,6 +248,8 @@ export function TimelineDialog({
   const revisions = useRevisions(fetcher, collection, entryId, open);
   const actionsRef = React.useRef<HTMLDivElement>(null);
   const [pickedId, setPickedId] = React.useState<string | null>(null);
+  const [comparisonId, setComparisonId] = React.useState(CURRENT_VERSION);
+  const comparisonLabel = React.useId();
   const [error, setError] = React.useState<string | null>(null);
   const [who, setWho] = React.useState<Who>("all");
   // W-832: a restored section leaves the change list, taking its focused button with it, so
@@ -250,7 +271,10 @@ export function TimelineDialog({
   });
   // A refusal belongs to the visit it happened in; closing the timeline clears it (W-623).
   React.useEffect(() => {
-    if (!open) setError(null);
+    if (!open) {
+      setError(null);
+      setComparisonId(CURRENT_VERSION);
+    }
   }, [open]);
   const all = revisions.kind === "ready" ? revisions.versions : [];
   const hasAgents = all.some((v) => v.agent);
@@ -259,11 +283,23 @@ export function TimelineDialog({
     visibleWho === "all" ? true : visibleWho === "agents" ? Boolean(v.agent) : !v.agent,
   );
   const picked = versions.find((v) => v.id === pickedId) ?? versions[0];
+  const compared = all.find((v) => v.id === comparisonId && v.layout && v.id !== picked?.id);
+  const comparison = compared?.layout ?? current;
   const changes = React.useMemo(
-    () => (picked?.layout && current ? diffSections(picked.layout, current) : []),
-    [picked, current],
+    () => (picked?.layout && comparison ? diffSections(picked.layout, comparison) : []),
+    [picked, comparison],
   );
-  const ids = React.useMemo(() => changedIds(changes), [changes]);
+  const ids = React.useMemo(
+    () => (picked?.layout && comparison ? diffElementIds(picked.layout, comparison) : null),
+    [picked, comparison],
+  );
+  const labels = duplicateTimeLabels(all);
+  const comparisonOptions = [
+    { value: CURRENT_VERSION, label: "Current page" },
+    ...all
+      .filter((v) => v.layout && v.id !== picked?.id)
+      .map((v) => ({ value: v.id, label: when(v.at) + (labels.get(v.id) ?? "") })),
+  ];
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog size="xl" className="p-6 emvb-timeline" data-emvb-timeline="">
@@ -325,6 +361,7 @@ export function TimelineDialog({
                     onClick={() => {
                       setWho(key);
                       setPickedId(null);
+                      setComparisonId(CURRENT_VERSION);
                       setError(null);
                     }}
                   >
@@ -350,6 +387,7 @@ export function TimelineDialog({
                       data-emvb-version={v.id}
                       onClick={() => {
                         setPickedId(v.id);
+                        if (comparisonId === v.id) setComparisonId(CURRENT_VERSION);
                         // W-561: a refusal is about the version it came from.
                         setError(null);
                       }}
@@ -358,6 +396,7 @@ export function TimelineDialog({
                         <span>{whenParts(v.at).day}</span>
                         <span className="emvb-timeline-time">
                           {whenParts(v.at).time}
+                          {labels.get(v.id)}
                           {!v.layout && " (no layout)"}
                         </span>
                       </span>
@@ -377,11 +416,28 @@ export function TimelineDialog({
                 ))}
               </ol>
               <div className="emvb-timeline-main">
-                {picked.layout ? (
+                {picked.layout && comparison && ids ? (
                   <>
+                    {comparisonOptions.length > 1 && (
+                      <div className="emvb-timeline-target">
+                        <span id={comparisonLabel}>Compare with</span>
+                        <PanelSelect
+                          labelledBy={comparisonLabel}
+                          value={compared?.id ?? CURRENT_VERSION}
+                          options={comparisonOptions}
+                          onChange={(next) => {
+                            setComparisonId(next);
+                            setError(null);
+                          }}
+                        />
+                      </div>
+                    )}
                     <div className="emvb-timeline-frames">
                       <figure>
-                        <figcaption>{when(picked.at)}</figcaption>
+                        <figcaption>
+                          {when(picked.at)}
+                          {labels.get(picked.id)}
+                        </figcaption>
                         <Snapshot
                           layout={picked.layout}
                           design={design}
@@ -391,12 +447,14 @@ export function TimelineDialog({
                         />
                       </figure>
                       <figure>
-                        <figcaption>Now</figcaption>
+                        <figcaption>
+                          {compared ? when(compared.at) + (labels.get(compared.id) ?? "") : "Now"}
+                        </figcaption>
                         <Snapshot
-                          layout={current}
+                          layout={comparison}
                           design={design}
                           ids={{ added: ids.added, changed: ids.changed }}
-                          title="Current page"
+                          title={compared ? "Comparison version" : "Current page"}
                           canvasStyles={canvasStyles}
                         />
                       </figure>
@@ -413,29 +471,30 @@ export function TimelineDialog({
                           {change.kind === "changed" &&
                             !change.page &&
                             ` · ${change.edits} element${change.edits === 1 ? "" : "s"}`}
-                          {(change.kind === "changed" || change.kind === "removed") && (
-                            <button
-                              type="button"
-                              className="emvb-link-button"
-                              data-emvb-restore-section={change.id}
-                              onClick={() => {
-                                if (!picked.layout) return;
-                                const result = restoreSection(current, picked.layout, change.id);
-                                if (!result.ok) {
-                                  setError(result.reason);
-                                  return;
-                                }
-                                setError(null);
-                                refocusAfterRestore.current = true;
-                                onApply(
-                                  result.layout,
-                                  change.page ? "Page styles restored" : "Section restored",
-                                );
-                              }}
-                            >
-                              {change.page ? "Restore page styles" : "Restore this section"}
-                            </button>
-                          )}
+                          {!compared &&
+                            (change.kind === "changed" || change.kind === "removed") && (
+                              <button
+                                type="button"
+                                className="emvb-link-button"
+                                data-emvb-restore-section={change.id}
+                                onClick={() => {
+                                  if (!picked.layout) return;
+                                  const result = restoreSection(current, picked.layout, change.id);
+                                  if (!result.ok) {
+                                    setError(result.reason);
+                                    return;
+                                  }
+                                  setError(null);
+                                  refocusAfterRestore.current = true;
+                                  onApply(
+                                    result.layout,
+                                    change.page ? "Page styles restored" : "Section restored",
+                                  );
+                                }}
+                              >
+                                {change.page ? "Restore page styles" : "Restore this section"}
+                              </button>
+                            )}
                         </li>
                       ))}
                     </ul>
@@ -444,22 +503,26 @@ export function TimelineDialog({
                         {error}
                       </p>
                     )}
-                    <p className="emvb-helper">
-                      Restoring changes the page here; undo takes it back, and nothing is saved
-                      until you save.
-                    </p>
-                    <Button
-                      ref={restoreVersionRef}
-                      variant="secondary"
-                      data-emvb-restore-version=""
-                      onClick={() => {
-                        if (!picked.layout) return;
-                        onApply(picked.layout, "Version restored");
-                        onOpenChange(false);
-                      }}
-                    >
-                      Restore this whole version
-                    </Button>
+                    {!compared && (
+                      <>
+                        <p className="emvb-helper">
+                          Restoring changes the page here; undo takes it back, and nothing is saved
+                          until you save.
+                        </p>
+                        <Button
+                          ref={restoreVersionRef}
+                          variant="secondary"
+                          data-emvb-restore-version=""
+                          onClick={() => {
+                            if (!picked.layout) return;
+                            onApply(picked.layout, "Version restored");
+                            onOpenChange(false);
+                          }}
+                        >
+                          Restore this whole version
+                        </Button>
+                      </>
+                    )}
                   </>
                 ) : (
                   <p className="emvb-helper">This version has no page layout to compare.</p>

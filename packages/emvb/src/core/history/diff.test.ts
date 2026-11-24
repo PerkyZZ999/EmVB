@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { validateLayout } from "../validate.ts";
 import { LAYOUT_SCHEMA_VERSION, type Layout, type LayoutNode } from "../schema/layout.ts";
-import { changedIds, diffSections, restoreSection } from "./diff.ts";
+import { changedIds, diffElementIds, diffSections, restoreSection } from "./diff.ts";
 
 const h = (id: string, text: string) =>
   ({ id, type: "heading", props: { text, level: 2 } }) as LayoutNode;
@@ -31,6 +31,27 @@ const current = page(
 );
 
 describe("version timeline (W-315)", () => {
+  test("W-1108: outlines nested edits without marking unchanged neighbors", () => {
+    expect(diffElementIds(older, current)).toEqual({
+      added: ["new00001", "head0004"],
+      removed: ["cta00001", "head0003"],
+      changed: ["head0001"],
+    });
+  });
+
+  test("W-1108: outlines reordered and reparented elements", () => {
+    const one = h("head0001", "One");
+    const two = h("head0002", "Two");
+    const three = h("head0003", "Three");
+    const before = page(box("box00001", [one, two, three]), box("box00002", []));
+    const after = page(box("box00001", [three, two]), box("box00002", [one]));
+    expect(diffElementIds(before, after)).toEqual({
+      added: [],
+      removed: [],
+      changed: ["head0001", "head0002", "head0003"],
+    });
+  });
+
   test("sections are compared by id: changed, added, unchanged and removed", () => {
     const changes = diffSections(older, current);
     expect(changes.map((c) => [c.id, c.kind, c.edits])).toEqual([

@@ -1,9 +1,92 @@
 import { expect, test } from "@playwright/test";
-import { createPage, setUpEmvbOnce } from "./support/api.ts";
+import { api, createPage, getPage, setUpEmvbOnce } from "./support/api.ts";
 import { openEditor, overlay, unique } from "./support/helpers.ts";
 
 setUpEmvbOnce();
 test.use({ viewport: { width: 1440, height: 900 } });
+
+const versionLayout = (text: string) => ({
+  schemaVersion: 18,
+  root: {
+    id: "root0001",
+    type: "container",
+    props: {},
+    children: [
+      {
+        id: "box00001",
+        type: "container",
+        props: {},
+        children: [{ id: "head0001", type: "heading", props: { text, level: 1 } }],
+      },
+    ],
+  },
+});
+
+test("W-1108: two saved versions compare with element outlines without changing the draft", async ({
+  page,
+  request,
+}) => {
+  const id = await createPage(
+    request,
+    "Version comparison",
+    versionLayout("Initial"),
+    `compare-${unique()}`,
+  );
+  const entry = `/_emdash/api/content/emvb_pages/${id}`;
+  for (const text of ["First save", "Second save", "Current draft"]) {
+    const { rev } = await getPage(request, id);
+    const saved = await api(request, "PUT", entry, {
+      _rev: rev,
+      data: { layout: versionLayout(text) },
+    });
+    expect(saved.status).toBe(200);
+  }
+  const draft = await getPage(request, id);
+  const history = await api(request, "GET", `${entry}/revisions?limit=50`);
+  expect(history.status).toBe(200);
+  const data = history.json?.["data"] as
+    | { items: { id: string; data?: { layout?: unknown } }[] }
+    | undefined;
+  const items = data?.items ?? [];
+  const revision = (text: string) =>
+    items.find((item) => JSON.stringify(item.data?.layout)?.includes(text))?.id;
+  const first = revision("First save");
+  const second = revision("Second save");
+  expect(first).toBeTruthy();
+  expect(second).toBeTruthy();
+
+  await openEditor(page, id, "Current draft");
+  await overlay(page).getByRole("button", { name: "Version timeline", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Version timeline", exact: true });
+  await dialog.locator(`[data-emvb-version="${first}"]`).click();
+  await dialog.getByRole("combobox", { name: "Compare with" }).click();
+  await page
+    .getByRole("option")
+    .filter({ has: page.locator(`[data-emvb-option="${second}"]`) })
+    .click();
+  await expect(
+    dialog.frameLocator('iframe[title="Saved version"]').getByRole("heading", {
+      name: "First save",
+    }),
+  ).toHaveCSS("outline-style", "solid");
+  await expect(
+    dialog.frameLocator('iframe[title="Comparison version"]').getByRole("heading", {
+      name: "Second save",
+    }),
+  ).toHaveCSS("outline-style", "solid");
+  await expect(
+    dialog.locator("[data-emvb-restore-section], [data-emvb-restore-version]"),
+  ).toHaveCount(0);
+  expect((await getPage(request, id)).rev).toBe(draft.rev);
+  await dialog.getByRole("combobox", { name: "Compare with" }).click();
+  await page.getByRole("option", { name: "Current page", exact: true }).click();
+  await expect(
+    dialog.frameLocator('iframe[title="Current page"]').getByRole("heading", {
+      name: "Current draft",
+    }),
+  ).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "Restore this whole version" })).toBeVisible();
+});
 
 test("W-736: timeline progress stays distinct from failures and empty results through recovery", async ({
   page,

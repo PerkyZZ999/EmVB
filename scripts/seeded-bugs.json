@@ -56975,6 +56975,76 @@
       ],
       "command": ["bun", "test", "./test/e2e-demo-data.test.ts"],
       "expect": "\\(fail\\).*W-1098: the production auth server hands off"
+    },
+    {
+      "id": "W-1108/current-page-in-saved-comparison",
+      "requirement": "W-1108",
+      "description": "The current draft replaces a saved comparison target.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "const comparison = compared?.layout ?? current;",
+          "replace": "const comparison = current;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/timeline.test.tsx"],
+      "expect": "\\(fail\\).*W-1108: two saved versions compare"
+    },
+    {
+      "id": "W-1108/restore-while-comparing-saved-versions",
+      "requirement": "W-1108",
+      "description": "A saved comparison pair still offers restoration.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "                    {!compared && (\n                      <>",
+          "replace": "                    {true && (\n                      <>"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/timeline.test.tsx"],
+      "expect": "\\(fail\\).*W-1108: two saved versions compare"
+    },
+    {
+      "id": "W-1108/ignore-nested-edit-outline",
+      "requirement": "W-1108",
+      "description": "The comparison ignores an element's own edit.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/history/diff.ts",
+          "search": "else if (own(node) !== own(other) || oldPositions.get(id) !== newPositions.get(id))",
+          "replace": "else if (oldPositions.get(id) !== newPositions.get(id))"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/history/diff.test.ts"],
+      "expect": "\\(fail\\).*W-1108: outlines nested edits"
+    },
+    {
+      "id": "W-1108/ignore-move-outline",
+      "requirement": "W-1108",
+      "description": "The comparison ignores a reordered or reparented element.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/history/diff.ts",
+          "search": "else if (own(node) !== own(other) || oldPositions.get(id) !== newPositions.get(id))",
+          "replace": "else if (own(node) !== own(other))"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/history/diff.test.ts"],
+      "expect": "\\(fail\\).*W-1108: outlines reordered"
+    },
+    {
+      "id": "W-1108/indistinguishable-saves",
+      "requirement": "W-1108",
+      "description": "Two saves with the same visible timestamp have indistinguishable picker labels.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "const labels = duplicateTimeLabels(all);",
+          "replace": "const labels = new Map<string, string>();"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/timeline.test.tsx"],
+      "expect": "\\(fail\\).*W-768: versions saved in the same second"
     }
   ]
 }

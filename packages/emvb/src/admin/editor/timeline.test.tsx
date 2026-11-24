@@ -3,6 +3,8 @@ import * as React from "react";
 import { act } from "react";
 import { emptyDesign, type Layout } from "../../core/index.ts";
 import { cleanup, mount, rerender, settle } from "../../../test/dom/mount.ts";
+import { findCombobox } from "../../../test/dom/combobox.ts";
+import { pickOption } from "../../../test/dom/select.ts";
 import { noRevisions, revisionLayout, TimelineDialog } from "./Timeline.tsx";
 
 afterEach(cleanup);
@@ -76,6 +78,56 @@ describe("version timeline dialog (W-315)", () => {
     expect(revisionLayout({ layout: layoutWith("A") })?.root.id).toBe("root0001");
     expect(revisionLayout({ layout: "{" })).toBeNull();
     expect(revisionLayout({})).toBeNull();
+  });
+
+  test("W-1108: two saved versions compare without restoring or changing the current page", async () => {
+    const fetcher = async (path: string) =>
+      Response.json({
+        data: path.includes("/revisions?")
+          ? {
+              items: [
+                {
+                  id: "r1",
+                  createdAt: "2026-10-01T10:00:00Z",
+                  data: { layout: layoutWith("First") },
+                },
+                {
+                  id: "r2",
+                  createdAt: "2026-10-02T10:00:00Z",
+                  data: { layout: layoutWith("Second") },
+                },
+                { id: "empty", createdAt: "2026-10-01T00:00:00Z" },
+              ],
+            }
+          : { versions: [] },
+      });
+    const applied: Layout[] = [];
+    await mount(
+      <TimelineDialog
+        open
+        onOpenChange={() => undefined}
+        fetcher={fetcher}
+        collection="emvb_pages"
+        entryId="01PAGE"
+        current={layoutWith("Current draft")}
+        design={emptyDesign()}
+        onApply={(layout) => applied.push(layout)}
+      />,
+    );
+    await settle();
+    const source = (title: string) =>
+      document.querySelector(`iframe[title="${title}"]`)?.getAttribute("srcdoc");
+    await pickOption(findCombobox("Compare with"), "r1");
+    expect(source("Saved version")).toContain("Second");
+    expect(source("Comparison version")).toContain("First");
+    expect(source("Comparison version")).toContain('[data-emvb-id="head0001"]{outline:');
+    expect(
+      document.querySelector("[data-emvb-restore-version], [data-emvb-restore-section]") === null,
+    ).toBe(true);
+    expect(applied).toEqual([]);
+    await act(async () => document.querySelector<HTMLElement>('[data-emvb-version="r1"]')?.click());
+    expect(source("Current page")).toContain("Current draft");
+    expect(document.querySelector("[data-emvb-restore-version]") !== null).toBe(true);
   });
 
   test("lists versions newest first and restores one section as an edit", async () => {
@@ -179,6 +231,10 @@ describe("version timeline dialog (W-315)", () => {
       el.getAttribute("data-emvb-version"),
     );
     expect(versions).toEqual(["01CCC", "01BBB", "01AAA"]);
+    const labels = [...document.querySelectorAll(".emvb-timeline-time")].map(
+      (el) => el.textContent?.match(/Save \d+$/)?.[0],
+    );
+    expect(labels).toEqual(["Save 3", "Save 2", "Save 1"]);
   });
 
   test("W-460 agent versions get a badge and the People/Agents filter", async () => {

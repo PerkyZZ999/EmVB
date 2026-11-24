@@ -220,3 +220,35 @@ export function changedIds(
   }
   return out;
 }
+
+function relativePositions(nodes: Map<string, LayoutNode>, other: Map<string, LayoutNode>) {
+  const result = new Map<string, string>();
+  for (const parent of nodes.values()) {
+    const others = new Set(nodeChildren(other.get(parent.id) ?? parent).map((child) => child.id));
+    const children = nodeChildren(parent);
+    for (const child of children) result.set(child.id, parent.id);
+    const shared = children.filter((child) => others.has(child.id));
+    for (const [order, child] of shared.entries()) result.set(child.id, `${parent.id}:${order}`);
+  }
+  return result;
+}
+
+/**
+ * Outline the actual elements that differ. Relative sibling order ignores additions and removals,
+ * so inserting a new element only marks the new element.
+ */
+export function diffElementIds(before: Layout, after: Layout): ReturnType<typeof changedIds> {
+  const oldNodes = index(before.root);
+  const newNodes = index(after.root);
+  const oldPositions = relativePositions(oldNodes, newNodes);
+  const newPositions = relativePositions(newNodes, oldNodes);
+  const out = { added: [] as string[], removed: [] as string[], changed: [] as string[] };
+  for (const [id, node] of oldNodes) {
+    const other = newNodes.get(id);
+    if (!other) out.removed.push(id);
+    else if (own(node) !== own(other) || oldPositions.get(id) !== newPositions.get(id))
+      out.changed.push(id);
+  }
+  for (const id of newNodes.keys()) if (!oldNodes.has(id)) out.added.push(id);
+  return out;
+}
