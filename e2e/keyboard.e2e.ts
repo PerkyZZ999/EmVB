@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createPage, setUpEmvbOnce, storedLayout } from "./support/api.ts";
-import { canvas, openEditor, overlay, saveDraft, unique } from "./support/helpers.ts";
+import { canvas, openEditor, openLayers, overlay, saveDraft, unique } from "./support/helpers.ts";
 
 const layoutFor = () => ({
   schemaVersion: 17,
@@ -105,4 +105,67 @@ test("W-769: Save draft keeps keyboard focus through a save", async ({ page, req
   await page.keyboard.press("Enter");
   await expect(overlay(page).locator(".emvb-save-status")).toContainText("Saved");
   await expect(save).toBeFocused();
+});
+
+test("W-1117: move, nest and size an element from Layers and Style using the keyboard", async ({
+  page,
+  request,
+}) => {
+  const original = layoutFor();
+  const id = await createPage(
+    request,
+    "Keyboard editing",
+    {
+      ...original,
+      root: {
+        ...original.root,
+        children: [
+          { id: "box00001", type: "container", props: {}, children: [] },
+          ...original.root.children,
+        ],
+      },
+    },
+    `layer-keys-${unique()}`,
+  );
+  await openEditor(page, id, "First");
+  await openLayers(page);
+
+  const firstRow = overlay(page).locator('[data-emvb-layer="head0001"] .emvb-layer-select');
+  await firstRow.click();
+  await expect(firstRow).toBeFocused();
+  const first = '[data-emvb-id="head0001"]';
+  const nested = canvas(page).locator(`[data-emvb-id="box00001"] > ${first}`);
+  await page.keyboard.press("Alt+ArrowRight");
+  await expect(nested).toHaveCount(1);
+  await expect(firstRow).toBeFocused();
+  await page.keyboard.press("Alt+ArrowLeft");
+  await expect(canvas(page).locator(`[data-emvb-id="root0001"] > ${first}`)).toHaveCount(1);
+  await page.keyboard.press("Alt+ArrowDown");
+  await expect(canvas(page).locator('[data-emvb-id="head0002"] + ' + first)).toHaveCount(1);
+
+  const style = overlay(page).getByRole("tab", { name: "Style", exact: true });
+  await style.focus();
+  await page.keyboard.press("Space");
+  await expect(style).toHaveAttribute("aria-selected", "true");
+  const size = overlay(page).locator('[data-emvb-section="size"]');
+  await size.focus();
+  if ((await size.getAttribute("aria-expanded")) !== "true") await page.keyboard.press("Enter");
+  const width = overlay(page).getByLabel("Width", { exact: true });
+  await width.focus();
+  await page.keyboard.press("ControlOrMeta+a");
+  await page.keyboard.type("240");
+  await page.keyboard.press("Enter");
+  await expect(canvas(page).locator(first)).toHaveCSS("width", "240px");
+  await saveDraft(page);
+
+  const stored = await storedLayout<{ root: { children: Array<{ id: string; style?: unknown }> } }>(
+    request,
+    id,
+  );
+  expect(stored.root.children.map((child) => child.id)).toEqual([
+    "box00001",
+    "head0002",
+    "head0001",
+  ]);
+  expect(stored.root.children[2]?.style).toMatchObject({ width: { value: 240, unit: "px" } });
 });

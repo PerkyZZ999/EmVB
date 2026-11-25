@@ -57339,6 +57339,20 @@
         "W-1114"
       ],
       "expect": "\\(fail\\).*W-1114: Elementor Code Highlight"
+    },
+    {
+      "id": "W-1117/layers-key-skips-nest",
+      "requirement": "W-1117",
+      "description": "Alt+Right on a focused Layers row cannot move the selected element into a sibling container.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorShortcuts.ts",
+          "search": "[\"ArrowRight\", moveIn],",
+          "replace": "[\"ArrowRight\", moveOut],"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/keyboard.e2e.ts", "--project=node", "-g", "W-1117"],
+      "expect": "Expected:\\s*1"
     }
   ]
 }
