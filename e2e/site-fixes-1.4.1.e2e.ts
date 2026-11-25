@@ -159,6 +159,86 @@ test("a Loop shows a post image picked in the admin, and its Image field lists t
   await expect(picker.getByRole("combobox")).toContainText("Automatic (Featured Image)");
 });
 
+test("W-1121: publish a Loop with linked title and author, image width and limited content", async ({
+  page,
+  request,
+}) => {
+  const slug = `post-settings-${unique()}`;
+  const authorUrl = "https://example.com/contributor";
+  const createdByline = await api(request, "POST", "/_emdash/api/admin/bylines", {
+    slug,
+    displayName: "A contributor",
+    isGuest: true,
+    websiteUrl: authorUrl,
+  });
+  expect(createdByline.status).toBe(201);
+  const byline = createdByline.json?.["data"] as { id?: string } | undefined;
+  expect(byline?.id).toBeTruthy();
+  const media = await uploadEmvbPixel(request);
+  const storageKey = media.url.replace(/^.*\/_emdash\/api\/media\/file\//, "");
+  const createdPost = await api(request, "POST", "/_emdash/api/content/posts", {
+    slug,
+    bylines: [{ bylineId: byline?.id }],
+    data: {
+      title: slug,
+      featured_image: { id: media.id, provider: "local", meta: { storageKey } },
+      content: ["First paragraph", "Second paragraph"].map((text, i) => ({
+        _type: "block",
+        _key: `p${i}`,
+        style: "normal",
+        children: [{ _type: "span", _key: `s${i}`, text }],
+      })),
+    },
+  });
+  expect(createdPost.status).toBe(201);
+  const post = createdPost.json?.["data"] as { item?: { id: string } } | undefined;
+  expect(post?.item?.id).toBeTruthy();
+  const postPath = `/_emdash/api/content/posts/${post?.item?.id}`;
+  const current = await api(request, "GET", postPath);
+  const revision = (current.json?.["data"] as Record<string, unknown> | undefined)?.["_rev"];
+  const published = await api(request, "POST", `${postPath}/publish`, { _rev: revision });
+  expect(published.status).toBe(200);
+  const pageSlug = `${slug}-page`;
+  const pageId = await createPage(
+    request,
+    "Post settings",
+    {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          {
+            id: "loop0001",
+            type: "loop",
+            props: { collection: "posts", filter: `title=${slug}` },
+            children: [
+              { id: "title001", type: "post-title", props: { level: 2, linkToPost: true } },
+              { id: "author01", type: "post-author", props: { linkToAuthor: true } },
+              { id: "image001", type: "post-image", props: { width: 180 } },
+              { id: "content1", type: "post-content", props: { maxBlocks: 1 } },
+            ],
+          },
+        ],
+      },
+    },
+    pageSlug,
+  );
+  await publishPage(request, pageId);
+  await page.goto(`/${pageSlug}`);
+
+  const title = page.getByRole("heading", { name: slug, level: 2, exact: true });
+  await expect(title.getByRole("link")).toHaveAttribute("href", `/posts/${slug}`);
+  await expect(page.getByRole("link", { name: "A contributor" })).toHaveAttribute(
+    "href",
+    authorUrl,
+  );
+  await expect(page.locator("img.emvb-post-image")).toHaveAttribute("width", "180");
+  await expect(page.getByText("First paragraph", { exact: true })).toBeVisible();
+  await expect(page.getByText("Second paragraph", { exact: true })).toHaveCount(0);
+});
+
 test("an Entire site condition says it covers pages that render EmVB theme parts (W-1090, #40)", async ({
   page,
   request,

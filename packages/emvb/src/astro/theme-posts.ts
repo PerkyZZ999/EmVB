@@ -67,6 +67,11 @@ export function themePostFromEntry(
     .map((key) => entryTimestamp(data[key]))
     .find(Boolean);
   const authorName = authorFrom(data);
+  const byline = data["byline"] as Record<string, unknown> | null | undefined;
+  const bylineName = byline ? firstString(byline, ["displayName"]) : undefined;
+  const authorUrl =
+    firstString(data, ["author_url", "authorUrl"]) ??
+    (byline && authorName === bylineName ? firstString(byline, ["websiteUrl"]) : undefined);
   const fields = plainFieldsOf(data);
   return {
     id: id || slug,
@@ -77,6 +82,7 @@ export function themePostFromEntry(
     permalink,
     ...(publishedAt ? { publishedAt } : {}),
     ...(authorName ? { authorName } : {}),
+    ...(authorUrl ? { authorUrl } : {}),
     ...media,
     ...(Object.keys(fields).length > 0 ? { fields } : {}),
   };

@@ -1,6 +1,13 @@
 import { clipText } from "../limits.ts";
 import { HEADING_TAGS } from "../elements/index.ts";
-import type { LayoutNode, POST_DATE_FORMATS } from "../schema/layout.ts";
+import type {
+  LayoutNode,
+  POST_DATE_FORMATS,
+  PostAuthorNode,
+  PostContentNode,
+  PostImageNode,
+  PostTitleNode,
+} from "../schema/layout.ts";
 import { sanitizeHref } from "../sanitize/href.ts";
 import { sanitizeMediaUrl } from "../sanitize/media-url.ts";
 import { portableTextToVNodes, type ThemePostFields } from "../theme/dynamic.ts";
@@ -109,9 +116,11 @@ const POST_FIELDS = new Map<string, PostField>([
       // reader heading lists).
       has: (post) => !!post.title?.trim(),
       render: (node, attrs, post) => {
-        const level = props<{ level?: number }>(node).level ?? 1;
+        const { level = 1, linkToPost } = props<PostTitleNode["props"]>(node);
         const tag = HEADING_TAGS[Math.min(6, Math.max(1, level)) - 1] ?? "h1";
-        return { tag, attrs, children: [post.title] };
+        const href = linkToPost ? sanitizeHref(post.permalink) : undefined;
+        const text = href ? { tag: "a", attrs: { href }, children: [post.title] } : post.title;
+        return { tag, attrs, children: [text] };
       },
     },
   ],
@@ -134,8 +143,9 @@ const POST_FIELDS = new Map<string, PostField>([
         attrs,
         children: [{ tag: "p", attrs: {}, children: ["Post content…"] }],
       }),
-      render: (_node, attrs, post) => {
-        const blocks = portableTextToVNodes(post.content);
+      render: (node, attrs, post) => {
+        const { maxBlocks } = props<PostContentNode["props"]>(node);
+        const blocks = portableTextToVNodes(post.content).slice(0, maxBlocks);
         return blocks.length > 0 ? { tag: "div", attrs, children: blocks } : undefined;
       },
     },
@@ -152,13 +162,18 @@ const POST_FIELDS = new Map<string, PostField>([
       render: (node, attrs, post, inLoop) => {
         const src = sanitizeMediaUrl(post.featuredImageUrl ?? "");
         if (!src) return undefined;
-        const alt = props<{ decorative?: boolean }>(node).decorative
+        const { decorative, width } = props<PostImageNode["props"]>(node);
+        const alt = decorative
           ? ""
           : post.featuredImageAlt?.trim() || post.title?.trim() || "Featured image";
         // W-440: a Loop's images below the fold loaded all at once; like Image, they wait.
         // A single post's featured image is usually the hero, so it isn't delayed.
         const lazy: Attrs = inLoop ? { loading: "lazy", decoding: "async" } : {};
-        return { tag: "img", attrs: { ...attrs, src, alt, ...lazy }, children: [] };
+        return {
+          tag: "img",
+          attrs: { ...attrs, src, alt, ...lazy, ...(width ? { width: String(width) } : {}) },
+          children: [],
+        };
       },
     },
   ],
@@ -219,9 +234,16 @@ const POST_FIELDS = new Map<string, PostField>([
     {
       placeholder: (attrs) => ({ tag: "span", attrs, children: ["Author"] }),
       has: (post) => !!post.authorName?.trim(),
-      render: (_node, attrs, post) => {
+      render: (node, attrs, post) => {
         const name = post.authorName?.trim();
-        return name ? { tag: "span", attrs, children: [clipText(name, 200)] } : undefined;
+        if (!name) return undefined;
+        const href = props<PostAuthorNode["props"]>(node).linkToAuthor
+          ? sanitizeHref(post.authorUrl ?? "")
+          : undefined;
+        const children = [clipText(name, 200)];
+        return href
+          ? { tag: "a", attrs: { ...attrs, href }, children }
+          : { tag: "span", attrs, children };
       },
     },
   ],

@@ -2971,8 +2971,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/render/dynamic-post.ts",
-          "search": "props<{ decorative?: boolean }>(node).decorative\n          ? \"\"",
-          "replace": "props<{ decorative?: boolean }>(node).decorative\n          ? \"Featured image\""
+          "search": "const alt = decorative\n          ? \"\"",
+          "replace": "const alt = decorative\n          ? \"Featured image\""
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/core/render/dynamic-post.test.ts"],
@@ -16726,8 +16726,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/render/dynamic-post.ts",
-          "search": "return name ? { tag: \"span\", attrs, children: [clipText(name, 200)] } : undefined;",
-          "replace": "return name ? { tag: \"span\", attrs, children: [\"Author\"] } : undefined;"
+          "search": "const children = [clipText(name, 200)];",
+          "replace": "const children = [\"Author\"];"
         }
       ],
       "command": [
@@ -57353,6 +57353,62 @@
       ],
       "command": ["bun", "run", "e2e", "e2e/keyboard.e2e.ts", "--project=node", "-g", "W-1117"],
       "expect": "Expected:\\s*1"
+    },
+    {
+      "id": "W-1121/option-defaults-ignore-title-link",
+      "requirement": "W-1121",
+      "description": "The Post title stays plain when the editor turns on linking.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/dynamic-post.ts",
+          "search": "const href = linkToPost ? sanitizeHref(post.permalink) : undefined;",
+          "replace": "const href = linkToPost ? undefined : sanitizeHref(post.permalink);"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/render/dynamic-post.test.ts",
+        "-t",
+        "W-1121"
+      ],
+      "expect": "\\(fail\\).*W-1121: Post settings"
+    },
+    {
+      "id": "W-1121/author-link-crosses-byline",
+      "requirement": "W-1121",
+      "description": "A custom author name inherits the unrelated native byline website.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/theme-posts.ts",
+          "search": "byline && authorName === bylineName ?",
+          "replace": "byline && bylineName ? "
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/astro/theme-posts.test.ts", "-t", "W-1121"],
+      "expect": "\\(fail\\).*W-1121: an author link"
+    },
+    {
+      "id": "W-1121/display-width-ignored",
+      "requirement": "W-1121",
+      "description": "The chosen Post image width is absent from the live image.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/dynamic-post.ts",
+          "search": "...(width ? { width: String(width) } : {})",
+          "replace": "...(width ? { height: String(width) } : {})"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/site-fixes-1.4.1.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1121"
+      ],
+      "expect": "Expected: \"180\""
     }
   ]
 }

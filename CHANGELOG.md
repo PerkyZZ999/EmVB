@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **More Post settings (W-1121).** Link the title to the post or the author name to the byline website. Set an image display width or limit how many content blocks are shown.
+
 - **Code block (W-1114).** Show plain text or syntax-coloured JS, TypeScript, HTML, CSS or JSON with no additional browser script. Elementor Code Highlight imports as a Code block.
 
 - **Breadcrumbs (W-1110).** Add a navigation trail for standard pages and post routes. Hosts can provide parent links for custom collections. The server includes BreadcrumbList microdata.

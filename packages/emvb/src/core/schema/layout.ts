@@ -628,6 +628,7 @@ export const PostTitleNode = leafNode(
   "post-title",
   z.strictObject({
     level: z.number().int().min(1).max(6).optional(),
+    linkToPost: z.boolean().optional(),
   }),
 );
 
@@ -638,13 +639,17 @@ export const PostExcerptNode = leafNode(
 );
 
 /** Dynamic post body from Portable Text / string (sanitized via VNode serialize). */
-export const PostContentNode = leafNode("post-content", z.strictObject({}));
+export const PostContentNode = leafNode(
+  "post-content",
+  z.strictObject({ maxBlocks: z.number().int().min(1).max(500).optional() }),
+);
 
 /** Dynamic featured image when a URL is available. */
 export const PostImageNode = leafNode(
   "post-image",
   z.strictObject({
     decorative: z.boolean().optional(),
+    width: z.number().int().min(1).max(2_400).optional(),
   }),
 );
 
@@ -658,7 +663,10 @@ export const PostDateNode = leafNode(
 );
 
 /** Author name from the post (W-108). */
-export const PostAuthorNode = leafNode("post-author", z.strictObject({}));
+export const PostAuthorNode = leafNode(
+  "post-author",
+  z.strictObject({ linkToAuthor: z.boolean().optional() }),
+);
 
 /** Permalink link; empty text uses the post title. */
 export const PostLinkNode = leafNode(

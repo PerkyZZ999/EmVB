@@ -29,6 +29,7 @@ export const postTitle: ElementDefinition<PostTitleNode> = {
         optional: true,
         options: [1, 2, 3, 4, 5, 6].map((n) => ({ value: n, label: `H${n}` })),
       },
+      { key: "linkToPost", kind: "boolean", label: "Link to the post", optional: true },
     ],
   },
   // Rendered with ThemeDynamicData in renderPage (placeholder build for typing).
@@ -63,8 +64,18 @@ export const postContent: ElementDefinition<PostContentNode> = {
     type: "post-content",
     name: "Post content",
     group: "dynamic",
-    defaultTab: "style",
-    fields: [],
+    defaultTab: "content",
+    fields: [
+      {
+        key: "maxBlocks",
+        kind: "int",
+        label: "Content length (blocks)",
+        max: 500,
+        optional: true,
+        message:
+          "A paragraph, heading, quote or list counts as one block. Leave blank for all content.",
+      },
+    ],
   },
   build: (_node, attrs) => ({
     tag: "div",
@@ -81,7 +92,18 @@ export const postImage: ElementDefinition<PostImageNode> = {
     name: "Post image",
     group: "dynamic",
     defaultTab: "content",
-    fields: [{ key: "decorative", kind: "boolean", label: "Decorative", optional: true }],
+    fields: [
+      { key: "decorative", kind: "boolean", label: "Decorative", optional: true },
+      {
+        key: "width",
+        kind: "int",
+        label: "Display width (px)",
+        max: 2_400,
+        optional: true,
+        message:
+          "The image shrinks to fit narrower screens. Leave blank to use its original width.",
+      },
+    ],
   },
   build: (_node, attrs) => ({
     tag: "div",
@@ -124,8 +146,15 @@ export const postAuthor: ElementDefinition<PostAuthorNode> = {
     type: "post-author",
     name: "Post author",
     group: "dynamic",
-    defaultTab: "style",
-    fields: [],
+    defaultTab: "content",
+    fields: [
+      {
+        key: "linkToAuthor",
+        kind: "boolean",
+        label: "Link to the author's website",
+        optional: true,
+      },
+    ],
   },
   build: (_node, attrs) => ({ tag: "span", attrs, children: ["Author"] }),
 };

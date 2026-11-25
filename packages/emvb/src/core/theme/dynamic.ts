@@ -25,6 +25,8 @@ export type ThemePostFields = {
   /** ISO date or a display string from the post. */
   publishedAt?: string;
   authorName?: string;
+  /** The author's public website, if the post's byline supplies one. */
+  authorUrl?: string;
   /**
    * The entry's other plain fields (text, numbers, true/false) by field name, for data bindings
    * (W-307): a Loop over a Team collection binds a heading to `role`.

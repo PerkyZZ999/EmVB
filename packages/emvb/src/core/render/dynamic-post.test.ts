@@ -148,6 +148,36 @@ describe("an untitled post (W-661)", () => {
   });
 });
 
+test("W-1121: Post settings preserve headings, image proportions and rich content", () => {
+  const withByline = {
+    ...post,
+    authorName: "Ada",
+    authorUrl: "https://example.com/ada",
+    content: "First block.\n\nSecond block.",
+  };
+  const html = (
+    type: string,
+    props: Record<string, unknown>,
+    data: ThemePostFields = withByline,
+  ) => {
+    const node = { id: "node0001", type, props } as LayoutNode;
+    const vnode = renderDynamicPost(node, {}, data, "public");
+    return vnode ? serialize(vnode) : "";
+  };
+  expect(html("post-title", { level: 2, linkToPost: true })).toBe(
+    '<h2><a href="/posts/welcome">Welcome</a></h2>',
+  );
+  expect(html("post-author", { linkToAuthor: true })).toBe(
+    '<a href="https://example.com/ada">Ada</a>',
+  );
+  expect(html("post-author", { linkToAuthor: true }, { ...withByline, authorUrl: undefined })).toBe(
+    "<span>Ada</span>",
+  );
+  expect(html("post-content", { maxBlocks: 1 })).toBe("<div><p>First block.</p></div>");
+  expect(html("post-content", {})).toBe("<div><p>First block.</p><p>Second block.</p></div>");
+  expect(html("post-image", { width: 180 })).toContain('width="180"');
+});
+
 describe("Post Date in the page's language (W-688)", () => {
   const node = { id: "node0001", type: "post-date", props: { format: "long" } } as LayoutNode;
   const at = { ...post, publishedAt: "2026-10-06T12:00:00Z" };

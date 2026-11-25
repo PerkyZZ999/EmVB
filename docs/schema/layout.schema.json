@@ -32307,6 +32307,9 @@
               "type": "integer",
               "minimum": 1,
               "maximum": 6
+            },
+            "linkToPost": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -32824,7 +32827,13 @@
         },
         "props": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "maxBlocks": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            }
+          },
           "additionalProperties": false
         },
         "style": {
@@ -33082,6 +33091,11 @@
           "properties": {
             "decorative": {
               "type": "boolean"
+            },
+            "width": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 2400
             }
           },
           "additionalProperties": false
@@ -33867,7 +33881,11 @@
         },
         "props": {
           "type": "object",
-          "properties": {},
+          "properties": {
+            "linkToAuthor": {
+              "type": "boolean"
+            }
+          },
           "additionalProperties": false
         },
         "style": {

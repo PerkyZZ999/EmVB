@@ -53,6 +53,18 @@ describe("themePostFromEntry", () => {
     ).toBe("Field");
   });
 
+  test("W-1121: an author link belongs to the author displayed for the entry", () => {
+    const byline = { displayName: "Ada", websiteUrl: "https://example.com/ada" };
+    expect(themePostFromEntry({ slug: "a", byline })?.authorUrl).toBe(byline.websiteUrl);
+    expect(
+      themePostFromEntry({ slug: "a", author_name: "Guest", byline })?.authorUrl,
+    ).toBeUndefined();
+    expect(
+      themePostFromEntry({ slug: "a", author_name: "Guest", author_url: "/guest", byline })
+        ?.authorUrl,
+    ).toBe("/guest");
+  });
+
   test("a plain data bag with missing fields gets empty text and the given permalink prefix", () => {
     expect(themePostFromEntry({ slug: "hello", title: 5 }, { permalinkPrefix: "/blog/" })).toEqual({
       id: "hello",

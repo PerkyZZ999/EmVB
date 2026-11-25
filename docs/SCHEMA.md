@@ -205,10 +205,11 @@ Element types and their props (see layout-format.md for each prop's type and lim
 | `textarea`, `select`, `radio` | field, label, placeholder |
 | `checkbox` | field, label |
 | `submit` | label |
-| `post-title` | level |
+| `post-title` | level, linkToPost |
 | `post-excerpt` | maxWords |
-| `post-content`, `post-author` | (none) |
-| `post-image` | decorative |
+| `post-content` | maxBlocks |
+| `post-author` | linkToAuthor |
+| `post-image` | decorative, width |
 | `post-link` | text, newTab |
 | `post-date` | format |
 | `loop` | partId, perPage, collection, limit, order, display, columns, permalink, imageField, excerptField, filter |
