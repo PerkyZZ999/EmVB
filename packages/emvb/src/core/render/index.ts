@@ -16,6 +16,8 @@ import {
   scopeWrapperCss,
 } from "../css/scope.ts";
 import { ELEMENTS } from "../elements/index.ts";
+import { renderDataTable } from "../elements/data-table.ts";
+import type { DataTableNode } from "../schema/layout.ts";
 import { nodeRuntime, type PageRuntime } from "../elements/widgets.ts";
 import { hotspotPlace, shareLinkVNode } from "../elements/marketing.ts";
 import { controlId } from "../elements/field-id.ts";
@@ -817,6 +819,12 @@ export function renderPage(
       attrs["data-emvb-variant"] = `${stored.variant.test} · ${stored.variant.arm.toUpperCase()}`;
     }
     const def = ELEMENTS[type as keyof typeof ELEMENTS];
+    if (type === "data-table") {
+      return finish(
+        node,
+        renderDataTable(node as DataTableNode, attrs, dynamic?.collections?.[node.id]),
+      );
+    }
     if (isFormNode(node)) return finish(node, renderForm(node, attrs, ctx, dynamic));
     if (isLoopNode(node)) {
       const loop = renderLoop(node, attrs, ctx, dynamic);

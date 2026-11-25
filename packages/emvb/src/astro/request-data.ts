@@ -1,9 +1,9 @@
 import { loopCollectionAllowed } from "../core/loop-collections.ts";
 import { someNode } from "../core/tree-ops.ts";
+import { collectEntryLists } from "../core/theme/data-tables.ts";
 import { emdashContent, type ContentPort } from "./content-port.ts";
 import { siteFor } from "./render-session.ts";
 import {
-  collectCollectionLoops,
   layoutUsesSource,
   paramsFromSearch,
   siteBindingValues,
@@ -99,7 +99,7 @@ export async function bindingDataFor(
   // W-313: what the server knows about the visitor, for visitor-aware elements.
   const visitor = astro ? visitorFor(layout, astro, options.visitor) : undefined;
   if (visitor) data.visitor = visitor;
-  const loops = collectCollectionLoops(layout);
+  const loops = collectEntryLists(layout);
   if (loops.length > 0) {
     const configure = loopFilters(content, url);
     const lists = await Promise.all(

@@ -192,6 +192,7 @@ Element types and their props (see layout-format.md for each prop's type and lim
 | `divider` | (none) |
 | `text` | text, tag, marks |
 | `code-block` | code, language |
+| `data-table` | caption, columns, rows, collection, fields, limit |
 | `label` | text |
 | `link` | text, href, newTab |
 | `button` | text, href, newTab, iconId, iconSvg, iconPosition, iconGap, iconSize |

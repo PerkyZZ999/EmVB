@@ -57517,6 +57517,70 @@
       ],
       "command": ["bun", "run", "e2e", "e2e/canvas-field.e2e.ts", "--project=node", "-g", "W-1115"],
       "expect": "Expected: \"/favicon.svg\""
+    },
+    {
+      "id": "W-1113/table-cells-unmapped",
+      "requirement": "W-1113",
+      "description": "A data table reads one cell for every column.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/data-table.ts",
+          "search": "children: [row[index]?.trim() ?? \"\"],",
+          "replace": "children: [row[0]?.trim() ?? \"\"],"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/elements/data-table.test.ts",
+        "-t",
+        "W-1113"
+      ],
+      "expect": "\\(fail\\).*W-1113"
+    },
+    {
+      "id": "W-1113/table-breaks-phone-width",
+      "requirement": "W-1113",
+      "description": "A data table no longer keeps the columns in its scroll area.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/data-table.ts",
+          "search": ".emvb-data-table{max-width:100%;min-width:0;overflow:auto}",
+          "replace": ".emvb-data-table{max-width:100%;min-width:0;overflow:visible}"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/data-table.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1113: edit"
+      ],
+      "expect": "toBeLessThanOrEqual|Expected: <= 390"
+    },
+    {
+      "id": "W-1113/table-collection-skipped",
+      "requirement": "W-1113",
+      "description": "A Data table never queries the selected collection.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/theme/data-tables.ts",
+          "search": "if (!collection || !fields?.length) return;",
+          "replace": "if (!collection || fields?.length) return;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/data-table.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1113: a collection"
+      ],
+      "expect": "Welcome"
     }
   ]
 }

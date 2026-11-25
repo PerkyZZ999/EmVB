@@ -8,6 +8,7 @@ import { defaultElement, type ElementType, type LayoutNode } from "../core/index
  * their defaults, so the element stays valid.
  */
 export const AGENT_SAMPLE_PROPS: Readonly<Partial<Record<ElementType, readonly string[]>>> = {
+  "data-table": ["rows"],
   alert: ["title"],
   testimonial: ["role"],
   counter: ["suffix", "title"],

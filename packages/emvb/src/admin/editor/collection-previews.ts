@@ -1,6 +1,6 @@
 import * as React from "react";
+import { collectEntryLists } from "../../core/theme/data-tables.ts";
 import {
-  collectCollectionLoops,
   entryImageValue,
   loopPermalink,
   mediaUrlOf,
@@ -22,9 +22,11 @@ export function previewPost(item: ContentItem, loop: CollectionLoop): ThemePostF
   // and unset falls back from featured_image to the entry's first image field.
   const image = entryImageValue(data, loop.imageField);
   const src = typeof image === "string" ? image : (mediaUrlOf(image) ?? "");
-  const fields: Record<string, string> = {};
+  const fields: Record<string, string | number | boolean> = {};
   for (const [key, value] of Object.entries(data).slice(0, 100)) {
     if (typeof value === "string" && value.length <= 2000) fields[key] = value;
+    else if (typeof value === "number" && Number.isFinite(value)) fields[key] = value;
+    else if (typeof value === "boolean") fields[key] = value;
   }
   return {
     id: item.id,
@@ -87,7 +89,7 @@ export function useCollectionPreviews(
   layout: Layout | null,
   fetcher: Fetcher,
 ): Record<string, ThemePostFields[]> {
-  const loops = layout ? collectCollectionLoops(layout) : [];
+  const loops = layout ? collectEntryLists(layout) : [];
   const key = loops.length > 0 ? JSON.stringify(loops) : "";
   const [entries, setEntries] = React.useState<Record<string, ThemePostFields[]>>({});
   React.useEffect(() => {

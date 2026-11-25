@@ -285,6 +285,27 @@ export const CodeBlockNode = leafNode(
   }),
 );
 
+export const DATA_TABLE_COLUMNS = 8;
+export const DATA_TABLE_ROWS = 50;
+
+export const DataTableNode = leafNode(
+  "data-table",
+  z.strictObject({
+    caption: z.string().max(160).optional(),
+    columns: boundedArray(z.string().trim().min(1).max(120), DATA_TABLE_COLUMNS, 1),
+    rows: boundedArray(z.string().max(2_000), DATA_TABLE_ROWS).optional(),
+    collection: z
+      .string()
+      .regex(/^[a-z][a-z0-9_]{0,63}$/)
+      .optional(),
+    fields: boundedArray(
+      z.string().regex(/^[A-Za-z][A-Za-z0-9_.-]{0,63}$/),
+      DATA_TABLE_COLUMNS,
+    ).optional(),
+    limit: z.number().int().min(1).max(DATA_TABLE_ROWS).optional(),
+  }),
+);
+
 export const LabelNode = leafNode(
   "label",
   z.strictObject({
@@ -810,6 +831,7 @@ export const KNOWN_ELEMENT_TYPES = [
   "divider",
   "text",
   "code-block",
+  "data-table",
   "label",
   "link",
   "button",
@@ -1566,6 +1588,7 @@ const KnownLayoutNode = z.discriminatedUnion("type", [
   DividerNode,
   TextNode,
   CodeBlockNode,
+  DataTableNode,
   LabelNode,
   LinkNode,
   ButtonNode,
@@ -1629,6 +1652,7 @@ export type SpacerNode = z.infer<typeof SpacerNode>;
 export type DividerNode = z.infer<typeof DividerNode>;
 export type TextNode = z.infer<typeof TextNode>;
 export type CodeBlockNode = z.infer<typeof CodeBlockNode>;
+export type DataTableNode = z.infer<typeof DataTableNode>;
 export type LabelNode = z.infer<typeof LabelNode>;
 export type LinkNode = z.infer<typeof LinkNode>;
 export type ButtonNode = z.infer<typeof ButtonNode>;
@@ -1916,6 +1940,7 @@ export type LayoutNode =
   | DividerNode
   | TextNode
   | CodeBlockNode
+  | DataTableNode
   | LabelNode
   | LinkNode
   | ButtonNode

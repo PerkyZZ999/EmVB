@@ -6,6 +6,7 @@ const REACT_ATTR: Record<string, string> = {
   class: "className",
   for: "htmlFor",
   tabindex: "tabIndex",
+  colspan: "colSpan",
   autocomplete: "autoComplete",
   allowfullscreen: "allowFullScreen",
   referrerpolicy: "referrerPolicy",

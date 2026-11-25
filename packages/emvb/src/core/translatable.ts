@@ -22,6 +22,8 @@ export function translatableStrings(layout: Layout): TranslatableString[] {
     const props = (node.props ?? {}) as Record<string, unknown>;
     for (const field of fields) {
       if (NOT_TEXT.has(field.key)) continue;
+      if (node.type === "data-table" && (field.key === "collection" || field.key === "fields"))
+        continue;
       const value = props[field.key];
       if ((field.kind === "text" || field.kind === "textarea") && typeof value === "string") {
         if (value.trim()) out.push({ nodeId: node.id, key: field.key, text: value });

@@ -56,6 +56,7 @@ const RELEASED_LAYOUT_SCHEMAS: Record<string, number> = {
  * corpus can't either; each has its own render tests, named here.
  */
 const ADDED_IN_1X: Record<string, string> = {
+  "data-table": "1.5 (W-1113): src/core/elements/data-table.test.ts",
   "code-block": "1.5 (W-1114): src/core/elements/code-block.test.ts",
   breadcrumbs: "1.5 (W-1110): src/core/elements/breadcrumbs.test.ts",
   "language-switcher": "1.0 (W-937): src/core/render/language-switcher.test.ts",
