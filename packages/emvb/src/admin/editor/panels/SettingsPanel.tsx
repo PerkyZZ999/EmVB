@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import * as React from "react";
 import type { Deletion } from "../restore-deleted.ts";
 import type { DesignSystem, LayoutNode, EditorDevice } from "../../../core/index.ts";
@@ -66,9 +67,9 @@ export function SettingsPanel({
   return (
     <aside
       className="emvb-panel emvb-panel-right"
-      aria-label={
-        siteStylesOpen ? "Site styles" : selectedNode ? "Element settings" : "Page settings"
-      }
+      aria-label={editorText(
+        siteStylesOpen ? "Site styles" : selectedNode ? "Element settings" : "Page settings",
+      )}
     >
       {siteStylesOpen ? (
         <SiteStylesDrawer

@@ -591,7 +591,7 @@ test("UX-069: Escape closes Site styles from a tab, but not from a text field", 
 test("UX-070: Close gives focus back to the Site styles button", async () => {
   const opener = document.createElement("div");
   opener.setAttribute("data-emvb-editor", "");
-  opener.innerHTML = '<button type="button" aria-label="Site styles">Site styles</button>';
+  opener.innerHTML = '<button type="button" data-emvb-site-styles-trigger>Site styles</button>';
   document.body.append(opener);
   try {
     await mount(
@@ -606,7 +606,9 @@ test("UX-070: Close gives focus back to the Site styles button", async () => {
     const close = document.querySelector<HTMLElement>('[aria-label="Close site styles"]');
     await act(async () => close?.click());
     await new Promise((resolve) => requestAnimationFrame(() => resolve(null)));
-    expect(document.activeElement?.getAttribute("aria-label") ?? "none").toBe("Site styles");
+    expect(document.activeElement === opener.querySelector("[data-emvb-site-styles-trigger]")).toBe(
+      true,
+    );
   } finally {
     opener.remove();
   }

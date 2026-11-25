@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Button, Collapsible, Input, Select } from "@cloudflare/kumo";
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -57,9 +58,9 @@ export function PageSettings({
   if (kind === "theme-part") {
     return (
       <div className="emvb-panel-body" data-emvb-panel="theme-part-settings">
-        <h2 className="emvb-panel-title">Theme part settings</h2>
+        <h2 className="emvb-panel-title">{editorText("Theme part settings")}</h2>
         <Input
-          label="Title"
+          label={editorText("Title")}
           className={FIELD}
           value={page.title}
           onChange={(event) => onChange({ title: event.target.value })}
@@ -69,10 +70,10 @@ export function PageSettings({
           <p className="emvb-part-type">
             <span className="emvb-field-label">Type</span>
             <span className="emvb-part-type-value">
-              {THEME_PART_TYPE_LABELS[page.partType ?? "header"]}
+              {editorText(THEME_PART_TYPE_LABELS[page.partType ?? "header"])}
             </span>
           </p>
-          <p className="emvb-helper">Chosen when the part was created.</p>
+          <p className="emvb-helper">{editorText("Chosen when the part was created.")}</p>
         </div>
         {ITEM_PART_USE[page.partType ?? "header"] ? (
           // UX-061: item parts never match a page location, so conditions would change nothing.
@@ -111,39 +112,39 @@ export function PageSettings({
   const canonicalError = canonicalProblem(page.seoCanonical ?? "");
   return (
     <div className="emvb-panel-body" data-emvb-panel="page-settings">
-      <h2 className="emvb-panel-title">Page settings</h2>
+      <h2 className="emvb-panel-title">{editorText("Page settings")}</h2>
       <Input
-        label="Title"
+        label={editorText("Title")}
         className={FIELD}
         value={page.title}
         onChange={(event) => onChange({ title: event.target.value })}
       />
       <Input
-        label="Slug"
+        label={editorText("Slug")}
         className={`${FIELD} emvb-mono`}
         value={page.slug}
         error={slugError ?? undefined}
         onChange={(event) => onChange({ slug: event.target.value })}
       />
       <Select
-        label="Page layout"
+        label={editorText("Page layout")}
         className={FIELD}
         value={page.canvasMode}
         onValueChange={(value) => onChange({ canvasMode: String(value) })}
         renderValue={(value: unknown) =>
-          LAYOUTS.find((option) => option.value === value)?.label ?? String(value)
+          editorText(LAYOUTS.find((option) => option.value === value)?.label ?? String(value))
         }
       >
         {LAYOUTS.map((option) => (
           <Select.Option key={option.value} value={option.value}>
-            {option.label}
+            {editorText(option.label)}
           </Select.Option>
         ))}
       </Select>
       <Collapsible.Root open={seoOpen} onOpenChange={setSeoOpen}>
         <Collapsible.Trigger className="emvb-section-header" data-emvb-section="seo">
           <span>
-            SEO
+            {editorText("SEO")}
             {!seoOpen && seoCount > 0 && <span className="emvb-count"> · {seoCount}</span>}
           </span>
           {seoOpen ? (
@@ -154,18 +155,18 @@ export function PageSettings({
         </Collapsible.Trigger>
         <Collapsible.Panel className="emvb-section-body">
           <Input
-            label="Meta title"
+            label={editorText("Meta title")}
             className={FIELD}
             maxLength={200}
             value={page.seoTitle}
             placeholder={page.title}
             onChange={(event) => onChange({ seoTitle: event.target.value })}
           />
-          <p className="emvb-helper">Shown in search results and browser tabs.</p>
+          <p className="emvb-helper">{editorText("Shown in search results and browser tabs.")}</p>
           {/* UX-021: a description runs to about 150 characters, so it gets room and a count. */}
           <div className="emvb-field-group">
             <label className="emvb-field-label" htmlFor={descriptionId}>
-              Meta description
+              {editorText("Meta description")}
             </label>
             <textarea
               id={descriptionId}
@@ -183,7 +184,7 @@ export function PageSettings({
           </div>
           {/* W-284: EmDash stores these; the public page prints them (W-274). */}
           <Input
-            label="Canonical URL"
+            label={editorText("Canonical URL")}
             type="url"
             className={FIELD}
             maxLength={500}
@@ -199,7 +200,7 @@ export function PageSettings({
             <div data-emvb-seo-image="">
               {/* W-287: the Image element's picker on a stand-in node; only `src` is kept. */}
               <MediaPicker
-                label="Social image"
+                label={editorText("Social image")}
                 node={
                   {
                     id: "seo-image",
@@ -229,7 +230,7 @@ export function PageSettings({
             </div>
           )}
           <HintedSwitch
-            label="Hide from search engines"
+            label={editorText("Hide from search engines")}
             checked={page.seoNoIndex === true}
             onCheckedChange={(checked) => onChange({ seoNoIndex: checked })}
             hint="Search engines are asked not to list this page or follow its links (noindex, nofollow)."
@@ -263,7 +264,7 @@ function FloatSettingsFields({
     // UX-061: the panel's field rhythm, and the note described by the Place select.
     <div className="emvb-field-group" data-emvb-panel="float">
       <Select
-        label="Place"
+        label={editorText("Place")}
         className={FIELD}
         value={settings.edge}
         description="A bar stays on that edge and leaves room for the page. A corner sits over the page."
@@ -280,7 +281,7 @@ function FloatSettingsFields({
         ))}
       </Select>
       <HintedSwitch
-        label="Close button"
+        label={editorText("Close button")}
         checked={settings.dismiss}
         onCheckedChange={(checked) => onChange({ ...settings, dismiss: checked })}
         hint="Closing hides it until the next visit. Nothing is stored in a cookie."

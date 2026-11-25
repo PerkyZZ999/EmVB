@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Button, Input } from "@cloudflare/kumo";
 import * as React from "react";
 import { elementIcon } from "../element-chrome.ts";
@@ -51,7 +52,7 @@ export function AddPanel({
     (d) =>
       d.type !== "tab-panel" &&
       (formsAvailable || d.group !== "form") &&
-      matchesSearch(query, d.name, d.group),
+      matchesSearch(query, editorText(d.name), d.name, d.group),
   );
   const extensionElements = useExtensionElements().filter((el) =>
     matchesSearch(query, el.label, el.name, "extension"),
@@ -63,7 +64,7 @@ export function AddPanel({
     <div className="emvb-panel-body" data-emvb-panel="add">
       {/* UX-053: named like the other searches; a visible heading only repeated the placeholder. */}
       <Input
-        aria-label="Search elements"
+        aria-label={editorText("Search elements")}
         type="search"
         className={FIELD}
         ref={searchRef}
@@ -76,17 +77,17 @@ export function AddPanel({
             setQuery("");
           }
         }}
-        placeholder="Search elements…"
+        placeholder={editorText("Search elements…")}
       />
       {matched.length === 0 &&
       recipes.length === 0 &&
       (!saved || matchingSections(saved, query).length === 0) ? (
         <div className="emvb-add-nomatch" data-emvb-add-nomatch="">
           <p className="emvb-helper" role="status">
-            No elements match &quot;{query.trim()}&quot;.
+            {editorText("No elements match")} &quot;{query.trim()}&quot;.
           </p>
           <Button type="button" variant="secondary" className={BUTTON} onClick={clear}>
-            Clear search
+            {editorText("Clear search")}
           </Button>
         </div>
       ) : (
@@ -95,8 +96,8 @@ export function AddPanel({
           if (tiles.length === 0) return null;
           return (
             <div key={group.id} className="emvb-add-group">
-              <h3 className="emvb-add-group-title">{group.label}</h3>
-              <div className="emvb-add-tiles" aria-label={group.label}>
+              <h3 className="emvb-add-group-title">{editorText(group.label)}</h3>
+              <div className="emvb-add-tiles" aria-label={editorText(group.label)}>
                 {tiles.map((tile) => {
                   const Icon = elementIcon(tile.type);
                   return (
@@ -107,7 +108,9 @@ export function AddPanel({
                       data-emvb-add-tile={tile.type}
                       // UX-029: the JS badge is drawn for sighted users; this says the same aloud.
                       aria-description={
-                        typeMayAddScript(tile.type) ? "Adds a small script to the page" : undefined
+                        typeMayAddScript(tile.type)
+                          ? editorText("Adds a small script to the page")
+                          : undefined
                       }
                       draggable
                       onDragStart={(event) => {
@@ -118,11 +121,13 @@ export function AddPanel({
                       onClick={() => onAdd(tile.type as ElementType)}
                     >
                       <Icon size={20} aria-hidden="true" />
-                      <span>{tile.name}</span>
+                      <span>{editorText(tile.name)}</span>
                       {typeMayAddScript(tile.type) && (
                         <span
                           className="emvb-js-badge"
-                          title="Adds a small script to the page; everything else is zero-JS"
+                          title={editorText(
+                            "Adds a small script to the page; everything else is zero-JS",
+                          )}
                           aria-hidden="true"
                         >
                           JS
@@ -138,8 +143,8 @@ export function AddPanel({
       )}
       {extensionElements.length > 0 && (
         <div className="emvb-add-group" data-emvb-extensions="">
-          <h3 className="emvb-add-group-title">Extensions</h3>
-          <div className="emvb-add-tiles" aria-label="Extensions">
+          <h3 className="emvb-add-group-title">{editorText("Extensions")}</h3>
+          <div className="emvb-add-tiles" aria-label={editorText("Extensions")}>
             {extensionElements.map((tile) => (
               <button
                 key={tile.type}
@@ -163,11 +168,11 @@ export function AddPanel({
       )}
       {onRecipe && recipes.length > 0 && (
         <div className="emvb-add-group" data-emvb-recipes="">
-          <h3 className="emvb-add-group-title">Section recipes</h3>
+          <h3 className="emvb-add-group-title">{editorText("Section recipes")}</h3>
           <p className="emvb-helper">
-            Whole sections that use your Site styles colours, sizes and classes.
+            {editorText("Whole sections that use your Site styles colours, sizes and classes.")}
           </p>
-          <div className="emvb-recipe-list" aria-label="Section recipes">
+          <div className="emvb-recipe-list" aria-label={editorText("Section recipes")}>
             {recipes.map((recipe) => (
               <button
                 key={recipe.id}

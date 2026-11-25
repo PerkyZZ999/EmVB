@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Button, Tabs } from "@cloudflare/kumo";
 import {
   DesktopIcon,
@@ -28,7 +29,7 @@ const ICONS: Record<EditorDevice, Icon> = {
 
 /** The zoom button's text: the fitted scale, or 100% (W-158). */
 const zoomText = (zoom: "fit" | "actual", scale: number) =>
-  zoom === "fit" ? `Fit · ${Math.round(scale * 100)}%` : "100%";
+  zoom === "fit" ? `${editorText("Fit")} · ${Math.round(scale * 100)}%` : "100%";
 
 /** The device's icon (decorative) and its name, which stays the tab's accessible name (W-127). */
 function DeviceLabel({ device }: { device: EditorDevice }) {
@@ -36,7 +37,7 @@ function DeviceLabel({ device }: { device: EditorDevice }) {
   return (
     <span className="emvb-device-label">
       <DeviceIcon aria-hidden="true" size={14} />
-      {LABELS[device]}
+      {editorText(LABELS[device])}
     </span>
   );
 }
@@ -71,7 +72,9 @@ export function DeviceBar({
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    ref.current?.querySelector('[role="tablist"]')?.setAttribute("aria-label", "Device");
+    ref.current
+      ?.querySelector('[role="tablist"]')
+      ?.setAttribute("aria-label", editorText("Device"));
   });
   return (
     <div className="emvb-device-bar" data-emvb-device={device}>
@@ -93,11 +96,11 @@ export function DeviceBar({
       </div>
       <label className="emvb-device-hide">
         <input type="checkbox" checked={hidden} disabled={!canHide} onChange={onToggleHidden} />
-        {hideLabel}
+        {editorText(hideLabel)}
         {inherited && (
           <span className="emvb-helper" data-emvb-hide-inherited="">
             {" "}
-            (follows Desktop)
+            {editorText("(follows Desktop)")}
           </span>
         )}
       </label>
@@ -108,8 +111,10 @@ export function DeviceBar({
           className="emvb-zoom"
           aria-pressed={zoom === "fit"}
           // W-1084: the name starts with the visible text (WCAG 2.5.3, Label in Name).
-          aria-label={`${zoomText(zoom, scale)}, fit to canvas`}
-          title={zoom === "fit" ? "Scaled to fit. Show at 100%" : "At 100%. Scale to fit"}
+          aria-label={`${zoomText(zoom, scale)}, ${editorText("fit to canvas")}`}
+          title={editorText(
+            zoom === "fit" ? "Scaled to fit. Show at 100%" : "At 100%. Scale to fit",
+          )}
           onClick={() => onZoom(zoom === "fit" ? "actual" : "fit")}
         >
           {zoomText(zoom, scale)}

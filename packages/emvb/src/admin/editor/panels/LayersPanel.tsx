@@ -18,6 +18,7 @@ import { clipText } from "../../../core/limits.ts";
 import { indexLayout } from "../../../core/tree-ops.ts";
 import { EXISTING_ELEMENT_MIME } from "../dnd/drop-target.ts";
 import { ELEMENT_NAMES, elementIcon } from "../element-chrome.ts";
+import { editorText } from "../editor-language.ts";
 import { editorCommands } from "../editor-commands.ts";
 import { dragStash } from "../dnd/drag-stash.ts";
 import { StateDot } from "./settings/StateSwitcher.tsx";
@@ -379,7 +380,7 @@ export function LayersPanel({
         ref={listRef}
         className="emvb-layers"
         role="tree"
-        aria-label="Layers"
+        aria-label={editorText("Layers")}
         style={windowed ? { overflowAnchor: "none" } : undefined}
         onFocusCapture={windowed ? (event) => setFocusedId(layerIdOf(event.target)) : undefined}
         onBlurCapture={(event) => {
@@ -480,7 +481,7 @@ const LayerRow = React.memo(function LayerRow({
   const onMenu = (open: boolean) => menuRow(node.id, open);
   const Icon = elementIcon(node.type);
   const preview = layerPreview(node);
-  const typeName = ELEMENT_NAMES[node.type] ?? node.type;
+  const typeName = editorText(ELEMENT_NAMES[node.type] ?? node.type);
   // A label names the row in place of the type (W-157); the type stays in the tooltip.
   const name = node.editorLabel ?? typeName;
   // Names and previews truncate, so the tooltip carries them in full (DESIGN.md, W-168).
@@ -589,7 +590,7 @@ const LayerRow = React.memo(function LayerRow({
             }}
             role="button"
             tabIndex={-1}
-            aria-label={collapsed ? "Expand" : "Collapse"}
+            aria-label={editorText(collapsed ? "Expand" : "Collapse")}
           >
             {collapsed ? (
               <CaretRightIcon size={12} aria-hidden="true" />
@@ -666,7 +667,7 @@ const LayerRow = React.memo(function LayerRow({
               type="button"
               className="emvb-layer-menu-btn"
               tabIndex={tabStop === undefined ? undefined : tabStop ? 0 : -1}
-              aria-label={`Actions for ${name}`}
+              aria-label={`${editorText("Actions for")} ${name}`}
               aria-expanded={menuOpen}
               onClick={(event) => {
                 event.stopPropagation();
@@ -698,7 +699,7 @@ const LayerRow = React.memo(function LayerRow({
                           window.setTimeout(() => focusSelectedRow(tree), 0);
                         }}
                       >
-                        {label}
+                        {editorText(label)}
                       </button>
                     </React.Fragment>
                   ),
@@ -737,7 +738,7 @@ function RenameInput({
   return (
     <input
       className="emvb-layer-rename"
-      aria-label="Layer name"
+      aria-label={editorText("Layer name")}
       data-emvb-layer-rename=""
       value={text}
       placeholder={placeholder}

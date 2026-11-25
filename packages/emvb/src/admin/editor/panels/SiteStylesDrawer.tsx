@@ -2,6 +2,7 @@ import { Button, Loader, Select, Tabs } from "@cloudflare/kumo";
 import { deletionOf, type Deletion } from "../restore-deleted.ts";
 import { UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import * as React from "react";
+import { editorText } from "../editor-language.ts";
 import {
   clearClassRefs,
   deleteVariable,
@@ -162,7 +163,7 @@ export function SiteStylesDrawer({
     onClose();
     requestAnimationFrame(() =>
       document
-        .querySelector<HTMLElement>('[data-emvb-editor] button[aria-label="Site styles"]')
+        .querySelector<HTMLElement>("[data-emvb-editor] button[data-emvb-site-styles-trigger]")
         ?.focus(),
     );
   };
@@ -180,13 +181,15 @@ export function SiteStylesDrawer({
     >
       <div className="emvb-site-styles-head">
         <div className="emvb-site-styles-titles">
-          <h2 className="emvb-panel-title">Site styles</h2>
+          <h2 className="emvb-panel-title">{editorText("Site styles")}</h2>
           <p className="emvb-helper emvb-site-styles-subtitle" data-emvb-manager-label="">
-            {tab === "variables"
-              ? "Variables manager"
-              : tab === "classes"
-                ? "Classes manager"
-                : "Defaults"}
+            {editorText(
+              tab === "variables"
+                ? "Variables manager"
+                : tab === "classes"
+                  ? "Classes manager"
+                  : "Defaults",
+            )}
           </p>
         </div>
         <Button
@@ -194,7 +197,7 @@ export function SiteStylesDrawer({
           variant="ghost"
           shape="square"
           className="emvb-icon-btn"
-          aria-label="Close site styles"
+          aria-label={editorText("Close site styles")}
           icon={<XIcon aria-hidden="true" />}
           onClick={closeAndReturn}
         />
@@ -203,7 +206,7 @@ export function SiteStylesDrawer({
       <div
         className="emvb-site-styles-actions"
         role="group"
-        aria-label="Site styles actions"
+        aria-label={editorText("Site styles actions")}
         data-emvb-site-styles-actions=""
       >
         {/* UX-024: the change list folds under a count, so a long draft can't push the tabs away. */}
@@ -225,7 +228,7 @@ export function SiteStylesDrawer({
         )}
         {unpublished && onCompareStyles && (
           <Button variant="secondary" size="sm" onClick={onCompareStyles}>
-            Compare styles
+            {editorText("Compare styles")}
           </Button>
         )}
         {unpublished && (
@@ -245,7 +248,7 @@ export function SiteStylesDrawer({
             aria-busy={publishing}
             onClick={() => void publish()}
           >
-            Publish styles
+            {editorText("Publish styles")}
           </Button>
         )}
         <Button
@@ -255,7 +258,7 @@ export function SiteStylesDrawer({
           size="sm"
           onClick={() => exportDesign(design)}
         >
-          Export
+          {editorText("Export")}
         </Button>
         <Button
           type="button"
@@ -263,7 +266,7 @@ export function SiteStylesDrawer({
           size="sm"
           onClick={() => fileRef.current?.click()}
         >
-          Import
+          {editorText("Import")}
         </Button>
         <input
           ref={fileRef}
@@ -357,7 +360,7 @@ export function SiteStylesDrawer({
       <p
         className="emvb-helper emvb-site-styles-footer"
         role="status"
-        aria-label="Site styles status"
+        aria-label={editorText("Site styles status")}
         aria-live="polite"
       >
         {publishing ? "Publishing site styles…" : STYLE_NOTE}

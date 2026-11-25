@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { Button, DropdownMenu, Loader } from "@cloudflare/kumo";
 import * as React from "react";
 import {
@@ -56,22 +57,22 @@ function SaveStatusText({
   onRetry: () => void;
 }) {
   let content: React.ReactNode = null;
-  if (busy === "publish") content = "Publishing…";
-  else if (busy === "save" || status.kind === "saving") content = "Saving…";
+  if (busy === "publish") content = editorText("Publishing…");
+  else if (busy === "save" || status.kind === "saving") content = editorText("Saving…");
   else if (status.kind === "error") {
     content = (
       <>
         <WarningCircleIcon size={16} aria-hidden="true" className="emvb-danger-icon" />
-        {status.message}
+        {editorText(status.message)}
         {status.retry && (
           <button type="button" className="emvb-link-button" onClick={onRetry}>
-            Retry
+            {editorText("Retry")}
           </button>
         )}
       </>
     );
-  } else if (dirty) content = "Unsaved changes";
-  else if (status.kind === "saved") content = "Saved";
+  } else if (dirty) content = editorText("Unsaved changes");
+  else if (status.kind === "saved") content = editorText("Saved");
   return (
     <div className="emvb-save-status" role="status" aria-live="polite" data-emvb-save={status.kind}>
       {content}
@@ -146,22 +147,22 @@ export function TopBar({
           icon={<SignOutIcon aria-hidden="true" />}
           onClick={onExit}
         >
-          Exit
+          {editorText("Exit")}
         </Button>
         {page && (
           <>
             {/* UX-031: a long title ellipsizes; the tooltip keeps the whole name (DESIGN.md). */}
-            <span className="emvb-topbar-title" title={page.title ? page.title : "Untitled page"}>
-              {page.title || "Untitled page"}
+            <span className="emvb-topbar-title" title={page.title || editorText("Untitled page")}>
+              {page.title || editorText("Untitled page")}
             </span>
             <span className="emvb-status" data-status={page.status}>
               <span className="emvb-status-dot" aria-hidden="true" />
-              {statusLabel(page.status)}
+              {editorText(statusLabel(page.status))}
             </span>
             {page.scheduledAt && (
               <span className="emvb-status" data-emvb-scheduled="">
                 <CalendarBlankIcon size={12} aria-hidden="true" />
-                Publishes {scheduleLabel(page.scheduledAt)}
+                {editorText("Publishes")} {scheduleLabel(page.scheduledAt)}
               </span>
             )}
           </>
@@ -196,8 +197,8 @@ export function TopBar({
             variant="ghost"
             shape="square"
             className="emvb-icon-btn"
-            aria-label="Keyboard shortcuts"
-            title="Keyboard shortcuts"
+            aria-label={editorText("Keyboard shortcuts")}
+            title={editorText("Keyboard shortcuts")}
             icon={<KeyboardIcon aria-hidden="true" />}
             onClick={onShortcuts}
           />
@@ -206,8 +207,9 @@ export function TopBar({
               variant="ghost"
               shape="square"
               className="emvb-icon-btn"
-              aria-label="Site styles"
-              title="Site styles"
+              aria-label={editorText("Site styles")}
+              title={editorText("Site styles")}
+              data-emvb-site-styles-trigger=""
               icon={<PaintBrushIcon aria-hidden="true" />}
               onClick={onSiteStyles}
             />
@@ -222,7 +224,7 @@ export function TopBar({
             icon={<EyeIcon aria-hidden="true" />}
             onClick={() => onPreview()}
           >
-            Preview
+            {editorText("Preview")}
           </Button>
         )}
         {page && onApply && (
@@ -237,7 +239,7 @@ export function TopBar({
               onApply();
             }}
           >
-            Apply
+            {editorText("Apply")}
           </Button>
         )}
         {page && !onApply && (
@@ -258,9 +260,9 @@ export function TopBar({
                 icon={<ArrowSquareOutIcon aria-hidden="true" />}
                 onClick={() => onPreview()}
               >
-                Preview
+                {editorText("Preview")}
                 {/* UX-082: the icon shows a new tab opens; screen readers hear it. */}
-                <span className="emvb-sr-only"> (opens in a new tab)</span>
+                <span className="emvb-sr-only"> {editorText("(opens in a new tab)")}</span>
               </Button>
               <DropdownMenu>
                 <DropdownMenu.Trigger>
@@ -268,8 +270,8 @@ export function TopBar({
                     variant="secondary"
                     shape="square"
                     className={`${BUTTON} emvb-preview-sizes`}
-                    aria-label="Preview size"
-                    title="Preview size"
+                    aria-label={editorText("Preview size")}
+                    title={editorText("Preview size")}
                     icon={<CaretDownIcon aria-hidden="true" />}
                   />
                 </DropdownMenu.Trigger>
@@ -290,7 +292,7 @@ export function TopBar({
                         }
                         onClick={() => onPreview(device)}
                       >
-                        {label}
+                        {editorText(label)}
                       </DropdownMenu.Item>
                     );
                   })}
@@ -305,14 +307,16 @@ export function TopBar({
                 // body on Ctrl+S); it stays focusable and ignores presses while busy.
                 disabled={!canRevert}
                 aria-disabled={busy !== null}
-                title={canRevert ? "Revert to published" : "No changes since the last publish"}
-                aria-label="Revert to published"
+                title={editorText(
+                  canRevert ? "Revert to published" : "No changes since the last publish",
+                )}
+                aria-label={editorText("Revert to published")}
                 onClick={() => {
                   if (busy !== null) return;
                   onRevert();
                 }}
               >
-                Revert
+                {editorText("Revert")}
               </Button>
             )}
             <Button
@@ -327,14 +331,14 @@ export function TopBar({
               }
               aria-disabled={busy !== null}
               aria-busy={busy === "save"}
-              aria-label={dirty ? "Save draft (unsaved changes)" : "Save draft"}
+              aria-label={editorText(dirty ? "Save draft (unsaved changes)" : "Save draft")}
               onClick={(event) => {
                 if (busy !== null) return;
                 remember(event);
                 onSave();
               }}
             >
-              Save draft
+              {editorText("Save draft")}
               {dirty && <span className="emvb-unsaved-dot" aria-hidden="true" />}
             </Button>
             {onSchedule && (
@@ -343,8 +347,10 @@ export function TopBar({
                 shape="square"
                 className="emvb-icon-btn"
                 // Named without "Publish", so the Publish button keeps a name of its own.
-                aria-label={page?.scheduledAt ? "Change schedule" : "Schedule"}
-                title={page?.scheduledAt ? "Change scheduled publishing" : "Schedule publishing"}
+                aria-label={editorText(page?.scheduledAt ? "Change schedule" : "Schedule")}
+                title={editorText(
+                  page?.scheduledAt ? "Change scheduled publishing" : "Schedule publishing",
+                )}
                 aria-disabled={busy !== null}
                 onClick={() => {
                   if (busy === null) onSchedule();
@@ -366,10 +372,14 @@ export function TopBar({
               }
               aria-disabled={busy !== null}
               aria-busy={busy === "publish"}
-              aria-label={stylesUnpublished ? "Publish (site styles unpublished)" : undefined}
+              aria-label={
+                stylesUnpublished ? editorText("Publish (site styles unpublished)") : undefined
+              }
               title={
                 stylesUnpublished
-                  ? "Site styles have unpublished changes. After publishing the page, you can publish them too."
+                  ? editorText(
+                      "Site styles have unpublished changes. After publishing the page, you can publish them too.",
+                    )
                   : undefined
               }
               data-emvb-styles-pending={stylesUnpublished ? "true" : undefined}
@@ -379,7 +389,7 @@ export function TopBar({
                 onPublish();
               }}
             >
-              Publish
+              {editorText("Publish")}
             </Button>
           </div>
         )}

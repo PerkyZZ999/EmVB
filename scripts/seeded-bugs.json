@@ -1381,7 +1381,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "      matchesSearch(query, d.name, d.group),",
+          "search": "      matchesSearch(query, editorText(d.name), d.name, d.group),",
           "replace": "      true,"
         }
       ],
@@ -2755,8 +2755,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "  const matched = ELEMENT_DESCRIPTORS.filter(\n    (d) =>\n      d.type !== \"tab-panel\" &&\n      (formsAvailable || d.group !== \"form\") &&\n      matchesSearch(query, d.name, d.group),\n  );",
-          "replace": "  const matched = ELEMENT_DESCRIPTORS.filter(\n    (d) =>\n      d.type !== \"tab-panel\" &&\n      d.type !== \"flexbox\" && // seeded: hide flexbox\n      (formsAvailable || d.group !== \"form\") &&\n      matchesSearch(query, d.name, d.group),\n  );"
+          "search": "  const matched = ELEMENT_DESCRIPTORS.filter(\n    (d) =>\n      d.type !== \"tab-panel\" &&\n      (formsAvailable || d.group !== \"form\") &&\n      matchesSearch(query, editorText(d.name), d.name, d.group),\n  );",
+          "replace": "  const matched = ELEMENT_DESCRIPTORS.filter(\n    (d) =>\n      d.type !== \"tab-panel\" &&\n      d.type !== \"flexbox\" && // seeded: hide flexbox\n      (formsAvailable || d.group !== \"form\") &&\n      matchesSearch(query, editorText(d.name), d.name, d.group),\n  );"
         }
       ],
       "command": [
@@ -10001,8 +10001,8 @@
         },
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "      matchesSearch(query, d.name, d.group),\n  );",
-          "replace": "      matchesSearch(query, d.name, d.group),\n  );\n  const pinned = ELEMENT_DESCRIPTORS.filter((d) => d.type === \"container\");\n  const matched = found.length > 0 ? [...new Set([...pinned, ...found])] : found;"
+          "search": "      matchesSearch(query, editorText(d.name), d.name, d.group),\n  );",
+          "replace": "      matchesSearch(query, editorText(d.name), d.name, d.group),\n  );\n  const pinned = ELEMENT_DESCRIPTORS.filter((d) => d.type === \"container\");\n  const matched = found.length > 0 ? [...new Set([...pinned, ...found])] : found;"
         }
       ],
       "command": [
@@ -12215,7 +12215,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "content = \"Saving…\";",
+          "search": "content = editorText(\"Saving…\");",
           "replace": "content = \"\";"
         }
       ],
@@ -12257,7 +12257,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "else if (dirty) content = \"Unsaved changes\";",
+          "search": "else if (dirty) content = editorText(\"Unsaved changes\");",
           "replace": ""
         }
       ],
@@ -12271,8 +12271,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "{page.title || \"Untitled page\"}",
-          "replace": "{page.title}"
+          "search": "              {page.title || editorText(\"Untitled page\")}",
+          "replace": "              {page.title}"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/top-bar.test.tsx"],
@@ -17113,7 +17113,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
-          "search": "        aria-label=\"Site styles actions\"\n",
+          "search": "        aria-label={editorText(\"Site styles actions\")}\n",
           "replace": ""
         }
       ],
@@ -25325,7 +25325,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "                label=\"Social image\"\n",
+          "search": "                label={editorText(\"Social image\")}\n",
           "replace": ""
         }
       ],
@@ -27032,8 +27032,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/BindingsEditor.tsx",
-          "search": "{`${field.label} source`}",
-          "replace": "{field.label}"
+          "search": "{editorText(`${field.label} source`)}",
+          "replace": "{editorText(field.label)}"
         }
       ],
       "command": [
@@ -31612,7 +31612,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "matchesSearch(query, d.name, d.group)",
+          "search": "matchesSearch(query, editorText(d.name), d.name, d.group)",
           "replace": "d.name.toLowerCase().includes(query.trim().toLowerCase())"
         }
       ],
@@ -33530,7 +33530,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "if (busy === \"publish\") content = \"Publishing…\";",
+          "search": "if (busy === \"publish\") content = editorText(\"Publishing…\");",
           "replace": "if (busy === \"publish\") content = \"Saved\";"
         }
       ],
@@ -35561,7 +35561,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "typeMayAddScript(tile.type) ? \"Adds a small script to the page\" : undefined",
+          "search": "typeMayAddScript(tile.type)\n                          ? editorText(\"Adds a small script to the page\")\n                          : undefined",
           "replace": "undefined"
         }
       ],
@@ -35601,7 +35601,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "<span className=\"emvb-topbar-title\" title={page.title ? page.title : \"Untitled page\"}>",
+          "search": "<span className=\"emvb-topbar-title\" title={page.title || editorText(\"Untitled page\")}>",
           "replace": "<span className=\"emvb-topbar-title\">"
         }
       ],
@@ -36409,7 +36409,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "        aria-label=\"Search elements\"\n        type=\"search\"\n",
+          "search": "        aria-label={editorText(\"Search elements\")}\n        type=\"search\"\n",
           "replace": "        label=\"Search elements\"\n        type=\"search\"\n"
         }
       ],
@@ -37271,7 +37271,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "                <span className=\"emvb-sr-only\"> (opens in a new tab)</span>\n",
+          "search": "                <span className=\"emvb-sr-only\"> {editorText(\"(opens in a new tab)\")}</span>\n",
           "replace": ""
         }
       ],
@@ -37507,8 +37507,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "            <span className=\"emvb-part-type-value\">\n              {THEME_PART_TYPE_LABELS[page.partType ?? \"header\"]}\n            </span>",
-          "replace": "            <input\n              className=\"emvb-part-type-value\"\n              disabled\n              value={THEME_PART_TYPE_LABELS[page.partType ?? \"header\"]}\n            />"
+          "search": "            <span className=\"emvb-part-type-value\">\n              {editorText(THEME_PART_TYPE_LABELS[page.partType ?? \"header\"])}\n            </span>",
+          "replace": "            <input\n              className=\"emvb-part-type-value\"\n              disabled\n              value={editorText(THEME_PART_TYPE_LABELS[page.partType ?? \"header\"])}\n            />"
         }
       ],
       "command": [
@@ -48750,7 +48750,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/TopBar.tsx",
-          "search": "                aria-label={page?.scheduledAt ? \"Change schedule\" : \"Schedule\"}",
+          "search": "                aria-label={editorText(page?.scheduledAt ? \"Change schedule\" : \"Schedule\")}",
           "replace": "                aria-label={page?.scheduledAt ? \"Change scheduled publishing\" : \"Schedule publish\"}"
         }
       ],
@@ -54002,7 +54002,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/LeftPanel.tsx",
-          "search": "?.setAttribute(\"aria-label\", \"Add\");",
+          "search": "?.setAttribute(\"aria-label\", editorText(\"Add\"));",
           "replace": "?.setAttribute(\"data-unused\", \"Add\");"
         }
       ],
@@ -55052,7 +55052,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/canvas/DeviceBar.tsx",
-          "search": "          aria-label={`${zoomText(zoom, scale)}, fit to canvas`}",
+          "search": "          aria-label={`${zoomText(zoom, scale)}, ${editorText(\"fit to canvas\")}`}",
           "replace": "          aria-label={`Fit to canvas (${Math.round(scale * 100)}%)`}"
         }
       ],
@@ -57617,6 +57617,28 @@
         "W-1112"
       ],
       "expect": "Writes about local history"
+    },
+    {
+      "id": "W-1116/admin-locale-ignored",
+      "requirement": "W-1116",
+      "description": "The editor always displays English even when the EmDash admin is in French.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-language.ts",
+          "search": "return /^fr(?:-|$)/i.test(globalThis.document?.documentElement.lang ?? \"\");",
+          "replace": "return false;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/editor-language.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1116"
+      ],
+      "expect": "Quitter"
     }
   ]
 }

@@ -1,4 +1,5 @@
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import { bindingMultiline } from "../../../../core/data/bindings.ts";
 import {
   BIND_SOURCES,
@@ -55,10 +56,12 @@ export function BindingsEditor({
   return (
     <section className="emvb-bind" data-emvb-bindings="" aria-labelledby={`${listId}-title`}>
       <h3 className="emvb-bind-title" id={`${listId}-title`}>
-        Dynamic data
+        {editorText("Dynamic data")}
       </h3>
       <p className="emvb-helper">
-        Show live data instead of the typed value. The typed value is used when there is none.
+        {editorText(
+          "Show live data instead of the typed value. The typed value is used when there is none.",
+        )}
       </p>
       {fields.map((field) => {
         const binding = node.bind?.[field.key];
@@ -78,15 +81,18 @@ export function BindingsEditor({
           <div className="emvb-bind-row" key={field.key} data-emvb-bind-field={field.key}>
             {/* "Text source", not "Text": the field's own input is already named "Text". */}
             <label className="emvb-bind-label" id={`${selectId}-label`}>
-              {`${field.label} source`}
+              {editorText(`${field.label} source`)}
             </label>
             <PanelSelect
               labelledBy={`${selectId}-label`}
               value={source ?? STATIC}
               data={{ "data-emvb-bind-source": field.key }}
               options={[
-                { value: STATIC, label: "Typed value" },
-                ...BIND_SOURCES.map((s) => ({ value: s, label: BIND_SOURCE_LABELS[s] })),
+                { value: STATIC, label: editorText("Typed value") },
+                ...BIND_SOURCES.map((s) => ({
+                  value: s,
+                  label: editorText(BIND_SOURCE_LABELS[s]),
+                })),
               ]}
               onChange={(next) => {
                 if (next === STATIC) onChange(withBinding(node, field.key, undefined));
@@ -110,15 +116,17 @@ export function BindingsEditor({
               <p className="emvb-bind-live" data-emvb-bind-live="">
                 {refused ? (
                   <>
-                    {offSiteOption && !binding.outside
-                      ? "Not a link on this site, so the typed value shows."
-                      : "Not a usable URL, so the typed value shows."}
+                    {editorText(
+                      offSiteOption && !binding.outside
+                        ? "Not a link on this site, so the typed value shows."
+                        : "Not a usable URL, so the typed value shows.",
+                    )}
                   </>
                 ) : value === undefined ? (
-                  <>No value here, so the typed value shows.</>
+                  <>{editorText("No value here, so the typed value shows.")}</>
                 ) : (
                   <>
-                    Live: <b>{value}</b>
+                    {editorText("Live:")} <b>{value}</b>
                   </>
                 )}
               </p>

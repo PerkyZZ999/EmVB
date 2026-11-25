@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **Author details and related posts (W-1112).** Show the current byline's bio and photo. A Loop in a Single Post template can list other posts that share a category or tag.
+- **French editor controls (W-1116).** When EmDash admin uses French, EmVB shows French labels for the main editing workflow, including the toolbar, device switcher, element picker, Layers and common settings.
 
 - **More Post settings (W-1121).** Link the title to the post or the author name to the byline website. Set an image display width or limit how many content blocks are shown.
 - **Filterable Loops (W-1111).** Let visitors filter a collection Loop by category or tag and pick its sort order. The controls work with ordinary links and forms, with an optional in-place update for static item templates.

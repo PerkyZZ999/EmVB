@@ -4,6 +4,12 @@ EmVB pages follow EmDash's translations: each language of a page is its own entr
 layout, linked to the others. Turn on languages with Astro's `i18n` setting; see the install
 guide's [Languages section](install-in-a-host-site.md#languages-optional) for the route setup.
 
+## Editor language
+
+The editor follows EmDash admin's language. When the admin is in French, the toolbar, device picker,
+element library, Layers and common settings use French labels. Controls without a French
+translation display English. The language of the page content comes from the entry you open.
+
 ## Translate a page
 
 Open the page in the editor. With nothing selected, **Page settings → Languages** lists the site's

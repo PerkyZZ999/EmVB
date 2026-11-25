@@ -1,3 +1,4 @@
+import { editorField, editorText } from "../editor-language.ts";
 import { Collapsible, Tabs } from "@cloudflare/kumo";
 import type { Fetcher } from "../../api.ts";
 import {
@@ -266,13 +267,13 @@ const SPACER_HEIGHT = {
   message: "Height can't be negative. Enter 0 or more.",
 } as const;
 
-const TABS = [
+const elementTabs = () => [
   {
     value: "content",
     label: (
       <>
         <PencilSimpleIcon size={14} aria-hidden="true" />
-        Content
+        {editorText("Content")}
       </>
     ),
   },
@@ -281,7 +282,7 @@ const TABS = [
     label: (
       <>
         <PaintBrushIcon size={14} aria-hidden="true" />
-        Style
+        {editorText("Style")}
       </>
     ),
   },
@@ -568,17 +569,17 @@ function KnownElementPanel({
     >
       <div className="emvb-element-header">
         <Icon size={16} aria-hidden="true" />
-        <h2 className="emvb-panel-title">{descriptor.name}</h2>
+        <h2 className="emvb-panel-title">{editorText(descriptor.name)}</h2>
       </div>
       {crumbs.length > 0 && (
-        <nav className="emvb-breadcrumb" aria-label="Element path">
+        <nav className="emvb-breadcrumb" aria-label={editorText("Element path")}>
           {crumbs.map((crumb, index) => (
             <React.Fragment key={crumb.id ?? "page"}>
               {index > 0 && <span aria-hidden="true"> › </span>}
               {index === crumbs.length - 1 ? (
                 // UX-065: the element being edited is where you are, not a link back to itself.
                 <span className="emvb-breadcrumb-current" aria-current="location">
-                  {crumb.label}
+                  {editorText(crumb.label)}
                 </span>
               ) : (
                 <button
@@ -586,7 +587,7 @@ function KnownElementPanel({
                   className="emvb-breadcrumb-part"
                   onClick={() => onSelect(crumb.id)}
                 >
-                  {crumb.label}
+                  {editorText(crumb.label)}
                 </button>
               )}
             </React.Fragment>
@@ -596,13 +597,15 @@ function KnownElementPanel({
       {rejection && <Alert>{rejection}</Alert>}
       {!formsAvailable && FORM_TYPES.has(node.type) && (
         <Alert data-emvb-forms-missing="">
-          The forms plugin is not installed. Form elements can&apos;t submit until it is added.
+          {editorText(
+            "The forms plugin is not installed. Form elements can't submit until it is added.",
+          )}
         </Alert>
       )}
       <Tabs
         variant="underline"
         className="emvb-tabs"
-        tabs={TABS}
+        tabs={elementTabs()}
         value={tab}
         onValueChange={(value) => setTab(value === "style" ? "style" : "content")}
       />
@@ -613,8 +616,8 @@ function KnownElementPanel({
           ) : descriptor.fields.length === 0 ? (
             <p className="emvb-helper">
               {node.type === "container"
-                ? "A container holds other elements. Arrange them in Style."
-                : "This element has no content settings."}
+                ? editorText("A container holds other elements. Arrange them in Style.")
+                : editorText("This element has no content settings.")}
             </p>
           ) : (
             pairFields(
@@ -623,7 +626,7 @@ function KnownElementPanel({
               const controls = row.map((field) => (
                 <React.Fragment key={field.key}>
                   <FieldControl
-                    field={field}
+                    field={editorField(field)}
                     node={node}
                     onChange={onChange}
                     fetcher={fetcher}
@@ -874,7 +877,7 @@ function Section({
     <Collapsible.Root open={open} onOpenChange={onOpenChange}>
       <Collapsible.Trigger className="emvb-section-header" data-emvb-section={id}>
         <span>
-          {SECTION_LABELS[id]}
+          {editorText(SECTION_LABELS[id])}
           {!open && count > 0 && <span className="emvb-count"> · {count}</span>}
           {stateMark && <StateDot />}
         </span>

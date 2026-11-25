@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Tabs } from "@cloudflare/kumo";
 import * as React from "react";
 import type { DesignSystem, ElementType, Layout } from "../../../core/index.ts";
@@ -17,7 +18,8 @@ const SESSION_KEY = "emvb-left-tab";
 const ADD_VIEW_KEY = "emvb-add-view";
 
 const overLayersTab = (target: EventTarget | null) =>
-  target instanceof Element && target.closest('[role="tab"]')?.textContent?.trim() === "Layers";
+  target instanceof Element &&
+  Boolean(target.closest('[role="tab"]')?.querySelector("[data-emvb-layers-tab]"));
 
 /** Add | Layers | Agent left panel (W-018, W-930). Remembers the last tab for the session. */
 export function LeftPanel({
@@ -91,7 +93,9 @@ export function LeftPanel({
   };
   const addSwitch = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    addSwitch.current?.querySelector('[role="tablist"]')?.setAttribute("aria-label", "Add");
+    addSwitch.current
+      ?.querySelector('[role="tablist"]')
+      ?.setAttribute("aria-label", editorText("Add"));
   });
   const templates = onTemplate && design ? { onTemplate, design } : null;
   const changeTab = (value: string) => {
@@ -163,8 +167,8 @@ export function LeftPanel({
             size="sm"
             className="emvb-add-switch-tabs"
             tabs={[
-              { value: "elements", label: "Elements" },
-              { value: "templates", label: "Templates" },
+              { value: "elements", label: editorText("Elements") },
+              { value: "templates", label: editorText("Templates") },
             ]}
             value={addView}
             onValueChange={changeAddView}
@@ -193,8 +197,8 @@ export function LeftPanel({
           variant="underline"
           className="emvb-tabs"
           tabs={[
-            { value: "add", label: "Add" },
-            { value: "layers", label: "Layers" },
+            { value: "add", label: editorText("Add") },
+            { value: "layers", label: <span data-emvb-layers-tab="">{editorText("Layers")}</span> },
             ...(coDesign
               ? [
                   {
