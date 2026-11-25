@@ -57381,7 +57381,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/astro/theme-posts.ts",
-          "search": "byline && authorName === bylineName ?",
+          "search": "byline && authorName && authorName === bylineName ?",
           "replace": "byline && bylineName ? "
         }
       ],
@@ -57581,6 +57581,42 @@
         "W-1113: a collection"
       ],
       "expect": "Welcome"
+    },
+    {
+      "id": "W-1112/keep-the-current-post",
+      "requirement": "W-1112",
+      "description": "The related posts Loop includes its current page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/request-data.ts",
+          "search": "post !== null && post.id !== excludedId",
+          "replace": "post !== null"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/astro/request-data.test.ts", "-t", "W-1112"],
+      "expect": "\\(fail\\).*W-1112"
+    },
+    {
+      "id": "W-1112/author-bio-missing",
+      "requirement": "W-1112",
+      "description": "Author details omit the opted-in bio.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/dynamic-post.ts",
+          "search": "const bio = showBio ? post.authorBio?.trim() : undefined;",
+          "replace": "const bio = !showBio ? post.authorBio?.trim() : undefined;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/related-posts.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1112"
+      ],
+      "expect": "Writes about local history"
     }
   ]
 }

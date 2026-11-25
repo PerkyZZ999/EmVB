@@ -37,13 +37,17 @@ const ORDER_BY: Record<CollectionLoop["order"], Record<string, "asc" | "desc">> 
 };
 
 /** Published entries for one collection Loop (W-308); a failing query lists nothing. */
-async function loopEntries(loop: CollectionLoop, content: ContentPort): Promise<ThemePostFields[]> {
+async function loopEntries(
+  loop: CollectionLoop,
+  content: ContentPort,
+  excludedId?: string,
+): Promise<ThemePostFields[]> {
   // S-11 (W-1000): a site that lists its Loop collections shows nothing from the others.
   if (!loopCollectionAllowed(loop.collection)) return [];
   try {
     const result = await content.getCollection(loop.collection, {
       status: "published",
-      limit: loop.limit,
+      limit: loop.limit + (excludedId ? 1 : 0),
       orderBy: ORDER_BY[loop.order],
       // W-330: field and taxonomy filters; EmDash tells taxonomy names from fields itself.
       ...(loop.where ? { where: loop.where } : {}),
@@ -57,10 +61,31 @@ async function loopEntries(loop: CollectionLoop, content: ContentPort): Promise<
           ...(loop.excerptField ? { excerptField: loop.excerptField } : {}),
         }),
       )
-      .filter((post): post is ThemePostFields => post !== null);
+      .filter((post): post is ThemePostFields => post !== null && post.id !== excludedId)
+      .slice(0, loop.limit);
   } catch {
     return [];
   }
+}
+
+/** A related Loop can only narrow its saved restrictions to terms shared with the current post. */
+function relatedQuery(
+  loop: CollectionLoop,
+  post: ThemePostFields | undefined,
+): CollectionLoop | undefined {
+  const kind = loop.relatedBy;
+  if (!kind) return loop;
+  const saved = loop.where?.[kind];
+  const matches = (post?.taxonomyTerms?.[kind] ?? []).filter(
+    (slug) =>
+      saved === undefined || saved === slug || (Array.isArray(saved) && saved.includes(slug)),
+  );
+  const [first] = matches;
+  if (!first) return undefined;
+  return {
+    ...loop,
+    where: { ...loop.where, [kind]: matches.length === 1 ? first : matches },
+  };
 }
 
 /**
@@ -83,7 +108,11 @@ export async function bindingDataFor(
   url: URL,
   astro?: VisitorAstro,
   templates: readonly Layout[] = [],
-  options: { visitor?: HostVisitor; entry?: Parameters<typeof themePostFromEntry>[0] } = {},
+  options: {
+    visitor?: HostVisitor;
+    entry?: Parameters<typeof themePostFromEntry>[0];
+    post?: ThemePostFields;
+  } = {},
   content: ContentPort = emdashContent,
 ): Promise<RequestData> {
   if (!page) return {};
@@ -105,8 +134,14 @@ export async function bindingDataFor(
     const lists = await Promise.all(
       loops.map(async (loop) => {
         if (!loopCollectionAllowed(loop.collection)) return { id: loop.nodeId, entries: [] };
-        const { query, controls } = await configure(loop);
-        return { id: loop.nodeId, entries: await loopEntries(query, content), controls };
+        const scoped = relatedQuery(loop, options.post);
+        if (!scoped) return { id: loop.nodeId, entries: [] };
+        const { query, controls } = await configure(scoped);
+        return {
+          id: loop.nodeId,
+          entries: await loopEntries(query, content, loop.relatedBy ? options.post?.id : undefined),
+          controls,
+        };
       }),
     );
     data.collections = Object.fromEntries(lists.map(({ id, entries }) => [id, entries]));

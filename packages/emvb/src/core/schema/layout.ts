@@ -686,7 +686,11 @@ export const PostDateNode = leafNode(
 /** Author name from the post (W-108). */
 export const PostAuthorNode = leafNode(
   "post-author",
-  z.strictObject({ linkToAuthor: z.boolean().optional() }),
+  z.strictObject({
+    linkToAuthor: z.boolean().optional(),
+    showBio: z.boolean().optional(),
+    showAvatar: z.boolean().optional(),
+  }),
 );
 
 /** Permalink link; empty text uses the post title. */
@@ -741,6 +745,7 @@ export const LoopNode = parentNode(
     filterTaxonomy: z.enum(["category", "tag"]).optional(),
     sortControls: z.boolean().optional(),
     instantFilters: z.boolean().optional(),
+    relatedBy: z.enum(["category", "tag"]).optional(),
     display: z.enum(LOOP_DISPLAYS).optional(),
     /** Columns for grid and cards, 1–6 (one column on phones). Unset = 3. */
     columns: z.number().int().min(1).max(6).optional(),
@@ -1800,6 +1805,7 @@ export type LoopNode = NodeEnvelope & {
     filterTaxonomy?: "category" | "tag";
     sortControls?: boolean;
     instantFilters?: boolean;
+    relatedBy?: "category" | "tag";
     display?: (typeof LOOP_DISPLAYS)[number];
     columns?: number;
   };

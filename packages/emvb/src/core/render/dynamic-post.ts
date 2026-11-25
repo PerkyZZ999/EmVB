@@ -234,16 +234,38 @@ const POST_FIELDS = new Map<string, PostField>([
     {
       placeholder: (attrs) => ({ tag: "span", attrs, children: ["Author"] }),
       has: (post) => !!post.authorName?.trim(),
-      render: (node, attrs, post) => {
+      render: (node, attrs, post, inLoop) => {
         const name = post.authorName?.trim();
         if (!name) return undefined;
-        const href = props<PostAuthorNode["props"]>(node).linkToAuthor
-          ? sanitizeHref(post.authorUrl ?? "")
-          : undefined;
+        const { linkToAuthor, showBio, showAvatar } = props<PostAuthorNode["props"]>(node);
+        const href = linkToAuthor ? sanitizeHref(post.authorUrl ?? "") : undefined;
         const children = [clipText(name, 200)];
-        return href
-          ? { tag: "a", attrs: { ...attrs, href }, children }
-          : { tag: "span", attrs, children };
+        const bio = showBio ? post.authorBio?.trim() : undefined;
+        const avatar = showAvatar ? sanitizeMediaUrl(post.authorAvatarUrl ?? "") : undefined;
+        const label: VNode = href
+          ? { tag: "a", attrs: { href }, children }
+          : { tag: "span", attrs: {}, children };
+        if (!bio && !avatar) return { ...label, attrs: { ...attrs, ...label.attrs } };
+        const details: VNode[] = [];
+        if (avatar)
+          details.push({
+            tag: "img",
+            attrs: {
+              src: avatar,
+              alt: "",
+              width: "64",
+              height: "64",
+              ...(inLoop ? { loading: "lazy" } : {}),
+            },
+            children: [],
+          });
+        details.push(label);
+        if (bio) details.push({ tag: "p", attrs: {}, children: [clipText(bio, 2_000)] });
+        return {
+          tag: "div",
+          attrs: { ...attrs, "data-emvb-author-details": "" },
+          children: details,
+        };
       },
     },
   ],

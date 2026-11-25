@@ -89,7 +89,7 @@ export function useCollectionPreviews(
   layout: Layout | null,
   fetcher: Fetcher,
 ): Record<string, ThemePostFields[]> {
-  const loops = layout ? collectEntryLists(layout) : [];
+  const loops = layout ? collectEntryLists(layout).filter((loop) => !loop.relatedBy) : [];
   const key = loops.length > 0 ? JSON.stringify(loops) : "";
   const [entries, setEntries] = React.useState<Record<string, ThemePostFields[]>>({});
   React.useEffect(() => {

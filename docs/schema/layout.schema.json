@@ -34182,6 +34182,12 @@
           "properties": {
             "linkToAuthor": {
               "type": "boolean"
+            },
+            "showBio": {
+              "type": "boolean"
+            },
+            "showAvatar": {
+              "type": "boolean"
             }
           },
           "additionalProperties": false
@@ -34477,6 +34483,13 @@
             },
             "instantFilters": {
               "type": "boolean"
+            },
+            "relatedBy": {
+              "type": "string",
+              "enum": [
+                "category",
+                "tag"
+              ]
             },
             "display": {
               "type": "string",

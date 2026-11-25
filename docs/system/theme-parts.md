@@ -97,7 +97,7 @@ Public HTML stays JS-free (R-031) except in two cases: a matching popup loads `e
 | `post-title` | Escaped title as `h1`–`h6`. Enable `linkToPost` to link the title to the post |
 | `post-excerpt` | Escaped excerpt paragraph (omitted if empty), cut to `maxWords` words with "…" when set |
 | `post-content` | Portable Text and strings render as safe blocks. Set `maxBlocks` to limit the number of paragraphs, headings, quotes and lists. A list counts as one block |
-| `post-author` | The primary author name. With `linkToAuthor`, link to the public byline website or the entry's author URL when available |
+| `post-author` | The primary author name. With `linkToAuthor`, link to the public byline website or the entry's author URL. Enable `showBio` or `showAvatar` to show the matching byline's bio or photo when available |
 | `post-image` | `<img>` when the post has a usable image URL. The default is `featured_image`, then the first image field. A Loop's `imageField` can name another. Set `width` for a display width in pixels that shrinks on narrow screens |
 | `post-link` | Permalink `<a>`; blank text uses the title |
 | `loop` | Repeats item template for each archive post; `perPage` (1–50, empty = 20) sets the archive page size (W-221). With `collection` set (W-308) it lists that collection's newest entries instead, the same on every archive page and whatever the category or tag; the Loop and Pagination panels say so in an Archive template (W-1090, #31). Leave `collection` empty for a Loop that follows the archive |
@@ -106,6 +106,8 @@ Public HTML stays JS-free (R-031) except in two cases: a matching popup loads `e
 **Loop Item:** set `loop.partId` (`itemPartId` before layout schema 18) to a published `loop_item` theme-part id, or nest post-* elements under Loop as an inline template. Editor canvas shows sample placeholders when no live post is bound.
 
 **Filterable collection Loops (W-1111):** Set a **Collection**, then enable a category or tag filter, sort controls, or both. A visitor chooses from up to 48 terms and can sort by publication date or title. The choices go into the page URL and can narrow the Loop's saved filters. Each Loop keeps its own choices. Enable **Update filters without a page reload** to refresh compatible item templates in place. Templates that need their own scripts, other parts, or nested Loops use the ordinary GET form. Static HTML exports show the exported items without filter controls.
+
+**Related posts (W-1112):** In a Single Post template, choose **Related posts by**, then **Shared category** or **Shared tag**. Design the items with the same elements as any Loop. EmVB lists other published Posts that share at least one of the current post's selected taxonomy terms. Saved filters still apply. Use an Empty state element when there are no related posts.
 
 **Data table (W-1113):** Add one heading per column. For manual entries, enter one row per line and separate cells with `|`, or paste tab-separated rows. For a live table, set **Collection** and enter one field key per column in the same order as the headings. The table lists only published entries, newest first, and shows up to 20 rows by default. A caption names the table for readers. On narrow screens, keyboard and touch users can scroll the table horizontally.
 

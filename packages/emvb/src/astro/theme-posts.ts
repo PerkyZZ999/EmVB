@@ -5,6 +5,7 @@ import {
   mediaUrlOf,
   type ThemePostFields,
 } from "../core/index.ts";
+import { isRecord } from "../core/record.ts";
 
 /**
  * Pull a sanitized-ready image URL + alt from an EmDash media / image field value. W-1090 (#32):
@@ -69,10 +70,19 @@ export function themePostFromEntry(
   const authorName = authorFrom(data);
   const byline = data["byline"] as Record<string, unknown> | null | undefined;
   const bylineName = byline ? firstString(byline, ["displayName"]) : undefined;
+  const matchingByline = byline && authorName && authorName === bylineName ? byline : undefined;
   const authorUrl =
     firstString(data, ["author_url", "authorUrl"]) ??
-    (byline && authorName === bylineName ? firstString(byline, ["websiteUrl"]) : undefined);
+    (matchingByline ? firstString(matchingByline, ["websiteUrl"]) : undefined);
+  const authorBio = matchingByline ? firstString(matchingByline, ["bio"]) : undefined;
+  const authorAvatarUrl = matchingByline
+    ? mediaUrlOf({
+        id: matchingByline["avatarMediaId"],
+        meta: { storageKey: matchingByline["avatarStorageKey"] },
+      })
+    : undefined;
   const fields = plainFieldsOf(data);
+  const taxonomyTerms = termsFrom(data["terms"]);
   return {
     id: id || slug,
     slug: slug || id,
@@ -83,9 +93,31 @@ export function themePostFromEntry(
     ...(publishedAt ? { publishedAt } : {}),
     ...(authorName ? { authorName } : {}),
     ...(authorUrl ? { authorUrl } : {}),
+    ...(authorBio ? { authorBio: clipText(authorBio, 2_000) } : {}),
+    ...(authorAvatarUrl ? { authorAvatarUrl } : {}),
+    ...(taxonomyTerms ? { taxonomyTerms } : {}),
     ...media,
     ...(Object.keys(fields).length > 0 ? { fields } : {}),
   };
+}
+
+function termsFrom(value: unknown): ThemePostFields["taxonomyTerms"] {
+  if (!isRecord(value)) return undefined;
+  const category = taxonomySlugs(value["category"]);
+  const tag = taxonomySlugs(value["tag"]);
+  if (category.length === 0 && tag.length === 0) return undefined;
+  return { ...(category.length > 0 ? { category } : {}), ...(tag.length > 0 ? { tag } : {}) };
+}
+
+function taxonomySlugs(found: unknown): string[] {
+  if (!Array.isArray(found)) return [];
+  const slugs = new Set<string>();
+  for (const term of found) {
+    const slug = isRecord(term) ? term["slug"] : undefined;
+    if (typeof slug === "string" && slug) slugs.add(slug);
+    if (slugs.size === 12) break;
+  }
+  return [...slugs];
 }
 
 /** Field names a binding may read; EmDash's internal fields are left out. */

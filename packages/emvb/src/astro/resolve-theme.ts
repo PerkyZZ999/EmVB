@@ -562,7 +562,11 @@ export async function resolveThemePartsWith(
   const wrapperCss: string[] = [];
   // W-307: bound fields in a part read site settings and URL parameters too.
   // W-312/W-313: synced sections and Loop items the part uses count too.
-  const boundFor = (stored: StoredPart, referenced: ThemeDynamicData | undefined) =>
+  const boundFor = (
+    stored: StoredPart,
+    referenced: ThemeDynamicData | undefined,
+    post?: ThemePostFields,
+  ) =>
     bindingDataFor(
       readLayout(stored.layout),
       astro.url,
@@ -571,7 +575,7 @@ export async function resolveThemePartsWith(
         ...Object.values(referenced?.sectionTemplates ?? {}),
         ...Object.values(referenced?.loopTemplates ?? {}),
       ],
-      options.visitor ? { visitor: options.visitor } : {},
+      { ...(options.visitor ? { visitor: options.visitor } : {}), ...(post ? { post } : {}) },
       port,
     );
   const renderOne = async (
@@ -674,7 +678,11 @@ export async function resolveThemePartsWith(
     if (winner === contentWinner && (dynamic?.pagination?.page ?? 1) > 1) {
       pastLastPage = (dynamic?.posts ?? []).length === 0;
     }
-    const { html, css } = await renderOne(stored, dynamic, await boundFor(stored, referenced));
+    const { html, css } = await renderOne(
+      stored,
+      dynamic,
+      await boundFor(stored, referenced, dynamic?.post),
+    );
     return { id: stored.id, title: stored.title, partType: stored.partType, html, css };
   };
 

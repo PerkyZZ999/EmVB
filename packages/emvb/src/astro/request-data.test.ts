@@ -190,3 +190,49 @@ test("W-1111: each Loop scopes visitor filters and keeps stored restrictions", a
     ["source", "newsletter"],
   ]);
 });
+
+test("W-1112: a related Loop intersects the saved filter and omits the current entry", async () => {
+  const requests: unknown[] = [];
+  const content = {
+    ...emdashContent,
+    getCollection: (async (_collection: string, options: unknown) => {
+      requests.push(options);
+      return {
+        entries: ["current", "related"].map((id) => ({ id, data: { id, slug: id, title: id } })),
+        cacheHint: {},
+      };
+    }) as typeof emdashContent.getCollection,
+  };
+  const layout = page([
+    {
+      id: "related1",
+      type: "loop",
+      props: { relatedBy: "category", limit: 1, filter: "category=general; category=updates" },
+      children: [],
+    },
+  ]);
+  const url = new URL("https://site.test/posts/current");
+  const post = {
+    id: "current",
+    slug: "current",
+    title: "Current",
+    excerpt: "",
+    content: "",
+    permalink: "/posts/current",
+    taxonomyTerms: { category: ["general", "other"] },
+  };
+  const result = await bindingDataFor(layout, url, undefined, [], { post }, content);
+  expect(requests).toEqual([
+    {
+      status: "published",
+      limit: 2,
+      orderBy: { published_at: "desc" },
+      where: { category: "general" },
+    },
+  ]);
+  expect(result.collections?.["related1"]?.map(({ id }) => id)).toEqual(["related"]);
+
+  requests.length = 0;
+  await bindingDataFor(layout, url, undefined, [], {}, content);
+  expect(requests).toEqual([]);
+});

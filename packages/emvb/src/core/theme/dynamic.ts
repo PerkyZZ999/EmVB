@@ -28,6 +28,9 @@ export type ThemePostFields = {
   authorName?: string;
   /** The author's public website, if the post's byline supplies one. */
   authorUrl?: string;
+  authorBio?: string;
+  authorAvatarUrl?: string;
+  taxonomyTerms?: Readonly<Partial<Record<LoopTaxonomy, readonly string[]>>>;
   /**
    * The entry's other plain fields (text, numbers, true/false) by field name, for data bindings
    * (W-307): a Loop over a Team collection binds a heading to `role`.
@@ -293,6 +296,7 @@ export type CollectionLoop = {
   order: "newest" | "oldest" | "title";
   filterTaxonomy?: LoopTaxonomy;
   sortControls?: boolean;
+  relatedBy?: LoopTaxonomy;
   /** W-330: where entries link, the image and excerpt fields, and `field = value` filters. */
   permalink?: string;
   imageField?: string;
@@ -349,8 +353,12 @@ export function collectCollectionLoops(layout: Layout): CollectionLoop[] {
         filter?: unknown;
         filterTaxonomy?: unknown;
         sortControls?: unknown;
+        relatedBy?: unknown;
       };
-      if (typeof props.collection === "string" && /^[a-z][a-z0-9_]{0,63}$/.test(props.collection)) {
+      const relatedBy =
+        props.relatedBy === "category" || props.relatedBy === "tag" ? props.relatedBy : undefined;
+      const collection = relatedBy ? "posts" : props.collection;
+      if (typeof collection === "string" && /^[a-z][a-z0-9_]{0,63}$/.test(collection)) {
         const limit =
           typeof props.limit === "number" && props.limit >= 1 && props.limit <= 50
             ? Math.floor(props.limit)
@@ -358,7 +366,7 @@ export function collectCollectionLoops(layout: Layout): CollectionLoop[] {
         const order = props.order === "oldest" || props.order === "title" ? props.order : "newest";
         const loop: CollectionLoop = {
           nodeId: node.id,
-          collection: props.collection,
+          collection,
           limit,
           order,
         };
@@ -373,6 +381,7 @@ export function collectCollectionLoops(layout: Layout): CollectionLoop[] {
         if (props.filterTaxonomy === "category" || props.filterTaxonomy === "tag")
           loop.filterTaxonomy = props.filterTaxonomy;
         if (props.sortControls === true) loop.sortControls = true;
+        if (relatedBy) loop.relatedBy = relatedBy;
         loops.push(loop);
       }
     }

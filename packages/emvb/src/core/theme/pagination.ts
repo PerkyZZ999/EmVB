@@ -1,4 +1,4 @@
-import { isParentNode, type Layout, type LayoutNode } from "../schema/layout.ts";
+import { isParentNode, type Layout, type LayoutNode, type LoopNode } from "../schema/layout.ts";
 
 /** Posts per archive page when the Loop has no "Posts per page" (the pre-pagination count). */
 export const DEFAULT_PER_PAGE = 20;
@@ -80,7 +80,8 @@ export function loopPerPage(layout: Layout): number {
   const walk = (node: LayoutNode): void => {
     if (found !== undefined) return;
     if (node.type === "loop") {
-      const perPage = (node.props as { perPage?: unknown }).perPage;
+      const { relatedBy, perPage } = (node as LoopNode).props;
+      if (relatedBy) return;
       found =
         typeof perPage === "number" && Number.isInteger(perPage) && perPage >= 1 && perPage <= 50
           ? perPage

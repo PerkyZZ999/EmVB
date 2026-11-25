@@ -261,6 +261,12 @@ baseCss.set("ext", EXTENSION_PLACEHOLDER_CSS);
 // W-1069: mega panel rules, only with a page that renders a mega panel.
 baseCss.set("menu-mega", MEGA_MENU_CSS);
 baseCss.set("loop-filters", LOOP_FILTER_CSS);
+baseCss.set(
+  "post-author-details",
+  ".emvb-post-author[data-emvb-author-details]{display:flex;flex-direction:column;gap:.5em}" +
+    ".emvb-post-author[data-emvb-author-details]>img{object-fit:cover;border-radius:50%}" +
+    ".emvb-post-author[data-emvb-author-details]>p{margin:0;white-space:pre-line}",
+);
 
 type StickyStyle =
   | { motion?: { sticky?: { hide?: unknown } }; stickyMotion?: { hide?: unknown } }
@@ -837,17 +843,17 @@ export function renderPage(
     }
     if (isSectionNode(node)) return finish(node, renderSection(node, attrs, ctx, dynamic));
     if (isDynamicPostNode(node)) {
-      return finish(
+      const postField = renderDynamicPost(
         node,
-        renderDynamicPost(
-          node,
-          attrs,
-          resolvePostForRender(dynamic, mode),
-          mode,
-          dynamic?.inLoopItem === true,
-          ctx.lang,
-        ),
+        attrs,
+        resolvePostForRender(dynamic, mode),
+        mode,
+        dynamic?.inLoopItem === true,
+        ctx.lang,
       );
+      if (postField && Object.hasOwn(postField.attrs, "data-emvb-author-details"))
+        usedTypes.add("post-author-details");
+      return finish(node, postField);
     }
     if (isTabsNode(node)) return finish(node, renderTabs(node, id, attrs, ctx, dynamic));
     // W-1047: share links point at this page; a public page without its address shows none.

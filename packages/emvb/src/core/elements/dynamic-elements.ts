@@ -155,6 +155,8 @@ export const postAuthor: ElementDefinition<PostAuthorNode> = {
         label: "Link to the author's website",
         optional: true,
       },
+      { key: "showBio", kind: "boolean", label: "Show the author's bio", optional: true },
+      { key: "showAvatar", kind: "boolean", label: "Show the author's photo", optional: true },
     ],
   },
   build: (_node, attrs) => ({ tag: "span", attrs, children: ["Author"] }),
@@ -254,6 +256,17 @@ export const loop: ElementDefinition<LoopNode> = {
       },
       { key: "sortControls", kind: "boolean", label: "Visitors can change the sort order" },
       { key: "instantFilters", kind: "boolean", label: "Update filters without a page reload" },
+      {
+        key: "relatedBy",
+        kind: "select",
+        label: "Related posts by",
+        optional: true,
+        options: [
+          { value: "category", label: "Shared category" },
+          { value: "tag", label: "Shared tag" },
+        ],
+        message: "In a Single Post template, list other Posts that share a term with this post.",
+      },
       {
         key: "permalink",
         kind: "text",

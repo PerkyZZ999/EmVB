@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Author details and related posts (W-1112).** Show the current byline's bio and photo. A Loop in a Single Post template can list other posts that share a category or tag.
+
 - **More Post settings (W-1121).** Link the title to the post or the author name to the byline website. Set an image display width or limit how many content blocks are shown.
 - **Filterable Loops (W-1111).** Let visitors filter a collection Loop by category or tag and pick its sort order. The controls work with ordinary links and forms, with an optional in-place update for static item templates.
 - **More dynamic values (W-1115).** Bind images, text and links in Image box, Icon box, Alert, Testimonial and Image to entry fields or site settings. A published EmVB canvas can read the entry that owns it.

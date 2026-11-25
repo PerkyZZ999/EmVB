@@ -33,8 +33,9 @@ function entriesFor(
   dynamic: ThemeDynamicData | undefined,
   mode: "public" | "editor",
 ): ThemePostFields[] {
-  const collection = node.props.collection;
+  const collection = node.props.relatedBy ? "posts" : node.props.collection;
   if (!collection) return resolvePostsForLoop(dynamic, mode);
+  if (node.props.relatedBy && dynamic?.inLoopItem) return [];
   const limit = node.props.limit ?? DEFAULT_LOOP_LIMIT;
   const found = dynamic?.collections?.[node.id];
   if (found) return found.slice(0, limit);
