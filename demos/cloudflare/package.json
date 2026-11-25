@@ -18,6 +18,7 @@
     "astro": "7.4.13",
     "emdash": "1.6.0",
     "emvb-ext-hello": "workspace:*",
+    "emvb-ext-pure": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },

@@ -1,0 +1,16 @@
+.pure-button {
+  max-inline-size: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.pure-button.pure-button-primary {
+  background-color: #0068c8;
+  color: #fff;
+}
+
+.pure-button:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}

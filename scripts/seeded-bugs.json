@@ -190,7 +190,7 @@
       "edits": [
         {
           "file": "demos/node/astro.config.mjs",
-          "search": "      plugins: [\n        formsPlugin(),\n        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [hello],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),\n      ],",
+          "search": "      plugins: [\n        formsPlugin(),\n        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [hello, pure],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),\n      ],",
           "replace": "      plugins: [\n        formsPlugin(),\n      ],"
         }
       ],
@@ -40748,8 +40748,8 @@
       "edits": [
         {
           "file": "demos/node/astro.config.mjs",
-          "search": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [hello],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),",
-          "replace": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          extensions: [hello],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),"
+          "search": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [hello, pure],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),",
+          "replace": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          extensions: [hello, pure],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),"
         },
         {
           "file": "packages/emvb/src/server/hooks.ts",
@@ -54709,6 +54709,31 @@
         "renders the extension's element"
       ],
       "expect": "✘.*\\[node-public\\]",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1104/pure-primary-class-dropped",
+      "requirement": "W-1104",
+      "description": "The Pure link button ignores its Primary variant and uses the default skin.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/index.ts",
+          "search": "props.variant === \"primary\" ? [\"pure-button\", \"pure-button-primary\"] : [\"pure-button\"]",
+          "replace": "[\"pure-button\"]"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/extensions.prod.ts",
+        "--project=node-public",
+        "-g",
+        "a Pure link button keeps its primary style"
+      ],
+      "expect": "✘.*\\[node-public\\].*a Pure link button keeps its primary style",
       "env": {
         "CI": "1"
       }

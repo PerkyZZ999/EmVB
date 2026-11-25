@@ -4,6 +4,7 @@ import { defineConfig } from "astro/config";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { emvb } from "@perkyzz/emvb";
 import hello from "emvb-ext-hello";
+import pure from "emvb-ext-pure";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
 import { join } from "node:path";
@@ -45,7 +46,7 @@ export default defineConfig({
         emvb({
           canvasStyles: ["/site.css"],
           canvasCollections: ["pages"],
-          extensions: [hello],
+          extensions: [hello, pure],
           // The e2e sends Cloudflare's country header to this local server (S-10, W-999).
           trustGeoHeaders: true,
           // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).

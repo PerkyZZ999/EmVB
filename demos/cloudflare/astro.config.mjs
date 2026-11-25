@@ -5,6 +5,7 @@ import { defineConfig } from "astro/config";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { emvb } from "@perkyzz/emvb";
 import hello from "emvb-ext-hello";
+import pure from "emvb-ext-pure";
 import emdash from "emdash/astro";
 
 /** W-1035: e2e runs give the demo a fresh folder for local D1 and R2 (default .wrangler/state). */
@@ -40,7 +41,7 @@ export default defineConfig({
         emvb({
           canvasStyles: ["/site.css"],
           canvasCollections: ["pages"],
-          extensions: [hello],
+          extensions: [hello, pure],
           // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).
           visitorCookie: "consent",
           visitorCookieConsent: { cookie: "emvb_demo_consent" },

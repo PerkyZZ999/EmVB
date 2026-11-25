@@ -124,3 +124,59 @@ test("a built page without the extension's element gets none of its assets (W-10
   expect(html).not.toContain("/* emvb-ext-hello */");
   expect(html).not.toContain("data-emvb-ext-runtime");
 });
+
+test("W-1104: a Pure link button keeps its primary style and keyboard focus", async ({ page }) => {
+  const slug = `ext-pure-${unique()}`;
+  const longLabel = "LongUnbrokenLabel".repeat(10);
+  await publishPage(
+    author,
+    await createPage(
+      author,
+      "Pure link button",
+      layoutWith([
+        {
+          id: "head0001",
+          type: "heading",
+          props: { text: "Pure link button", level: 1 },
+        },
+        {
+          id: "link0001",
+          type: "link",
+          props: { text: "Previous link", href: "/" },
+        },
+        {
+          id: "pure0001",
+          type: "ext:emvb-ext-pure/link-button",
+          props: { text: "Read the guide", href: "/guide", variant: "primary" },
+        },
+        {
+          id: "pure0002",
+          type: "ext:emvb-ext-pure/link-button",
+          props: { text: longLabel, href: "/guide", variant: "default" },
+        },
+      ]),
+      slug,
+    ),
+  );
+
+  await page.goto(`/${slug}`);
+  const link = page.getByRole("link", { name: "Read the guide" });
+  await expect(link).toHaveAttribute("href", "/guide");
+  await expect(link).toHaveCSS("background-color", "rgb(0, 104, 200)");
+  await page.getByRole("link", { name: "Previous link" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS("outline-width", "2px");
+  await expect(link).toHaveCSS("outline-style", "solid");
+  await page.setViewportSize({ width: 390, height: 850 });
+  const longLink = page.getByRole("link", { name: longLabel });
+  await expect(longLink).toHaveCSS("background-color", "rgb(230, 230, 230)");
+  expect(
+    await longLink.evaluate(
+      (el) =>
+        el.clientWidth > 0 &&
+        el.scrollWidth <= el.clientWidth &&
+        el.getBoundingClientRect().right <= window.innerWidth,
+    ),
+  ).toBe(true);
+});

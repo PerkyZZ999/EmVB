@@ -33,6 +33,7 @@
         "astro": "7.4.13",
         "emdash": "1.6.0",
         "emvb-ext-hello": "workspace:*",
+        "emvb-ext-pure": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
       },
@@ -52,6 +53,7 @@
         "astro": "7.4.13",
         "emdash": "1.6.0",
         "emvb-ext-hello": "workspace:*",
+        "emvb-ext-pure": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "sharp": "0.35.5",
@@ -62,6 +64,16 @@
       "version": "0.1.0",
       "peerDependencies": {
         "@perkyzz/emvb": "^1.0.0",
+      },
+    },
+    "examples/emvb-ext-pure": {
+      "name": "emvb-ext-pure",
+      "version": "0.1.0",
+      "devDependencies": {
+        "purecss": "3.1.0",
+      },
+      "peerDependencies": {
+        "@perkyzz/emvb": "^1.4.2",
       },
     },
     "packages/emvb": {
@@ -1111,6 +1123,8 @@
 
     "emvb-ext-hello": ["emvb-ext-hello@workspace:examples/emvb-ext-hello"],
 
+    "emvb-ext-pure": ["emvb-ext-pure@workspace:examples/emvb-ext-pure"],
+
     "encodeurl": ["encodeurl@2.0.0", "", {}, "sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg=="],
 
     "entities": ["entities@7.0.1", "", {}, "sha512-TWrgLOFUQTH994YUyl1yT4uyavY5nNB5muff+RtWaqNVCAK408b5ZnnbNAUEWLTCpum9w6arT70i1XdQ4UeOPA=="],
@@ -1520,6 +1534,8 @@
     "prosemirror-view": ["prosemirror-view@1.42.6", "", { "dependencies": { "prosemirror-model": "^1.25.12", "prosemirror-state": "^1.0.0", "prosemirror-transform": "^1.1.0" } }, "sha512-3g25f6hKV2bBxo3puH3EcYWmmVNSH0iWmNsMVT7sugDSpA025jgpOLarcDWr39SdzPjYMaiYtRdNtXialPSjEQ=="],
 
     "proxy-addr": ["proxy-addr@2.0.8", "", { "dependencies": { "forwarded": "0.2.0", "ipaddr.js": "1.9.1" } }, "sha512-5nnx0yGyVUcY6t9RnWcARWtwT9F1D8O9rt08htPvnd49W1IgZtmLkhu9WfMzQj1cFxjHIO6connUNVW5k7AVyQ=="],
+
+    "purecss": ["purecss@3.1.0", "", {}, "sha512-WAecQZddSR/sae+HJxUK2aczpT+McwyzPskbUZKer7RX7sIEEpit+lEihdRx/7CY/Mf+BPpFcm3xhyfz2cnwAg=="],
 
     "qs": ["qs@6.16.1", "", { "dependencies": { "es-define-property": "^1.0.1", "side-channel": "^1.1.1" } }, "sha512-5Px6J7rfHBAGUhNQ3es4YzcOdBBw0SDcVtThJml4RdnKw4tKs2epA0kPZ+K8X+WiHktT93RHVcQ/3ym5aTCgtg=="],
 
