@@ -1,6 +1,13 @@
 import { defineExtension, type ExtensionOutputNode } from "@perkyzz/emvb";
 import { newNodeId } from "@perkyzz/emvb/core";
 
+const DEFAULT_LABEL = "Read more";
+
+function buttonLabel(text: unknown): string {
+  const label = typeof text === "string" ? text.trim() : "";
+  return label || DEFAULT_LABEL;
+}
+
 const pure = defineExtension({
   id: "emvb-ext-pure",
   label: "Pure.css",
@@ -15,7 +22,7 @@ const pure = defineExtension({
       schema: {
         type: "object",
         properties: {
-          text: { type: "string", minLength: 1, maxLength: 200, default: "Read more" },
+          text: { type: "string", minLength: 1, maxLength: 200, default: DEFAULT_LABEL },
           href: { type: "string", maxLength: 2000, default: "/" },
           variant: { type: "enum", values: ["default", "primary"], default: "default" },
         },
@@ -38,7 +45,7 @@ const pure = defineExtension({
         id: newNodeId(),
         type: "link",
         props: {
-          text: typeof props.text === "string" ? props.text.trim() || "Read more" : "Read more",
+          text: buttonLabel(props.text),
           href: typeof props.href === "string" ? props.href : "/",
         },
         extClasses:
