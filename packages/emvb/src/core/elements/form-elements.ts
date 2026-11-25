@@ -15,6 +15,7 @@ import { MAX_INPUT_NUMBER } from "../schema/layout.ts";
 import type { VNode } from "../render/vnode.ts";
 import type { ElementDescriptor } from "../schema/descriptors.ts";
 import type { ElementDefinition } from "./definition.ts";
+import { BUTTON_STYLE, CHOICE_STYLE, FIELD_STYLE } from "./style-profiles.ts";
 
 /** A form field's descriptor: always in the Form group, opening on Content. */
 const fieldDescriptor = (
@@ -58,6 +59,19 @@ export const form: ElementDefinition<FormNode> = {
     ":where(.emvb-form-paused){padding:12px 16px;border:1px solid rgba(128,128,128,.5);border:1px solid color-mix(in srgb,currentColor 25%,transparent);border-radius:6px}:where(.emvb-form-paused p){margin:0}" +
     FORM_FIELD_CSS,
   defaults: () => ({ type: "form", props: { formId: "" }, children: [] }),
+  style: {
+    sections: [
+      "layout",
+      "spacing",
+      "size",
+      "position",
+      "background",
+      "border",
+      "effects",
+      "advanced",
+    ],
+    defaultOpen: "layout",
+  },
   descriptor: fieldDescriptor("form", "Form", [
     { key: "formId", kind: "text", label: "Form id", message: "Paste a forms-plugin form id." },
     {
@@ -201,6 +215,7 @@ const textControl = (
 export const textInput: ElementDefinition<TextInputNode> = {
   baseCss: ".emvb-text-input{display:flex;flex-direction:column;gap:4px}",
   defaults: () => ({ type: "text-input", props: { field: "name", label: "Name" } }),
+  style: FIELD_STYLE,
   descriptor: fieldDescriptor("text-input", "Text input", [
     ...TEXT_FIELDS,
     {
@@ -270,6 +285,7 @@ export const textInput: ElementDefinition<TextInputNode> = {
 export const textareaEl: ElementDefinition<TextareaNode> = {
   baseCss: ".emvb-textarea-field{display:flex;flex-direction:column;gap:4px}",
   defaults: () => ({ type: "textarea", props: { field: "message", label: "Message" } }),
+  style: FIELD_STYLE,
   descriptor: fieldDescriptor("textarea", "Textarea", TEXT_FIELDS),
   build: (node, attrs) =>
     fieldWrap(
@@ -285,6 +301,7 @@ export const selectEl: ElementDefinition<SelectNode> = {
   baseCss: ".emvb-select{display:flex;flex-direction:column;gap:4px}",
   defaults: () => ({ type: "select", props: { field: "choice", label: "Choice" } }),
   // W-686: the Placeholder words the empty first choice ("Choose…"), for sites in other languages.
+  style: FIELD_STYLE,
   descriptor: fieldDescriptor("select", "Select", TEXT_FIELDS),
   build: (node, attrs) => {
     const name = node.props.field;
@@ -300,6 +317,7 @@ export const selectEl: ElementDefinition<SelectNode> = {
 export const checkbox: ElementDefinition<CheckboxNode> = {
   baseCss: ".emvb-checkbox{display:flex;align-items:center;gap:8px}",
   defaults: () => ({ type: "checkbox", props: { field: "agree", label: "I agree" } }),
+  style: CHOICE_STYLE,
   descriptor: fieldDescriptor("checkbox", "Checkbox", NAME_AND_LABEL),
   build: (node, attrs) => {
     const name = node.props.field;
@@ -326,6 +344,7 @@ export const checkbox: ElementDefinition<CheckboxNode> = {
 export const radio: ElementDefinition<RadioNode> = {
   baseCss: ".emvb-radio{display:flex;flex-direction:column;gap:4px}",
   defaults: () => ({ type: "radio", props: { field: "option", label: "Option" } }),
+  style: CHOICE_STYLE,
   descriptor: fieldDescriptor("radio", "Radio", NAME_AND_LABEL),
   build: (node, attrs) => {
     const name = node.props.field;
@@ -368,6 +387,7 @@ export const radio: ElementDefinition<RadioNode> = {
 export const submit: ElementDefinition<SubmitNode> = {
   baseCss: ".emvb-submit{display:inline-flex;max-width:100%;overflow-wrap:anywhere}",
   defaults: () => ({ type: "submit", props: { label: "Submit" } }),
+  style: BUTTON_STYLE,
   descriptor: fieldDescriptor("submit", "Submit", [
     { key: "label", kind: "text", label: "Label", optional: true },
   ]),

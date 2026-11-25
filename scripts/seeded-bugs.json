@@ -6830,9 +6830,9 @@
       "description": "Image still opens on Layout",
       "edits": [
         {
-          "file": "packages/emvb/src/admin/editor/panels/settings/style-sections.ts",
-          "search": "    image: {\n      sections: [\"spacing\", \"size\", \"position\", \"border\", \"effects\", \"advanced\"],\n      defaultOpen: \"size\",\n    },",
-          "replace": "    image: {\n      sections: [\"layout\", \"spacing\", \"size\", \"position\", \"border\", \"effects\", \"advanced\"],\n      defaultOpen: \"layout\",\n    },"
+          "file": "packages/emvb/src/core/elements/index.ts",
+          "search": "  style: MEDIA_STYLE,\n  descriptor: {\n    type: \"image\",",
+          "replace": "  style: { sections: [\"layout\", ...MEDIA_STYLE.sections], defaultOpen: \"layout\" },\n  descriptor: {\n    type: \"image\","
         }
       ],
       "command": [
@@ -19449,9 +19449,9 @@
       "description": "Container loses its Typography section, so a page font can't be set once for its children.",
       "edits": [
         {
-          "file": "packages/emvb/src/admin/editor/panels/settings/style-sections.ts",
-          "search": "        \"position\",\n        \"typography\",\n        \"background\",\n        \"border\",\n        \"effects\",\n        \"advanced\",\n      ],\n      defaultOpen: \"layout\",\n    },\n    spacer",
-          "replace": "        \"position\",\n        \"background\",\n        \"border\",\n        \"effects\",\n        \"advanced\",\n      ],\n      defaultOpen: \"layout\",\n    },\n    spacer"
+          "file": "packages/emvb/src/core/elements/index.ts",
+          "search": "  style: CONTAINER_STYLE,",
+          "replace": "  style: { ...CONTAINER_STYLE, sections: CONTAINER_STYLE.sections.filter((id) => id !== \"typography\") },"
         }
       ],
       "command": [

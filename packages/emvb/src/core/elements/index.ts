@@ -36,6 +36,7 @@ import { resolveEmbedUrl } from "../sanitize/embed-url.ts";
 import type { VNode } from "../render/vnode.ts";
 
 import type { ElementDefinition } from "./definition.ts";
+import { BUTTON_STYLE, CONTAINER_STYLE, MEDIA_STYLE, TEXT_STYLE } from "./style-profiles.ts";
 import { ICON_STROKE_WIDTHS, iconGlyph, isDirectionalIcon } from "./icon-svg.ts";
 export { iconHasAdjustableStroke, iconHasOwnColors } from "./icon-svg.ts";
 import { menu, menuItem } from "./menu.ts";
@@ -139,6 +140,7 @@ const innerLink = (
 const heading: ElementDefinition<HeadingNode> = {
   baseCss: ".emvb-heading{margin:0}.emvb-heading-link{color:inherit;text-decoration:inherit}",
   defaults: () => ({ type: "heading", props: { text: "Heading", level: 2 } }),
+  style: TEXT_STYLE,
   descriptor: {
     type: "heading",
     name: "Heading",
@@ -187,6 +189,7 @@ const container: ElementDefinition<ContainerNode> = {
     ".emvb-container{display:flex;flex-direction:column;min-width:0;overflow-wrap:break-word}" +
     BOX_LINK_CSS,
   defaults: () => ({ type: "container", props: {}, children: [] }),
+  style: CONTAINER_STYLE,
   descriptor: {
     type: "container",
     name: "Container",
@@ -214,6 +217,7 @@ const container: ElementDefinition<ContainerNode> = {
 const spacer: ElementDefinition<SpacerNode> = {
   baseCss: ".emvb-spacer{flex-shrink:0}",
   defaults: () => ({ type: "spacer", props: { height: { value: 24, unit: "px" } } }),
+  style: { sections: ["layout", "advanced"], defaultOpen: "layout" },
   descriptor: {
     type: "spacer",
     name: "Spacer",
@@ -242,6 +246,7 @@ const divider: ElementDefinition<DividerNode> = {
     // the selector outranks an element's class), so "dashed" draws a dashed line, not a box.
     ".emvb-divider{border:0;border-top:1px solid currentColor;margin:0}:where(.emvb-divider){width:100%}hr.emvb-divider{border-right-style:none;border-bottom-style:none;border-left-style:none}",
   defaults: () => ({ type: "divider", props: {} }),
+  style: { sections: MEDIA_STYLE.sections, defaultOpen: "border" },
   descriptor: {
     type: "divider",
     name: "Divider",
@@ -256,6 +261,7 @@ const text: ElementDefinition<TextNode> = {
   // W-264: a paragraph's line breaks show (pre-line), in :where() so classes and styles win.
   baseCss: ".emvb-text{margin:0}:where(.emvb-text){white-space:pre-line}",
   defaults: () => ({ type: "text", props: { text: "Text" } }),
+  style: TEXT_STYLE,
   descriptor: {
     type: "text",
     name: "Text",
@@ -283,6 +289,7 @@ const text: ElementDefinition<TextNode> = {
 const label: ElementDefinition<LabelNode> = {
   baseCss: ".emvb-label{display:inline}",
   defaults: () => ({ type: "label", props: { text: "Label" } }),
+  style: TEXT_STYLE,
   descriptor: {
     type: "label",
     name: "Label",
@@ -296,6 +303,7 @@ const label: ElementDefinition<LabelNode> = {
 const link: ElementDefinition<LinkNode> = {
   baseCss: ".emvb-link{}",
   defaults: () => ({ type: "link", props: { text: "Link", href: "/" } }),
+  style: TEXT_STYLE,
   descriptor: {
     type: "link",
     name: "Link",
@@ -328,6 +336,7 @@ const button: ElementDefinition<ButtonNode> = {
     // The look sits in :where() so site tag defaults, classes and local styles all win (W-148).
     ".emvb-button{display:inline-flex;align-items:center;justify-content:center;gap:0.5em;overflow-wrap:anywhere;text-align:center;margin:0;font:inherit;text-decoration:none;cursor:pointer}:where(.emvb-button){color:inherit;background:transparent;border:1px solid currentColor;border-radius:6px;padding:0.625em 1.25em;line-height:1.2}.emvb-button-icon{display:inline-flex;flex:none}.emvb-button-icon svg{width:100%;height:100%;display:block}.emvb-button-icon--sm{width:1em;height:1em}.emvb-button-icon--md{width:1.25em;height:1.25em}.emvb-button-icon--lg{width:1.5em;height:1.5em}.emvb-icon-dir:dir(rtl){transform:scaleX(-1)}",
   defaults: () => ({ type: "button", props: { text: "Button" } }),
+  style: BUTTON_STYLE,
   descriptor: {
     type: "button",
     name: "Button",
@@ -446,6 +455,7 @@ const list: ElementDefinition<ListNode> = {
   baseCss:
     ".emvb-list{margin:0;padding-inline-start:1.25em}.emvb-list li{margin:0}.emvb-list--wide{padding-inline-start:2.25em}",
   defaults: () => ({ type: "list", props: { items: ["Item"] } }),
+  style: TEXT_STYLE,
   descriptor: {
     type: "list",
     name: "List",
@@ -506,6 +516,7 @@ const image: ElementDefinition<ImageNode> = {
     type: "image",
     props: { src: "", alt: "Image", decorative: false },
   }),
+  style: MEDIA_STYLE,
   descriptor: {
     type: "image",
     name: "Image",
@@ -671,6 +682,19 @@ const icon: ElementDefinition<IconNode> = {
     type: "icon",
     props: { iconId: "star", title: "Star", decorative: false, size: 24 },
   }),
+  style: {
+    sections: [
+      "icon",
+      "spacing",
+      "size",
+      "position",
+      "background",
+      "border",
+      "effects",
+      "advanced",
+    ],
+    defaultOpen: "icon",
+  },
   descriptor: {
     type: "icon",
     name: "Icon",
@@ -736,6 +760,7 @@ const video: ElementDefinition<VideoNode> = {
     type: "video",
     props: { url: "", title: "Video" },
   }),
+  style: MEDIA_STYLE,
   descriptor: {
     type: "video",
     name: "Video",

@@ -36,6 +36,23 @@ export type FieldDescriptor = {
   devices?: { tablet: string; mobile: string };
 };
 
+export type StyleSectionId =
+  | "icon"
+  | "layout"
+  | "spacing"
+  | "size"
+  | "position"
+  | "typography"
+  | "background"
+  | "border"
+  | "effects"
+  | "advanced";
+
+export type StyleProfile = {
+  sections: readonly StyleSectionId[];
+  defaultOpen: StyleSectionId;
+};
+
 export type ElementDescriptor = {
   type: string;
   name: string;

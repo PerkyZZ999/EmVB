@@ -1,16 +1,7 @@
-import type { FlatStyleProps } from "../../../../core/index.ts";
+import { ELEMENTS, type FlatStyleProps } from "../../../../core/index.ts";
 
-export type StyleSectionId =
-  | "icon"
-  | "layout"
-  | "spacing"
-  | "size"
-  | "position"
-  | "typography"
-  | "background"
-  | "border"
-  | "effects"
-  | "advanced";
+import type { StyleProfile, StyleSectionId } from "../../../../core/schema/descriptors.ts";
+export type { StyleSectionId } from "../../../../core/schema/descriptors.ts";
 
 export type StyleKey = keyof FlatStyleProps;
 
@@ -28,97 +19,10 @@ const SECTION_ORDER: StyleSectionId[] = [
   "advanced",
 ];
 
-const TEXT_SECTIONS: StyleSectionId[] = [
-  "spacing",
-  "size",
-  "position",
-  "typography",
-  "background",
-  "border",
-  "effects",
-  "advanced",
-];
-
-/** Which Style sections appear, and which opens by default (IA table). */
-export const STYLE_UI: Record<string, { sections: StyleSectionId[]; defaultOpen: StyleSectionId }> =
-  {
-    // W-159: Typography too, so a page or band sets the font and colour its children inherit,
-    // as Flexbox and Div Block already could.
-    container: {
-      sections: [
-        "layout",
-        "spacing",
-        "size",
-        "position",
-        "typography",
-        "background",
-        "border",
-        "effects",
-        "advanced",
-      ],
-      defaultOpen: "layout",
-    },
-    spacer: { sections: ["layout", "advanced"], defaultOpen: "layout" },
-    divider: {
-      sections: ["spacing", "size", "position", "border", "effects", "advanced"],
-      defaultOpen: "border",
-    },
-    heading: { sections: TEXT_SECTIONS, defaultOpen: "typography" },
-    text: { sections: TEXT_SECTIONS, defaultOpen: "typography" },
-    label: { sections: TEXT_SECTIONS, defaultOpen: "typography" },
-    link: { sections: TEXT_SECTIONS, defaultOpen: "typography" },
-    list: { sections: TEXT_SECTIONS, defaultOpen: "typography" },
-    button: { sections: ["layout", ...TEXT_SECTIONS], defaultOpen: "background" },
-    image: {
-      sections: ["spacing", "size", "position", "border", "effects", "advanced"],
-      defaultOpen: "size",
-    },
-    // W-237: Icon first (colour, glyph, hover duration), then the wrapper's box: background,
-    // padding and border make the shape behind the glyph.
-    icon: {
-      sections: [
-        "icon",
-        "spacing",
-        "size",
-        "position",
-        "background",
-        "border",
-        "effects",
-        "advanced",
-      ],
-      defaultOpen: "icon",
-    },
-    video: {
-      sections: ["spacing", "size", "position", "border", "effects", "advanced"],
-      defaultOpen: "size",
-    },
-    form: {
-      sections: [
-        "layout",
-        "spacing",
-        "size",
-        "position",
-        "background",
-        "border",
-        "effects",
-        "advanced",
-      ],
-      defaultOpen: "layout",
-    },
-    // The field is a flex column (label, then control), so direction, alignment and gap apply.
-    "text-input": { sections: ["layout", ...TEXT_SECTIONS], defaultOpen: "typography" },
-    textarea: { sections: ["layout", ...TEXT_SECTIONS], defaultOpen: "typography" },
-    select: { sections: ["layout", ...TEXT_SECTIONS], defaultOpen: "typography" },
-    checkbox: {
-      sections: ["layout", "spacing", "size", "position", "typography", "effects", "advanced"],
-      defaultOpen: "typography",
-    },
-    radio: {
-      sections: ["layout", "spacing", "size", "position", "typography", "effects", "advanced"],
-      defaultOpen: "typography",
-    },
-    submit: { sections: ["layout", ...TEXT_SECTIONS], defaultOpen: "background" },
-  };
+/** Overrides defined by built-in element descriptors. */
+export const STYLE_UI: Record<string, StyleProfile> = Object.fromEntries(
+  Object.entries(ELEMENTS).flatMap(([type, { style }]) => (style ? [[type, style]] : [])),
+);
 
 /** Types without an entry (Flexbox, Div Block, SVG, Tabs, dynamic elements) show every section. */
 export const DEFAULT_UI = {
@@ -347,7 +251,7 @@ export function keysFor(
 
 /** The type's sections, plus any other section holding a set value, in section order. */
 export function sectionsFor(
-  sections: StyleSectionId[],
+  sections: readonly StyleSectionId[],
   style: FlatStyleProps | undefined,
   type?: string,
 ): StyleSectionId[] {
