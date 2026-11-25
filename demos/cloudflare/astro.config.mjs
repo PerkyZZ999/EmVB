@@ -4,8 +4,11 @@ import { d1, r2 } from "@emdash-cms/cloudflare";
 import { defineConfig } from "astro/config";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { emvb } from "@perkyzz/emvb";
+import bulma from "emvb-ext-bulma";
+import carbon from "emvb-ext-carbon";
 import hello from "emvb-ext-hello";
 import pure from "emvb-ext-pure";
+import uikit from "emvb-ext-uikit";
 import emdash from "emdash/astro";
 
 /** W-1035: e2e runs give the demo a fresh folder for local D1 and R2 (default .wrangler/state). */
@@ -41,7 +44,7 @@ export default defineConfig({
         emvb({
           canvasStyles: ["/site.css"],
           canvasCollections: ["pages"],
-          extensions: [hello, pure],
+          extensions: [bulma, carbon, hello, pure, uikit],
           // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).
           visitorCookie: "consent",
           visitorCookieConsent: { cookie: "emvb_demo_consent" },

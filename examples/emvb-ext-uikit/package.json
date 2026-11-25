@@ -1,0 +1,25 @@
+{
+  "name": "emvb-ext-uikit",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "files": [
+    "src/index.ts",
+    "src/badge.css",
+    "LICENSE-UIkit.md"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build:css": "bun build-css.mjs && oxfmt src/badge.css"
+  },
+  "devDependencies": {
+    "less": "4.9.1",
+    "uikit": "3.25.31"
+  },
+  "peerDependencies": {
+    "@perkyzz/emvb": "^1.4.2"
+  }
+}

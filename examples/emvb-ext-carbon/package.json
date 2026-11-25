@@ -1,0 +1,25 @@
+{
+  "name": "emvb-ext-carbon",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT AND Apache-2.0",
+  "files": [
+    "src/index.ts",
+    "src/button.css",
+    "LICENSE-Carbon.txt"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build:css": "bun build-css.ts && oxfmt src/button.css"
+  },
+  "devDependencies": {
+    "@carbon/styles": "1.120.0",
+    "sass": "1.108.2"
+  },
+  "peerDependencies": {
+    "@perkyzz/emvb": "^1.4.2"
+  }
+}

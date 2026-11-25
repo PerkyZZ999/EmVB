@@ -123,6 +123,7 @@ test("a built page without the extension's element gets none of its assets (W-10
   expect(html).not.toContain("hello-card");
   expect(html).not.toContain("/* emvb-ext-hello */");
   expect(html).not.toContain("data-emvb-ext-runtime");
+  expect(html).not.toMatch(/\/\* emvb-ext-(bulma|carbon|pure|uikit) \*\//);
 });
 
 test("W-1104: a Pure link button keeps its primary style and keyboard focus", async ({ page }) => {
@@ -179,4 +180,64 @@ test("W-1104: a Pure link button keeps its primary style and keyboard focus", as
         el.getBoundingClientRect().right <= window.innerWidth,
     ),
   ).toBe(true);
+});
+
+test("W-1101–W-1103: individual kit styles reach the built site", async ({ page }) => {
+  const slug = `ext-kits-${unique()}`;
+  await publishPage(
+    author,
+    await createPage(
+      author,
+      "Official kit elements",
+      layoutWith([
+        { id: "head0001", type: "heading", props: { text: "Official kit elements", level: 1 } },
+        {
+          id: "bulm0001",
+          type: "ext:emvb-ext-bulma/card",
+          props: { title: "Sample card", body: "Card body", level: "3" },
+        },
+        {
+          id: "link0001",
+          type: "link",
+          props: { text: "Previous link", href: "/" },
+        },
+        {
+          id: "carb0001",
+          type: "ext:emvb-ext-carbon/link-button",
+          props: { text: "Read the guide", href: "/guide", variant: "primary" },
+        },
+        {
+          id: "uikt0001",
+          type: "ext:emvb-ext-uikit/badge",
+          props: { text: "5 updates" },
+        },
+      ]),
+      slug,
+    ),
+  );
+
+  const response = await page.goto(`/${slug}`);
+  const html = await response?.text();
+  for (const kit of ["bulma", "carbon", "uikit"]) {
+    expect(count(html ?? "", `/* emvb-ext-${kit} */`)).toBe(1);
+  }
+  expect(html).not.toContain("/* emvb-ext-pure */");
+  expect(html).not.toContain("data-emvb-ext-runtime");
+
+  const card = page.locator(".bulma-card");
+  await expect(card.getByRole("heading", { name: "Sample card", level: 3 })).toBeVisible();
+  await expect(card.getByText("Card body")).toBeVisible();
+  await expect(card).toHaveCSS("border-radius", "12px");
+
+  const link = page.getByRole("link", { name: "Read the guide" });
+  await expect(link).toHaveAttribute("href", "/guide");
+  await expect(link).toHaveCSS("background-color", "rgb(15, 98, 254)");
+  await page.getByRole("link", { name: "Previous link" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(link).toBeFocused();
+  await expect(link).toHaveCSS("outline-style", "solid");
+
+  const badge = page.locator("span.uk-badge");
+  await expect(badge).toHaveText("5 updates");
+  await expect(badge).toHaveCSS("background-color", "rgb(0, 105, 200)");
 });

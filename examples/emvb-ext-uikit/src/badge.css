@@ -1,0 +1,38 @@
+/*! UIkit 3.25.31, copyright YOOtheme, MIT. See LICENSE-UIkit.md. */
+/* ========================================================================
+   Component: Badge
+ ========================================================================== */
+/*
+ * 1. Style
+ * 2. Center child vertically and horizontally
+ */
+.uk-badge {
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 500px;
+  vertical-align: middle;
+  /* 1 */
+  background: #0069c8;
+  color: #fff !important;
+  font-size: 11px;
+  /* 2 */
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  line-height: 0;
+}
+/*
+ * Required for `a`
+ */
+.uk-badge:hover {
+  text-decoration: none;
+}
+.uk-badge {
+  height: auto;
+  min-height: 18px;
+  max-inline-size: 100%;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}

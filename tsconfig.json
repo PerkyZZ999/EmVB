@@ -7,6 +7,7 @@
     "scripts",
     "test",
     "e2e",
+    "examples/**/*.ts",
     "playwright.config.ts",
     "playwright.prod.config.ts",
     "playwright.shared.ts",

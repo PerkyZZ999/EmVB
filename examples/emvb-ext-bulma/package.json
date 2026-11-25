@@ -1,0 +1,25 @@
+{
+  "name": "emvb-ext-bulma",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "files": [
+    "src/index.ts",
+    "src/card.css",
+    "LICENSE-Bulma.txt"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build:css": "bun x --bun --no-install sass --load-path=node_modules --load-path=../../node_modules --no-source-map src/card.scss src/card.css && oxfmt src/card.css"
+  },
+  "devDependencies": {
+    "bulma": "1.0.4",
+    "sass": "1.108.2"
+  },
+  "peerDependencies": {
+    "@perkyzz/emvb": "^1.4.2"
+  }
+}

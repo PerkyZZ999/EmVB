@@ -190,7 +190,7 @@
       "edits": [
         {
           "file": "demos/node/astro.config.mjs",
-          "search": "      plugins: [\n        formsPlugin(),\n        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [hello, pure],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),\n      ],",
+          "search": "      plugins: [\n        formsPlugin(),\n        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [bulma, carbon, hello, pure, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),\n      ],",
           "replace": "      plugins: [\n        formsPlugin(),\n      ],"
         }
       ],
@@ -40748,8 +40748,8 @@
       "edits": [
         {
           "file": "demos/node/astro.config.mjs",
-          "search": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [hello, pure],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),",
-          "replace": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          extensions: [hello, pure],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),"
+          "search": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [bulma, carbon, hello, pure, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),",
+          "replace": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          extensions: [bulma, carbon, hello, pure, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),"
         },
         {
           "file": "packages/emvb/src/server/hooks.ts",
@@ -54734,6 +54734,81 @@
         "a Pure link button keeps its primary style"
       ],
       "expect": "✘.*\\[node-public\\].*a Pure link button keeps its primary style",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1101/bulma-card-class-dropped",
+      "requirement": "W-1101",
+      "description": "The bulma renderer drops the native class for its styled element.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/index.ts",
+          "search": "extClasses: [\"bulma-card\"],",
+          "replace": "extClasses: [],"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/extensions.prod.ts",
+        "--project=node-public",
+        "-g",
+        "individual kit styles"
+      ],
+      "expect": "✘.*\\[node-public\\].*individual kit styles",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1102/carbon-primary-variant-dropped",
+      "requirement": "W-1102",
+      "description": "The carbon renderer drops the native class for its styled element.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/index.ts",
+          "search": "props.variant === \"secondary\" ? \"cds--btn--secondary\" : \"cds--btn--primary\"",
+          "replace": "\"cds--btn--secondary\""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/extensions.prod.ts",
+        "--project=node-public",
+        "-g",
+        "individual kit styles"
+      ],
+      "expect": "✘.*\\[node-public\\].*individual kit styles",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1103/uikit-badge-class-dropped",
+      "requirement": "W-1103",
+      "description": "The uikit renderer drops the native class for its styled element.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/index.ts",
+          "search": "extClasses: [\"uk-badge\"],",
+          "replace": "extClasses: [],"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/extensions.prod.ts",
+        "--project=node-public",
+        "-g",
+        "individual kit styles"
+      ],
+      "expect": "✘.*\\[node-public\\].*individual kit styles",
       "env": {
         "CI": "1"
       }

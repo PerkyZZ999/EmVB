@@ -1,0 +1,22 @@
+/*! Bulma 1.0.4, copyright Jeremy Thomas, MIT. See LICENSE-Bulma.txt. */
+@use "bulma/sass/utilities" with (
+  $class-prefix: "bulma-",
+  $variables-host: ".bulma-card"
+);
+@use "bulma/sass/components/card";
+@use "bulma/sass/themes/light";
+@use "bulma/sass/themes/dark";
+@use "bulma/sass/themes/setup";
+
+.bulma-card {
+  @include light.light-theme;
+  @include setup.setup-theme;
+  overflow-wrap: anywhere;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bulma-card {
+    @include dark.dark-theme;
+    @include setup.setup-theme;
+  }
+}
