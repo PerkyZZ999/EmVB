@@ -1,11 +1,16 @@
 import { ELEMENTS } from "../elements/index.ts";
+import { nodeRuntime } from "../elements/widgets.ts";
+import { isExtensionType } from "../extensions/namespace.ts";
+import { nodeScript } from "../perf/scripts.ts";
 import type { LayoutNode, LoopNode } from "../schema/layout.ts";
+import { knownChildren, someNode } from "../tree-ops.ts";
 import {
   resolvePostsForLoop,
   type ThemeDynamicData,
   type ThemePostFields,
 } from "../theme/dynamic.ts";
 import type { RenderContext } from "./context.ts";
+import { loopFilterForm } from "./loop-filters.ts";
 import type { VNode } from "./vnode.ts";
 
 /** Entries a collection Loop shows when the Loop doesn't say (W-308). */
@@ -57,6 +62,61 @@ function countNodes(nodes: readonly LayoutNode[]): number {
 }
 
 export function renderLoop(
+  node: LoopNode,
+  attrs: Record<string, string>,
+  ctx: RenderContext,
+  dynamic: ThemeDynamicData | undefined,
+): VNode | undefined {
+  const body = renderLoopBody(node, attrs, ctx, dynamic);
+  const controls = ctx.mode === "public" ? dynamic?.loopFilters?.[node.id] : undefined;
+  if (!controls) return body;
+  const template = dynamic?.loopTemplates?.[node.props.partId?.trim() ?? ""];
+  const sourceNodes = [...node.children, ...(template?.root.children ?? [])];
+  const instant =
+    node.props.instantFilters &&
+    !dynamic?.inLoopItem &&
+    !sourceNodes.some((child) => someNode(child, requiresPageLoad, knownChildren));
+  const results = ELEMENTS.loop.build(
+    node,
+    {
+      class: "emvb-loop emvb-loop-results",
+      "data-emvb-loop-results": "",
+      ...(body?.attrs.role ? { role: body.attrs.role } : {}),
+    },
+    [],
+  );
+  return {
+    tag: "div",
+    attrs: {
+      ...attrs,
+      "data-emvb-loop-filter": node.id,
+      ...(instant ? { "data-emvb-loop-instant": "" } : {}),
+    },
+    children: [
+      loopFilterForm(controls),
+      {
+        ...results,
+        children: body?.children ?? [{ tag: "p", attrs: {}, children: ["No matching entries."] }],
+      },
+      ...(instant
+        ? [{ tag: "div", attrs: { "data-emvb-loop-status": "", role: "status" }, children: [] }]
+        : []),
+    ],
+  };
+}
+
+// These elements can need a script or content from outside the results being replaced.
+function requiresPageLoad(node: LayoutNode): boolean {
+  return (
+    Boolean(nodeScript(node) || nodeRuntime(node)) ||
+    node.type === "part-ref" ||
+    node.type === "loop" ||
+    node.type === "pagination" ||
+    isExtensionType(node.type)
+  );
+}
+
+function renderLoopBody(
   node: LoopNode,
   attrs: Record<string, string>,
   ctx: RenderContext,

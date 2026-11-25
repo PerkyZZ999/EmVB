@@ -12,6 +12,8 @@ import {
   type ThemePostFields,
   type VisitorInfo,
 } from "../core/index.ts";
+import { loopFilters } from "./loop-filters.ts";
+import type { LoopFilterControls } from "../core/theme/loop-filters.ts";
 import { themePostFromEntry } from "./theme-posts.ts";
 import { abArmsFor, visitorFor, type HostVisitor, type VisitorAstro } from "./visitor.ts";
 
@@ -21,6 +23,7 @@ type RequestData = {
   origin?: string;
   pageUrl?: string;
   collections?: Record<string, ThemePostFields[]>;
+  loopFilters?: Record<string, LoopFilterControls>;
   abArms?: Record<string, "a" | "b">;
   visitor?: VisitorInfo;
 };
@@ -93,8 +96,19 @@ export async function bindingDataFor(
   if (visitor) data.visitor = visitor;
   const loops = collectCollectionLoops(layout);
   if (loops.length > 0) {
-    const lists = await Promise.all(loops.map((loop) => loopEntries(loop, content)));
-    data.collections = Object.fromEntries(loops.map((loop, i) => [loop.nodeId, lists[i] ?? []]));
+    const configure = loopFilters(content, url);
+    const lists = await Promise.all(
+      loops.map(async (loop) => {
+        if (!loopCollectionAllowed(loop.collection)) return { id: loop.nodeId, entries: [] };
+        const { query, controls } = await configure(loop);
+        return { id: loop.nodeId, entries: await loopEntries(query, content), controls };
+      }),
+    );
+    data.collections = Object.fromEntries(lists.map(({ id, entries }) => [id, entries]));
+    const filters = lists.flatMap(({ id, controls }) =>
+      controls ? [[id, controls] as const] : [],
+    );
+    if (filters.length > 0) data.loopFilters = Object.fromEntries(filters);
   }
   // W-1047: Share buttons share this page's address, without its query or hash.
   if (someNode(layout.root, (node) => node.type === "share-buttons")) {

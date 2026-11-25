@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Added
 
 - **More Post settings (W-1121).** Link the title to the post or the author name to the byline website. Set an image display width or limit how many content blocks are shown.
+- **Filterable Loops (W-1111).** Let visitors filter a collection Loop by category or tag and pick its sort order. The controls work with ordinary links and forms, with an optional in-place update for static item templates.
 
 - **Code block (W-1114).** Show plain text or syntax-coloured JS, TypeScript, HTML, CSS or JSON with no additional browser script. Elementor Code Highlight imports as a Code block.
 

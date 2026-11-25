@@ -9,6 +9,7 @@ import EmVBCountdownRuntime from "./EmVBCountdownRuntime.astro";
 import EmVBCounterRuntime from "./EmVBCounterRuntime.astro";
 import EmVBHeadlineRuntime from "./EmVBHeadlineRuntime.astro";
 import EmVBLightboxRuntime from "./EmVBLightboxRuntime.astro";
+import EmVBLoopFilterRuntime from "./EmVBLoopFilterRuntime.astro";
 import EmVBMapRuntime from "./EmVBMapRuntime.astro";
 import EmVBShareRuntime from "./EmVBShareRuntime.astro";
 import EmVBStickyRuntime from "./EmVBStickyRuntime.astro";
@@ -26,6 +27,7 @@ const extensionScripts = extensionRuntimeScripts(Astro.request, Astro.props.name
 
 {names.has("alerts") && <EmVBAlertsRuntime />}
 {names.has("lightbox") && <EmVBLightboxRuntime />}
+{names.has("loop-filter") && <EmVBLoopFilterRuntime />}
 {names.has("carousel") && <EmVBCarouselRuntime />}
 {names.has("counter") && <EmVBCounterRuntime />}
 {names.has("countdown") && <EmVBCountdownRuntime />}

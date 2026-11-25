@@ -34167,6 +34167,19 @@
                 "title"
               ]
             },
+            "filterTaxonomy": {
+              "type": "string",
+              "enum": [
+                "category",
+                "tag"
+              ]
+            },
+            "sortControls": {
+              "type": "boolean"
+            },
+            "instantFilters": {
+              "type": "boolean"
+            },
             "display": {
               "type": "string",
               "enum": [

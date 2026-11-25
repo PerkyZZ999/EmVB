@@ -1,3 +1,4 @@
+import type { LoopFilterControls, LoopTaxonomy } from "./loop-filters.ts";
 import type { BreadcrumbTrail } from "./breadcrumbs.ts";
 import type { VisitorInfo } from "../audience/rules.ts";
 import type { ArchivePagination } from "./pagination.ts";
@@ -64,6 +65,8 @@ export type ThemeDynamicData = {
   abArms?: Readonly<Record<string, "a" | "b">>;
   /** Entries for collection Loops (W-308), keyed by the Loop's node id. Hosts fill this. */
   collections?: Readonly<Record<string, ThemePostFields[]>>;
+  /** Filters configured for each collection Loop, resolved from the request. */
+  loopFilters?: Readonly<Record<string, LoopFilterControls>>;
   /** Site settings bound fields can read (W-307), e.g. `title`, `tagline`, `url`. */
   site?: Readonly<Record<string, string>>;
   /**
@@ -286,6 +289,8 @@ export type CollectionLoop = {
   collection: string;
   limit: number;
   order: "newest" | "oldest" | "title";
+  filterTaxonomy?: LoopTaxonomy;
+  sortControls?: boolean;
   /** W-330: where entries link, the image and excerpt fields, and `field = value` filters. */
   permalink?: string;
   imageField?: string;
@@ -340,6 +345,8 @@ export function collectCollectionLoops(layout: Layout): CollectionLoop[] {
         imageField?: unknown;
         excerptField?: unknown;
         filter?: unknown;
+        filterTaxonomy?: unknown;
+        sortControls?: unknown;
       };
       if (typeof props.collection === "string" && /^[a-z][a-z0-9_]{0,63}$/.test(props.collection)) {
         const limit =
@@ -361,6 +368,9 @@ export function collectCollectionLoops(layout: Layout): CollectionLoop[] {
           loop.excerptField = props.excerptField;
         const where = parseLoopFilter(props.filter);
         if (where) loop.where = where;
+        if (props.filterTaxonomy === "category" || props.filterTaxonomy === "tag")
+          loop.filterTaxonomy = props.filterTaxonomy;
+        if (props.sortControls === true) loop.sortControls = true;
         loops.push(loop);
       }
     }

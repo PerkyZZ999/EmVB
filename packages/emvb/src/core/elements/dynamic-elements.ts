@@ -11,6 +11,7 @@ import type {
   PostTitleNode,
   PaginationNode,
 } from "../schema/layout.ts";
+import { LOOP_ORDER_OPTIONS } from "../theme/loop-filters.ts";
 import type { ElementDefinition } from "./definition.ts";
 
 export const postTitle: ElementDefinition<PostTitleNode> = {
@@ -239,12 +240,20 @@ export const loop: ElementDefinition<LoopNode> = {
         kind: "select",
         label: "Order",
         optional: true,
+        options: LOOP_ORDER_OPTIONS,
+      },
+      {
+        key: "filterTaxonomy",
+        kind: "select",
+        label: "Filter visitors can choose",
+        optional: true,
         options: [
-          { value: "newest", label: "Newest first" },
-          { value: "oldest", label: "Oldest first" },
-          { value: "title", label: "By title" },
+          { value: "category", label: "Category" },
+          { value: "tag", label: "Tag" },
         ],
       },
+      { key: "sortControls", kind: "boolean", label: "Visitors can change the sort order" },
+      { key: "instantFilters", kind: "boolean", label: "Update filters without a page reload" },
       {
         key: "permalink",
         kind: "text",

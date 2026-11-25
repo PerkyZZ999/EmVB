@@ -103,6 +103,8 @@ Public HTML stays JS-free (R-031) except in two cases: a matching popup loads `e
 
 **Loop Item:** set `loop.partId` (`itemPartId` before layout schema 18) to a published `loop_item` theme-part id, or nest post-* elements under Loop as an inline template. Editor canvas shows sample placeholders when no live post is bound.
 
+**Filterable collection Loops (W-1111):** Set a **Collection**, then enable a category or tag filter, sort controls, or both. A visitor chooses from up to 48 terms and can sort by publication date or title. The choices go into the page URL and can narrow the Loop's saved filters. Each Loop keeps its own choices. Enable **Update filters without a page reload** to refresh compatible item templates in place. Templates that need their own scripts, other parts, or nested Loops use the ordinary GET form. Static HTML exports show the exported items without filter controls.
+
 **Archive pages (W-221–W-224):** `/posts/page/N`, `/category/<slug>/page/N` and `/tag/<slug>/page/N` are page N of that archive. `themeContextFrom` sets `ctx.page` and keeps `ctx.path` as the archive's own path, so conditions match every page. Posts load by offset with the first Loop's `perPage`. EmDash gives `hasMore` but no total, so the links run to one page past the current one. Page 1 is always the bare URL.
 
 **Section:** set `section.partId` to a published `section` theme-part id. The part's children render in place of the section's own children, on pages and in theme parts. A missing part renders empty (it does not fall back to local children). Leave `partId` blank to use the nested elements as an inline section.

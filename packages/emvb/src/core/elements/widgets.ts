@@ -132,6 +132,7 @@ export type WidgetRuntime =
   | "counter"
   | "headline"
   | "lightbox"
+  | "loop-filter"
   | "map"
   | "share"
   | "sticky"

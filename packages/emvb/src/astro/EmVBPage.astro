@@ -39,6 +39,7 @@ const ogTitle = seo?.ogTitle || title;
 const ogDescription = seo?.ogDescription ?? description;
 // W-1086: extension stylesheets the theme parts or an earlier page of this response didn't write.
 const css = page.css + extensionStylesToWrite(Astro.request, page.extensions);
+const filterStyles = page.runtimes?.includes("loop-filter") ? "" : undefined;
 ---
 
 {
@@ -59,7 +60,7 @@ const css = page.css + extensionStylesToWrite(Astro.request, page.extensions);
         {seo && (
           <meta name="twitter:card" content={seo.ogImage ? "summary_large_image" : "summary"} />
         )}
-        <style is:inline set:html={css} />
+        <style is:inline data-emvb-page-styles={filterStyles} set:html={css} />
       </head>
       <body>
         <Fragment set:html={page.html} />
@@ -69,7 +70,7 @@ const css = page.css + extensionStylesToWrite(Astro.request, page.extensions);
     </html>
   ) : (
     <>
-      <style is:inline set:html={css} />
+      <style is:inline data-emvb-page-styles={filterStyles} set:html={css} />
       <Fragment set:html={page.html} />
       <EmVBWidgetRuntimes names={page.runtimes} />
       <slot />

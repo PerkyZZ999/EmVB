@@ -4,6 +4,7 @@ import {
   getEmDashEntry,
   getI18nConfig,
   getSiteSettings,
+  getTaxonomyTermsWithCacheHint,
   getTerm,
   getTranslations,
 } from "emdash";
@@ -18,6 +19,7 @@ export type ContentPort = {
   getEntry: typeof getEmDashEntry;
   getCollection: typeof getEmDashCollection;
   getTerm: typeof getTerm;
+  getTaxonomyTerms?: typeof getTaxonomyTermsWithCacheHint;
   getSiteSettings: typeof getSiteSettings;
   pluginHandler: typeof getPublicPluginApiRouteHandler;
   /** W-937: an entry's languages, for the Language switcher. Optional for older fakes. */
@@ -30,6 +32,7 @@ export const emdashContent: ContentPort = {
   getEntry: getEmDashEntry,
   getCollection: getEmDashCollection,
   getTerm,
+  getTaxonomyTerms: getTaxonomyTermsWithCacheHint,
   getSiteSettings,
   pluginHandler: getPublicPluginApiRouteHandler,
   getTranslations,

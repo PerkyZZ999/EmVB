@@ -717,6 +717,9 @@ export const LoopNode = parentNode(
     /** How many entries a collection Loop shows, 1–50. Unset = 6. */
     limit: z.number().int().min(1).max(50).optional(),
     order: z.enum(LOOP_ORDERS).optional(),
+    filterTaxonomy: z.enum(["category", "tag"]).optional(),
+    sortControls: z.boolean().optional(),
+    instantFilters: z.boolean().optional(),
     display: z.enum(LOOP_DISPLAYS).optional(),
     /** Columns for grid and cards, 1–6 (one column on phones). Unset = 3. */
     columns: z.number().int().min(1).max(6).optional(),
@@ -1770,6 +1773,9 @@ export type LoopNode = NodeEnvelope & {
     collection?: string;
     limit?: number;
     order?: (typeof LOOP_ORDERS)[number];
+    filterTaxonomy?: "category" | "tag";
+    sortControls?: boolean;
+    instantFilters?: boolean;
     display?: (typeof LOOP_DISPLAYS)[number];
     columns?: number;
   };

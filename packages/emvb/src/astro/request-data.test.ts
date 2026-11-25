@@ -1,6 +1,7 @@
 import { setGeoTrust } from "../core/geo-trust.ts";
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import type { Layout, LayoutNode } from "../core/index.ts";
+import { emdashContent } from "./content-port.ts";
 import { bindingDataFor } from "./request-data.ts";
 
 // These cases send Cloudflare's country header, as the edge does (S-10, W-999: trusted on
@@ -122,4 +123,70 @@ describe("W-1047 Share buttons get the page's address", () => {
     expect((await bindingDataFor(sharing, url)).pageUrl).toBe("https://example.com/blog/post");
     expect((await bindingDataFor(page([]), url)).pageUrl).toBeUndefined();
   });
+});
+
+test("W-1111: each Loop scopes visitor filters and keeps stored restrictions", async () => {
+  const calls: unknown[] = [];
+  const taxonomies: string[] = [];
+  const content = {
+    ...emdashContent,
+    getCollection: (async (_collection: string, options: unknown) => {
+      calls.push(options);
+      return { entries: [], cacheHint: {} };
+    }) as typeof emdashContent.getCollection,
+    getTaxonomyTerms: (async (taxonomy: string) => {
+      taxonomies.push(taxonomy);
+      return {
+        data: [
+          { slug: "general", label: "General" },
+          { slug: "updates", label: "Updates" },
+        ],
+      };
+    }) as NonNullable<typeof emdashContent.getTaxonomyTerms>,
+  };
+  const layout = page(
+    ["first001", "second01"].map((id) => ({
+      id,
+      type: "loop",
+      props: {
+        collection: "posts",
+        filterTaxonomy: "category",
+        sortControls: true,
+        ...(id === "second01" ? { filter: "category=general" } : {}),
+      },
+      children: [],
+    })),
+  );
+  const url = new URL("https://site.test/blog");
+  url.search = new URLSearchParams({
+    "emvb-first001-term": "updates",
+    "emvb-first001-order": "title",
+    "emvb-second01-term": "updates",
+    "emvb-second01-order": "unrecognized",
+    source: "newsletter",
+  }).toString();
+  const result = await bindingDataFor(layout, url, undefined, [], {}, content);
+
+  expect(taxonomies).toEqual(["category"]);
+  expect(calls).toEqual([
+    { status: "published", limit: 6, orderBy: { title: "asc" }, where: { category: "updates" } },
+    {
+      status: "published",
+      limit: 6,
+      orderBy: { published_at: "desc" },
+      where: { category: "general" },
+    },
+  ]);
+  expect(result.loopFilters?.["first001"]?.taxonomy?.selected).toBe("updates");
+  expect(result.loopFilters?.["second01"]?.taxonomy).toEqual({
+    name: "emvb-second01-term",
+    kind: "category",
+    selected: "",
+    options: [{ value: "general", label: "General" }],
+  });
+  expect(result.loopFilters?.["first001"]?.preserved).toEqual([
+    ["emvb-second01-term", "updates"],
+    ["emvb-second01-order", "unrecognized"],
+    ["source", "newsletter"],
+  ]);
 });

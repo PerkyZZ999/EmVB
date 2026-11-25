@@ -999,8 +999,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/astro/EmVBPage.astro",
-          "search": "    <>\n      <style is:inline set:html={css} />\n      <Fragment set:html={page.html} />",
-          "replace": "    <>\n      <style is:inline set:html={css} />\n      {page.html}"
+          "search": "    <>\n      <style is:inline data-emvb-page-styles={filterStyles} set:html={css} />\n      <Fragment set:html={page.html} />",
+          "replace": "    <>\n      <style is:inline data-emvb-page-styles={filterStyles} set:html={css} />\n      {page.html}"
         }
       ],
       "command": ["bun", "run", "test:astro"],
@@ -57409,6 +57409,86 @@
         "W-1121"
       ],
       "expect": "Expected: \"180\""
+    },
+    {
+      "id": "W-1111/visitor-filter-ignored",
+      "requirement": "W-1111",
+      "description": "The submitted taxonomy filter is ignored.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/loop-filters.ts",
+          "search": "if (selected) query.where =",
+          "replace": "if (selected && !loop.sortControls) query.where ="
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/live-data.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1111: the published GET form"
+      ],
+      "expect": "No entries in list 1"
+    },
+    {
+      "id": "W-1111/instant-filter-reloads",
+      "requirement": "W-1111",
+      "description": "The instant filter submits as an ordinary navigation.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/widgets/loop-filter.ts",
+          "search": "event.preventDefault();",
+          "replace": "if (!form.noValidate) return;\n    event.preventDefault();"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/live-data.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1111: instant filtering"
+      ],
+      "expect": "Results updated"
+    },
+    {
+      "id": "W-1111/instant-filter-replaces-widgets",
+      "requirement": "W-1111",
+      "description": "A template that needs a widget runtime allows in-place updates.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/loop.ts",
+          "search": "Boolean(nodeScript(node) || nodeRuntime(node))",
+          "replace": "Boolean(nodeScript(node))"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/live-data.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-1111: a template"
+      ],
+      "expect": "not.toHaveAttribute"
+    },
+    {
+      "id": "W-1111/visitor-filter-widens-query",
+      "requirement": "W-1111",
+      "description": "The chosen taxonomy is allowed to replace a saved restriction.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/loop-filters.ts",
+          "search": "current === undefined ||",
+          "replace": "Boolean(value) || current === undefined ||"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/astro/request-data.test.ts", "-t", "W-1111"],
+      "expect": "\\(fail\\).*W-1111: each Loop"
     }
   ]
 }

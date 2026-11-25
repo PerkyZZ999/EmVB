@@ -59,6 +59,7 @@ import type { RenderContext, RenderMode } from "./context.ts";
 import { isDynamicPostNode, renderDynamicPost } from "./dynamic-post.ts";
 import { renderForm, withFieldOptions } from "./form.ts";
 import { renderLoop } from "./loop.ts";
+import { LOOP_FILTER_CSS } from "./loop-filters.ts";
 import { renderPagination } from "./pagination.ts";
 import { pushSpacerBasis } from "./spacer-basis.ts";
 import { renderPanelPart, renderSection } from "./section.ts";
@@ -257,6 +258,7 @@ const baseCss = new Map(Object.entries(ELEMENTS).map(([type, def]) => [type, def
 baseCss.set("ext", EXTENSION_PLACEHOLDER_CSS);
 // W-1069: mega panel rules, only with a page that renders a mega panel.
 baseCss.set("menu-mega", MEGA_MENU_CSS);
+baseCss.set("loop-filters", LOOP_FILTER_CSS);
 
 type StickyStyle =
   | { motion?: { sticky?: { hide?: unknown } }; stickyMotion?: { hide?: unknown } }
@@ -816,7 +818,12 @@ export function renderPage(
     }
     const def = ELEMENTS[type as keyof typeof ELEMENTS];
     if (isFormNode(node)) return finish(node, renderForm(node, attrs, ctx, dynamic));
-    if (isLoopNode(node)) return finish(node, renderLoop(node, attrs, ctx, dynamic));
+    if (isLoopNode(node)) {
+      const loop = renderLoop(node, attrs, ctx, dynamic);
+      if (loop && Object.hasOwn(loop.attrs, "data-emvb-loop-filter")) usedTypes.add("loop-filters");
+      if (loop && Object.hasOwn(loop.attrs, "data-emvb-loop-instant")) runtimes.add("loop-filter");
+      return finish(node, loop);
+    }
     if (node.type === "pagination") {
       return finish(node, renderPagination(node as PaginationNode, attrs, dynamic, mode));
     }

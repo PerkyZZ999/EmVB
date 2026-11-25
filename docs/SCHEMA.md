@@ -212,7 +212,7 @@ Element types and their props (see layout-format.md for each prop's type and lim
 | `post-image` | decorative, width |
 | `post-link` | text, newTab |
 | `post-date` | format |
-| `loop` | partId, perPage, collection, limit, order, display, columns, permalink, imageField, excerptField, filter |
+| `loop` | partId, perPage, collection, limit, order, filterTaxonomy, sortControls, instantFilters, display, columns, permalink, imageField, excerptField, filter |
 | `loop-empty` | (none) |
 | `pagination` | prevText, nextText, showCount, countText, showLast, lastText, lastLabel, titleText, archiveTitle, navLabel, pageLabel, prevLabel, nextLabel |
 | `part-ref` | partId |
