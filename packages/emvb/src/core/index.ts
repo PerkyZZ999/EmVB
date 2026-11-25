@@ -18,6 +18,7 @@ export {
   SpacerNode,
   DividerNode,
   TextNode,
+  CodeBlockNode,
   LabelNode,
   LinkNode,
   ButtonNode,

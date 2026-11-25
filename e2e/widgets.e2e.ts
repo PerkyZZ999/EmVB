@@ -459,3 +459,31 @@ test("a Search form is added with its own button text; on the page it sends the 
   await search.getByRole("button", { name: "Find" }).click();
   await expect(page).toHaveURL(/\/search\?q=carousel$/);
 });
+
+test("W-1114: add and publish a keyboard-reachable Code block", async ({ page, request }) => {
+  const { id, slug } = await addTab(page, request, "Code samples");
+  await overlay(page).locator('[data-emvb-add-tile="code-block"]').click();
+  const code = 'const title = "<b>Sample</b>";';
+  const field = overlay(page).getByLabel("Code", { exact: true });
+  await field.fill(code);
+  await field.blur();
+  await overlay(page).getByRole("combobox", { name: "Language", exact: true }).click();
+  await page.getByRole("option", { name: "JavaScript", exact: true }).click();
+  await expect(canvas(page).locator(".emvb-code-keyword")).toHaveText("const");
+  await saveDraft(page);
+  const stored = await storedLayout<Stored>(request, id);
+  expect(stored.root.children[1]).toMatchObject({
+    type: "code-block",
+    props: { code, language: "javascript" },
+  });
+
+  await publishPage(request, id);
+  await page.goto(`/${slug}`);
+  const block = page.getByRole("region", { name: "JavaScript code block" });
+  await expect(block.locator(".emvb-code-keyword")).toHaveText("const");
+  await expect(block.locator("code")).toHaveText(code);
+  await expect(block.locator("b")).toHaveCount(0);
+  await block.focus();
+  await expect(block).toBeFocused();
+  await expect(page.locator("script[src*='emvb'], script[data-emvb]")).toHaveCount(0);
+});

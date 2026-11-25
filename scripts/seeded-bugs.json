@@ -42748,8 +42748,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/translatable.ts",
-          "search": "const NOT_TEXT = new Set([\"formId\", \"field\", \"action\"]);",
-          "replace": "const NOT_TEXT = new Set<string>([]);"
+          "search": "const NOT_TEXT = new Set([\"formId\", \"field\", \"action\", \"code\"]);",
+          "replace": "const NOT_TEXT = new Set<string>([\"code\"]);"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/core/translatable.test.ts"],
@@ -51912,8 +51912,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/translatable.ts",
-          "search": "const NOT_TEXT = new Set([\"formId\", \"field\", \"action\"]);",
-          "replace": "const NOT_TEXT = new Set([\"formId\", \"field\"]);"
+          "search": "const NOT_TEXT = new Set([\"formId\", \"field\", \"action\", \"code\"]);",
+          "replace": "const NOT_TEXT = new Set([\"formId\", \"field\", \"code\"]);"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/core/translatable.test.ts"],
@@ -57291,6 +57291,54 @@
       ],
       "command": ["bun", "run", "e2e", "e2e/breadcrumbs.e2e.ts", "--project=node", "-g", "W-1110"],
       "expect": "Expected:\\s*1"
+    },
+    {
+      "id": "W-1114/no-keyboard-focus",
+      "requirement": "W-1114",
+      "description": "The horizontally scrolling code region cannot be reached by the keyboard.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/code-block.ts",
+          "search": "      tabindex: \"0\",",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/elements/code-block.test.ts"],
+      "expect": "\\(fail\\).*W-1114: highlighted HTML"
+    },
+    {
+      "id": "W-1114/no-syntax-colours",
+      "requirement": "W-1114",
+      "description": "Every Code block uses plain text.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/code-block.ts",
+          "search": "children: highlighted(props.code, props.language)",
+          "replace": "children: [props.code]"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/widgets.e2e.ts", "--project=node", "-g", "W-1114"],
+      "expect": "Expected: \"const\""
+    },
+    {
+      "id": "W-1114/code-import-loses-language-alias",
+      "requirement": "W-1114",
+      "description": "The Elementor Code Highlight import no longer maps recognized aliases.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/elementor/widgets.ts",
+          "search": "const alias = HIGHLIGHT_LANGUAGE.get(source) ?? source;",
+          "replace": "const alias = source;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/import/elementor/elementor-marketing.test.ts",
+        "-t",
+        "W-1114"
+      ],
+      "expect": "\\(fail\\).*W-1114: Elementor Code Highlight"
     }
   ]
 }

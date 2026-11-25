@@ -4,8 +4,8 @@
  * best-effort and say what they left out. Every text is plain text and every URL goes through
  * EmVB's sanitizers before it lands in a node.
  */
-import { MAX_TABS, MAX_TEXT_LENGTH } from "../../limits.ts";
-import { ICON_SVG_MAX } from "../../schema/layout.ts";
+import { clipText, MAX_TABS, MAX_TEXT_LENGTH } from "../../limits.ts";
+import { CODE_LANGUAGES, ICON_SVG_MAX } from "../../schema/layout.ts";
 import { sanitizeHref } from "../../sanitize/href.ts";
 import { sanitizeMediaUrl } from "../../sanitize/media-url.ts";
 import { type ImportContext, svgFileId } from "./context.ts";
@@ -1701,21 +1701,34 @@ const hotspotWidget: Widget = (s, ctx, el) => {
   ];
 };
 
+const HIGHLIGHT_LANGUAGE = new Map([
+  ["markup", "html"],
+  ["js", "javascript"],
+  ["ts", "typescript"],
+]);
+
 const codeHighlight: Widget = (s, ctx, el) => {
-  const code = str(s["code"]) ?? "";
+  const code = stripControl((str(s["code"]) ?? "").replace(/\r\n?/g, "\n"));
   if (!code.trim()) return [];
-  ctx.note("approximated", el, "Code blocks became plain monospace text, without highlighting.");
-  return splitLong(
-    stripControl(code.replace(/\r\n?/g, "\n").replace(/\t/g, "  ")),
-    MAX_TEXT_LENGTH,
-  ).map((part) =>
-    node(
-      ctx,
-      "text",
-      { text: part, tag: "div" },
-      { style: { fontFamily: "ui-monospace, monospace" } },
-    ),
-  );
+  const source = (str(s["language"]) ?? str(s["code_language"]) ?? "").trim().toLowerCase();
+  const alias = HIGHLIGHT_LANGUAGE.get(source) ?? source;
+  const language = CODE_LANGUAGES.find((candidate) => candidate === alias);
+  if (source && !language)
+    ctx.note(
+      "approximated",
+      el,
+      "The code samples use plain text because their language isn't supported.",
+    );
+  if (code.length > MAX_TEXT_LENGTH)
+    ctx.note("approximated", el, "Long code samples became multiple Code blocks.");
+  const nodes: N[] = [];
+  for (let start = 0; start < code.length && !ctx.overBudget;) {
+    const remaining = code.slice(start, start + MAX_TEXT_LENGTH + 32);
+    const part = clipText(remaining, MAX_TEXT_LENGTH) || remaining.slice(0, MAX_TEXT_LENGTH);
+    nodes.push(node(ctx, "code-block", { code: part, ...(language ? { language } : {}) }));
+    start += part.length;
+  }
+  return nodes;
 };
 
 const audio: Widget = (s, ctx, el) => {

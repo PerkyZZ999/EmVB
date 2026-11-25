@@ -275,6 +275,16 @@ export const TextNode = leafNode(
   }),
 );
 
+export const CODE_LANGUAGES = ["plain", "javascript", "typescript", "html", "css", "json"] as const;
+
+export const CodeBlockNode = leafNode(
+  "code-block",
+  z.strictObject({
+    code: z.string().max(MAX_TEXT_LENGTH),
+    language: z.enum(CODE_LANGUAGES).optional(),
+  }),
+);
+
 export const LabelNode = leafNode(
   "label",
   z.strictObject({
@@ -788,6 +798,7 @@ export const KNOWN_ELEMENT_TYPES = [
   "spacer",
   "divider",
   "text",
+  "code-block",
   "label",
   "link",
   "button",
@@ -1543,6 +1554,7 @@ const KnownLayoutNode = z.discriminatedUnion("type", [
   SpacerNode,
   DividerNode,
   TextNode,
+  CodeBlockNode,
   LabelNode,
   LinkNode,
   ButtonNode,
@@ -1605,6 +1617,7 @@ export type GalleryImageNode = z.infer<typeof GalleryImageNode>;
 export type SpacerNode = z.infer<typeof SpacerNode>;
 export type DividerNode = z.infer<typeof DividerNode>;
 export type TextNode = z.infer<typeof TextNode>;
+export type CodeBlockNode = z.infer<typeof CodeBlockNode>;
 export type LabelNode = z.infer<typeof LabelNode>;
 export type LinkNode = z.infer<typeof LinkNode>;
 export type ButtonNode = z.infer<typeof ButtonNode>;
@@ -1888,6 +1901,7 @@ export type LayoutNode =
   | SpacerNode
   | DividerNode
   | TextNode
+  | CodeBlockNode
   | LabelNode
   | LinkNode
   | ButtonNode

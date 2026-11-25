@@ -39,6 +39,7 @@ import type { ElementDefinition } from "./definition.ts";
 import { BUTTON_STYLE, CONTAINER_STYLE, MEDIA_STYLE, TEXT_STYLE } from "./style-profiles.ts";
 import { ICON_STROKE_WIDTHS, iconGlyph, isDirectionalIcon } from "./icon-svg.ts";
 export { iconHasAdjustableStroke, iconHasOwnColors } from "./icon-svg.ts";
+import { codeBlock } from "./code-block.ts";
 import { menu, menuItem } from "./menu.ts";
 import { searchForm, themeToggle } from "./site.ts";
 import { breadcrumbs } from "./breadcrumbs.ts";
@@ -1205,6 +1206,7 @@ export const ELEMENTS = {
   spacer,
   divider,
   text,
+  "code-block": codeBlock,
   label,
   link,
   button,

@@ -275,3 +275,12 @@ describe("Elementor Mega Menu (W-1069)", () => {
     expect(products?.props).toEqual({ text: "Products" });
   });
 });
+
+test("W-1114: Elementor Code Highlight keeps its source and recognizes a language alias", () => {
+  const code = "\n\tconst label = 'Sample';\n";
+  const result = imported("code-highlight", { code, language: "js" });
+  expect(result.props("code-block")).toEqual({ code, language: "javascript" });
+  const unsupported = imported("code-highlight", { code, language: "python" });
+  expect(unsupported.props("code-block")).toEqual({ code });
+  expect(unsupported.notes).toContain("use plain text");
+});

@@ -45,6 +45,7 @@ const TAGS = new Set([
   // Post Content formatting (W-328)
   "strong",
   "em",
+  "pre",
   "code",
   "u",
   "s",

@@ -194,6 +194,13 @@ parents as `{ label, href }` objects. Use local paths like `/team`. Pass the ret
 `breadcrumbs` to `resolveThemeParts(Astro, context, { breadcrumbs })` for a trail in a header or
 footer. The trail is omitted when there are no parent links.
 
+## Code block
+
+Under **Add → Content**, add a **Code block**, paste the sample into **Code**, and select its
+**Language**. JavaScript, TypeScript, HTML, CSS and JSON have syntax colours. Use Plain text for
+other languages. Long lines scroll horizontally, and visitors can Tab to the block to scroll
+with the keyboard. The sample stays text and the colours are included in the page HTML.
+
 ## Mega menu
 
 A Menu item can open a whole layout instead of a list of links. Build the panel as a **Section**
