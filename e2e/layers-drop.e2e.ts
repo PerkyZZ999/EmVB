@@ -157,3 +157,50 @@ test("a container dragged onto its own child row is refused and nothing moves", 
   expect(await visibleRows(page)).toEqual(before);
   await expect(overlay(page).getByRole("button", { name: "Undo", exact: true })).toBeDisabled();
 });
+
+test("W-1119: Layers mounts a small window and keyboard selection follows through 2,000 elements", async ({
+  page,
+  request,
+}) => {
+  const id = await createPage(
+    request,
+    "Long Layers list",
+    {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: Array.from({ length: 1999 }, (_, index) => ({
+          id: `head${String(index + 1).padStart(4, "0")}`,
+          type: "heading",
+          props: { level: 2, text: `Layer ${index + 1}` },
+        })),
+      },
+    },
+    `long-layers-${unique()}`,
+  );
+  await openEditor(page, id);
+  await expect(canvas(page).getByRole("heading", { name: "Layer 1", exact: true })).toBeVisible();
+  await openLayers(page);
+  const tree = overlay(page).getByRole("tree", { name: "Layers" });
+  const rowCount = () => tree.getByRole("treeitem").count();
+  await expect.poll(rowCount).toBeLessThan(100);
+
+  const root = row(page, "root0001").locator(".emvb-layer-select");
+  await root.click();
+  await expect(root).toBeFocused();
+  await page.keyboard.press("End");
+  const last = row(page, "head1999").locator(".emvb-layer-select");
+  await expect(last).toBeFocused();
+  await expect(last).toHaveAttribute("aria-current", "true");
+  await expect(last).toBeInViewport();
+  await expect(last.locator("..").locator("..")).toHaveAttribute("aria-posinset", "1999");
+  await expect.poll(rowCount).toBeLessThan(100);
+
+  await page.keyboard.press("ArrowUp");
+  await expect(row(page, "head1998").locator(".emvb-layer-select")).toBeFocused();
+  await page.keyboard.press("Home");
+  await expect(root).toBeFocused();
+  await expect(root).toBeInViewport();
+});

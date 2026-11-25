@@ -20,6 +20,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Remember background fills (W-1124).** Switching between elements keeps the last color, gradient, image or video for each background fill during the editor session.
 
+- **Faster Layers on large pages (W-1119).** Layers renders a small window of rows as you scroll. Home and End jump to the first or last visible layer in the tree.
+
 ### Fixed
 
 - **Map referrer privacy (W-1118).** Embedded maps receive the site origin when loaded from another domain. The page path and query stay on your site.

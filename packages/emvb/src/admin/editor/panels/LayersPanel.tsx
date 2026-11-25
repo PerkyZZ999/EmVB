@@ -22,6 +22,7 @@ import { editorCommands } from "../editor-commands.ts";
 import { dragStash } from "../dnd/drag-stash.ts";
 import { StateDot } from "./settings/StateSwitcher.tsx";
 import { useLayersDrop, type LayersDropCallbacks } from "./use-layers-drop.ts";
+import { useLayersWindow } from "./use-layers-window.ts";
 import type { ClipboardActions } from "../useClipboardActions.ts";
 
 /**
@@ -31,15 +32,20 @@ import type { ClipboardActions } from "../useClipboardActions.ts";
 export const layerIndent = (depth: number): number =>
   8 + 12 * Math.min(depth, 4) + 6 * Math.max(0, depth - 4);
 
-const rows = (
-  node: LayoutNode,
-  depth: number,
-  collapsed: Set<string>,
-): Array<{ node: LayoutNode; depth: number }> => {
-  const self = [{ node, depth }];
-  if (!isParentNode(node) || collapsed.has(node.id) || node.children.length === 0) return self;
-  return self.concat(node.children.flatMap((child) => rows(child, depth + 1, collapsed)));
-};
+type LayerEntry = { node: LayoutNode; depth: number; position: number; siblings: number };
+
+function rows(root: LayoutNode, depth: number, collapsed: Set<string>): LayerEntry[] {
+  const result: LayerEntry[] = [];
+  const walk = (node: LayoutNode, level: number, position: number, siblings: number) => {
+    result.push({ node, depth: level, position, siblings });
+    if (!isParentNode(node) || collapsed.has(node.id)) return;
+    node.children.forEach((child, index) =>
+      walk(child, level + 1, index + 1, node.children.length),
+    );
+  };
+  walk(root, depth, 1, 1);
+  return result;
+}
 
 type LayerActions = {
   onSelect: (id: string) => void;
@@ -143,6 +149,10 @@ export function treeKey(
       return { select: visibleStep(layout, id, collapsed, 1) };
     case "ArrowUp":
       return { select: visibleStep(layout, id, collapsed, -1) };
+    case "Home":
+      return { select: layout.root.id };
+    case "End":
+      return { select: rows(layout.root, 0, collapsed).at(-1)?.node.id };
     case "ArrowRight":
       return collapsed.has(id) ? { toggle: true } : { select: firstChild(layout, id) };
     case "ArrowLeft": {
@@ -211,6 +221,8 @@ export function LayersPanel({
   const [collapsed, setCollapsed] = React.useState<Set<string>>(() => new Set());
   const [menuId, setMenuId] = React.useState<string | null>(null);
   const listRef = React.useRef<HTMLUListElement>(null);
+  const [focusedId, setFocusedId] = React.useState<string | null>(null);
+  const [draggedId, setDraggedId] = React.useState<string | null>(null);
   // W-268: rows are memoized, so they get callbacks that never change and call the latest
   // actions. Selecting a row then re-renders two rows, not all of them (300+ on a long page).
   const live = React.useRef(actions);
@@ -244,11 +256,21 @@ export function LayersPanel({
       }),
     [],
   );
-  const items = layout ? rows(layout.root, 0, collapsed) : [];
+  const items = React.useMemo(
+    () => (layout ? rows(layout.root, 0, collapsed) : []),
+    [layout, collapsed],
+  );
+  const depths = React.useMemo(
+    () => new Map(items.map((row) => [row.node.id, row.depth])),
+    [items],
+  );
+  const range = useLayersWindow(listRef, items.length);
+  const windowed = range.pitch !== 0;
+  const pins = new Set([layout?.root.id, selectedId, menuId, focusedId, draggedId]);
   const drag = useLayersDrop(
     {
       layout,
-      depths: new Map(items.map((row) => [row.node.id, row.depth])),
+      depths,
       collapsed,
       expand,
       onDropNew,
@@ -283,6 +305,7 @@ export function LayersPanel({
   React.useEffect(() => {
     if (!layout || !selectedId) return;
     setCollapsed((current) => {
+      if (current.size === 0) return current;
       const next = new Set(current);
       const parents = indexLayout(layout).parentOf;
       let id: string | undefined = selectedId;
@@ -290,12 +313,13 @@ export function LayersPanel({
         next.delete(id);
         id = parents.get(id);
       }
-      return next;
+      return next.size === current.size ? current : next;
     });
   }, [layout, selectedId]);
 
+  const selectedVisible = selectedId !== null && depths.has(selectedId);
   React.useEffect(() => {
-    if (!selectedId || !listRef.current) return;
+    if (!selectedVisible || !selectedId || !listRef.current) return;
     const row = listRef.current.querySelector(`[data-emvb-layer="${CSS.escape(selectedId)}"]`);
     row?.scrollIntoView({ block: "nearest" });
     // W-257: while a Layers row has focus, focus follows the selection (↑/↓, Enter).
@@ -303,10 +327,51 @@ export function LayersPanel({
     if (active?.classList.contains("emvb-layer-select") && listRef.current.contains(active)) {
       row?.querySelector<HTMLElement>(".emvb-layer-select")?.focus({ preventScroll: true });
     }
-  }, [selectedId]);
+  }, [selectedVisible, selectedId]);
 
   if (!layout) return <p className="emvb-helper">This page is empty.</p>;
   const shown = drag.shown;
+
+  const tabStop = selectedVisible && selectedId ? selectedId : layout.root.id;
+  const renderedRows: React.ReactNode[] = [];
+  const spacer = (from: number, to: number) => {
+    if (from >= to) return;
+    renderedRows.push(
+      <li
+        key={`space-${from}`}
+        role="presentation"
+        aria-hidden="true"
+        style={{ flex: "none", height: (to - from) * range.pitch - range.gap }}
+      />,
+    );
+  };
+  let next = 0;
+  items.forEach(({ node, depth, position, siblings }, index) => {
+    if (windowed && (index < range.first || index >= range.end) && !pins.has(node.id)) return;
+    if (windowed) spacer(next, index);
+    next = index + 1;
+    renderedRows.push(
+      <LayerRow
+        key={node.id}
+        node={node}
+        depth={depth}
+        position={position}
+        siblings={siblings}
+        tabStop={windowed ? node.id === tabStop : undefined}
+        isRoot={node.id === layout.root.id}
+        selected={node.id === selectedId}
+        collapsed={collapsed.has(node.id)}
+        menuOpen={menuId === node.id}
+        onToggle={toggle}
+        onMenu={onRowMenu}
+        actions={rowActions}
+        hasClipboard={!!actions.clipboard}
+        clip={menuId === node.id ? actions.clipboard : undefined}
+        dropMark={shown?.mark?.id === node.id ? shown.mark.kind : undefined}
+      />,
+    );
+  });
+  if (windowed) spacer(next, items.length);
 
   return (
     <div className="emvb-panel-body emvb-layers-body" data-emvb-panel="layers" {...drag.handlers}>
@@ -315,35 +380,27 @@ export function LayersPanel({
         className="emvb-layers"
         role="tree"
         aria-label="Layers"
+        style={windowed ? { overflowAnchor: "none" } : undefined}
+        onFocusCapture={windowed ? (event) => setFocusedId(layerIdOf(event.target)) : undefined}
+        onBlurCapture={(event) => {
+          if (windowed && !event.currentTarget.contains(event.relatedTarget)) setFocusedId(null);
+        }}
+        onDragStartCapture={windowed ? (event) => setDraggedId(layerIdOf(event.target)) : undefined}
+        onDragEnd={windowed ? () => setDraggedId(null) : undefined}
         onKeyDown={(event) => {
-          if (!selectedId) return;
+          const current = windowed ? (layerIdOf(event.target) ?? tabStop) : selectedId;
+          if (!current) return;
           // W-258: keys on a row's ··· button or its menu belong to them (Enter opens the menu).
           if (inRowMenu(event.target)) return;
-          const node = items.find((row) => row.node.id === selectedId)?.node;
-          const action = treeKey(event, layout, selectedId, collapsed, node);
+          const node = items.find((row) => row.node.id === current)?.node;
+          const action = treeKey(event, layout, current, collapsed, node);
           if (!action) return;
           event.preventDefault();
-          if (action.toggle) toggle(selectedId);
+          if (action.toggle) toggle(current);
           else if (action.select) actions.onSelect(action.select);
         }}
       >
-        {items.map(({ node, depth }) => (
-          <LayerRow
-            key={node.id}
-            node={node}
-            depth={depth}
-            isRoot={node.id === layout.root.id}
-            selected={node.id === selectedId}
-            collapsed={collapsed.has(node.id)}
-            menuOpen={menuId === node.id}
-            onToggle={toggle}
-            onMenu={onRowMenu}
-            actions={rowActions}
-            hasClipboard={!!actions.clipboard}
-            clip={menuId === node.id ? actions.clipboard : undefined}
-            dropMark={shown?.mark?.id === node.id ? shown.mark.kind : undefined}
-          />
-        ))}
+        {renderedRows}
       </ul>
       {shown?.line && (
         <div
@@ -378,9 +435,17 @@ const toggleIn =
       return next;
     });
 
+const layerIdOf = (target: EventTarget | null): string | null =>
+  target instanceof Element
+    ? (target.closest("[data-emvb-layer]")?.getAttribute("data-emvb-layer") ?? null)
+    : null;
+
 const LayerRow = React.memo(function LayerRow({
   node,
   depth,
+  position,
+  siblings,
+  tabStop,
   isRoot,
   selected,
   collapsed,
@@ -394,6 +459,9 @@ const LayerRow = React.memo(function LayerRow({
 }: {
   node: LayoutNode;
   depth: number;
+  position: number;
+  siblings: number;
+  tabStop?: boolean;
   isRoot: boolean;
   selected: boolean;
   collapsed: boolean;
@@ -491,7 +559,13 @@ const LayerRow = React.memo(function LayerRow({
     if (next !== node.editorLabel) actions.onRename(node.id, next);
   };
   return (
-    <li role="treeitem" aria-expanded={hasChildren ? !collapsed : undefined}>
+    <li
+      role="treeitem"
+      aria-expanded={hasChildren ? !collapsed : undefined}
+      aria-level={depth + 1}
+      aria-posinset={position}
+      aria-setsize={siblings}
+    >
       <div
         className="emvb-layer-row"
         data-emvb-layer={node.id}
@@ -536,6 +610,7 @@ const LayerRow = React.memo(function LayerRow({
           <button
             ref={selectButton}
             type="button"
+            tabIndex={tabStop === undefined ? undefined : tabStop ? 0 : -1}
             className="emvb-layer-select"
             aria-current={selected ? "true" : undefined}
             title={tooltip}
@@ -590,6 +665,7 @@ const LayerRow = React.memo(function LayerRow({
             <button
               type="button"
               className="emvb-layer-menu-btn"
+              tabIndex={tabStop === undefined ? undefined : tabStop ? 0 : -1}
               aria-label={`Actions for ${name}`}
               aria-expanded={menuOpen}
               onClick={(event) => {
