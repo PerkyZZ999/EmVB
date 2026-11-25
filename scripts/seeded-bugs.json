@@ -44781,7 +44781,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/export/site.ts",
-          "search": "const top = headerPart ? renderPart(headerPart) : undefined;",
+          "search": "const top = headerPart ? renderPart(headerPart, false, breadcrumbs) : undefined;",
           "replace": "const top = undefined;"
         }
       ],
@@ -57237,6 +57237,60 @@
       ],
       "command": ["bun", "run", "e2e", "e2e/layers-drop.e2e.ts", "--project=node", "-g", "W-1119"],
       "expect": "Expected:\\s*< 100"
+    },
+    {
+      "id": "W-1110/skips-posts-parent",
+      "requirement": "W-1110",
+      "description": "A post trail leaves out the Posts archive.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/theme/breadcrumbs.ts",
+          "search": "stock.push({ label: \"Posts\", href: \"/posts\" });",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/elements/breadcrumbs.test.ts",
+        "-t",
+        "W-1110: stock"
+      ],
+      "expect": "\\(fail\\).*W-1110: stock"
+    },
+    {
+      "id": "W-1110/duplicates-parent-links",
+      "requirement": "W-1110",
+      "description": "A custom trail repeats a parent link.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/breadcrumbs.ts",
+          "search": "if (!text || !safe || seen.has(safe)) return [];",
+          "replace": "if (!text || !safe) return [];"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/elements/breadcrumbs.test.ts",
+        "-t",
+        "W-1110: custom"
+      ],
+      "expect": "\\(fail\\).*W-1110: custom"
+    },
+    {
+      "id": "W-1110/omits-breadcrumb-microdata",
+      "requirement": "W-1110",
+      "description": "The public breadcrumb trail omits its structured data.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/index.ts",
+          "search": "breadcrumbNav(node as BreadcrumbsNode, attrs, trail, mode === \"public\")",
+          "replace": "breadcrumbNav(node as BreadcrumbsNode, attrs, trail, false)"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/breadcrumbs.e2e.ts", "--project=node", "-g", "W-1110"],
+      "expect": "Expected:\\s*1"
     }
   ]
 }

@@ -8,6 +8,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Added
 
+- **Breadcrumbs (W-1110).** Add a navigation trail for standard pages and post routes. Hosts can provide parent links for custom collections. The server includes BreadcrumbList microdata.
+
 - **Preview unpublished Site styles (W-1120).** Compare published and draft styles side by side on the current layout before publishing.
 
 - **Undo after reopening the editor (W-1109).** Recent undo and redo steps are kept for your account when you save a page or theme part. Reopening the matching saved draft brings those steps back.

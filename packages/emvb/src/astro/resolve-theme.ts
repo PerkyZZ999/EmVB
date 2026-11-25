@@ -42,6 +42,7 @@ import { extensionStylesheets } from "../core/extensions/index.ts";
 import type { PageRuntime } from "../core/elements/widgets.ts";
 import { designFor, formsFor, layoutFor, partsFor } from "./render-session.ts";
 import type { HostVisitor, VisitorAstro } from "./visitor.ts";
+import { breadcrumbsForPage, type BreadcrumbTrail } from "../core/theme/breadcrumbs.ts";
 import { bindingDataFor } from "./request-data.ts";
 import { decodePathSegment, themeContextFrom } from "./theme-context.ts";
 import { entryTimestamp, themePostFromEntry } from "./theme-posts.ts";
@@ -444,6 +445,8 @@ export async function resolveThemeParts(
      * `resolveEmVBPage(...)?.translations` (or your own list of published translations).
      */
     translations?: readonly { locale: string; href: string; current: boolean }[];
+    /** The request’s known page hierarchy, for any Breadcrumbs in theme parts. */
+    breadcrumbs?: BreadcrumbTrail;
   } = {},
 ): Promise<ResolvedThemeParts> {
   return resolveThemePartsWith(emdashContent, astro, ctx, options);
@@ -484,6 +487,8 @@ export async function resolveThemePartsWith(
      * `resolveEmVBPage(...)?.translations` (or your own list of published translations).
      */
     translations?: readonly { locale: string; href: string; current: boolean }[];
+    /** The request’s known page hierarchy, for any Breadcrumbs in theme parts. */
+    breadcrumbs?: BreadcrumbTrail;
   } = {},
 ): Promise<ResolvedThemeParts> {
   const counter =
@@ -578,6 +583,10 @@ export async function resolveThemePartsWith(
     const dynamic = options.translations
       ? { ...withBound, translations: options.translations }
       : withBound;
+    const pageTitle = dynamic?.post?.title ?? dynamic?.archiveTitle;
+    const breadcrumbs =
+      options.breadcrumbs ??
+      (pageTitle ? breadcrumbsForPage(context.path, pageTitle, context.collection) : undefined);
     const formDefinitions = await formsFor(
       astro,
       handler,
@@ -593,7 +602,7 @@ export async function resolveThemePartsWith(
       design,
       stored.id,
       formDefinitions,
-      dynamic,
+      breadcrumbs ? { ...dynamic, breadcrumbs } : dynamic,
       true,
       options.lang ?? astro.currentLocale,
     );

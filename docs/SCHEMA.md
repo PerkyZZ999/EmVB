@@ -159,6 +159,7 @@ Element types and their props (see layout-format.md for each prop's type and lim
 | `tab-panel` | label |
 | `heading` | text, level, href, newTab, marks |
 | `toc` | title |
+| `breadcrumbs` | label |
 | `language-switcher` | label |
 | `rating` | value, max, label, size |
 | `alert` | variant, title, text, hideIcon, dismissible, dismissLabel |

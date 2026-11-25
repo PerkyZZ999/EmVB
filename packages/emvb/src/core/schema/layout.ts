@@ -825,6 +825,7 @@ export const KNOWN_ELEMENT_TYPES = [
   "menu-item",
   "layout-section",
   "toc",
+  "breadcrumbs",
   "language-switcher",
   "rating",
   "alert",
@@ -855,6 +856,11 @@ export const KNOWN_ELEMENT_TYPES = [
   "theme-toggle",
   "form-step",
 ] as const;
+
+export const BreadcrumbsNode = leafNode(
+  "breadcrumbs",
+  z.strictObject({ label: z.string().max(80).optional() }),
+);
 
 /** Headings on this page, as a list of links. No script (W-345). */
 export const TocNode = leafNode(
@@ -1505,6 +1511,7 @@ const KnownLayoutNode = z.discriminatedUnion("type", [
   TabPanelNode,
   HeadingNode,
   TocNode,
+  BreadcrumbsNode,
   LanguageSwitcherNode,
   RatingNode,
   AlertNode,
@@ -1573,6 +1580,7 @@ export const KNOWN_NODE_SCHEMAS = KnownLayoutNode.options;
 
 export type HeadingNode = z.infer<typeof HeadingNode>;
 export type TocNode = z.infer<typeof TocNode>;
+export type BreadcrumbsNode = z.infer<typeof BreadcrumbsNode>;
 export type LanguageSwitcherNode = z.infer<typeof LanguageSwitcherNode>;
 export type RatingNode = z.infer<typeof RatingNode>;
 export type AlertNode = z.infer<typeof AlertNode>;
@@ -1848,6 +1856,7 @@ export type LayoutNode =
   | SectionNode
   | HeadingNode
   | TocNode
+  | BreadcrumbsNode
   | LanguageSwitcherNode
   | RatingNode
   | AlertNode

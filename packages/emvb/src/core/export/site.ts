@@ -1,3 +1,4 @@
+import { breadcrumbsForPage, type BreadcrumbTrail } from "../theme/breadcrumbs.ts";
 /**
  * The HTML/CSS export (W-963): published pages as static files a person can take to any host.
  * Pure: the admin loads the data, this renders it with the public renderer and lays out files.
@@ -357,9 +358,9 @@ export function buildSiteExport(input: {
   };
   const taken = new Set<string>();
 
-  const renderPart = (part: Part, scopeOnly = false) => {
+  const renderPart = (part: Part, scopeOnly = false, breadcrumbs?: BreadcrumbTrail) => {
     const result = renderPage(part.layout, input.design, {
-      dynamic: templatesFor(part.layout, parts),
+      dynamic: { ...templatesFor(part.layout, parts), ...(breadcrumbs ? { breadcrumbs } : {}) },
       scope: part.id,
       partIds: true,
       lang,
@@ -393,16 +394,17 @@ export function buildSiteExport(input: {
     const floats = listMatchingThemeParts(candidates, "float", ctx);
     const partOf = (c: ThemePartCandidate | null) => (c ? parts.get(c.id) : undefined);
 
+    const breadcrumbs = breadcrumbsForPage(ctx.path, page.title, page.collection);
     const main = renderPage(layout, input.design, {
-      dynamic: templatesFor(layout, parts),
+      dynamic: { ...templatesFor(layout, parts), ...(breadcrumbs ? { breadcrumbs } : {}) },
       scope: page.id,
       lang,
       ...extensionOutputs,
     });
     const headerPart = partOf(header);
     const footerPart = partOf(footer);
-    const top = headerPart ? renderPart(headerPart) : undefined;
-    const bottom = footerPart ? renderPart(footerPart) : undefined;
+    const top = headerPart ? renderPart(headerPart, false, breadcrumbs) : undefined;
+    const bottom = footerPart ? renderPart(footerPart, false, breadcrumbs) : undefined;
     const popupRenders = popups.flatMap((match) => {
       const part = partOf(match);
       if (!part) return [];

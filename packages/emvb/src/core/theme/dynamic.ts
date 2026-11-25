@@ -1,3 +1,4 @@
+import type { BreadcrumbTrail } from "./breadcrumbs.ts";
 import type { VisitorInfo } from "../audience/rules.ts";
 import type { ArchivePagination } from "./pagination.ts";
 import type { Layout, LayoutNode } from "../schema/layout.ts";
@@ -49,6 +50,8 @@ export type ThemeDynamicData = {
    */
   idOrigin?: string;
   archiveTitle?: string;
+  /** Published hierarchy for the Breadcrumbs element. */
+  breadcrumbs?: BreadcrumbTrail;
   /** Which archive page is showing, for the Pagination element (W-221). */
   pagination?: ArchivePagination;
   /** Set inside a Loop's item, where a Pagination would repeat once per post (W-228). */

@@ -12,6 +12,7 @@ export {
   SvgNode,
   TabPanelNode,
   HeadingNode,
+  BreadcrumbsNode,
   MAX_TEXT_MARKS,
   type TextMark,
   SpacerNode,
@@ -707,3 +708,5 @@ export {
   unsetFormat,
   withShiftedMarks,
 } from "./text-marks.ts";
+
+export { type BreadcrumbParent, type BreadcrumbTrail } from "./theme/breadcrumbs.ts";

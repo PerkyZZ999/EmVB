@@ -182,6 +182,18 @@ the address isn't offered for translation, so set it on each translated page). P
 **Search Results** template in Theme Builder.
 Being a form itself, it can't go inside a **Form** element.
 
+## Breadcrumbs
+
+Add **Breadcrumbs** from the Dynamic group. The published page shows links to its known parent
+pages and marks the current page. EmVB pages include Home, and posts under the stock
+`/posts/<slug>` routes include Posts. The **Navigation label** identifies the trail to screen
+readers. The server includes [BreadcrumbList microdata](https://schema.org/BreadcrumbList).
+
+For custom routes, call `resolveEmVBPage(Astro, { breadcrumbParents })` with the ordered published
+parents as `{ label, href }` objects. Use local paths like `/team`. Pass the returned
+`breadcrumbs` to `resolveThemeParts(Astro, context, { breadcrumbs })` for a trail in a header or
+footer. The trail is omitted when there are no parent links.
+
 ## Mega menu
 
 A Menu item can open a whole layout instead of a list of links. Build the panel as a **Section**

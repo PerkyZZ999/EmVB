@@ -41,6 +41,7 @@ import { ICON_STROKE_WIDTHS, iconGlyph, isDirectionalIcon } from "./icon-svg.ts"
 export { iconHasAdjustableStroke, iconHasOwnColors } from "./icon-svg.ts";
 import { menu, menuItem } from "./menu.ts";
 import { searchForm, themeToggle } from "./site.ts";
+import { breadcrumbs } from "./breadcrumbs.ts";
 import {
   countdown,
   counter,
@@ -1170,6 +1171,7 @@ const languageSwitcher: ElementDefinition<LanguageSwitcherNode> = {
 export const ELEMENTS = {
   heading,
   toc,
+  breadcrumbs,
   "language-switcher": languageSwitcher,
   rating,
   alert,

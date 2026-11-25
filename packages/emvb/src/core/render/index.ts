@@ -48,6 +48,8 @@ import {
 import { STYLE_STATES } from "../schema/state-names.ts";
 import { resolveEmbedUrl } from "../sanitize/embed-url.ts";
 import { sanitizeHref } from "../sanitize/href.ts";
+import { breadcrumbNav } from "../elements/breadcrumbs.ts";
+import type { BreadcrumbsNode } from "../schema/layout.ts";
 import { resolvePostForRender, type ThemeDynamicData } from "../theme/dynamic.ts";
 import type { FormDefinitions } from "../forms/definition.ts";
 import { DEVICES, type Device, type EditorDevice } from "../theme/popup-rules.ts";
@@ -844,6 +846,13 @@ export function renderPage(
       // W-937: a page in one language has nothing to switch to; the public page shows nothing.
       if (!links) return undefined;
       return finish(node, { ...def.build(node as never, attrs, []), children: [links] });
+    }
+    if (node.type === "breadcrumbs") {
+      const trail = dynamic?.breadcrumbs;
+      if (mode === "editor" && !trail) return finish(node, def.build(node as never, attrs, []));
+      return trail
+        ? finish(node, breadcrumbNav(node as BreadcrumbsNode, attrs, trail, mode === "public"))
+        : undefined;
     }
     if (node.type === "toc") {
       const built = def.build(node as never, attrs, []);

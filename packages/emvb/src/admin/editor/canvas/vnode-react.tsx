@@ -20,6 +20,9 @@ const REACT_ATTR: Record<string, string> = {
   playsinline: "playsInline",
   autoplay: "autoPlay",
   datetime: "dateTime",
+  itemscope: "itemScope",
+  itemtype: "itemType",
+  itemprop: "itemProp",
   // W-1048: Hotspots open their notes with the Popover API.
   popovertarget: "popoverTarget",
   popovertargetaction: "popoverTargetAction",
@@ -41,6 +44,7 @@ const BOOLEAN_ATTRS = new Set([
   "autoplay",
   "required",
   "novalidate",
+  "itemscope",
   // W-1065: a form's Previous and Next buttons, shown only by the forms script.
   "hidden",
 ]);

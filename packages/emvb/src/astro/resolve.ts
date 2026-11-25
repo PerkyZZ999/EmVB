@@ -1,3 +1,8 @@
+import {
+  breadcrumbsForPage,
+  type BreadcrumbParent,
+  type BreadcrumbTrail,
+} from "../core/theme/breadcrumbs.ts";
 import { PAGES_COLLECTION } from "../constants.ts";
 import { unlistedCanvasCollectionFirstSeen } from "../core/canvas-collections.ts";
 import { forEachNode } from "../core/tree-ops.ts";
@@ -20,6 +25,8 @@ export type ResolvedEmVBPage = RenderedPage & {
   collection: string;
   title: string;
   canvasMode: "site-layout" | "blank";
+  /** The page hierarchy, usable in a header or footer with resolveThemeParts. */
+  breadcrumbs?: BreadcrumbTrail;
   /** A valid `_preview` token is serving the draft: don't cache the response. */
   isPreview: boolean;
   /** W-935 (D-068): the locale asked for (option or Astro's), when the site has one. */
@@ -80,6 +87,8 @@ export async function resolveEmVBPage(
      * `/<slug>` for the default locale and `/<locale>/<slug>` for the others.
      */
     translationHref?: (translation: { locale: string; slug: string }) => string;
+    /** Published parent links for a custom collection or a nested route, in order. */
+    breadcrumbParents?: readonly BreadcrumbParent[];
   } = {},
 ): Promise<ResolvedEmVBPage | null> {
   return resolveEmVBPageWith(emdashContent, astro, options);
@@ -114,6 +123,8 @@ export async function resolveEmVBPageWith(
      * `/<slug>` for the default locale and `/<locale>/<slug>` for the others.
      */
     translationHref?: (translation: { locale: string; slug: string }) => string;
+    /** Published parent links for a custom collection or a nested route, in order. */
+    breadcrumbParents?: readonly BreadcrumbParent[];
   } = {},
 ): Promise<ResolvedEmVBPage | null> {
   const slug = options.slug ?? content.decodeSlug(astro.params[options.param ?? "slug"]);
@@ -174,7 +185,15 @@ export async function resolveEmVBPageWith(
           ...(options.translationHref ? { hrefOf: options.translationHref } : {}),
         })
       : undefined;
+  const title = typeof data["title"] === "string" ? data["title"] : "";
+  const breadcrumbs = breadcrumbsForPage(
+    astro.url.pathname,
+    title,
+    options.collection,
+    options.breadcrumbParents,
+  );
   const dynamic = {
+    ...(breadcrumbs ? { breadcrumbs } : {}),
     ...(translations ? { translations } : {}),
     ...(Object.keys(sectionTemplates).length > 0 ? { sectionTemplates } : {}),
     ...(Object.keys(loopTemplates).length > 0 ? { loopTemplates } : {}),
@@ -207,7 +226,8 @@ export async function resolveEmVBPageWith(
     ),
     entry,
     collection: hosted ? (options.collection as string) : PAGES_COLLECTION,
-    title: typeof data["title"] === "string" ? data["title"] : "",
+    title,
+    ...(breadcrumbs ? { breadcrumbs } : {}),
     canvasMode: !hosted && data["canvas_mode"] === "blank" ? "blank" : "site-layout",
     isPreview: Boolean(found.isPreview),
     ...(locale ? { locale } : {}),
