@@ -67,6 +67,30 @@ const page = (data: Record<string, unknown>, isPreview?: boolean): Found => ({
   ...(isPreview === undefined ? {} : { isPreview }),
 });
 
+test("W-1115: an EmVB canvas binds the resolved entry and its real route", async () => {
+  lookup = async () =>
+    page({
+      title: "A published entry",
+      slug: "entry",
+      hero: { src: "/media/entry.webp", alt: "Cover" },
+      layout: layout({
+        id: "box00001",
+        type: "image-box",
+        props: { title: "Typed title", text: "Body", alt: "Cover", src: "/media/typed.webp" },
+        bind: {
+          title: { source: "post", key: "title" },
+          href: { source: "post", key: "permalink" },
+          src: { source: "post", key: "hero" },
+        },
+      }),
+    });
+  const result = await resolveEmVBPage(astro({ slug: "entry" }));
+  expect(result?.html).toContain('href="/about"');
+  expect(result?.html).toContain('src="/media/entry.webp"');
+  expect(result?.html).toContain("A published entry");
+  expect(result?.html).not.toContain("Typed title");
+});
+
 beforeEach(() => {
   lookups.length = 0;
   handlerCalls.length = 0;

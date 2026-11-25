@@ -1,4 +1,5 @@
 import * as React from "react";
+import { bindingMultiline } from "../../../../core/data/bindings.ts";
 import {
   BIND_SOURCES,
   BIND_SOURCE_LABELS,
@@ -63,7 +64,9 @@ export function BindingsEditor({
         const binding = node.bind?.[field.key];
         const source = binding?.source;
         const data = { post, site: live.site, params: live.params, origin: siteOrigin() };
-        const value = binding ? boundValue(field, binding, data, field.kind === "text") : undefined;
+        const value = binding
+          ? boundValue(field, binding, data, bindingMultiline(node, field.key))
+          : undefined;
         // W-307: a value that exists but is refused (another site, or an unsafe URL).
         const refused =
           binding !== undefined &&

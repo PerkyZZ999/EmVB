@@ -18,6 +18,9 @@ export type BindableField = { key: string; label: string; kind: BindKind };
 
 const TEXT = (label = "Text"): BindableField => ({ key: "text", label, kind: "text" });
 const HREF = (label = "Link"): BindableField => ({ key: "href", label, kind: "url" });
+const TITLE: BindableField = { key: "title", label: "Title", kind: "text" };
+const IMAGE: BindableField = { key: "src", label: "Image", kind: "image" };
+const ALT: BindableField = { key: "alt", label: "Alt text", kind: "text" };
 
 /** Which props of which elements can be bound. Anything else in `bind` is ignored on render. */
 export const BINDABLE_FIELDS: Readonly<Record<string, readonly BindableField[]>> = {
@@ -26,11 +29,17 @@ export const BINDABLE_FIELDS: Readonly<Record<string, readonly BindableField[]>>
   label: [TEXT()],
   link: [TEXT(), HREF("URL")],
   button: [TEXT(), HREF()],
-  image: [
-    { key: "src", label: "Image", kind: "image" },
-    { key: "alt", label: "Alt text", kind: "text" },
+  image: [IMAGE, ALT, { key: "caption", label: "Caption", kind: "text" }, HREF()],
+  icon: [HREF(), TITLE],
+  alert: [TITLE, TEXT("Message")],
+  "icon-box": [TITLE, TEXT(), HREF()],
+  "image-box": [IMAGE, ALT, TITLE, TEXT(), HREF()],
+  testimonial: [
+    { key: "quote", label: "Quote", kind: "text" },
+    { key: "name", label: "Name", kind: "text" },
+    { key: "role", label: "Role", kind: "text" },
+    IMAGE,
   ],
-  icon: [HREF(), { key: "title", label: "Title", kind: "text" }],
   "menu-item": [TEXT("Label"), HREF()],
   container: [HREF()],
   "div-block": [HREF()],
@@ -183,6 +192,11 @@ export function boundValue(
   return value;
 }
 
+export function bindingMultiline(node: LayoutNode, key: string): boolean {
+  if (node.type === "testimonial") return key === "quote";
+  return key === "text" && ["text", "alert", "icon-box", "image-box"].includes(node.type);
+}
+
 /**
  * The node with its bound props replaced by live values (W-307). Unbindable keys, empty values and
  * links or images the sanitizer would refuse leave the typed prop as it is, so a bad URL parameter
@@ -196,7 +210,7 @@ export function applyBindings(node: LayoutNode, data: BindingData): LayoutNode {
   for (const field of bindableFields(node.type)) {
     const binding = Object.hasOwn(bind, field.key) ? bind[field.key] : undefined;
     if (!binding) continue;
-    const value = boundValue(field, binding, data, field.kind === "text" && node.type === "text");
+    const value = boundValue(field, binding, data, bindingMultiline(node, field.key));
     if (value === undefined) continue;
     props ??= { ...(node.props as Record<string, unknown>) };
     props[field.key] = value;

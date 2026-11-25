@@ -88,6 +88,8 @@ Default on create: `{ open: [{ type: "page_load" }], advanced: {} }`.
 
 ## Dynamic bindings (S7d)
 
+The **Dynamic data** controls can read values from the current published entry, a site setting or a URL parameter. Image and Image box can bind their image address and alt text. Image box and Icon box can bind their title, body text and link. Alert and Testimonial can bind their text, and Testimonial can bind its photo. A published EmVB canvas reads the entry that owns it. Inside a Loop item, bindings read that item's entry. The editor uses sample entry values when the canvas has no live entry.
+
 Public HTML stays JS-free (R-031) except in two cases: a matching popup loads `emvb/astro/popups` (`EmVBPopupsRuntime`), and a matching float loads `emvb/astro/floats` (`EmVBFloatsRuntime`). Same optional pattern as Forms. When resolving a winning `single_post` or `archive` part, `resolveThemeParts` loads EmDash posts and passes `ThemeDynamicData` into `renderPage`:
 
 | Element | Public output |

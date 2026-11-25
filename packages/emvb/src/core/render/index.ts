@@ -944,7 +944,7 @@ export function renderPage(
 
   function bindingData(dynamic: ThemeDynamicData | undefined): BindingData {
     return {
-      post: resolvePostForRender(dynamic, mode),
+      post: resolvePostForRender(dynamic, mode) ?? dynamic?.entry,
       ...(dynamic?.site ? { site: dynamic.site } : {}),
       ...(dynamic?.params ? { params: dynamic.params } : {}),
       ...(dynamic?.origin ? { origin: dynamic.origin } : {}),

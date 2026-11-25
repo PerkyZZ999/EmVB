@@ -203,6 +203,59 @@ test("W-907: Apply, then the entry's own Save, stores the layout the published p
   await expect(page.getByRole("heading", { name: after, level: 2 })).toBeVisible();
 });
 
+test("W-1115: a published canvas combines entry title, route and image with a site value", async ({
+  page,
+  request,
+}) => {
+  const field = `image_${unique().replaceAll("-", "")}`;
+  const fieldResponse = await api(request, "POST", "/_emdash/api/schema/collections/pages/fields", {
+    slug: field,
+    label: "Bound image address",
+    type: "string",
+  });
+  expect(fieldResponse.status).toBe(201);
+  const title = "Meet the team";
+  const imagePath = "/favicon.svg";
+  const { id, slug } = await createHostPage(request, {
+    title,
+    [field]: imagePath,
+    canvas: {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          {
+            id: "box00001",
+            type: "image-box",
+            props: {
+              title: "Typed title",
+              text: "Typed description",
+              alt: "Team photo",
+              src: "/typed.svg",
+            },
+            bind: {
+              title: { source: "post", key: "title" },
+              href: { source: "post", key: "permalink" },
+              src: { source: "post", key: field },
+              text: { source: "site", key: "tagline" },
+            },
+          },
+        ],
+      },
+    },
+  });
+  expect((await api(request, "POST", `/_emdash/api/content/pages/${id}/publish`, {})).status).toBe(
+    200,
+  );
+  await page.goto(`/${slug}`);
+  const box = page.locator(".emvb-image-box");
+  await expect(box.getByRole("link", { name: title })).toHaveAttribute("href", `/${slug}`);
+  await expect(box.getByRole("img", { name: "Team photo" })).toHaveAttribute("src", imagePath);
+  await expect(box.getByText("Built with EmDash")).toBeVisible();
+});
+
 test("W-911: Preview in field mode shows the unsaved layout, sandboxed, without storing it", async ({
   page,
   request,

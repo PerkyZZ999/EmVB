@@ -38,6 +38,8 @@ export type ThemePostFields = {
 /** Data passed into `renderPage` when resolving Single Post / Archive / Loop Item. */
 export type ThemeDynamicData = {
   post?: ThemePostFields;
+  /** The entry that owns an EmVB canvas, used only by live field bindings. */
+  entry?: ThemePostFields;
   posts?: ThemePostFields[];
   /** Published Loop Item layouts keyed by theme-part entry id. */
   loopTemplates?: Record<string, Layout>;

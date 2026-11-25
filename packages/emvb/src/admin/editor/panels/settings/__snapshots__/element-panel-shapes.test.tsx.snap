@@ -3159,7 +3159,7 @@ exports[`element panel markup (W-021, W-086 M16) list renders the same content a
 
 exports[`element panel markup (W-021, W-086 M16) image renders the same content and style tabs 1`] = `
 {
-  "content": 
+  "content":\x20
 "div.emvb-panel-body data-emvb-element="image" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -3266,6 +3266,22 @@ exports[`element panel markup (W-021, W-086 M16) image renders the same content 
             "Typed value"
             span aria-hidden="true"
               svg
+      div.emvb-bind-row data-emvb-bind-field="caption"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-caption-label"
+          "Caption source"
+        span.emvb-panel-select data-emvb-bind-source="caption" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-caption-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="href"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-href-label"
+          "Link source"
+        span.emvb-panel-select data-emvb-bind-source="href" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-href-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
     section.emvb-bind aria-labelledby="emvb-aud-bi1nwpcq-title" data-emvb-audience-editor=""
       h3.emvb-bind-title id="emvb-aud-bi1nwpcq-title"
         "Visitors"
@@ -3278,7 +3294,7 @@ exports[`element panel markup (W-021, W-086 M16) image renders the same content 
             span aria-hidden="true"
               svg"
 ,
-  "style": 
+  "style":\x20
 "div.emvb-panel-body data-emvb-element="image" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -10967,7 +10983,7 @@ exports[`element panel markup (W-021, W-086 M16) an unknown element renders its 
 
 exports[`element panel markup (W-021, W-086 M16) alert renders the same content and style tabs 1`] = `
 {
-  "content": 
+  "content":\x20
 "div.emvb-panel-body data-emvb-element="alert" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11027,6 +11043,27 @@ exports[`element panel markup (W-021, W-086 M16) alert renders the same content 
     input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="dismissLabel" value=""
     p
       "What screen readers call the close button. Leave it empty for Dismiss."
+    section.emvb-bind aria-labelledby="emvb-bind-keys-bi1nwpcq-title" data-emvb-bindings=""
+      h3.emvb-bind-title id="emvb-bind-keys-bi1nwpcq-title"
+        "Dynamic data"
+      p.emvb-helper
+        "Show live data instead of the typed value. The typed value is used when there is none."
+      div.emvb-bind-row data-emvb-bind-field="title"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-title-label"
+          "Title source"
+        span.emvb-panel-select data-emvb-bind-source="title" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-title-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="text"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-text-label"
+          "Message source"
+        span.emvb-panel-select data-emvb-bind-source="text" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-text-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
     section.emvb-bind aria-labelledby="emvb-aud-bi1nwpcq-title" data-emvb-audience-editor=""
       h3.emvb-bind-title id="emvb-aud-bi1nwpcq-title"
         "Visitors"
@@ -11039,7 +11076,7 @@ exports[`element panel markup (W-021, W-086 M16) alert renders the same content 
             span aria-hidden="true"
               svg"
 ,
-  "style": 
+  "style":\x20
 "div.emvb-panel-body data-emvb-element="alert" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11208,7 +11245,7 @@ exports[`element panel markup (W-021, W-086 M16) alert renders the same content 
 
 exports[`element panel markup (W-021, W-086 M16) icon-box renders the same content and style tabs 1`] = `
 {
-  "content": 
+  "content":\x20
 "div.emvb-panel-body data-emvb-element="icon-box" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11282,6 +11319,35 @@ exports[`element panel markup (W-021, W-086 M16) icon-box renders the same conte
     label for="(generated)"
       "Link"
     input.emvb-field aria-labelledby="(generated)" data-emvb-field="href" value=""
+    section.emvb-bind aria-labelledby="emvb-bind-keys-bi1nwpcq-title" data-emvb-bindings=""
+      h3.emvb-bind-title id="emvb-bind-keys-bi1nwpcq-title"
+        "Dynamic data"
+      p.emvb-helper
+        "Show live data instead of the typed value. The typed value is used when there is none."
+      div.emvb-bind-row data-emvb-bind-field="title"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-title-label"
+          "Title source"
+        span.emvb-panel-select data-emvb-bind-source="title" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-title-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="text"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-text-label"
+          "Text source"
+        span.emvb-panel-select data-emvb-bind-source="text" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-text-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="href"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-href-label"
+          "Link source"
+        span.emvb-panel-select data-emvb-bind-source="href" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-href-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
     section.emvb-bind aria-labelledby="emvb-aud-bi1nwpcq-title" data-emvb-audience-editor=""
       h3.emvb-bind-title id="emvb-aud-bi1nwpcq-title"
         "Visitors"
@@ -11294,7 +11360,7 @@ exports[`element panel markup (W-021, W-086 M16) icon-box renders the same conte
             span aria-hidden="true"
               svg"
 ,
-  "style": 
+  "style":\x20
 "div.emvb-panel-body data-emvb-element="icon-box" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11463,7 +11529,7 @@ exports[`element panel markup (W-021, W-086 M16) icon-box renders the same conte
 
 exports[`element panel markup (W-021, W-086 M16) image-box renders the same content and style tabs 1`] = `
 {
-  "content": 
+  "content":\x20
 "div.emvb-panel-body data-emvb-element="image-box" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11550,6 +11616,51 @@ exports[`element panel markup (W-021, W-086 M16) image-box renders the same cont
     label for="(generated)"
       "Link"
     input.emvb-field aria-labelledby="(generated)" data-emvb-field="href" value=""
+    section.emvb-bind aria-labelledby="emvb-bind-keys-bi1nwpcq-title" data-emvb-bindings=""
+      h3.emvb-bind-title id="emvb-bind-keys-bi1nwpcq-title"
+        "Dynamic data"
+      p.emvb-helper
+        "Show live data instead of the typed value. The typed value is used when there is none."
+      div.emvb-bind-row data-emvb-bind-field="src"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-src-label"
+          "Image source"
+        span.emvb-panel-select data-emvb-bind-source="src" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-src-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="alt"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-alt-label"
+          "Alt text source"
+        span.emvb-panel-select data-emvb-bind-source="alt" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-alt-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="title"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-title-label"
+          "Title source"
+        span.emvb-panel-select data-emvb-bind-source="title" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-title-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="text"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-text-label"
+          "Text source"
+        span.emvb-panel-select data-emvb-bind-source="text" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-text-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="href"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-href-label"
+          "Link source"
+        span.emvb-panel-select data-emvb-bind-source="href" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-href-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
     section.emvb-bind aria-labelledby="emvb-aud-bi1nwpcq-title" data-emvb-audience-editor=""
       h3.emvb-bind-title id="emvb-aud-bi1nwpcq-title"
         "Visitors"
@@ -11562,7 +11673,7 @@ exports[`element panel markup (W-021, W-086 M16) image-box renders the same cont
             span aria-hidden="true"
               svg"
 ,
-  "style": 
+  "style":\x20
 "div.emvb-panel-body data-emvb-element="image-box" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11731,7 +11842,7 @@ exports[`element panel markup (W-021, W-086 M16) image-box renders the same cont
 
 exports[`element panel markup (W-021, W-086 M16) testimonial renders the same content and style tabs 1`] = `
 {
-  "content": 
+  "content":\x20
 "div.emvb-panel-body data-emvb-element="testimonial" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"
@@ -11793,6 +11904,43 @@ exports[`element panel markup (W-021, W-086 M16) testimonial renders the same co
     label for="(generated)"
       "Stars"
     input.emvb-field.emvb-mono aria-labelledby="(generated)" data-emvb-field="ratingMax" value=""
+    section.emvb-bind aria-labelledby="emvb-bind-keys-bi1nwpcq-title" data-emvb-bindings=""
+      h3.emvb-bind-title id="emvb-bind-keys-bi1nwpcq-title"
+        "Dynamic data"
+      p.emvb-helper
+        "Show live data instead of the typed value. The typed value is used when there is none."
+      div.emvb-bind-row data-emvb-bind-field="quote"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-quote-label"
+          "Quote source"
+        span.emvb-panel-select data-emvb-bind-source="quote" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-quote-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="name"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-name-label"
+          "Name source"
+        span.emvb-panel-select data-emvb-bind-source="name" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-name-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="role"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-role-label"
+          "Role source"
+        span.emvb-panel-select data-emvb-bind-source="role" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-role-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
+      div.emvb-bind-row data-emvb-bind-field="src"
+        label.emvb-bind-label id="emvb-bind-keys-bi1nwpcq-src-label"
+          "Image source"
+        span.emvb-panel-select data-emvb-bind-source="src" data-value="static"
+          button.emvb-field aria-expanded="false" aria-haspopup="listbox" aria-labelledby="emvb-bind-keys-bi1nwpcq-src-label" role="combobox" tabindex="0" type="button"
+            "Typed value"
+            span aria-hidden="true"
+              svg
     section.emvb-bind aria-labelledby="emvb-aud-bi1nwpcq-title" data-emvb-audience-editor=""
       h3.emvb-bind-title id="emvb-aud-bi1nwpcq-title"
         "Visitors"
@@ -11805,7 +11953,7 @@ exports[`element panel markup (W-021, W-086 M16) testimonial renders the same co
             span aria-hidden="true"
               svg"
 ,
-  "style": 
+  "style":\x20
 "div.emvb-panel-body data-emvb-element="testimonial" data-emvb-panel="element"
   div.emvb-element-header
     svg aria-hidden="true"

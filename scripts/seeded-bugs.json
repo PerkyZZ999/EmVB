@@ -27450,8 +27450,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/astro/resolve.ts",
-          "search": "      options.visitor ? { visitor: options.visitor } : {},\n      content,\n    )",
-          "replace": "      {},\n      content,\n    )"
+          "search": "      { entry: { id: entry.id, data }, ...(options.visitor ? { visitor: options.visitor } : {}) },\n      content,\n    )",
+          "replace": "      { entry: { id: entry.id, data } },\n      content,\n    )"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/astro/resolve.test.ts"],
@@ -57489,6 +57489,34 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/astro/request-data.test.ts", "-t", "W-1111"],
       "expect": "\\(fail\\).*W-1111: each Loop"
+    },
+    {
+      "id": "W-1115/entry-missing-from-render",
+      "requirement": "W-1115",
+      "description": "The canvas ignores the entry owning it when resolving field bindings.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/index.ts",
+          "search": "post: resolvePostForRender(dynamic, mode) ?? dynamic?.entry,",
+          "replace": "post: resolvePostForRender(dynamic, mode),"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/astro/resolve.test.ts", "-t", "W-1115"],
+      "expect": "\\(fail\\).*W-1115"
+    },
+    {
+      "id": "W-1115/box-image-unbound",
+      "requirement": "W-1115",
+      "description": "A published Image box keeps its typed image when the entry supplies a URL.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/data/bindings.ts",
+          "search": "\"image-box\": [IMAGE, ALT, TITLE, TEXT(), HREF()],",
+          "replace": "\"image-box\": [ALT, TITLE, TEXT(), HREF()],"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/canvas-field.e2e.ts", "--project=node", "-g", "W-1115"],
+      "expect": "Expected: \"/favicon.svg\""
     }
   ]
 }

@@ -22,6 +22,7 @@ type RequestData = {
   params?: Record<string, string>;
   origin?: string;
   pageUrl?: string;
+  entry?: ThemePostFields;
   collections?: Record<string, ThemePostFields[]>;
   loopFilters?: Record<string, LoopFilterControls>;
   abArms?: Record<string, "a" | "b">;
@@ -82,12 +83,16 @@ export async function bindingDataFor(
   url: URL,
   astro?: VisitorAstro,
   templates: readonly Layout[] = [],
-  options: { visitor?: HostVisitor } = {},
+  options: { visitor?: HostVisitor; entry?: Parameters<typeof themePostFromEntry>[0] } = {},
   content: ContentPort = emdashContent,
 ): Promise<RequestData> {
   if (!page) return {};
   const layout = withTemplates(page, templates);
   const data: RequestData = {};
+  if (options.entry && layoutUsesSource(layout.root, "post")) {
+    const entry = themePostFromEntry(options.entry);
+    if (entry) data.entry = { ...entry, permalink: url.pathname };
+  }
   // W-312: the visitor's arm of each A/B test, picked here on the server.
   const abArms = astro ? abArmsFor(layout, astro) : undefined;
   if (abArms) data.abArms = abArms;
