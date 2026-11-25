@@ -26,6 +26,7 @@ describe("map runtime (W-1041)", () => {
       "https://www.openstreetmap.org/export/embed.html?bbox=1%2C2%2C3%2C4",
     );
     expect(iframe?.title).toBe("Map of 1 Main St");
+    expect(iframe?.referrerPolicy).toBe("strict-origin-when-cross-origin");
     expect(iframe?.getAttribute("height")).toBe("400");
     expect(document.querySelectorAll(".emvb-map-load").length).toBe(0);
   });

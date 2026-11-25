@@ -16,11 +16,11 @@ function load(frame: HTMLElement): void {
     "sandbox",
     "allow-scripts allow-same-origin allow-popups allow-popups-to-escape-sandbox",
   );
+  iframe.referrerPolicy = "strict-origin-when-cross-origin";
   iframe.src = src;
   iframe.title = frame.dataset["title"] || "Map";
   iframe.height = frame.dataset["height"] || "360";
   iframe.loading = "lazy";
-  iframe.referrerPolicy = "no-referrer-when-downgrade";
   frame.replaceChildren(iframe);
   iframe.focus();
 }

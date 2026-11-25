@@ -57209,6 +57209,20 @@
       ],
       "command": ["bun", "run", "e2e", "e2e/history.e2e.ts", "--project=node", "-g", "W-1109"],
       "expect": "Expected:\\s*disabled"
+    },
+    {
+      "id": "W-1118/sends-map-page-url",
+      "requirement": "W-1118",
+      "description": "The cross-origin map iframe gets the full HTTPS page URL as its referrer.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/widgets/map.ts",
+          "search": "iframe.referrerPolicy = \"strict-origin-when-cross-origin\";",
+          "replace": "iframe.referrerPolicy = \"no-referrer-when-downgrade\";"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/astro/widgets/map.test.ts"],
+      "expect": "Expected: \"strict-origin-when-cross-origin\""
     }
   ]
 }

@@ -20,6 +20,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - **Remember background fills (W-1124).** Switching between elements keeps the last color, gradient, image or video for each background fill during the editor session.
 
+### Fixed
+
+- **Map referrer privacy (W-1118).** Embedded maps receive the site origin when loaded from another domain. The page path and query stay on your site.
+
 ## [1.4.2] - 2026-11-24
 
 This patch adds EmDash 1.6.0 support, fixes sticky Header and Footer theme parts, and speeds up the contributor and release checks. EmDash 1.4 and 1.5 remain supported. The layout and design schemas remain 18 and 17.

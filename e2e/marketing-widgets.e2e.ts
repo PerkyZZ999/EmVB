@@ -238,25 +238,25 @@ test("a Map is set to Google Maps with a map on request; the page asks Google fo
   });
 
   await publishPage(request, id);
-  const asked: string[] = [];
+  const referrers: string[] = [];
   // The map service is never really contacted by the test.
-  await page.route(/https:\/\/www\.google\.com\//, (route) => {
-    asked.push(route.request().url());
+  await page.route(/https:\/\/www\.google\.com\//, async (route) => {
+    referrers.push((await route.request().allHeaders())["referer"] ?? "");
     return route.fulfill({ status: 200, contentType: "text/html", body: "<p>map</p>" });
   });
-  await page.goto(`/${slug}`);
+  await page.goto(`/${slug}?previewContext=example`);
   await expect(page.getByRole("link", { name: "Open in Google Maps" })).toHaveAttribute(
     "href",
     /^https:\/\/www\.google\.com\/maps\/search\/\?api=1&query=48\.8584,2\.2945$/,
   );
   const show = page.getByRole("button", { name: "Show the map" });
   await expect(show).toBeVisible();
-  expect(asked).toEqual([]);
+  expect(referrers).toEqual([]);
   await show.click();
   const frame = page.locator("iframe[title='Map of Tour Eiffel, Paris']");
   await expect(frame).toBeVisible();
   await expect(frame).toBeFocused();
-  await expect.poll(() => asked.length).toBeGreaterThan(0);
+  await expect.poll(() => referrers).toEqual([`${new URL(page.url()).origin}/`]);
 });
 
 test("a Price table is put on sale with one more feature and publishes as a plan card with a working button (W-1042)", async ({
