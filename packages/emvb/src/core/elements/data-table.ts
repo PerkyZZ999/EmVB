@@ -3,13 +3,16 @@ import type { VNode } from "../render/vnode.ts";
 import { DATA_TABLE_ROWS, type DataTableNode } from "../schema/layout.ts";
 import { DEFAULT_DATA_TABLE_ROWS } from "../theme/data-tables.ts";
 import type { ThemePostFields } from "../theme/dynamic.ts";
+import { visitorText } from "../visitor-text.ts";
 import type { ElementDefinition } from "./definition.ts";
 
 export function renderDataTable(
   node: DataTableNode,
   attrs: Record<string, string>,
   entries?: readonly ThemePostFields[],
+  lang?: string,
 ): VNode {
+  const t = (text: string) => visitorText(text, lang);
   const { props } = node;
   const columns = props.columns;
   const fields = props.fields ?? [];
@@ -38,7 +41,7 @@ export function renderDataTable(
         {
           tag: "td",
           attrs: { colspan: String(columns.length) },
-          children: ["No entries to display."],
+          children: [t("No entries to display.")],
         },
       ],
     });
@@ -63,8 +66,8 @@ export function renderDataTable(
   );
   return {
     tag: "div",
-    attrs: { ...attrs, role: "region", "aria-label": "Scrollable data table", tabindex: "0" },
-    children: [{ tag: "table", attrs: caption ? {} : { "aria-label": "Data table" }, children }],
+    attrs: { ...attrs, role: "region", "aria-label": t("Scrollable data table"), tabindex: "0" },
+    children: [{ tag: "table", attrs: caption ? {} : { "aria-label": t("Data table") }, children }],
   };
 }
 

@@ -68,6 +68,12 @@ test("W-963: a published page exports as HTML that works on its own", async ({ p
               },
             ],
           },
+          // W-1128: a collection table needs the site's content, so the report says so.
+          {
+            id: "table001",
+            type: "data-table",
+            props: { collection: "posts", columns: ["Title"], fields: ["title"] },
+          },
         ],
       },
     },
@@ -130,6 +136,9 @@ test("W-963: a published page exports as HTML that works on its own", async ({ p
   const html = files.get(`${slug}/index.html`)?.toString("utf8") ?? "";
   expect(html).toContain(`<title>${title}</title>`);
   expect(html).not.toContain("/_emdash/admin");
+  expect(files.get("EXPORT-REPORT.md")?.toString("utf8")).toContain(
+    'Data tables from a collection: they show "No entries to display."',
+  );
 
   // The exported folder opens straight from disk, styled, with working tabs.
   const root = test.info().outputPath("export");

@@ -829,7 +829,7 @@ export function renderPage(
     if (type === "data-table") {
       return finish(
         node,
-        renderDataTable(node as DataTableNode, attrs, dynamic?.collections?.[node.id]),
+        renderDataTable(node as DataTableNode, attrs, dynamic?.collections?.[node.id], ctx.lang),
       );
     }
     if (isFormNode(node)) return finish(node, renderForm(node, attrs, ctx, dynamic));
@@ -881,7 +881,10 @@ export function renderPage(
       const trail = dynamic?.breadcrumbs;
       if (mode === "editor" && !trail) return finish(node, def.build(node as never, attrs, []));
       return trail
-        ? finish(node, breadcrumbNav(node as BreadcrumbsNode, attrs, trail, mode === "public"))
+        ? finish(
+            node,
+            breadcrumbNav(node as BreadcrumbsNode, attrs, trail, mode === "public", ctx.lang),
+          )
         : undefined;
     }
     if (node.type === "toc") {

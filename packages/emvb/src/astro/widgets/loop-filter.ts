@@ -112,7 +112,7 @@ export function initLoopFilters() {
         history.pushState(history.state, "", url);
         changedHistory = true;
       }
-      status.textContent = "Results updated.";
+      status.textContent = status.getAttribute("data-emvb-loop-status") || "Results updated.";
     } catch {
       if (!request.signal.aborted) location.assign(url);
     } finally {

@@ -101,9 +101,10 @@ the token, never the token. Calls signed in without a token are counted per user
   Loop takes `filterTaxonomy`, `sortControls`, `instantFilters` and `relatedBy`; Post title takes
   `linkToPost`, Post author `linkToAuthor`, `showBio` and `showAvatar`, Post image `width` and Post
   content `maxBlocks`. Image, Image box, Icon box, Alert and Testimonial accept more `bind` keys
-  (see [Loops, post fields and live data](loops-and-live-data.md#live-values-in-any-field)). The
-  tool list is the same as in 1.4.2, so there is nothing to approve again. `list_versions` doesn't
-  return version names; they show only in the editor's timeline.
+  (see [Loops, post fields and live data](loops-and-live-data.md#live-values-in-any-field)).
+  `list_versions` gives each version's `name` when an editor named it in the timeline. The tool
+  names are the same as in 1.4.2, but `list_versions` changed its description and output, so an
+  admin approves EmVB's tools again on EmDash's **Plugins** screen after updating.
 - **Only what the agent sets (1.4.1).** `add_element` fills a required prop the agent leaves out
   with the element's default, so the element stays valid, but leaves optional props unset. The
   Add panel's sample content (a Price table's description, excluded feature, button and Featured

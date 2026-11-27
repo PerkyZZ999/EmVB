@@ -3,6 +3,7 @@ import type { VNode } from "../render/vnode.ts";
 import { sanitizeHref } from "../sanitize/href.ts";
 import type { BreadcrumbsNode } from "../schema/layout.ts";
 import type { BreadcrumbTrail } from "../theme/breadcrumbs.ts";
+import { visitorText } from "../visitor-text.ts";
 import type { ElementDefinition } from "./definition.ts";
 
 const SCHEMA = "https://schema.org/";
@@ -27,6 +28,7 @@ export function breadcrumbNav(
   attrs: Record<string, string>,
   trail: BreadcrumbTrail,
   structured: boolean,
+  lang?: string,
 ): VNode | undefined {
   const parents = safeParents(trail.parents);
   const current = clipText(trail.current.trim(), 200);
@@ -34,7 +36,7 @@ export function breadcrumbNav(
   const items: Array<{ label: string; href?: string }> = [...parents, { label: current }];
   return {
     tag: "nav",
-    attrs: { ...attrs, "aria-label": node.props.label?.trim() || "Breadcrumb" },
+    attrs: { ...attrs, "aria-label": node.props.label?.trim() || visitorText("Breadcrumb", lang) },
     children: [
       {
         tag: "ol",

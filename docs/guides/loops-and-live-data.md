@@ -26,7 +26,9 @@ to pages that use it, and screen readers hear "Results updated." The page reload
 an item holds an element with its own script, an embed, a synced Section, another Loop or
 Pagination, or an extension element, and when the page has a Table of contents.
 
-The control labels are in English. A Loop that follows an archive (no **Collection**) has no
+The control labels, the "No matching entries." message and the screen reader announcement
+follow the page's language: French on a French page, English for languages EmVB has no words for.
+A Loop that follows an archive (no **Collection**) has no
 filter controls; the archive's own category and tag pages do that job. The HTML export shows the
 exported items without the controls.
 

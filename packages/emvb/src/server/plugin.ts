@@ -48,6 +48,7 @@ import { TOOLS } from "../mcp/tools.ts";
 import { mcpRoutes, mcpToolConfig } from "./mcp-routes.ts";
 import { versionNameRoute, versionNamesRoute } from "./version-names.ts";
 import { undoCheckpointReadRoute, undoCheckpointWriteRoute } from "./undo-checkpoints.ts";
+import { forgetDeletedEntry } from "./deleted-entries.ts";
 
 /** W-1005: the name and description EmDash 1.5 shows for the plugin. */
 export const PLUGIN_META = {
@@ -99,8 +100,9 @@ export function createPlugin(
       // D-057: agent changes and the site styles history.
       agentlog: { indexes: ["at", "pageId"] },
       designhistory: { indexes: ["at"] },
-      versionnames: { indexes: [] },
-      undo: { indexes: [] },
+      // W-1128: `entry` finds an entry's rows when it is deleted for good.
+      versionnames: { indexes: ["entry"] },
+      undo: { indexes: ["entry"] },
       // W-875 (D-060): saved sections, by name, per site.
       emvb_saved_sections: { indexes: ["updatedAt"] },
       emvb_proposals: { indexes: ["createdAt"] },
@@ -112,6 +114,7 @@ export function createPlugin(
         handler: (event, ctx) => beforeSave(event, ctx, canvasCollections),
         errorPolicy: "abort",
       },
+      "content:afterDelete": { handler: forgetDeletedEntry },
       // D-055: EmDash's own MCP tools can't publish EmVB pages unless the admin allowed it.
       "content:beforePublish": {
         handler: (event, ctx) => beforePublish(event, ctx, canvasCollections),

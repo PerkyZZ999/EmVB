@@ -13,6 +13,7 @@ import { runTool, type ToolDef } from "../mcp/tools.ts";
 import { publishDesignDraft, readDesign, writeDesignDraft } from "./design-routes.ts";
 import { appendAgentLog, readAgentSettings } from "./agent-settings.ts";
 import { trustedOrigin } from "./site-origin.ts";
+import { readVersionNames } from "./version-names.ts";
 
 type Item = {
   id: string;
@@ -194,7 +195,20 @@ function pluginPorts(ctx: RouteContext<unknown>): EmvbPorts {
       const list = content.listRevisions
         ? await content.listRevisions(PAGES_COLLECTION, id, { limit })
         : [];
-      return list.map((r) => ({ id: r.id, createdAt: r.createdAt, authorId: r.authorId ?? null }));
+      const store = ctx.storage["versionnames"];
+      const names = store
+        ? await readVersionNames(
+            store,
+            { collection: PAGES_COLLECTION, id },
+            list.map((r) => r.id),
+          )
+        : new Map<string, string>();
+      return list.map((r) => ({
+        id: r.id,
+        createdAt: r.createdAt,
+        authorId: r.authorId ?? null,
+        name: names.get(r.id),
+      }));
     },
     async getRevisionData(id, revisionId) {
       const revision = content.getRevision

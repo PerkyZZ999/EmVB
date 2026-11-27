@@ -188,8 +188,9 @@ Being a form itself, it can't go inside a **Form** element.
 
 Add **Breadcrumbs** from the Dynamic group. The published page shows links to its known parent
 pages and marks the current page. EmVB pages include Home, and posts under the stock
-`/posts/<slug>` routes include Posts. The **Navigation label** identifies the trail to screen
-readers. The server includes [BreadcrumbList microdata](https://schema.org/BreadcrumbList).
+`/posts/<slug>` routes include Posts, in the page's language (Accueil and Articles on a French
+page; English for languages EmVB has no words for). The **Navigation label** identifies the trail
+to screen readers (default "Breadcrumb", likewise translated). The server includes [BreadcrumbList microdata](https://schema.org/BreadcrumbList).
 
 For custom routes, call `resolveEmVBPage(Astro, { breadcrumbParents })` with the ordered published
 parents as `{ label, href }` objects. Use local paths like `/team`. Pass the returned
@@ -218,7 +219,8 @@ screen readers announce for each cell.
      **Collection field keys** enter one field key per line, in the same order as the headings.
      The table lists published entries, newest first: 20 by default, or set **Maximum collection
      rows** (up to 50). When the collection has no entries, the table says "No entries to
-     display."
+     display." in the page's language ("Aucune entrée à afficher." on a French page; English
+     for languages EmVB has no words for).
 
 On narrow screens the table keeps its columns and scrolls sideways. Visitors can Tab to it and
 scroll with the arrow keys.

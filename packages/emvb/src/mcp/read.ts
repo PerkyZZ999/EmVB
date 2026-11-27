@@ -537,7 +537,12 @@ export const ListVersionsInput = z.strictObject({
 });
 export const ListVersionsOutput = z.object({
   versions: z.array(
-    z.object({ revisionId: z.string(), at: z.string(), authorId: z.string().nullable() }),
+    z.object({
+      revisionId: z.string(),
+      at: z.string(),
+      authorId: z.string().nullable(),
+      name: z.string().optional(),
+    }),
   ),
 });
 
@@ -557,6 +562,7 @@ export async function listVersions(ports: EmvbPorts, input: z.infer<typeof ListV
       revisionId: r.id,
       at: utcIso(r.createdAt),
       authorId: r.authorId,
+      name: r.name,
     })),
   };
 }

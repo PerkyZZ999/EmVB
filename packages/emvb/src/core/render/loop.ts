@@ -11,6 +11,7 @@ import {
 } from "../theme/dynamic.ts";
 import type { RenderContext } from "./context.ts";
 import { loopFilterForm } from "./loop-filters.ts";
+import { visitorText } from "../visitor-text.ts";
 import type { VNode } from "./vnode.ts";
 
 /** Entries a collection Loop shows when the Loop doesn't say (W-308). */
@@ -94,13 +95,24 @@ export function renderLoop(
       ...(instant ? { "data-emvb-loop-instant": "" } : {}),
     },
     children: [
-      loopFilterForm(controls),
+      loopFilterForm(controls, ctx.lang),
       {
         ...results,
-        children: body?.children ?? [{ tag: "p", attrs: {}, children: ["No matching entries."] }],
+        children: body?.children ?? [
+          { tag: "p", attrs: {}, children: [visitorText("No matching entries.", ctx.lang)] },
+        ],
       },
       ...(instant
-        ? [{ tag: "div", attrs: { "data-emvb-loop-status": "", role: "status" }, children: [] }]
+        ? [
+            {
+              tag: "div",
+              attrs: {
+                "data-emvb-loop-status": visitorText("Results updated.", ctx.lang),
+                role: "status",
+              },
+              children: [],
+            },
+          ]
         : []),
     ],
   };

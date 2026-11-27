@@ -7,6 +7,7 @@ import {
 } from "../constants.ts";
 import { ProposalTarget } from "../core/proposals.ts";
 import { isRecord } from "../core/record.ts";
+import { entryOf } from "./deleted-entries.ts";
 
 const Target = ProposalTarget.extend({
   collection: z.enum([PAGES_COLLECTION, THEME_PARTS_COLLECTION]),
@@ -63,6 +64,7 @@ export const undoCheckpointWriteRoute: PluginRoute<z.infer<typeof Write>> = {
     const result = await store.compareAndSet(key, existing?.revision ?? null, {
       revision,
       checkpoint,
+      entry: entryOf(target),
     });
     if (!result.applied) throw PluginRouteError.conflict("Another tab saved undo history.");
     return { saved: true };

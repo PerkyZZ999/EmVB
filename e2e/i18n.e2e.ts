@@ -29,10 +29,10 @@ async function createIn(
   text: string,
   locale: string,
   translationOf?: string,
-  options: { switcher?: boolean; publish?: boolean } = {},
+  options: { switcher?: boolean; publish?: boolean; layout?: unknown } = {},
 ) {
   const created = await api(request, "POST", "/_emdash/api/content/emvb_pages", {
-    data: { title: text, layout: layoutSaying(text, options.switcher) },
+    data: { title: text, layout: options.layout ?? layoutSaying(text, options.switcher) },
     slug,
     locale,
     ...(translationOf ? { translationOf } : {}),
@@ -127,4 +127,65 @@ test("W-937: the Language switcher links published translations only, with hrefl
   await page.goto(`/${draftSlug}`);
   await expect(page.getByRole("heading", { level: 1, name: "Draft sibling" })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Languages" })).toHaveCount(0);
+});
+
+test("W-1128: Loop filters, Data tables and Breadcrumbs speak the page's language", async ({
+  page,
+  request,
+}) => {
+  const layout = {
+    schemaVersion: 18,
+    root: {
+      id: "root0001",
+      type: "container",
+      props: {},
+      children: [
+        { id: "trail001", type: "breadcrumbs", props: {} },
+        {
+          id: "loop0001",
+          type: "loop",
+          props: {
+            collection: "nothing_here",
+            filterTaxonomy: "category",
+            sortControls: true,
+            instantFilters: true,
+          },
+          children: [{ id: "title001", type: "post-title", props: { level: 2 } }],
+        },
+        {
+          id: "table001",
+          type: "data-table",
+          props: { collection: "nothing_here", columns: ["Title"], fields: ["title"] },
+        },
+      ],
+    },
+  };
+  const slug = `filtres-${unique()}`;
+  const en = await createIn(request, slug, "Filters", "en", undefined, { layout });
+  await createIn(request, slug, "Filtres", "fr", en, { layout });
+
+  await page.goto(`/fr/${slug}`);
+  const trail = page.getByRole("navigation", { name: "Fil d’Ariane", exact: true });
+  await expect(trail.getByRole("link", { name: "Accueil", exact: true })).toBeVisible();
+  const filters = page.getByRole("form", { name: "Filtrer les entrées" });
+  await expect(filters.getByRole("combobox", { name: "Catégorie" })).toContainText(
+    "Toutes les catégories",
+  );
+  await filters.getByRole("combobox", { name: "Trier par" }).selectOption("oldest");
+  await expect(page.getByText("Aucune entrée correspondante.")).toBeVisible();
+  await expect(page.getByText("Aucune entrée à afficher.")).toBeVisible();
+  await expect(page.getByRole("region", { name: "Tableau de données défilant" })).toBeVisible();
+  await filters.getByRole("button", { name: "Appliquer les filtres" }).click();
+  await expect(page.locator('[data-emvb-loop-filter="loop0001"]').getByRole("status")).toHaveText(
+    "Résultats mis à jour.",
+  );
+
+  await page.goto(`/${slug}`);
+  await expect(
+    page
+      .getByRole("navigation", { name: "Breadcrumb", exact: true })
+      .getByRole("link", { name: "Home", exact: true }),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Apply filters" })).toBeVisible();
+  await expect(page.getByText("No entries to display.")).toBeVisible();
 });

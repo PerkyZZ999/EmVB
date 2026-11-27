@@ -204,6 +204,10 @@ function snapshotNotes(layouts: Layout[]): string[] {
     notes.push(
       "Loops and post fields: lists of posts are empty, since they need the site's content.",
     );
+  if (any((node) => node.type === "data-table" && Boolean(node.props["collection"])))
+    notes.push(
+      'Data tables from a collection: they show "No entries to display.", since they need the site\'s content.',
+    );
   if (any((node) => hasBindings(node)))
     notes.push(
       "Bound fields: text and links bound to site settings, posts or the URL show their fallback.",
@@ -394,7 +398,7 @@ export function buildSiteExport(input: {
     const floats = listMatchingThemeParts(candidates, "float", ctx);
     const partOf = (c: ThemePartCandidate | null) => (c ? parts.get(c.id) : undefined);
 
-    const breadcrumbs = breadcrumbsForPage(ctx.path, page.title, page.collection);
+    const breadcrumbs = breadcrumbsForPage(ctx.path, page.title, page.collection, undefined, lang);
     const main = renderPage(layout, input.design, {
       dynamic: { ...templatesFor(layout, parts), ...(breadcrumbs ? { breadcrumbs } : {}) },
       scope: page.id,

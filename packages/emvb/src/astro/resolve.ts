@@ -186,11 +186,13 @@ export async function resolveEmVBPageWith(
         })
       : undefined;
   const title = typeof data["title"] === "string" ? data["title"] : "";
+  const lang = options.lang ?? found.fallbackLocale ?? locale;
   const breadcrumbs = breadcrumbsForPage(
     astro.url.pathname,
     title,
     options.collection,
     options.breadcrumbParents,
+    lang,
   );
   const dynamic = {
     ...(breadcrumbs ? { breadcrumbs } : {}),
@@ -220,7 +222,7 @@ export async function resolveEmVBPageWith(
       formDefinitions,
       Object.keys(dynamic).length > 0 ? dynamic : undefined,
       false,
-      options.lang ?? found.fallbackLocale ?? locale,
+      lang,
       // W-1088 (#37): a draft preview (editors) keeps the missing-extension note.
       Boolean(found.isPreview),
     ),

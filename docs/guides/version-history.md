@@ -48,6 +48,8 @@ Reopen the same page later, and Undo and Redo pick up where you left off.
 - They come back only if the page is still at the version you saved. If someone else saves the
   page after you, the editor starts with a fresh history.
 - The steps share a size limit, so a large page keeps fewer than 12.
+- Deleting the page for good (emptying it from the trash) removes its saved steps and version
+  names. A page in the trash keeps them, so restoring it brings them back.
 - **Edit with EmVB** on an entry in your own collection doesn't keep undo steps between sessions,
   because the entry's own Save stores the layout.
 

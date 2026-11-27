@@ -1,4 +1,5 @@
 import { LOOP_ORDER_OPTIONS, type LoopFilterControls } from "../theme/loop-filters.ts";
+import { visitorText } from "../visitor-text.ts";
 import type { VNode } from "./vnode.ts";
 
 export const LOOP_FILTER_CSS =
@@ -30,25 +31,38 @@ function select(
   };
 }
 
-export function loopFilterForm({ action, preserved, taxonomy, sort }: LoopFilterControls): VNode {
+export function loopFilterForm(
+  { action, preserved, taxonomy, sort }: LoopFilterControls,
+  lang?: string,
+): VNode {
+  const t = (text: string) => visitorText(text, lang);
   const controls: VNode[] = preserved.map(([name, value]) => ({
     tag: "input",
     attrs: { type: "hidden", name, value },
     children: [],
   }));
   if (taxonomy) {
+    const category = taxonomy.kind === "category";
     controls.push(
-      select(taxonomy.kind === "category" ? "Category" : "Tag", taxonomy.name, taxonomy.selected, [
-        { value: "", label: taxonomy.kind === "category" ? "All categories" : "All tags" },
+      select(t(category ? "Category" : "Tag"), taxonomy.name, taxonomy.selected, [
+        { value: "", label: t(category ? "All categories" : "All tags") },
         ...taxonomy.options,
       ]),
     );
   }
-  if (sort) controls.push(select("Sort by", sort.name, sort.selected, LOOP_ORDER_OPTIONS));
-  controls.push({ tag: "button", attrs: { type: "submit" }, children: ["Apply filters"] });
+  if (sort)
+    controls.push(
+      select(
+        t("Sort by"),
+        sort.name,
+        sort.selected,
+        LOOP_ORDER_OPTIONS.map(({ value, label }) => ({ value, label: t(label) })),
+      ),
+    );
+  controls.push({ tag: "button", attrs: { type: "submit" }, children: [t("Apply filters")] });
   return {
     tag: "form",
-    attrs: { class: "emvb-loop-filters", action, method: "get", "aria-label": "Filter entries" },
+    attrs: { class: "emvb-loop-filters", action, method: "get", "aria-label": t("Filter entries") },
     children: controls,
   };
 }

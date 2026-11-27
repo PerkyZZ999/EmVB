@@ -153,6 +153,26 @@ test("snapshot-only parts are named in the report (W-963)", () => {
   expect(whats.includes("Audience")).toBe(false);
 });
 
+test("W-1128: the report names collection Data tables, not manual ones", () => {
+  const exported = (props: Record<string, unknown>) =>
+    buildSiteExport({
+      design: emptyDesign(),
+      pages: [
+        {
+          id: "p1",
+          title: "Prices",
+          slug: "prices",
+          layout: layout([{ id: "table001", type: "data-table", props } as LayoutNode]),
+        },
+      ],
+      parts: [],
+    }).report.snapshots.map((s) => s.what);
+  expect(exported({ collection: "posts", columns: ["Title"], fields: ["title"] })).toEqual([
+    'Data tables from a collection: they show "No entries to display.", since they need the site\'s content.',
+  ]);
+  expect(exported({ columns: ["Plan"], rows: ["Basic"] })).toEqual([]);
+});
+
 test("page folders are safe and unique", () => {
   const taken = new Set<string>();
   expect(pageFolder("About Us!", "1", taken)).toBe("about-us");

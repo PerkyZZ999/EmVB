@@ -129,7 +129,8 @@ const READ_TOOLS: ToolDef[] = [
   tool({
     name: "list_versions",
     title: "List page versions",
-    description: "Lists a page's saved versions, newest first, with who saved them.",
+    description:
+      "Lists a page's saved versions, newest first, with who saved them and any name an editor gave them.",
     input: read.ListVersionsInput,
     output: read.ListVersionsOutput,
     readOnly: true,

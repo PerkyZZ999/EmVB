@@ -194,6 +194,36 @@ describe("EmVB MCP tools on EmDash's plugin MCP (W-452, W-453, W-454)", () => {
     expect(Array.isArray(out.versions)).toBe(true);
   });
 
+  test("W-1128: list_versions returns the names editors gave versions", async () => {
+    const id = await newPage();
+    data(
+      await t.mcp("update_element", {
+        pageId: id,
+        nodeId: "head0001",
+        set: { props: { text: "Changed" } },
+      }),
+    );
+    const [first] = data<{ versions: { revisionId: string }[] }>(
+      await t.mcp("list_versions", { pageId: id }),
+    ).versions;
+    if (!first) throw new Error("no version");
+    const named = await t.route("editor/version-name", {
+      user: userWithRole(ROLES.editor),
+      body: {
+        target: { collection: "emvb_pages", id },
+        revisionId: first.revisionId,
+        name: "Before redesign",
+      },
+    });
+    expect(named.status).toBe(200);
+    const out = data<{ versions: { revisionId: string; name?: string }[] }>(
+      await t.mcp("list_versions", { pageId: id }),
+    );
+    expect(out.versions.find((v) => v.revisionId === first.revisionId)?.name).toBe(
+      "Before redesign",
+    );
+  });
+
   test("list_versions gives each time as ISO 8601 UTC (W-805)", async () => {
     const ports = {
       getPage: async () => ({ id: "p1" }),

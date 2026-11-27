@@ -32,7 +32,13 @@ export type PageRecord = {
 
 export type PageSummary = Omit<PageRecord, "layout" | "rev">;
 
-export type RevisionSummary = { id: string; createdAt: string; authorId: string | null };
+export type RevisionSummary = {
+  id: string;
+  createdAt: string;
+  authorId: string | null;
+  /** W-1128: the name an editor gave this version in the timeline, if any. */
+  name?: string;
+};
 
 export type DesignState = {
   design: DesignSystem;

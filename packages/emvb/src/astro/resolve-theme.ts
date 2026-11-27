@@ -578,6 +578,7 @@ export async function resolveThemePartsWith(
       { ...(options.visitor ? { visitor: options.visitor } : {}), ...(post ? { post } : {}) },
       port,
     );
+  const lang = options.lang ?? astro.currentLocale;
   const renderOne = async (
     stored: StoredPart,
     partDynamic: ThemeDynamicData | undefined,
@@ -590,7 +591,9 @@ export async function resolveThemePartsWith(
     const pageTitle = dynamic?.post?.title ?? dynamic?.archiveTitle;
     const breadcrumbs =
       options.breadcrumbs ??
-      (pageTitle ? breadcrumbsForPage(context.path, pageTitle, context.collection) : undefined);
+      (pageTitle
+        ? breadcrumbsForPage(context.path, pageTitle, context.collection, undefined, lang)
+        : undefined);
     const formDefinitions = await formsFor(
       astro,
       handler,
@@ -608,7 +611,7 @@ export async function resolveThemePartsWith(
       formDefinitions,
       breadcrumbs ? { ...dynamic, breadcrumbs } : dynamic,
       true,
-      options.lang ?? astro.currentLocale,
+      lang,
     );
     rendered.push(page);
     if (page.css)

@@ -57345,7 +57345,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/theme/breadcrumbs.ts",
-          "search": "stock.push({ label: \"Posts\", href: \"/posts\" });",
+          "search": "stock.push({ label: visitorText(\"Posts\", lang), href: \"/posts\" });",
           "replace": ""
         }
       ],
@@ -57385,8 +57385,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/render/index.ts",
-          "search": "breadcrumbNav(node as BreadcrumbsNode, attrs, trail, mode === \"public\")",
-          "replace": "breadcrumbNav(node as BreadcrumbsNode, attrs, trail, false)"
+          "search": "breadcrumbNav(node as BreadcrumbsNode, attrs, trail, mode === \"public\", ctx.lang)",
+          "replace": "breadcrumbNav(node as BreadcrumbsNode, attrs, trail, false, ctx.lang)"
         }
       ],
       "command": ["bun", "run", "e2e", "e2e/breadcrumbs.e2e.ts", "--project=node", "-g", "W-1110"],
@@ -58025,6 +58025,124 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1128/visitor-text-english-only",
+      "requirement": "W-1128",
+      "description": "Loop filters, Data tables and Breadcrumbs stay in English on a French page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/visitor-text.ts",
+          "search": "return /^fr(?:-|$)/i.test(lang ?? \"\") && Object.hasOwn(FRENCH, text)",
+          "replace": "return /^fr(?:-|$)/i.test(\"\") && Object.hasOwn(FRENCH, text)"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/visitor-text.test.ts", "-t", "W-1128"],
+      "expect": "\\(fail\\).*W-1128"
+    },
+    {
+      "id": "W-1128/loop-status-english-only",
+      "requirement": "W-1128",
+      "description": "The in-place Loop filter always announces \"Results updated.\" in English.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/widgets/loop-filter.ts",
+          "search": "status.textContent = status.getAttribute(\"data-emvb-loop-status\") || \"Results updated.\";",
+          "replace": "status.textContent = \"Results updated.\";"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/i18n.e2e.ts", "--project=node", "-g", "W-1128"],
+      "expect": "Résultats mis à jour"
+    },
+    {
+      "id": "W-1128/list-versions-no-names",
+      "requirement": "W-1128",
+      "description": "MCP list_versions leaves out the names editors gave versions.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/mcp/read.ts",
+          "search": "authorId: r.authorId,\n      name: r.name,",
+          "replace": "authorId: r.authorId,"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/mcp-read.test.ts", "-t", "W-1128"],
+      "expect": "\\(fail\\).*W-1128"
+    },
+    {
+      "id": "W-1128/export-report-skips-data-tables",
+      "requirement": "W-1128",
+      "description": "The HTML export report doesn't say that collection Data tables export empty.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/export/site.ts",
+          "search": "node.type === \"data-table\" && Boolean(node.props[\"collection\"])",
+          "replace": "false"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/export/site.test.ts", "-t", "W-1128"],
+      "expect": "\\(fail\\).*W-1128"
+    },
+    {
+      "id": "W-1128/export-report-skips-data-tables-e2e",
+      "requirement": "W-1128",
+      "description": "The downloaded export's EXPORT-REPORT.md doesn't mention collection Data tables.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/export/site.ts",
+          "search": "node.type === \"data-table\" && Boolean(node.props[\"collection\"])",
+          "replace": "false"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/export-html.e2e.ts",
+        "--project=node",
+        "-g",
+        "W-963: a published page exports"
+      ],
+      "expect": "Data tables from a collection"
+    },
+    {
+      "id": "W-1128/deleted-page-keeps-history",
+      "requirement": "W-1128",
+      "description": "Version names and saved undo steps stay in plugin storage after their page is deleted for good.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/plugin.ts",
+          "search": "\"content:afterDelete\": { handler: forgetDeletedEntry },",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/deleted-entries.test.ts",
+        "-t",
+        "W-1128"
+      ],
+      "expect": "\\(fail\\).*W-1128"
+    },
+    {
+      "id": "W-1128/trashed-page-loses-history",
+      "requirement": "W-1128",
+      "description": "Moving a page to the trash already removes its version names and undo steps, so restoring it loses them.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/deleted-entries.ts",
+          "search": "if (!event.permanent) return;",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/deleted-entries.test.ts",
+        "-t",
+        "W-1128"
+      ],
+      "expect": "\\(fail\\).*W-1128"
     }
   ]
 }

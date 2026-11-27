@@ -6,7 +6,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
-Editor history, keyboard editing and content features: compare and name saved versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables, Loops that visitors can filter and sort, related posts, an author box, live values in more fields, and a French editor. Everything is additive: new optional keys and three new element types only (Breadcrumbs, Code block, Data table), so pages saved by 1.4 open and save unchanged (layout schema 18, design schema 17), and EmVB 1.4 keeps the new elements on save without showing them. Public pages still load no script unless an element opts in; the only new script is the in-place Loop filter, which comes through `<EmVBWidgetRuntimes names={theme.runtimes} />` like the others. The MCP tool list is unchanged, so there is nothing to approve again after updating.
+Editor history, keyboard editing and content features: compare and name saved versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables, Loops that visitors can filter and sort, related posts, an author box, live values in more fields, and a French editor. Everything is additive: new optional keys and three new element types only (Breadcrumbs, Code block, Data table), so pages saved by 1.4 open and save unchanged (layout schema 18, design schema 17), and EmVB 1.4 keeps the new elements on save without showing them. Public pages still load no script unless an element opts in; the only new script is the in-place Loop filter, which comes through `<EmVBWidgetRuntimes names={theme.runtimes} />` like the others. The MCP tools keep their names, but `list_versions` now returns version names, so an admin approves EmVB's tools again on EmDash's Plugins screen after updating.
 
 ### Added
 
@@ -38,6 +38,10 @@ Editor history, keyboard editing and content features: compare and name saved ve
 - **Map referrer privacy (W-1118).** Embedded maps receive only the site origin when loaded from another domain. The page path and query stay on your site. Built-in runtime address handling and Loop filtering were reviewed too.
 - **The Search form keeps the words on the results page (W-1126).** On the page a Search form sends to, the box now shows the words that were searched for, so visitors can refine the search. No script is added.
 - **The accessibility check sees inside mega menu panels (W-1126).** Problems in the Section a mega menu item opens are listed on that item, once per Section.
+- **Visitor text in the page's language (W-1128).** Loop filter controls, "No matching entries.", empty collection Data tables and the stock Home and Posts breadcrumbs are in French on French pages instead of always English. Other languages keep English; a Breadcrumbs **Navigation label** you set is kept.
+- **Version names for agents (W-1128).** MCP `list_versions` returns each version's `name` when an editor named it in the timeline. Its output schema changed, so admins approve EmVB's tools again.
+- **Export report names collection Data tables (W-1128).** `EXPORT-REPORT.md` now says when an exported page has a Data table that lists a collection, which shows "No entries to display." in the static export.
+- **Deleted pages leave no history behind (W-1128).** Deleting a page or theme part for good also removes its version names and every editor's saved undo steps from EmVB's plugin storage. A trashed entry keeps them until it is deleted for good.
 
 ## [1.4.2] - 2026-11-24
 
