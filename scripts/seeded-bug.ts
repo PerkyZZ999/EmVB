@@ -686,6 +686,12 @@ const stopAll = async () => {
 };
 
 if (import.meta.main) {
+  // An unknown --help used to start a full sweep outside the heavy-run lock (three times in 1.4).
+  if (process.argv.includes("--help") || process.argv.includes("-h")) {
+    const text = await readFile(new URL(import.meta.url), "utf8");
+    process.stdout.write(`${text.slice(text.indexOf("/**"), text.indexOf("*/") + 2)}\n`);
+    process.exit(0);
+  }
   initLogger({ env: { service: "seeded-bugs" } });
   const root = arg("root") ?? process.cwd();
   const manifestPath = arg("manifest") ?? join(root, "scripts/seeded-bugs.json");
