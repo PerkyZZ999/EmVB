@@ -163,6 +163,8 @@ export {
   fontFileId,
   fontFileProblem,
   fontFileUrl,
+  fontFileUses,
+  type FontFileUse,
 } from "./fonts/files.ts";
 export {
   DEFAULT_GOOGLE_SUBSETS,

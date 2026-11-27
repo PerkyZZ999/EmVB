@@ -223,3 +223,31 @@ test("W-1068 a dragged template drops in the site's styles, with its H1 made an 
   expect(nodes.filter((n) => n.type === "heading" && n.props?.["level"] === 1)).toHaveLength(1);
   expect(nodes.filter((n) => n.type === "layout-section")).toHaveLength(1);
 });
+
+test("W-1126 a section template is inserted from the command palette", async ({
+  page,
+  request,
+}) => {
+  const title = `Palette templates ${unique()}`;
+  const id = await createPage(request, title, {
+    schemaVersion: 18,
+    root: {
+      id: "root0001",
+      type: "container",
+      props: {},
+      children: [{ id: "head0001", type: "heading", props: { text: title, level: 1 } }],
+    },
+  });
+  await openEditor(page, id, title);
+  await page.keyboard.press("Control+k");
+  const palette = page.getByRole("dialog", { name: "Command palette" });
+  await expect(palette).toBeVisible();
+  await page.keyboard.type("FAQ template");
+  await palette.getByRole("option", { name: /Insert FAQ template/ }).click();
+  await expect(palette).toBeHidden();
+  await expect(canvas(page).getByRole("heading", { name: "Questions and answers" })).toBeVisible();
+  await saveDraft(page);
+  const stored = await storedLayout<{ root: Node }>(request, id);
+  expect(all(stored.root).filter((n) => n.type === "accordion")).toHaveLength(1);
+  expect(JSON.stringify(stored).includes("tpl-")).toBe(false);
+});

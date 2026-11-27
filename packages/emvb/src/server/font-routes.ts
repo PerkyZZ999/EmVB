@@ -10,6 +10,7 @@ import {
   fontFileId,
   fontFileProblem,
   fontFileUrl,
+  fontFileUses,
   GOOGLE_CSS_HOST,
   GOOGLE_FAMILY,
   GOOGLE_FILE_HOST,
@@ -20,7 +21,10 @@ import {
   parseGoogleFontCss,
   pickGoogleFaces,
   type FontFace,
+  type FontFileUse,
 } from "../core/index.ts";
+import { DESIGN_DRAFT_KEY, DESIGN_KEY } from "../constants.ts";
+import { readDesign } from "./design-routes.ts";
 
 /**
  * Custom fonts (W-1072). EmDash's media library refuses `font/woff2` on 1.4 and 1.5, so font
@@ -45,7 +49,21 @@ type FontStore = {
   count(): Promise<number>;
 };
 
-const store = (ctx: RouteContext<unknown>) => ctx.storage["fonts"] as unknown as FontStore;
+/** W-1126: listing and deleting need two more of EmDash's storage calls. */
+type FontListStore = FontStore & {
+  delete(id: string): Promise<boolean>;
+  query(options: {
+    orderBy?: Record<string, "asc" | "desc">;
+    limit?: number;
+    cursor?: string;
+  }): Promise<{
+    items: Array<{ id: string; data: StoredFont }>;
+    hasMore: boolean;
+    cursor?: string;
+  }>;
+};
+
+const store = (ctx: RouteContext<unknown>) => ctx.storage["fonts"] as unknown as FontListStore;
 
 /** A file name as a label: no folder, control characters or direction marks, at most 80. */
 const fileLabel = (name: string) =>
@@ -298,4 +316,104 @@ export const fontGoogleRoute: PluginRoute<GoogleInput> = {
       fetch: (url, init) => globalThis.fetch(url, init),
       files: store(ctx),
     }),
+};
+
+/**
+ * W-1126: rows are read a few at a time and only their details kept: each row holds its whole
+ * file (up to 1.4 MB as base64), and a Worker has 128 MB.
+ */
+const LIST_PAGE = 10;
+
+/** W-1126: every stored font file's details (no bytes), newest first. */
+async function storedFontFiles(files: FontListStore) {
+  const out: { id: string; name: string; size: number; uploadedAt: string; source: string }[] = [];
+  let cursor: string | undefined;
+  // A little past the cap, in case two uploads raced past the count check.
+  for (let page = 0; page < FONT_FILE_LIMIT / LIST_PAGE + 5; page += 1) {
+    // oxlint-disable-next-line no-await-in-loop -- each page needs the previous page's cursor
+    const result = await files.query({
+      orderBy: { uploadedAt: "desc" },
+      limit: LIST_PAGE,
+      ...(cursor ? { cursor } : {}),
+    });
+    for (const { id, data } of result.items) {
+      out.push({
+        id,
+        name: typeof data.name === "string" ? fileLabel(data.name) : "Font",
+        size: typeof data.size === "number" ? data.size : 0,
+        uploadedAt: typeof data.uploadedAt === "string" ? data.uploadedAt : "",
+        source: data.source === "google" ? "google" : "upload",
+      });
+    }
+    if (!result.hasMore || !result.cursor) break;
+    cursor = result.cursor;
+  }
+  return out;
+}
+
+/**
+ * W-1126: which font variables use each file, in the published and the draft Site styles.
+ * `readable` is false when either design can't be read, so nothing can be called unused.
+ */
+async function fontUsage(ctx: RouteContext<unknown>) {
+  const [published, draft] = await Promise.all([
+    readDesign(ctx, DESIGN_KEY),
+    readDesign(ctx, DESIGN_DRAFT_KEY),
+  ]);
+  return {
+    readable: published.status !== "unreadable" && draft.status !== "unreadable",
+    published: fontFileUses(published.design),
+    draft: draft.status === "ok" ? fontFileUses(draft.design) : new Map<string, FontFileUse[]>(),
+  };
+}
+
+/** Editors and above: the stored font files, with the font variables that use each (W-1126). */
+export const fontsRoute: PluginRoute = {
+  permission: "content:edit_any",
+  handler: async (ctx) => {
+    const [stored, usage] = await Promise.all([storedFontFiles(store(ctx)), fontUsage(ctx)]);
+    return {
+      files: stored.map((file) =>
+        Object.assign(file, {
+          published: usage.published.get(file.id) ?? [],
+          draft: usage.draft.get(file.id) ?? [],
+        }),
+      ),
+      limit: FONT_FILE_LIMIT,
+      checked: usage.readable,
+    };
+  },
+};
+
+const DeleteInput = z.object({ id: z.string().regex(FONT_ID) });
+
+/**
+ * Editors and above: deletes a stored font file no font variable uses, in the published or the
+ * draft Site styles (W-1126). A file still in use is refused, so no page loses its font.
+ */
+export const fontDeleteRoute: PluginRoute<z.infer<typeof DeleteInput>> = {
+  permission: "content:edit_any",
+  input: DeleteInput,
+  handler: async (ctx) => {
+    const usage = await fontUsage(ctx);
+    if (!usage.readable) {
+      throw new PluginRouteError(
+        "FONT_USE_UNKNOWN",
+        "Site styles couldn't be read, so EmVB can't tell whether this font is in use.",
+        409,
+      );
+    }
+    const id = ctx.input.id;
+    const uses = [...(usage.published.get(id) ?? []), ...(usage.draft.get(id) ?? [])];
+    const names = [...new Set(uses.map((use) => use.variable))];
+    if (names.length > 0) {
+      throw new PluginRouteError(
+        "FONT_IN_USE",
+        `${names.join(", ")} still uses this font file. Remove it from that font first.`,
+        409,
+      );
+    }
+    if (!(await store(ctx).delete(id))) throw missing();
+    return { id };
+  },
 };

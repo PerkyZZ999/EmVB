@@ -50816,7 +50816,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/elements/site.ts",
-          "search": "            name: \"q\",",
+          "search": "          name: \"q\",",
           "replace": "            name: \"s\","
         }
       ],
@@ -50830,7 +50830,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/elements/site.ts",
-          "search": "            name: \"q\",",
+          "search": "          name: \"q\",",
           "replace": "            name: \"s\","
         }
       ],
@@ -50847,7 +50847,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/elements/site.ts",
-          "search": "        role: \"search\",\n",
+          "search": "      role: \"search\",\n",
           "replace": ""
         }
       ],
@@ -57739,6 +57739,292 @@
         "W-1116"
       ],
       "expect": "Quitter"
+    },
+    {
+      "id": "W-1126/search-query-dropped",
+      "requirement": "W-1126",
+      "description": "On the search page the Search form's box is empty instead of showing the words searched for.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/site.ts",
+          "search": "      ...(query ? { value: query } : {}),",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/elements/site.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/search-any-page",
+      "requirement": "W-1126",
+      "description": "A Search form shows the words on any page with ?q=, not only on the page it sends to.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/index.ts",
+          "search": "      const query = samePath(searchAction(form.props.action), dynamic.search.path)",
+          "replace": "      const query = true"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/elements/site.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/search-not-read",
+      "requirement": "W-1126",
+      "description": "The host never passes the request's q to the render.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/request-data.ts",
+          "search": "    data.search = { path: url.pathname, query: query.slice(0, 200) };",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/astro/request-data.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/search-query-e2e",
+      "requirement": "W-1126",
+      "description": "The published search page's box is empty after a search.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/request-data.ts",
+          "search": "    data.search = { path: url.pathname, query: query.slice(0, 200) };",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/widgets.e2e.ts", "--project=node", "-g", "W-1126"],
+      "expect": "✘.*\\[node\\]",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1126/mega-panel-unchecked",
+      "requirement": "W-1126",
+      "description": "The page accessibility check never looks inside a mega menu item's panel.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "      for (const child of panel.root.children) walk(child, nextBg, nextColor);",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/a11y/widgets.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/mega-panel-duplicates",
+      "requirement": "W-1126",
+      "description": "A Section opened by two mega items reports each of its problems twice.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "    const id = `${issue.rule}:${panelStack.join(\"/\")}:${issue.nodeId}`;",
+          "replace": "    const id = `${issue.rule}:${panelOwner}:${panelStack.join(\"/\")}:${issue.nodeId}`;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/a11y/widgets.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/mega-panel-fix-offered",
+      "requirement": "W-1126",
+      "description": "A problem inside a mega panel offers a one-click fix that would edit the page instead of the Section.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "    const { fix: _fix, fixLabel: _label, ...rest } = issue;",
+          "replace": "    const rest = issue;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/a11y/widgets.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/mega-panel-children-checked",
+      "requirement": "W-1126",
+      "description": "The check reports a mega item's own children, which the panel replaces on the page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "    } else if (isParentNode(node)) {\n      for (const child of node.children) walk(child, nextBg, nextColor);\n    }",
+          "replace": "    }\n    if (isParentNode(node)) {\n      for (const child of node.children) walk(child, nextBg, nextColor);\n    }"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/a11y/widgets.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/mega-panel-editor-e2e",
+      "requirement": "W-1126",
+      "description": "The editor's accessibility check isn't given the page's mega panels.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Editor.tsx",
+          "search": "        ? auditPage(state.page.layout, state.design, sectionTemplates)",
+          "replace": "        ? auditPage(state.page.layout, state.design)"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/mega-menu.e2e.ts", "--project=node", "-g", "W-1126"],
+      "expect": "✘.*\\[node\\]",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1126/palette-no-templates",
+      "requirement": "W-1126",
+      "description": "The command palette lists no starter templates.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/palette-items.ts",
+          "search": "  if (insertTemplate && ctx.layout) {",
+          "replace": "  if (insertTemplate && !ctx.layout) {"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/templates-panel.test.tsx"
+      ],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/palette-wrong-template",
+      "requirement": "W-1126",
+      "description": "Choosing a template in the palette inserts the recipe of the same name instead.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/palette-items.ts",
+          "search": "        run: () => insertTemplate(template.id),",
+          "replace": "        run: () => ctx.insertRecipe?.(template.id),"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/templates-panel.test.tsx"
+      ],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/palette-template-e2e",
+      "requirement": "W-1126",
+      "description": "The editor doesn't give the palette its template insert.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-chrome.tsx",
+          "search": "                insertTemplate: addTemplate,\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/templates.e2e.ts", "--project=node", "-g", "W-1126"],
+      "expect": "✘.*\\[node\\]",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1126/font-in-use-deleted",
+      "requirement": "W-1126",
+      "description": "The server deletes a font file that a font variable still uses.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/font-routes.ts",
+          "search": "    if (names.length > 0) {",
+          "replace": "    if (names.length < 0) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/font-routes.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/font-published-use-ignored",
+      "requirement": "W-1126",
+      "description": "Only the draft Site styles are checked, so a file the published styles use is deleted.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/font-routes.ts",
+          "search": "    const uses = [...(usage.published.get(id) ?? []), ...(usage.draft.get(id) ?? [])];",
+          "replace": "    const uses = [...(usage.draft.get(id) ?? [])];"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/font-routes.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/font-list-any-role",
+      "requirement": "W-1126",
+      "description": "Any signed-in user can delete stored font files.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/font-routes.ts",
+          "search": "export const fontDeleteRoute: PluginRoute<z.infer<typeof DeleteInput>> = {\n  permission: \"content:edit_any\",",
+          "replace": "export const fontDeleteRoute: PluginRoute<z.infer<typeof DeleteInput>> = {\n  permission: \"content:read\","
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/font-routes.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/font-uses-wrong-id",
+      "requirement": "W-1126",
+      "description": "A face's font route address isn't recognised, so every file reads as unused.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/fonts/files.ts",
+          "search": "  return /^\\/_emdash\\/api\\/plugins\\/emvb\\/font\\?id=([0-9a-f]{16})$/.exec(src)?.[1];",
+          "replace": "  return /^\\/font\\?id=([0-9a-f]{16})$/.exec(src)?.[1];"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/fonts/fonts.test.ts"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/font-local-use-ignored",
+      "requirement": "W-1126",
+      "description": "The editor offers Delete for a file its unsaved Site styles use.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/FontFiles.tsx",
+          "search": "  const all = [...file.published, ...file.draft, ...(local.get(file.id) ?? [])];",
+          "replace": "  const all = [...file.published, ...file.draft];"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/font-files.test.tsx"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/font-delete-no-confirm",
+      "requirement": "W-1126",
+      "description": "Delete removes the font file at once, without asking.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/FontFiles.tsx",
+          "search": "                        onClick={() => setAsking(file)}",
+          "replace": "                        onClick={() => void remove(file)}"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/font-files.test.tsx"],
+      "expect": "\\(fail\\).*W-1126"
+    },
+    {
+      "id": "W-1126/font-files-e2e",
+      "requirement": "W-1126",
+      "description": "Site styles has no Stored font files list.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
+          "search": "          {fetcher && <FontFiles fetcher={fetcher} design={design} />}\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/custom-fonts.e2e.ts", "--project=node", "-g", "W-1126"],
+      "expect": "✘.*\\[node\\]",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }

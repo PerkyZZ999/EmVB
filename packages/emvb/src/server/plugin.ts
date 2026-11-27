@@ -26,7 +26,13 @@ import {
   savedSectionsRoute,
 } from "./saved-sections.ts";
 import { iconDeleteRoute, iconRenameRoute, iconUploadRoute, iconsRoute } from "./icon-routes.ts";
-import { fontGoogleRoute, fontRoute, fontUploadRoute } from "./font-routes.ts";
+import {
+  fontDeleteRoute,
+  fontGoogleRoute,
+  fontRoute,
+  fontsRoute,
+  fontUploadRoute,
+} from "./font-routes.ts";
 import { beforeSave } from "./hooks.ts";
 import {
   agentsRoute,
@@ -178,6 +184,9 @@ export function createPlugin(
       font: fontRoute,
       "fonts/upload": fontUploadRoute,
       "fonts/google": fontGoogleRoute,
+      // W-1126: list stored font files and delete unused ones.
+      fonts: fontsRoute,
+      "fonts/delete": fontDeleteRoute,
       // W-463: the Agents tab (admins only).
       agents: agentsRoute,
       "agents/save": agentsSaveRoute,

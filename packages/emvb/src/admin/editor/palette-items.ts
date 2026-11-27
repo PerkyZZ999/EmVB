@@ -1,6 +1,7 @@
 import {
   ELEMENT_DESCRIPTORS,
   SECTION_RECIPES,
+  SECTION_TEMPLATES,
   clipText,
   type DesignSystem,
   type ElementType,
@@ -18,6 +19,8 @@ export type PaletteActions = {
   insert: (type: ElementType) => void;
   /** Adds a section recipe (W-320). */
   insertRecipe?: (id: string) => void;
+  /** Adds a starter section template (W-1126). */
+  insertTemplate?: (id: string) => void;
   /** My sections (W-876), inserted by id. */
   savedSections?: readonly { id: string; name: string; damaged?: true }[];
   insertSaved?: (id: string) => void;
@@ -94,6 +97,19 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
         hint: "Recipe",
         keywords: `recipe section block template ${recipe.description}`,
         run: () => insertRecipe(recipe.id),
+      });
+    }
+  }
+  const insertTemplate = ctx.insertTemplate;
+  if (insertTemplate && ctx.layout) {
+    for (const template of SECTION_TEMPLATES) {
+      items.push({
+        id: `template:${template.id}`,
+        group: "Insert",
+        label: `Insert ${template.name} template`,
+        hint: "Template",
+        keywords: `template starter section block ${template.description}`,
+        run: () => insertTemplate(template.id),
       });
     }
   }

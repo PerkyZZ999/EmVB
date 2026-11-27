@@ -27,6 +27,7 @@ type RequestData = {
   loopFilters?: Record<string, LoopFilterControls>;
   abArms?: Record<string, "a" | "b">;
   visitor?: VisitorInfo;
+  search?: { path: string; query: string };
 };
 
 // D1/SQLite columns are snake_case, so orderBy names the columns as stored.
@@ -153,6 +154,11 @@ export async function bindingDataFor(
   // W-1047: Share buttons share this page's address, without its query or hash.
   if (someNode(layout.root, (node) => node.type === "share-buttons")) {
     data.pageUrl = `${url.origin}${url.pathname}`;
+  }
+  // W-1126: the words searched for, shown in a Search form that sends to this page.
+  const query = url.searchParams.get("q")?.trim();
+  if (query && someNode(layout.root, (node) => node.type === "search-form")) {
+    data.search = { path: url.pathname, query: query.slice(0, 200) };
   }
   if (layoutUsesSource(layout.root, "param")) {
     data.params = paramsFromSearch(url.searchParams);

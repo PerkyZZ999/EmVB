@@ -8,6 +8,7 @@ import {
   type LayoutNode,
 } from "../../../core/index.ts";
 import { newElement, templateDragType, templateIdOf } from "../dnd/new-element.ts";
+import { paletteItems } from "../palette-items.ts";
 import { LeftPanel } from "./LeftPanel.tsx";
 import { TemplatesPanel, templatePreviewDoc } from "./TemplatesPanel.tsx";
 import { cleanup, mount } from "../../../../test/dom/mount.ts";
@@ -150,4 +151,30 @@ describe("W-1068 starter templates in the Add panel", () => {
     expect(dark).toContain("color-scheme:dark");
     expect(templatePreviewDoc(hero, design, "dark")).toBe(dark);
   });
+});
+
+test("W-1126: the command palette offers each section template under Insert", () => {
+  const inserted: string[] = [];
+  const items = paletteItems({
+    layout,
+    design: emptyDesign(),
+    selected: null,
+    formsAvailable: true,
+    insert: () => {},
+    insertTemplate: (id) => inserted.push(id),
+    select: () => {},
+    applyClass: () => {},
+    actions: [],
+  });
+  const offered = items.filter((i) => i.id.startsWith("template:"));
+  expect(offered.map((i) => i.id)).toEqual(SECTION_TEMPLATES.map((t) => `template:${t.id}`));
+  const pricing = offered.find((i) => i.id === "template:pricing");
+  expect([pricing?.group, pricing?.label, pricing?.hint]).toEqual([
+    "Insert",
+    "Insert Pricing template",
+    "Template",
+  ]);
+  expect(pricing?.keywords).toContain("starter");
+  pricing?.run();
+  expect(inserted).toEqual(["pricing"]);
 });

@@ -179,7 +179,9 @@ script, and it works before any script loads. In its settings you can change the
 button's text, the name screen readers hear (unset "Search") and the search page, such as
 `/fr/recherche` for a French page (the browser drops anything after a `?` in that address, and
 the address isn't offered for translation, so set it on each translated page). Pair it with a
-**Search Results** template in Theme Builder.
+**Search Results** template in Theme Builder. On the page it sends to (the search page, with
+`?q=` in its address), the box shows the words that were searched for, so visitors can change
+them and search again; on every other page it starts empty.
 Being a form itself, it can't go inside a **Form** element.
 
 ## Breadcrumbs
@@ -235,6 +237,9 @@ menu's small script, already loaded for dropdowns, closes it with Escape or a cl
 phones the panel opens inline under its item, inside the menu, so it works in a mobile menu
 popup or off-canvas panel. If the Section is deleted or unpublished, the item stays a plain link.
 A panel that would show itself (a Section whose own menu opens the same Section) shows once.
+The editor's accessibility check (the **A11y** score) looks inside the panel too: what it finds
+there is listed on the Menu item that opens it, marked "In this item's mega panel", once even
+when several items open the same Section. Fix those in the Section itself in Theme Builder.
 
 ## Light and dark, and the Theme toggle
 

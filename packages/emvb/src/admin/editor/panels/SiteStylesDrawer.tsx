@@ -29,6 +29,7 @@ import {
 import { BUTTON, SOLID_DESTRUCTIVE } from "../../ui.ts";
 import type { Fetcher } from "../../api.ts";
 import { ClassesSection } from "./ClassesSection.tsx";
+import { FontFiles } from "./FontFiles.tsx";
 import { stopEditorShortcuts } from "./settings/ClassChip.tsx";
 import { isCancelEscape } from "../ime.ts";
 import { StyleRow } from "./settings/StyleRow.tsx";
@@ -318,6 +319,7 @@ export function SiteStylesDrawer({
               setConfirm({ kind: "variable", variableKind: "font", id, name })
             }
           />
+          {fetcher && <FontFiles fetcher={fetcher} design={design} />}
           <VariableSection
             title="Font sizes"
             kind="fontSize"

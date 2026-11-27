@@ -24,6 +24,8 @@ Open **Add**, then **Templates** (next to **Elements**). Each template shows a s
 in your Site styles, in light or dark following your system setting. Search narrows the list.
 Click a template, or Tab to it and press Enter, to add it after the selection, the way a section
 recipe is added; or drag it onto the page. The panel remembers **Templates** for the session.
+The command palette (Ctrl+K or Cmd+K) lists the same sections under **Insert**, as "Insert FAQ
+template" and so on, so you can type a few letters and press Enter.
 
 Every insert is an ordinary copy with new element ids, so you can add the same template twice
 and edit each on its own; one Undo removes it. A page has one H1: on a page that already has one

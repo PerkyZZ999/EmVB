@@ -4,7 +4,7 @@ import type { ThemeDynamicData } from "../theme/dynamic.ts";
 import type { RenderContext } from "./context.ts";
 import type { VNode } from "./vnode.ts";
 
-const MAX_SECTION_DEPTH = 8;
+export const MAX_SECTION_DEPTH = 8;
 
 const sizes = new WeakMap<object, number>();
 /** Elements in a part's layout, counted once per layout object. */

@@ -125,6 +125,19 @@ describe("W-1047 Share buttons get the page's address", () => {
   });
 });
 
+test("W-1126: a page with a Search form gets the words searched for; others don't", async () => {
+  const url = new URL("https://example.com/search?q=+red+shoes+&page=2");
+  const searching = page([{ id: "srch0001", type: "search-form", props: {} } as never]);
+  expect((await bindingDataFor(searching, url)).search).toEqual({
+    path: "/search",
+    query: "red shoes",
+  });
+  expect((await bindingDataFor(page([]), url)).search).toBeUndefined();
+  expect((await bindingDataFor(searching, new URL("https://example.com/search"))).search).toBe(
+    undefined,
+  );
+});
+
 test("W-1111: each Loop scopes visitor filters and keeps stored restrictions", async () => {
   const calls: unknown[] = [];
   const taxonomies: string[] = [];

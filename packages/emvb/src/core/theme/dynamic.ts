@@ -85,6 +85,8 @@ export type ThemeDynamicData = {
   origin?: string;
   /** W-1047: this page's address, without its query, for Share buttons. Hosts fill this. */
   pageUrl?: string;
+  /** W-1126: this page's path and its `q`, so a Search form sending to this page shows the words. */
+  search?: { path: string; query: string };
 };
 
 /** Editor canvas placeholders when no live post is bound. */

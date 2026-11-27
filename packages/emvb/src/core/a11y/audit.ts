@@ -3,6 +3,7 @@ import { clipText } from "../limits.ts";
 import type { DesignSystem } from "../schema/design.ts";
 import { isParentNode, type Layout, type LayoutNode } from "../schema/layout.ts";
 import { boxBecomesLink } from "../render/extras.ts";
+import { MAX_SECTION_DEPTH } from "../render/section.ts";
 import { ICON_ANIMATION_LIMIT_MS, iconAnimationRuns } from "../icons/animation-runs.ts";
 import { someNode, updateNode } from "../tree-ops.ts";
 import { DEVICES } from "../theme/popup-rules.ts";
@@ -247,10 +248,34 @@ function boxHasName(node: LayoutNode): boolean {
   return isParentNode(node) && node.children.some(boxHasName);
 }
 
-export function auditPage(layout: Layout, design: DesignSystem): A11yReport {
+/**
+ * `panels` are the Section parts the page's mega menu items open (W-1126): what's inside a panel
+ * is checked too, reported on the menu item that opens it, once per part however many open it.
+ */
+export function auditPage(
+  layout: Layout,
+  design: DesignSystem,
+  panels: Readonly<Record<string, Layout>> = {},
+): A11yReport {
   const issues: A11yIssue[] = [];
-  const add = (issue: Omit<A11yIssue, "id">) =>
-    issues.push({ ...issue, id: `${issue.rule}:${issue.nodeId}` });
+  // W-1126: the page's menu item whose panel is being walked, and the parts opened to get there.
+  let panelOwner: string | undefined;
+  const panelStack: string[] = [];
+  const panelIssues = new Set<string>();
+  const add = (issue: Omit<A11yIssue, "id">) => {
+    if (!panelOwner) return issues.push({ ...issue, id: `${issue.rule}:${issue.nodeId}` });
+    const id = `${issue.rule}:${panelStack.join("/")}:${issue.nodeId}`;
+    if (panelIssues.has(id)) return issues.length;
+    panelIssues.add(id);
+    // A fix edits the page, and this element lives in the panel's Section part.
+    const { fix: _fix, fixLabel: _label, ...rest } = issue;
+    return issues.push({
+      ...rest,
+      id,
+      nodeId: panelOwner,
+      message: `In this item's mega panel: ${issue.message}`,
+    });
+  };
   let lastLevel = 0;
   // W-444: H1s counted per device, so a desktop H1 and a mobile H1 that swap places aren't two.
   // W-956: Laptop counts as its own device.
@@ -865,7 +890,23 @@ export function auditPage(layout: Layout, design: DesignSystem): A11yReport {
     const outerDropdown = inDropdown;
     if (ownAriaHidden) ariaHiddenAbove = true;
     if (node.type === "menu-item") inDropdown = true;
-    if (isParentNode(node)) for (const child of node.children) walk(child, nextBg, nextColor);
+    const panelId = node.type === "menu-item" ? spoken(props["panelPartId"]) : "";
+    const panel = panelId && Object.hasOwn(panels, panelId) ? panels[panelId] : undefined;
+    // As the renderer does: a panel that renders replaces the item's own children.
+    if (
+      panel?.root.children.length &&
+      !panelStack.includes(panelId) &&
+      panelStack.length < MAX_SECTION_DEPTH
+    ) {
+      const outerOwner = panelOwner;
+      panelOwner ??= node.id;
+      panelStack.push(panelId);
+      for (const child of panel.root.children) walk(child, nextBg, nextColor);
+      panelStack.pop();
+      panelOwner = outerOwner;
+    } else if (isParentNode(node)) {
+      for (const child of node.children) walk(child, nextBg, nextColor);
+    }
     ariaHiddenAbove = outerHidden;
     inDropdown = outerDropdown;
   };

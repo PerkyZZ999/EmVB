@@ -1,6 +1,7 @@
 import type { SearchFormNode, ThemeToggleNode } from "../schema/layout.ts";
 import { sanitizeHref } from "../sanitize/href.ts";
 import type { ElementDefinition } from "./definition.ts";
+import type { VNode } from "../render/vnode.ts";
 
 /**
  * W-1073: where a Search form sends the words: a site path or a web address; anything else
@@ -40,39 +41,47 @@ export const searchForm: ElementDefinition<SearchFormNode> = {
       },
     ],
   },
-  build: (node, attrs) => {
-    const label = node.props.label?.trim() || "Search";
-    const placeholder = node.props.placeholder?.trim();
-    return {
-      tag: "form",
-      attrs: {
-        ...attrs,
-        role: "search",
-        "aria-label": label,
-        method: "get",
-        action: searchAction(node.props.action),
-      },
-      children: [
-        {
-          tag: "input",
-          attrs: {
-            class: "emvb-search-input",
-            type: "search",
-            name: "q",
-            "aria-label": label,
-            ...(placeholder ? { placeholder } : {}),
-          },
-          children: [],
-        },
-        {
-          tag: "button",
-          attrs: { class: "emvb-search-button", type: "submit" },
-          children: [node.props.buttonText?.trim() || "Search"],
-        },
-      ],
-    };
-  },
+  build: (node, attrs) => searchFormVNode(node, attrs),
 };
+
+/** W-1126: `query` is the current search on the page the form submits to, shown in the box. */
+export function searchFormVNode(
+  node: SearchFormNode,
+  attrs: Record<string, string>,
+  query?: string,
+): VNode {
+  const label = node.props.label?.trim() || "Search";
+  const placeholder = node.props.placeholder?.trim();
+  return {
+    tag: "form",
+    attrs: {
+      ...attrs,
+      role: "search",
+      "aria-label": label,
+      method: "get",
+      action: searchAction(node.props.action),
+    },
+    children: [
+      {
+        tag: "input",
+        attrs: {
+          class: "emvb-search-input",
+          type: "search",
+          name: "q",
+          "aria-label": label,
+          ...(placeholder ? { placeholder } : {}),
+          ...(query ? { value: query } : {}),
+        },
+        children: [],
+      },
+      {
+        tag: "button",
+        attrs: { class: "emvb-search-button", type: "submit" },
+        children: [node.props.buttonText?.trim() || "Search"],
+      },
+    ],
+  };
+}
 
 export const themeToggle: ElementDefinition<ThemeToggleNode> = {
   baseCss:

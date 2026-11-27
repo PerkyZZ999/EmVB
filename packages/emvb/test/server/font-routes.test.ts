@@ -277,3 +277,102 @@ describe("Google fonts, self-hosted (W-1072)", () => {
     );
   });
 });
+
+describe("stored font files: list and delete (W-1126)", () => {
+  const upload = async (name: string, fill: number) => {
+    const response = await t.route("fonts/upload", {
+      user: editor(),
+      body: { name, data: bytesToBase64(fakeWoff2(4000, fill)) },
+    });
+    return (response.body["data"] as { file: { id: string; url: string } }).file;
+  };
+  const designUsing = (url?: string) => {
+    const design = emptyDesign();
+    design.variables.fonts = [
+      {
+        id: "brand",
+        name: "Brand",
+        value: "'Brand', sans-serif",
+        ...(url
+          ? { family: "Brand", faces: [{ weight: 700, style: "italic" as const, src: url }] }
+          : {}),
+      },
+    ];
+    return design;
+  };
+  let revision: string | null = null;
+  const saveDraft = async (url?: string) => {
+    const saved = await t.route("design/save", {
+      user: editor(),
+      body: { design: designUsing(url), revision },
+    });
+    expect(saved.status).toBe(200);
+    revision = (saved.body["data"] as { revision: string }).revision;
+  };
+  type Listed = {
+    files: { id: string; name: string; size: number; published: unknown[]; draft: unknown[] }[];
+    checked: boolean;
+  };
+  const list = async () => (await t.route("fonts", { user: editor() })).body["data"] as Listed;
+  const remove = (id: string) => t.route("fonts/delete", { user: editor(), body: { id } });
+
+  beforeEach(() => {
+    revision = null;
+  });
+
+  test("lists each file with the font variables that use it; only an unused one is deleted", async () => {
+    const used = await upload("Brand-BoldItalic.woff2", 1);
+    const spare = await upload("Spare.woff2", 2);
+    await saveDraft(used.url);
+
+    const listed = await list();
+    expect(listed.checked).toBe(true);
+    const byId = new Map(listed.files.map((file) => [file.id, file]));
+    expect(byId.get(used.id)).toMatchObject({
+      name: "Brand-BoldItalic.woff2",
+      size: 4000,
+      published: [],
+      draft: [{ variable: "Brand", family: "Brand", weight: 700, style: "italic" }],
+    });
+    expect(byId.get(spare.id)).toMatchObject({ name: "Spare.woff2", published: [], draft: [] });
+    expect(JSON.stringify(listed)).not.toContain("data");
+
+    const refused = await remove(used.id);
+    expect(refused.status).toBe(409);
+    expect(JSON.stringify(refused.body)).toContain("Brand still uses this font file");
+    expect((await remove(spare.id)).status).toBe(200);
+    expect((await remove(spare.id)).status).toBe(404);
+    expect((await list()).files.map((file) => file.id)).toEqual([used.id]);
+    expect((await getFont(spare.url.split("?")[1] ?? "")).status).toBe(404);
+  });
+
+  test("a file the published styles use stays until it is unpublished too", async () => {
+    const file = await upload("Brand.woff2", 3);
+    await saveDraft(file.url);
+    const published = await t.route("design/publish", {
+      user: editor(),
+      body: { publishedRevision: null },
+    });
+    expect(published.status).toBe(200);
+    // The draft drops the font, but published pages still load it.
+    await saveDraft();
+    expect((await list()).files[0]).toMatchObject({
+      draft: [],
+      published: [{ variable: "Brand" }],
+    });
+    expect((await remove(file.id)).status).toBe(409);
+  });
+
+  test("listing and deleting need an editor; an id must be a font id", async () => {
+    const file = await upload("A.woff2", 4);
+    expect((await t.route("fonts")).status).toBe(401);
+    expect((await t.route("fonts", { user: userWithRole(ROLES.author) })).status).toBe(403);
+    const author = await t.route("fonts/delete", {
+      user: userWithRole(ROLES.author),
+      body: { id: file.id },
+    });
+    expect(author.status).toBe(403);
+    expect((await remove("../../design")).status).toBe(400);
+    expect((await list()).files).toHaveLength(1);
+  });
+});

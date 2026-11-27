@@ -343,6 +343,52 @@ describe("mega menu (W-1069)", () => {
       "mega-panel:warning:item0004",
     ]);
   });
+
+  test("W-1126: what's inside the panel is checked, on the item that opens it, once per part", () => {
+    const part = (id: string, children: unknown[]): Layout =>
+      ({
+        schemaVersion: 18,
+        root: { id: `root-${id}`, type: "container", props: {}, children },
+      }) as Layout;
+    const panels = {
+      p1: part("p1", [
+        { id: "img00001", type: "image", props: { src: "/a.png", alt: "" } },
+        { id: "link0001", type: "button", props: { text: "Read more", href: "/x" } },
+        // A part that opens itself again is walked once, as it renders once.
+        item("item0009", "Products", { panelPartId: "p1" }),
+      ]),
+    };
+    const page = {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          { id: "head0001", type: "heading", props: { text: "T", level: 1 } },
+          menu(
+            // The panel replaces the item's own children on the page, so they aren't checked.
+            item("item0005", "Products", { panelPartId: "p1" }, [
+              { id: "kid00001", type: "button", props: { text: "Read more", href: "/y" } },
+            ]),
+            item("item0006", "Catalogue", { panelPartId: "p1" }),
+          ),
+        ],
+      },
+    } as Layout;
+    const { issues } = auditPage(page, emptyDesign(), panels);
+    expect(issues.map((i) => `${i.rule}:${i.nodeId}`)).toEqual([
+      "image-alt:item0005",
+      "vague-link:item0005",
+      "mega-panel:item0005",
+    ]);
+    expect(issues.every((i) => i.message.startsWith("In this item's mega panel: "))).toBe(true);
+    expect(issues.some((i) => i.fix !== undefined)).toBe(false);
+    expect(new Set(issues.map((i) => i.id)).size).toBe(issues.length);
+    expect(auditPage(page, emptyDesign()).issues.map((i) => `${i.rule}:${i.nodeId}`)).toEqual([
+      "vague-link:kid00001",
+    ]);
+  });
 });
 
 describe("form steps (W-1065)", () => {

@@ -1,3 +1,5 @@
+import type { DesignSystem } from "../schema/design.ts";
+
 /**
  * W-1072: custom font files. EmDash's media library (1.4 and 1.5) refuses `font/woff2` uploads
  * (its default upload allowlist has images, video, audio and PDF only), so EmVB keeps font files
@@ -71,4 +73,31 @@ export function base64ToBytes(text: string): Uint8Array | undefined {
   const bytes = new Uint8Array(binary.length);
   for (let i = 0; i < binary.length; i += 1) bytes[i] = binary.charCodeAt(i);
   return bytes;
+}
+
+/** W-1126: one face of a font variable that uses a stored font file. */
+export type FontFileUse = {
+  variable: string;
+  family: string;
+  weight: number;
+  style: "normal" | "italic";
+};
+
+/** W-1126: the stored font file a face's `src` points at, or undefined for any other path. */
+function storedFontId(src: string): string | undefined {
+  return /^\/_emdash\/api\/plugins\/emvb\/font\?id=([0-9a-f]{16})$/.exec(src)?.[1];
+}
+
+/** W-1126: the font variables' faces that use each stored font file, by file id. */
+export function fontFileUses(design: DesignSystem): Map<string, FontFileUse[]> {
+  const uses = new Map<string, FontFileUse[]>();
+  for (const font of design.variables.fonts ?? []) {
+    for (const face of font.faces ?? []) {
+      const id = storedFontId(face.src);
+      if (!id) continue;
+      const use = { variable: font.name, family: font.family ?? "" };
+      uses.set(id, [...(uses.get(id) ?? []), { ...use, weight: face.weight, style: face.style }]);
+    }
+  }
+  return uses;
 }

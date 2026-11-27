@@ -208,6 +208,7 @@ export function EditorDialogs({
   paletteActions,
   addFromPanel,
   addRecipe,
+  addTemplate,
   deleteAsk,
   setDeleteAsk,
   finishDelete,
@@ -232,6 +233,7 @@ export function EditorDialogs({
   paletteActions: readonly EditorCommand[];
   addFromPanel: (type: ElementType | string) => void;
   addRecipe: (id: string) => void;
+  addTemplate: (id: string) => void;
   deleteAsk: { id: string; label: string; count: number } | null;
   setDeleteAsk: (ask: { id: string; label: string; count: number } | null) => void;
   finishDelete: (id: string) => void;
@@ -278,6 +280,7 @@ export function EditorDialogs({
                 formsAvailable,
                 insert: addFromPanel,
                 insertRecipe: addRecipe,
+                insertTemplate: addTemplate,
                 ...(saved
                   ? { savedSections: saved.list, insertSaved: (id) => void saved.insert(id) }
                   : {}),

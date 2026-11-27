@@ -5,8 +5,11 @@ import {
   FONT_MAX_BYTES,
   fontFileId,
   fontFileProblem,
+  fontFileUses,
+  fontFileUrl,
   isWoff2,
 } from "./files.ts";
+import { emptyDesign } from "../schema/design.ts";
 import { googleCssUrl, googleFileUrl, parseGoogleFontCss, pickGoogleFaces } from "./google.ts";
 import { fakeWoff2 } from "./test-font.ts";
 
@@ -133,4 +136,37 @@ describe("Google fonts CSS (W-1072)", () => {
       "U+0000",
     );
   });
+});
+
+test("W-1126: each stored font file maps to the font variables' faces that use it", () => {
+  const design = emptyDesign();
+  const a = "0123456789abcdef";
+  design.variables.fonts = [
+    {
+      id: "brand",
+      name: "Brand",
+      value: "'Brand', serif",
+      family: "Brand",
+      faces: [
+        { weight: 400, style: "normal", src: fontFileUrl(a) },
+        { weight: 700, style: "italic", src: fontFileUrl(a) },
+        { weight: 400, style: "normal", src: "/fonts/own.woff2" },
+      ],
+    },
+    {
+      id: "body",
+      name: "Body",
+      value: "Georgia",
+      faces: [{ weight: 300, style: "normal", src: `${fontFileUrl(a)}&x` }],
+    },
+  ];
+  expect([...fontFileUses(design)]).toEqual([
+    [
+      a,
+      [
+        { variable: "Brand", family: "Brand", weight: 400, style: "normal" },
+        { variable: "Brand", family: "Brand", weight: 700, style: "italic" },
+      ],
+    ],
+  ]);
 });

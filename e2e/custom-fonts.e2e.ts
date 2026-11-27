@@ -160,3 +160,94 @@ test("a font file up to the 1 MB cap round-trips through storage; anyone can loa
     await anonymous.dispose();
   }
 });
+
+/** A unique, valid-looking WOFF2 (header only) as base64, uploaded through the font route. */
+async function uploadFakeFont(request: APIRequestContext, name: string) {
+  const bytes = new Uint8Array(2048);
+  crypto.getRandomValues(bytes);
+  const view = new DataView(bytes.buffer);
+  view.setUint32(0, 0x774f4632);
+  view.setUint32(4, 0x00010000);
+  view.setUint32(8, bytes.byteLength);
+  const up = await api(request, "POST", "/_emdash/api/plugins/emvb/fonts/upload", {
+    name,
+    data: Buffer.from(bytes).toString("base64"),
+  });
+  expect(up.status).toBe(200);
+  const data = up.json?.["data"] as { file: { id: string; url: string } };
+  return data.file;
+}
+
+test("W-1126: Site styles lists stored font files with their uses and deletes an unused one", async ({
+  page,
+  request,
+}) => {
+  const tag = unique()
+    .replace(/[^a-z0-9]/g, "")
+    .slice(-8);
+  const id = `font-${tag}`;
+  const used = await uploadFakeFont(request, `Used ${tag}.woff2`);
+  const spare = await uploadFakeFont(request, `Spare ${tag}.woff2`);
+  const draft = await loadDraft(request);
+  await saveDesign(
+    request,
+    {
+      ...draft.design,
+      variables: {
+        ...draft.design.variables,
+        fonts: [
+          ...(draft.design.variables.fonts ?? []),
+          {
+            id,
+            name: `Font ${tag}`,
+            value: `'Files ${tag}', serif`,
+            family: `Files ${tag}`,
+            faces: [{ weight: 700, style: "normal", src: used.url }],
+          } as never,
+        ],
+      },
+    },
+    draft.revision,
+  );
+  try {
+    const pageId = await createPage(request, "Font files", {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [{ id: "head0001", type: "heading", props: { text: "Font files", level: 1 } }],
+      },
+    });
+    await openEditor(page, pageId, "Font files");
+    await overlay(page).getByRole("button", { name: "Site styles", exact: true }).click();
+    await overlay(page).getByRole("button", { name: "Stored font files" }).click();
+    const usedRow = overlay(page).locator(`[data-emvb-font-file="${used.id}"]`);
+    const spareRow = overlay(page).locator(`[data-emvb-font-file="${spare.id}"]`);
+    await expect(usedRow).toContainText(`Files ${tag} 700 · used by Font ${tag}`);
+    await expect(usedRow.getByRole("button", { name: /Delete/ })).toHaveCount(0);
+    await expect(spareRow).toContainText("2 KB · not used");
+
+    // Cancel keeps it; Delete file removes it for good.
+    await spareRow.getByRole("button", { name: `Delete Spare ${tag}.woff2` }).click();
+    const confirm = overlay(page).getByRole("alertdialog", { name: `Delete Spare ${tag}.woff2?` });
+    await expect(confirm.getByRole("button", { name: "Cancel" })).toBeFocused();
+    await confirm.getByRole("button", { name: "Cancel" }).click();
+    await expect(spareRow).toBeVisible();
+    await spareRow.getByRole("button", { name: `Delete Spare ${tag}.woff2` }).click();
+    await confirm.getByRole("button", { name: "Delete file" }).click();
+    await expect(spareRow).toHaveCount(0);
+    await expect(overlay(page).getByText(`Deleted Spare ${tag}.woff2.`)).toBeVisible();
+    await expect(usedRow).toBeVisible();
+    const gone = await request.get(spare.url);
+    expect(gone.status()).toBe(404);
+    // The server refuses a file a font still uses.
+    const refused = await api(request, "POST", "/_emdash/api/plugins/emvb/fonts/delete", {
+      id: used.id,
+    });
+    expect(refused.status).toBe(409);
+  } finally {
+    await removeFont(request, id);
+    await api(request, "POST", "/_emdash/api/plugins/emvb/fonts/delete", { id: used.id });
+  }
+});

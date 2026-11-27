@@ -11,6 +11,8 @@ Editor history, keyboard editing and content features: compare and name saved ve
 ### Added
 
 - **Compare saved versions (W-1108).** In the version timeline, choose a second saved version or the current page under **Compare with**. Read-only previews sit side by side and outline the elements that changed. The current-page comparison also offers the restore actions. See [Version history and undo](docs/guides/version-history.md).
+- **Delete unused font files (W-1126).** Site styles → Fonts → Stored font files lists each uploaded or downloaded font file, its size and the fonts that use it. Files no font uses can be deleted, so they stop counting toward the 300-file limit. Works on Node and Cloudflare.
+- **Starter templates in the command palette (W-1126).** Ctrl+K (Cmd+K) lists each section template under Insert, as section recipes are.
 - **Name saved versions (W-1109).** Give any saved version a name in the timeline. The name also appears in the comparison picker. Leave the name blank and save to remove it.
 - **Undo after reopening the editor (W-1109).** Recent undo and redo steps (up to 12) are kept for your account when you save a page or theme part. Reopening the matching saved draft brings those steps back; if someone else saved it since, the history starts fresh.
 - **Preview unpublished Site styles (W-1120).** **Compare styles** in the Site styles drawer shows the open page with the published and the draft styles side by side before you publish.
@@ -34,6 +36,8 @@ Editor history, keyboard editing and content features: compare and name saved ve
 ### Fixed
 
 - **Map referrer privacy (W-1118).** Embedded maps receive only the site origin when loaded from another domain. The page path and query stay on your site. Built-in runtime address handling and Loop filtering were reviewed too.
+- **The Search form keeps the words on the results page (W-1126).** On the page a Search form sends to, the box now shows the words that were searched for, so visitors can refine the search. No script is added.
+- **The accessibility check sees inside mega menu panels (W-1126).** Problems in the Section a mega menu item opens are listed on that item, once per Section.
 
 ## [1.4.2] - 2026-11-24
 

@@ -48,6 +48,21 @@ describe("Search form (W-1073)", () => {
     expect(validateLayout(page({ buttonText: "x".repeat(41) })).ok).toBe(false);
     expect(validateLayout(page({ placeholder: "Search" })).ok).toBe(true);
   });
+
+  test("W-1126: on the page it sends to, the box shows the words searched for, escaped", () => {
+    const words = '"><script>alert(1)</script>';
+    const on = (path: string, props: Record<string, unknown> = {}) =>
+      renderPage(page(props), emptyDesign(), {
+        mode: "public",
+        dynamic: { search: { path, query: words } },
+      });
+    const shown = on("/search/");
+    expect(shown.html).toContain('value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;"');
+    expect(shown.html).not.toContain("<script");
+    expect(on("/fr/recherche", { action: "/fr/recherche" }).html).toContain('value="&quot;');
+    expect(on("/blog").html).not.toContain("value=");
+    expect(on("/search", { action: "/docs/search" }).html).not.toContain("value=");
+  });
 });
 
 describe("light and dark (W-1067)", () => {

@@ -460,6 +460,34 @@ test("a Search form is added with its own button text; on the page it sends the 
   await expect(page).toHaveURL(/\/search\?q=carousel$/);
 });
 
+test("W-1126: on the page a Search form sends to, the box shows the words searched for", async ({
+  page,
+  request,
+}) => {
+  const slug = `widgets-${unique()}`;
+  const layout = startPage("Results");
+  layout.root.children.push({
+    id: "srch0001",
+    type: "search-form",
+    props: { action: `/${slug}` },
+  } as never);
+  const id = await createPage(request, "Results", layout, slug);
+  await publishPage(request, id);
+
+  const words = '"><b id="injected">red</b> shoes';
+  await page.goto(`/${slug}?q=${encodeURIComponent(words)}`);
+  const box = page.getByRole("search", { name: "Search" }).getByRole("searchbox");
+  await expect(box).toHaveValue(words);
+  await expect(page.locator("#injected")).toHaveCount(0);
+
+  await box.fill("blue hats");
+  await box.press("Enter");
+  await expect(page).toHaveURL(new RegExp(`/${slug}\\?q=blue\\+hats$`));
+  await expect(box).toHaveValue("blue hats");
+  await page.goto(`/${slug}`);
+  await expect(box).toHaveValue("");
+});
+
 test("W-1114: add and publish a keyboard-reachable Code block", async ({ page, request }) => {
   const { id, slug } = await addTab(page, request, "Code samples");
   await overlay(page).locator('[data-emvb-add-tile="code-block"]').click();

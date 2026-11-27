@@ -1,7 +1,7 @@
 import { isShadowingId } from "../shadowing-ids.ts";
 import { renderableDesign, renderableDynamic, renderableLayout } from "../contract.ts";
 import { markColors } from "../text-marks.ts";
-import type { HotspotNode, ShareLinkNode, TextMark } from "../schema/layout.ts";
+import type { HotspotNode, SearchFormNode, ShareLinkNode, TextMark } from "../schema/layout.ts";
 import { LIST_MARKERS } from "../css-keywords.ts";
 import { MAX_NODES } from "../limits.ts";
 import { loneAbTests, variantShows } from "../audience/variants.ts";
@@ -20,6 +20,7 @@ import { renderDataTable } from "../elements/data-table.ts";
 import type { DataTableNode } from "../schema/layout.ts";
 import { nodeRuntime, type PageRuntime } from "../elements/widgets.ts";
 import { hotspotPlace, shareLinkVNode } from "../elements/marketing.ts";
+import { searchAction, searchFormVNode } from "../elements/site.ts";
 import { controlId } from "../elements/field-id.ts";
 import { layoutHasForm } from "../forms/binding.ts";
 import { nodeChildren, someNode } from "../tree-ops.ts";
@@ -862,6 +863,14 @@ export function renderPage(
       if (!url) return undefined;
       return finish(node, shareLinkVNode(node as ShareLinkNode, attrs, url));
     }
+    // W-1126: on the page a Search form sends to, the box shows the words searched for.
+    if (node.type === "search-form" && dynamic?.search) {
+      const form = node as SearchFormNode;
+      const query = samePath(searchAction(form.props.action), dynamic.search.path)
+        ? dynamic.search.query
+        : undefined;
+      return finish(node, searchFormVNode(form, attrs, query));
+    }
     if (node.type === "language-switcher") {
       const links = languageLinks(dynamic?.translations, mode);
       // W-937: a page in one language has nothing to switch to; the public page shows nothing.
@@ -1191,3 +1200,7 @@ function languageLinks(
     })),
   };
 }
+
+/** A trailing slash doesn't make another page: `/search/` is `/search`. */
+const withoutSlash = (path: string) => path.replace(/(.)\/+$/, "$1");
+const samePath = (action: string, path: string) => withoutSlash(action) === withoutSlash(path);

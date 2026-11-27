@@ -415,8 +415,10 @@ function EditorApp({
   // W-317: the live accessibility score.
   const a11y = React.useMemo(
     () =>
-      state.page.layout ? auditPage(state.page.layout, state.design) : { score: 100, issues: [] },
-    [state.page.layout, state.design],
+      state.page.layout
+        ? auditPage(state.page.layout, state.design, sectionTemplates)
+        : { score: 100, issues: [] },
+    [state.page.layout, state.design, sectionTemplates],
   );
   const shortcutHandlers: ShortcutHandlers = {
     save,
@@ -772,6 +774,7 @@ function EditorApp({
             paletteActions={paletteActions}
             addFromPanel={addFromPanel}
             addRecipe={addRecipe}
+            addTemplate={addTemplate}
             deleteAsk={deleteAsk}
             setDeleteAsk={setDeleteAsk}
             finishDelete={finishDelete}

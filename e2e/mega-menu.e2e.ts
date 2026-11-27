@@ -173,3 +173,68 @@ test("the editor picks the mega panel and previews it on the canvas (W-1069)", a
     await removePart(request, sectionId);
   }
 });
+
+test("W-1126: the page accessibility check reports what's inside a mega panel on its item", async ({
+  page,
+  request,
+}) => {
+  const tag = unique();
+  const sectionId = await createThemePart(request, {
+    title: `Mega check ${tag}`,
+    partType: "section",
+    slug: `mega-check-${tag}`,
+    layout: {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [{ id: "mgav0001", type: "link", props: { text: "Read more", href: "/boots" } }],
+      },
+    },
+  });
+  await publishThemePart(request, sectionId);
+  const item = (id: string, text: string) => ({
+    id,
+    type: "menu-item",
+    props: { text, panelPartId: sectionId },
+    children: [],
+  });
+  const pageId = await createPage(
+    request,
+    `Mega check ${tag}`,
+    {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          {
+            id: "menu0001",
+            type: "menu",
+            props: { direction: "row", label: "Primary" },
+            // Two items open the same part: its link is reported once.
+            children: [item("item0001", "Products"), item("item0002", "Catalogue")],
+          },
+          { id: "head0001", type: "heading", props: { text: "Mega check", level: 1 } },
+        ],
+      },
+    },
+    `mega-check-${tag}`,
+  );
+  try {
+    await openEditor(page, pageId, "Mega check");
+    await overlay(page).locator("[data-emvb-a11y-open]").click();
+    const issues = page.locator('[data-emvb-a11y-issue^="vague-link:"]');
+    await expect(issues).toHaveCount(1);
+    await expect(issues).toContainText("In this item's mega panel:");
+    await expect(issues).toContainText('"Read more"');
+    await expect(issues.locator("[data-emvb-a11y-fix]")).toHaveCount(0);
+    // Its element button selects the menu item that opens the panel.
+    await issues.locator(".emvb-link-button").click();
+    await expect(overlay(page).locator("h2.emvb-panel-title")).toHaveText("Menu item");
+  } finally {
+    await removePart(request, sectionId);
+  }
+});

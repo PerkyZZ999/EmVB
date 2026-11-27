@@ -56,6 +56,17 @@ Each weight and style has a **Remove** button. Removing the last one turns the v
 a plain font stack. The files stay on the server, so pages published with them keep working;
 deleting a variable works the same way.
 
+## Stored font files
+
+Removed fonts' files stay on the server and count toward the site's 300 files. To clean up, open
+**Site styles → Fonts** and click **Stored font files** under the font variables. Each file shows
+its name, its size and which font (family, weight and style) uses it, in the published or the
+draft Site styles, or "not used". An unused file has a **Delete** button; confirm with **Delete
+file**. Deleting can't be undone. A file a font still uses has no Delete button, and the server
+refuses to delete it too, so no page loses its font. Deleting needs an editor or above, like
+uploading. A version of Site styles restored from the history after its file was deleted falls
+back to the rest of its font stack; upload the file again to bring it back.
+
 ## How it works
 
 - EmDash's media library (1.4 and 1.5) doesn't accept font files: its upload allowlist has images,
@@ -63,7 +74,7 @@ deleting a variable works the same way.
   files in its own plugin storage, named by a hash of their bytes, and serves them from
   `/_emdash/api/plugins/emvb/font?id=…` as `font/woff2` with
   `Cache-Control: public, max-age=31536000, immutable` (the same address always serves the same
-  file). A site keeps up to 300 font files.
+  file). A site keeps up to 300 font files; delete unused ones under **Stored font files**.
 - Uploading and downloading need an editor or above; loading a font file is public, like the page.
 - The stored format is in [SCHEMA.md](../SCHEMA.md) (font variables' `family`, `faces` and
   `source`). Agents over MCP can set those keys too; the font files themselves are added in the
