@@ -43,6 +43,11 @@ An edit on the largest page a layout can hold shows within about a tenth of a se
 devices lays the whole page out again at the new width, which is mostly the browser's own work.
 The first row includes the editor's first load in the browser.
 
+Since 1.5 the Layers panel draws only the rows near what you can see once it has 200 rows or
+more. On the 2,000-element test page it draws fewer than 100 rows at a time, and keyboard
+selection, Home and End still reach every element. See
+[Work in the editor](editor.md#layers-on-large-pages).
+
 What the 1.1 pass changed: the Accessibility dialog no longer builds its list of issues while it
 is closed. In the development build that saved about 10 ms per edit on the largest page; in the
 production build the numbers above are the same before and after, within a few milliseconds. A

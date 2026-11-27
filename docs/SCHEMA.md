@@ -113,6 +113,16 @@ theme part's id, at most 128 characters) and `panelWidth` (a length): a mega men
 element types, `search-form` and `theme-toggle` (props in the table below). As with the 1.2 and 1.3
 widgets, EmVB 1.3 keeps them on save without showing them. Neither schema number changes.
 
+Added in 1.5 (additive): three new element types, `breadcrumbs`,
+`code-block` and `data-table` (props in the table below). EmVB 1.4 keeps them on save without
+showing them. New optional props on existing types: a `loop` may have
+`filterTaxonomy` and `relatedBy` (`category` or `tag`), `sortControls` and `instantFilters`
+(booleans); `post-title` `linkToPost`; `post-author` `linkToAuthor`, `showBio` and `showAvatar`;
+`post-image` `width` (1–2400 px); `post-content` `maxBlocks` (1–500). More props can be
+bound: `image` `caption` and `href`; `alert` `title` and `text`; `icon-box` `title`, `text`
+and `href`; `image-box` `src`, `alt`, `title`, `text` and `href`; `testimonial` `quote`, `name`,
+`role` and `src`. Neither schema number changes.
+
 Added in 1.1 (W-974, additive): a style record may carry `viewportUnits`, a map from a length key
 (`height`, `minHeight`, `maxHeight` and the other box lengths) to `"dvh"` or `"svh"`. A plain `vh`
 length of that key is then drawn in that unit. The length itself stays `vh`, so 1.0, which keeps

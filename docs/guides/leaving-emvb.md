@@ -13,7 +13,7 @@ Everything lives in your own EmDash database. Nothing is stored on an EmVB serve
 | Headers, footers, popups, floats, synced sections, loop items, page templates | The hidden `emvb_theme_parts` collection, with their display conditions and triggers. |
 | Layouts on your own collections | The `canvas` JSON field you added to them (Edit with EmVB). The entry's other fields are yours as before. |
 | Site styles (colours, fonts, sizes, classes) | EmVB's plugin storage, with its history. |
-| Saved sections, uploaded SVG icons, AI agent requests and proposals | EmVB's plugin storage. |
+| Saved sections, uploaded SVG icons, AI agent requests and proposals, version names, each editor's saved undo steps | EmVB's plugin storage. |
 | Images | EmDash's media library. EmVB only links to them. |
 
 Layouts are typed JSON with a documented format, frozen for every 1.x release:
@@ -36,6 +36,8 @@ menu dropdowns are included only where a page uses them. `EXPORT-REPORT.md` in t
 page, every image, and what only works on the live site:
 
 - **Loops and post fields** need your site's content, so lists of posts are empty.
+  A Loop's filter and sort controls are left out, and a Data table that lists a collection
+  shows "No entries to display."
 - **Bound fields** (text bound to site settings, posts or the URL) show their fallback.
 - **Audience rules and A/B tests** keep every variant in the HTML, with nothing to choose between
   them.

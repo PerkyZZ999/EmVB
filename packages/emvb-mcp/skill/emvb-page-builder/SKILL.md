@@ -57,7 +57,10 @@ instructions.
 - **Forms**: a form element needs a `formId` from the EmDash admin's Forms screen. No tool lists
   or creates forms: ask the person for the id and the field names. An unbound form shows only
   in the editor.
-- **Loops** need a collection slug (such as posts); ask if you don't know it.
+- **Loops** and **Data tables** that list entries need a collection slug (such as posts); ask if
+  you don't know it. A Data table's `fields` are the entry field keys, one per column, in the
+  order of its `columns`. A Loop's `relatedBy` only works in a Single Post template, which agents
+  can't edit.
 - **Deleting pages, media uploads and web fonts**: not available. Use image URLs the person gave
   you or royalty-free ones, and font stacks with good system fallbacks.
 

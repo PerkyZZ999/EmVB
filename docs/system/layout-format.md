@@ -419,3 +419,34 @@ New optional keys on existing records:
 
 Extensions may also put allowlisted classes on their output and ship their own stylesheet and
 runtime ([EXTENSIONS.md](../EXTENSIONS.md)); none of that is stored in a layout.
+
+## 1.5 additions
+
+Additive, as in 1.4: layout schema 18 and design schema 17 stay, a page that uses a new element
+type can't be shown by EmVB 1.4, which keeps it on save, and every new key is optional. Three new
+element types:
+
+| Type | `props` | Children | Renders as |
+| --- | --- | --- | --- |
+| `breadcrumbs` | optional `label` (≤ 80, unset "Breadcrumb") | none | `<nav aria-label="…"><ol>` of links to the page's parents and the current page as `aria-current="page"` text, with schema.org `BreadcrumbList` microdata on the public site. The parents are Home (`/`), plus Posts (`/posts`) for a stock post route, or the host's `breadcrumbParents` (up to 12, each a label and a site path or web address that passes the link check). Nothing on the home page or without a page title |
+| `code-block` | `code` (≤ 2000), optional `language`: `plain` (unset), `javascript`, `typescript`, `html`, `css` or `json` | none | `<pre role="region" tabindex="0" aria-label="… code block"><code>`. The text is escaped; for a named language, comments, strings, keywords and numbers are wrapped in `span.emvb-code-comment`, `-string`, `-keyword` and `-number` on the server, with no script |
+| `data-table` | `columns` (1–8 headings, each 1–120), optional `caption` (≤ 160), `rows` (≤ 50 lines, each ≤ 2000; cells split on a tab when the line has one, else on `\|`), `collection` (a collection slug), `fields` (≤ 8 field keys, in column order) and `limit` (1–50, unset 20) | none | `<div role="region" tabindex="0" aria-label="Scrollable data table">` around a `<table>` with an optional `<caption>`, `<th scope="col">` headings and one `<td>` per column. With `collection` and `fields` it lists that collection's published entries, newest first, each field as plain text, and ignores `rows`; with none it shows one "No entries to display." row |
+
+New optional keys on existing records:
+
+- `loop` `filterTaxonomy` (`category` or `tag`) and `sortControls` (boolean): for a Loop with a
+  `collection`, a GET form above the items with the taxonomy's terms (up to 48) and an order
+  select. The URL parameters are `emvb-<loop id>-term` and `emvb-<loop id>-order`, and they narrow
+  the Loop's `filter`, never widen it. `instantFilters` (boolean) adds the opt-in `loop-filter`
+  runtime, which replaces the items in place when they hold no element that needs its own script,
+  part, Loop or Pagination.
+- `loop` `relatedBy` (`category` or `tag`): in a Single Post template, the Loop lists other
+  published `posts` that share a term of that taxonomy with the current post (and `collection` is
+  ignored). With no shared term the Loop is empty.
+- `post-title` `linkToPost`, `post-author` `linkToAuthor`, `showBio` and `showAvatar`,
+  `post-image` `width` (1–2400) and `post-content` `maxBlocks` (1–500): see
+  [theme-parts.md](theme-parts.md#dynamic-bindings-s7d).
+- More bindable props: `image` `caption` and `href`; `alert` `title` and `text`; `icon-box`
+  `title`, `text` and `href`; `image-box` `src`, `alt`, `title`, `text` and `href`; `testimonial`
+  `quote`, `name`, `role` and `src`. A `post` binding on an EmVB page or a canvas field reads the
+  entry that holds the layout.

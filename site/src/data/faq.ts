@@ -8,11 +8,19 @@ export interface Faq {
 export const faqs: Faq[] = [
   {
     q: "Does EmVB add JavaScript to my site?",
-    a: "Not to a normal page. A few small scripts load only where a page needs them: popups, floating bars, keyboard support for tabs (which already work with CSS alone), Escape for menu dropdowns, and the widget options that need one (a dismissible alert, a gallery lightbox, carousel buttons and autoplay, a counter that counts up, a live countdown, rotating headline words, a Theme toggle, a header that hides while scrolling down). Forms use the EmDash forms plugin’s own script.",
+    a: "Not to a normal page. A few small scripts load only where a page needs them: popups, floating bars, keyboard support for tabs (which already work with CSS alone), Escape for menu dropdowns, and the widget options that need one (a dismissible alert, a gallery lightbox, carousel buttons and autoplay, a counter that counts up, a live countdown, rotating headline words, a Theme toggle, a header that hides while scrolling down, Loop filters that update without a page reload). Forms use the EmDash forms plugin’s own script.",
   },
   {
     q: "Which EmDash version does it need?",
     a: `EmVB supports EmDash CMS ${project.supportedEmDashVersions}. Release browser tests run on 1.4.0 and 1.6.0. Stock installs are checked on all three versions on Node and Cloudflare. EmVB adds Pages VisualBuilder and Theme Builder to the admin sidebar.`,
+  },
+  {
+    q: "Can I edit without a mouse?",
+    a: "Yes. Layers, the Style panel and the canvas all work from the keyboard: select, move, nest, resize and save, with a shortcuts list in the top bar. Layers stays quick on pages with 2,000 elements.",
+  },
+  {
+    q: "Is the editor available in other languages?",
+    a: "The editor follows the EmDash admin’s language. In French, the main editing controls are in French; anything not translated yet shows in English.",
   },
   {
     q: "Where does it run?",

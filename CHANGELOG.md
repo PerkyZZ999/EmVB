@@ -6,37 +6,34 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+Editor history, keyboard editing and content features: compare and name saved versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables, Loops that visitors can filter and sort, related posts, an author box, live values in more fields, and a French editor. Everything is additive: new optional keys and three new element types only (Breadcrumbs, Code block, Data table), so pages saved by 1.4 open and save unchanged (layout schema 18, design schema 17), and EmVB 1.4 keeps the new elements on save without showing them. Public pages still load no script unless an element opts in; the only new script is the in-place Loop filter, which comes through `<EmVBWidgetRuntimes names={theme.runtimes} />` like the others. The MCP tool list is unchanged, so there is nothing to approve again after updating.
+
 ### Added
 
-- **Author details and related posts (W-1112).** Show the current byline's bio and photo. A Loop in a Single Post template can list other posts that share a category or tag.
-- **French editor controls (W-1116).** When EmDash admin uses French, EmVB shows French labels for the main editing workflow, including the toolbar, device switcher, element picker, Layers and common settings.
-
-- **More Post settings (W-1121).** Link the title to the post or the author name to the byline website. Set an image display width or limit how many content blocks are shown.
-- **Filterable Loops (W-1111).** Let visitors filter a collection Loop by category or tag and pick its sort order. The controls work with ordinary links and forms, with an optional in-place update for static item templates.
-- **More dynamic values (W-1115).** Bind images, text and links in Image box, Icon box, Alert, Testimonial and Image to entry fields or site settings. A published EmVB canvas can read the entry that owns it.
-- **Data table (W-1113).** Add a caption and column headings, then type rows, paste spreadsheet cells or list fields from a published collection. Tables can scroll horizontally on narrow screens.
-
-- **Code block (W-1114).** Show plain text or syntax-coloured JS, TypeScript, HTML, CSS or JSON with no additional browser script. Elementor Code Highlight imports as a Code block.
-
-- **Breadcrumbs (W-1110).** Add a navigation trail for standard pages and post routes. Hosts can provide parent links for custom collections. The server includes BreadcrumbList microdata.
-
-- **Preview unpublished Site styles (W-1120).** Compare published and draft styles side by side on the current layout before publishing.
-
-- **Undo after reopening the editor (W-1109).** Recent undo and redo steps are kept for your account when you save a page or theme part. Reopening the matching saved draft brings those steps back.
-
+- **Compare saved versions (W-1108).** In the version timeline, choose a second saved version or the current page under **Compare with**. Read-only previews sit side by side and outline the elements that changed. The current-page comparison also offers the restore actions. See [Version history and undo](docs/guides/version-history.md).
 - **Name saved versions (W-1109).** Give any saved version a name in the timeline. The name also appears in the comparison picker. Leave the name blank and save to remove it.
-
-- **Compare saved versions (W-1108).** In the version timeline, choose a second saved version or the current page. Read-only previews sit side by side and outline the elements that changed. The current-page comparison also offers restore actions.
+- **Undo after reopening the editor (W-1109).** Recent undo and redo steps (up to 12) are kept for your account when you save a page or theme part. Reopening the matching saved draft brings those steps back; if someone else saved it since, the history starts fresh.
+- **Preview unpublished Site styles (W-1120).** **Compare styles** in the Site styles drawer shows the open page with the published and the draft styles side by side before you publish.
+- **Breadcrumbs (W-1110).** A navigation trail for standard pages and post routes, with BreadcrumbList microdata. Hosts can pass parent links for custom routes with `resolveEmVBPage(Astro, { breadcrumbParents })`. See [Widgets](docs/guides/widgets.md#breadcrumbs).
+- **Code block (W-1114).** Plain text or syntax-coloured JavaScript, TypeScript, HTML, CSS or JSON, coloured on the server with no browser script. Elementor's Code Highlight now imports as a Code block.
+- **Data table (W-1113).** Add a caption and column headings, then type rows, paste spreadsheet cells or list fields from a published collection. Tables scroll horizontally on narrow screens.
+- **Filterable Loops (W-1111).** Let visitors filter a collection Loop by category or tag and pick its sort order. The controls are a plain form; **Update filters without a page reload** swaps in the new items with a small script when the item template allows it. See [Loops, post fields and live data](docs/guides/loops-and-live-data.md).
+- **Author details and related posts (W-1112).** Post author can show the byline's bio and photo. A Loop in a Single Post template can list other posts that share a category or tag.
+- **More Post settings (W-1121).** Link the title to the post or the author name to the byline website. Set an image display width, or limit how many content blocks are shown.
+- **More dynamic values (W-1115).** Bind images, text and links in Image, Image box, Icon box, Alert and Testimonial to entry fields or site settings. A published EmVB page or canvas can read the entry that owns it.
+- **French editor (W-1116).** When the EmDash admin uses French, EmVB shows French labels for the main editing workflow: the toolbar, device switcher, element picker, Layers and common settings. Controls without a translation stay in English.
+- **Docs (W-1127).** New guides: [Work in the editor](docs/guides/editor.md), [Version history and undo](docs/guides/version-history.md) and [Loops, post fields and live data](docs/guides/loops-and-live-data.md). The Widgets, Elementor import, install, MCP, performance and leaving guides, the schema docs, the README and emvb.dev cover the 1.5 features.
 
 ### Changed
 
-- **Remember background fills (W-1124).** Switching between elements keeps the last color, gradient, image or video for each background fill during the editor session.
-
-- **Faster Layers on large pages (W-1119).** Layers renders a small window of rows as you scroll. Home and End jump to the first or last visible layer in the tree.
+- **Faster Layers on large pages (W-1119).** From 200 rows, Layers draws only the rows near the visible part of the list; a 2,000-element page keeps fewer than 100 at a time. Home and End jump to the first and last row.
+- **Remember background fills (W-1124).** Switching an element to another fill type and back keeps its last colour, gradient, image or video for the editor session, even after selecting other elements in between.
+- **Keyboard editing (W-1117).** Browser tests now cover moving, nesting and taking an element out from Layers with Alt and the arrow keys, and resizing it from the Style panel, all without a mouse.
+- **For contributors (W-1107, W-1122, W-1123).** Dependencies are on their latest compatible versions (Astro 7.4.13, Lucide 1.79, Bun 1.4.5; the Icon library now has 15,032 icons). Element definitions now decide which Style sections show and their defaults. The Elementor importer's form, menu and marketing converters, shared node helpers and atomic CSS mapping have their own modules. Nothing changes on sites.
 
 ### Fixed
 
-- **Map referrer privacy (W-1118).** Embedded maps receive the site origin when loaded from another domain. The page path and query stay on your site.
+- **Map referrer privacy (W-1118).** Embedded maps receive only the site origin when loaded from another domain. The page path and query stay on your site. Built-in runtime address handling and Loop filtering were reviewed too.
 
 ## [1.4.2] - 2026-11-24
 

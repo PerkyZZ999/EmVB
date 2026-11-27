@@ -112,6 +112,9 @@ pick another type in the dialog if you want.
   or icon is left out), Animated Headline (highlight shape or rotating words), Share Buttons (the
   services EmVB has), Hotspot (each marker's place on every device), and Slides and Testimonial
   Carousel (as a Carousel of slides, no longer stacked).
+- **Code Highlight (since 1.5)** becomes a Code block. JavaScript, TypeScript, HTML (Elementor's
+  Markup), CSS and JSON keep their syntax colours; other languages become plain text, and the
+  report says so. A very long sample is split into several Code blocks.
 - **Nav Menu (since 1.2):** the Menu is filled with the links of your site's menu of the same name,
   as EmDash's WordPress import brings it over; links to pages and posts go to their addresses
   here. When the site has no menu of that name, the Menu stays empty and the report says so.
@@ -157,7 +160,7 @@ These keep their content in the closest EmVB form, and the report says so:
 
 - **Pro widgets:** Form (its fields; connect it to a form, or let the import create it: see
   [Forms](#forms)), Blockquote, Table
-  of Contents, Code Highlight. A multi-step form keeps its steps as Form steps, with the first
+  of Contents. A multi-step form keeps its steps as Form steps, with the first
   step's Next and Previous labels for all of them; number and date fields keep their box and
   their lowest/highest number or earliest/latest date.
 - **Hover effects** of Call to Action boxes and the exact look of Elementor's highlight shapes

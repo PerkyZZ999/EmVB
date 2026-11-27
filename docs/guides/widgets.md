@@ -3,9 +3,9 @@
 EmVB 1.2 adds the common widgets site builders expect: Star rating, Alert, Icon box, Image box,
 Testimonial, Social icons, Gallery and Carousel. EmVB 1.3 adds the marketing widgets: Counter,
 Progress bar, Countdown, Map, Price table, Price list, Call to action, Flip box, Animated headline,
-Share buttons and Hotspots. They are in the editor's Add panel under Content
-(the Carousel under Layout), AI agents can add them over MCP, and the accessibility check knows
-each one.
+Share buttons and Hotspots. They are in the editor's Add panel under Content (the Carousel under
+Layout), AI agents can add them over MCP, and the accessibility check knows each one. EmVB 1.5
+adds Breadcrumbs (under Dynamic), Code block and Data table, which agents can add too.
 
 Like every EmVB element they publish plain HTML and CSS. Most use no script at all. The Alert,
 Gallery, Carousel, Counter, Countdown, Map, Animated headline and Share buttons have options that
@@ -201,6 +201,26 @@ Under **Add → Content**, add a **Code block**, paste the sample into **Code**,
 other languages. Long lines scroll horizontally, and visitors can Tab to the block to scroll
 with the keyboard. The sample stays text and the colours are included in the page HTML.
 
+## Data table
+
+Under **Add → Content**, add a **Data table**. It is a real HTML table, with column headings
+screen readers announce for each cell.
+
+1. Under **Column headings**, enter one heading per line (up to 8 columns).
+2. Optionally give it a **Caption**. The caption names the table for screen readers too.
+3. Fill the rows in one of two ways:
+   - **Manual rows**: one row per line, with cells separated by `|`, such as
+     `Basic | 10 GB | Email support`. You can also paste cells copied from a spreadsheet. Up to
+     50 rows.
+   - **From a collection**: set **Collection** to a collection's slug, such as `posts`, and under
+     **Collection field keys** enter one field key per line, in the same order as the headings.
+     The table lists published entries, newest first: 20 by default, or set **Maximum collection
+     rows** (up to 50). When the collection has no entries, the table says "No entries to
+     display."
+
+On narrow screens the table keeps its columns and scrolls sideways. Visitors can Tab to it and
+scroll with the arrow keys.
+
 ## Mega menu
 
 A Menu item can open a whole layout instead of a list of links. Build the panel as a **Section**
@@ -258,5 +278,5 @@ Gallery, and Image and Media Carousel widgets import as these elements, with the
 1.3 so do its Counter, Progress Bar, Countdown, Google Maps, Price Table, Price List, Call to
 Action, Flip Box, Animated Headline, Share Buttons and Hotspot, and Slides and Testimonial Carousel
 become a Carousel. Elementor's Mega Menu imports as a Menu whose items keep their dropdown content
-under them, across the menu unless its Content width is Fit to content (1.4). See
-[Import from Elementor](elementor-import.md).
+under them, across the menu unless its Content width is Fit to content (1.4). Since 1.5, Code
+Highlight imports as a Code block. See [Import from Elementor](elementor-import.md).

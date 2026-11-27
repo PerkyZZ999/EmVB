@@ -26,7 +26,11 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         title: "Copy, paste, undo",
-        body: "Copy elements and styles between pages, and step back through up to 100 edits with Ctrl or Cmd + Z.",
+        body: "Copy elements and styles between pages, and step back through up to 100 edits with Ctrl or Cmd + Z. Your latest steps are still there when you reopen the page.",
+      },
+      {
+        title: "Compare versions",
+        body: "Put any two saved versions, or a version and the current page, side by side with the changes outlined. Name the versions that matter and restore one section or the whole page.",
       },
       {
         title: "An image editor",
@@ -34,7 +38,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         title: "An icon library",
-        body: "Over 14,000 icons from Lucide, Font Awesome Free, Tabler and Remix, or upload your own SVG.",
+        body: "Over 15,000 icons from Lucide, Font Awesome Free, Tabler and Remix, or upload your own SVG.",
       },
     ],
   },
@@ -53,6 +57,14 @@ export const featureGroups: FeatureGroup[] = [
       {
         title: "Site widgets",
         body: "A search form, mega menu panels that hold any layout, off-canvas panels for mobile menus and carts, and a light and dark Theme toggle. Each works from the keyboard and adds a script only if it needs one.",
+      },
+      {
+        title: "Content widgets",
+        body: "Breadcrumbs with search-engine markup, code blocks with syntax colours drawn on the server, and data tables you type, paste from a spreadsheet or fill from a collection.",
+      },
+      {
+        title: "Loops visitors can filter",
+        body: "Let visitors narrow a list of posts by category or tag and change its order with a plain form, list related posts under an article, and show the author's photo and bio.",
       },
       {
         title: "Schedule publishing",
@@ -108,7 +120,7 @@ export const featureGroups: FeatureGroup[] = [
       },
       {
         title: "Staged until published",
-        body: "Site style changes wait as a draft until you press Publish styles, then reach every live page.",
+        body: "Site style changes wait as a draft until you press Publish styles, then reach every live page. Compare the draft with the published styles on a real page first.",
       },
       {
         title: "Import and export",

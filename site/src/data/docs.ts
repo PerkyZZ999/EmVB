@@ -27,10 +27,28 @@ export const DOC_GROUPS: DocGroup[] = [
     title: "Build pages",
     docs: [
       {
+        slug: "editor",
+        title: "Work in the editor",
+        summary:
+          "Keyboard shortcuts, editing without a mouse, Layers on large pages and remembered fills.",
+      },
+      {
+        slug: "version-history",
+        title: "Version history and undo",
+        summary:
+          "Compare and name saved versions, restore a section, undo after reopening, and compare Site styles.",
+      },
+      {
         slug: "widgets",
         title: "Widgets",
         summary:
-          "Star rating, alert, boxes, testimonial, social icons, gallery, carousel, the 1.3 marketing widgets, and since 1.4 the search form, mega menus, and light and dark with the Theme toggle.",
+          "Star rating, alert, boxes, testimonial, social icons, gallery, carousel, the 1.3 marketing widgets, the 1.4 search form, mega menus and Theme toggle, and since 1.5 breadcrumbs, code blocks and data tables.",
+      },
+      {
+        slug: "loops-and-live-data",
+        title: "Loops, post fields and live data",
+        summary:
+          "Loops visitors can filter and sort, related posts, an author box and live values in any field.",
       },
       {
         slug: "starter-templates",

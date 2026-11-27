@@ -96,6 +96,14 @@ the token, never the token. Calls signed in without a token are counted per user
   menu panel (agents can't create the Section itself), and `panelWidth`. A sticky element's style
   takes `motion.sticky` (scroll effects), and a colour variable in `update_site_styles` takes a
   `dark` value for dark mode.
+- Since 1.5 it also lists Breadcrumbs (`breadcrumbs`), Code block (`code-block`) and Data table
+  (`data-table`). An agent's Data table starts with its column headings and no sample rows. A
+  Loop takes `filterTaxonomy`, `sortControls`, `instantFilters` and `relatedBy`; Post title takes
+  `linkToPost`, Post author `linkToAuthor`, `showBio` and `showAvatar`, Post image `width` and Post
+  content `maxBlocks`. Image, Image box, Icon box, Alert and Testimonial accept more `bind` keys
+  (see [Loops, post fields and live data](loops-and-live-data.md#live-values-in-any-field)). The
+  tool list is the same as in 1.4.2, so there is nothing to approve again. `list_versions` doesn't
+  return version names; they show only in the editor's timeline.
 - **Only what the agent sets (1.4.1).** `add_element` fills a required prop the agent leaves out
   with the element's default, so the element stays valid, but leaves optional props unset. The
   Add panel's sample content (a Price table's description, excluded feature, button and Featured
