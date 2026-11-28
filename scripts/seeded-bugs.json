@@ -58980,6 +58980,84 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1104/pure-table-header-scope-dropped",
+      "requirement": "W-1104",
+      "description": "The Pure table's header cells lose scope=col.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/index.ts",
+          "search": "markup(\"th\", text, [], { scope: \"col\" })",
+          "replace": "markup(\"th\", text)"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-pure/src/index.test.ts"],
+      "expect": "\\(fail\\).*Pure Table > renders a caption, a header row"
+    },
+    {
+      "id": "W-1104/pure-menu-current-off-by-one",
+      "requirement": "W-1104",
+      "description": "The Pure menu marks the link after the current one with aria-current.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/index.ts",
+          "search": "const selected = i + 1 === current;",
+          "replace": "const selected = i === current;"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-pure/src/index.test.ts"],
+      "expect": "\\(fail\\).*Pure Horizontal Menu > renders a labelled nav list"
+    },
+    {
+      "id": "W-1104/pure-grid-unit-width-lost",
+      "requirement": "W-1104",
+      "description": "The Pure grid's one-third unit no longer sizes the EmVB wrapper that is the row's flex item.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/pure.css",
+          "search": ".pure-g > [data-emvb-ext]:has(> .pure-u-1-3) {\n  width: 33.3333%;",
+          "replace": ".pure-g > [data-emvb-ext]:has(> .pure-u-1-3) {\n  width: auto;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-pure.prod.ts",
+        "--project=node-public",
+        "-g",
+        "Pure table, menu and grid render with native classes"
+      ],
+      "expect": "✘.*\\[node-public\\].*Pure table, menu and grid render with native classes",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1104/pure-menu-focus-ring-dropped",
+      "requirement": "W-1104",
+      "description": "The Pure menu links lose their visible keyboard focus ring.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/pure.css",
+          "search": ".pure-button:focus-visible,\n.pure-menu-link:focus-visible {",
+          "replace": ".pure-button:focus-visible {"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-pure.prod.ts",
+        "--project=node-public",
+        "-g",
+        "Pure table, menu and grid render with native classes"
+      ],
+      "expect": "✘.*\\[node-public\\].*Pure table, menu and grid render with native classes",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }

@@ -5,7 +5,7 @@
   "license": "MIT",
   "files": [
     "src/index.ts",
-    "src/buttons.css",
+    "src/pure.css",
     "LICENSE-Pure.css.txt"
   ],
   "type": "module",
@@ -13,7 +13,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build:css": "bun build-css.ts && oxfmt src/buttons.css"
+    "build:css": "bun build-css.ts && oxfmt src/pure.css"
   },
   "devDependencies": {
     "purecss": "3.1.0"
