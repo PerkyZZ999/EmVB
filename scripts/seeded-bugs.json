@@ -58403,7 +58403,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/extensions/markup.ts",
-          "search": "  if (name === \"id\" && value.startsWith(\"emvb\")) return undefined;\n",
+          "search": "  if (name === \"id\" && cleaned.startsWith(\"emvb\")) return undefined;\n",
           "replace": ""
         }
       ],
@@ -58871,6 +58871,48 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/core/extensions/ext-vars.test.ts"],
       "expect": "\\(fail\\).*an extension with no class but a vars list keeps its allowlist and its rule"
+    },
+    {
+      "id": "W-1118/ext-css-atrule-case",
+      "requirement": "W-1118",
+      "description": "uppercase @MEDIA in an extension stylesheet escapes the wrapper",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "starting-style)\\b/i;",
+          "replace": "starting-style)\\b/;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/css/scope-extension.test.ts"],
+      "expect": "\\(fail\\).*grouping at-rules are matched in any case"
+    },
+    {
+      "id": "W-1118/ext-css-import-kept",
+      "requirement": "W-1118",
+      "description": "an extension stylesheet keeps @scope and @import",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "const EXTENSION_DROPPED = /^@(scope|import)\\b/i;",
+          "replace": "const EXTENSION_DROPPED = /^@(?!)/;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/css/scope-extension.test.ts"],
+      "expect": "\\(fail\\).*@scope and @import are dropped"
+    },
+    {
+      "id": "W-1118/markup-name-clobbers-document",
+      "requirement": "W-1118",
+      "description": "markup keeps a name that becomes a document property",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/markup.ts",
+          "search": "if (name === \"name\" && NAMED_ON_DOCUMENT.has(tag)) return undefined;",
+          "replace": "if (name === \"name\" && NAMED_ON_DOCUMENT.has(tag + \"x\")) return undefined;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/markup.test.ts"],
+      "expect": "\\(fail\\).*name on a tag that becomes a document property"
     }
   ]
 }

@@ -36,6 +36,7 @@ Editor history, keyboard editing and content features: compare and name saved ve
 
 ### Fixed
 
+- **Extension safety review (W-1118).** Extension markup can no longer take an EmVB id by hiding it behind a space or control character, set a `name` that turns an `img`, `form`, `iframe`, `embed` or `object` into a `document` property, or add `data-emvb-*` attributes. Extension stylesheets now scope `@MEDIA`/`@Supports` written in any case, drop `@scope` and `@import`, and scope a rule that ends in an `emvb` class.
 - **Map referrer privacy (W-1118).** Embedded maps receive only the site origin when loaded from another domain. The page path and query stay on your site. Built-in runtime address handling and Loop filtering were reviewed too.
 - **The Search form keeps the words on the results page (W-1126).** On the page a Search form sends to, the box now shows the words that were searched for, so visitors can refine the search. No script is added.
 - **The accessibility check sees inside mega menu panels (W-1126).** Problems in the Section a mega menu item opens are listed on that item, once per Section.

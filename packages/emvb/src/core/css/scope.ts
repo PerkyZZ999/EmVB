@@ -179,14 +179,17 @@ function scopeWith(css: string, prefix: string): string {
  *   variables are declared there); with a descendant, the wrapper goes after it:
  *   `[data-theme=dark] :where(<wrapper>) h1`.
  * At-rules `@media`, `@supports`, `@container`, `@layer` and `@starting-style` are scoped inside;
- * `@keyframes`, `@font-face`, `@import`, `@charset` and the rest are copied as they are. Comments,
+ * `@scope` and `@import` are dropped; `@keyframes`, `@font-face`, `@charset` and the rest are copied. Comments,
  * strings and `url()` are skipped when reading structure, so a `{` or `,` in them cannot split a
  * rule. A rule that changes nothing is copied byte for byte, so an extension that styles only its
  * own classes gets exactly the CSS it wrote.
  */
 export const EXTENSION_WRAPPER_CLASS = (token: string): string => `emvb-ext--${token}`;
 
-const EXTENSION_GROUPING = /^@(media|supports|container|layer|starting-style)\b/;
+const EXTENSION_GROUPING = /^@(media|supports|container|layer|starting-style)\b/i;
+// W-1118: `@scope` could re-root rules outside the wrapper, and `@import` would load an unscoped
+// sheet from another server; both are dropped from an extension's stylesheet.
+const EXTENSION_DROPPED = /^@(scope|import)\b/i;
 const COMBINATOR = /[\s>+~]/;
 // A class name starts with a letter, `_`, `-`, an escape or a non-ASCII character, never a digit, so
 // the `.5` in `:nth-child(2n+1.5)` or `0.5%` is not one.
@@ -218,7 +221,9 @@ function lastCompound(selector: string): string {
   return selector.slice(start);
 }
 
-const hasClass = (compound: string): boolean => CLASS_START.test(topLevel(compound));
+// An `emvb` class is EmVB's own, never the kit's, so a rule ending in one is still scoped (W-1118).
+const hasClass = (compound: string): boolean =>
+  CLASS_START.test(topLevel(compound).replace(/\.emvb[\w-]*/gi, ""));
 
 /** A leading `html` or `body` root (qualifiers allowed), not `html-x` or `bodies`. */
 const ROOT_TAG = /^(?:html|body)(?![\w-])/;
@@ -384,10 +389,12 @@ function rewriteExtensionRange(
   let out = "";
   for (const piece of piecesIn(masked, from, to)) {
     if (piece.open === -1) {
-      out += css.slice(piece.start, piece.end);
+      if (!EXTENSION_DROPPED.test(masked.slice(piece.p, piece.end)))
+        out += css.slice(piece.start, piece.end);
       continue;
     }
     const prelude = masked.slice(piece.p, piece.preludeEnd);
+    if (EXTENSION_DROPPED.test(prelude)) continue;
     if (EXTENSION_GROUPING.test(prelude)) {
       const inner = rewriteExtensionRange(css, masked, piece.open + 1, piece.end - 1, wrapper);
       out += `${css.slice(piece.start, piece.open + 1)}${inner}${css.slice(piece.end - 1, piece.end)}`;

@@ -198,6 +198,8 @@ render: (props) => ({
   `.emvb-ext--<id>`, so it cannot restyle the page around its elements.
   - A selector with no class (`h1`, `button`, `*`) becomes `:where(.emvb-ext--<id>) h1`, which adds
     no specificity.
+  - `@scope` and `@import` are dropped: bundle imported CSS into the stylesheet. A rule ending in an
+    `emvb` class is scoped like a rule with no class, since those classes are EmVB's.
   - A leading `html` or `body` is the wrapper itself, and its qualifiers move onto it:
     `body button` is `:where(.emvb-ext--<id>) button`, `body.dark button` is
     `:where(.emvb-ext--<id>).dark button`, and `html.dark body button` is the same. The qualifier is

@@ -121,10 +121,10 @@ describe("extension stylesheets are scoped to their wrapper (extensionApi 1.5)",
     );
   });
 
-  test("statement at-rules are skipped, and the rule after them is still scoped", () => {
+  test("statement at-rules are skipped (`@import` dropped), and the rule after them is still scoped", () => {
     expect(
       scopeExtensionCss('@charset "utf-8";@import url("x.css");@layer a,b;h1{x:1}', "kit"),
-    ).toBe(`@charset "utf-8";@import url("x.css");@layer a,b;${W} h1{x:1}`);
+    ).toBe(`@charset "utf-8";@layer a,b;${W} h1{x:1}`);
   });
 
   test("@starting-style is scoped inside, @property and @page are copied", () => {
@@ -256,5 +256,29 @@ describe("classes that do not belong to the extension are reported (extensionApi
     expect(
       foreignClassSelectors(".kit-a{font-family:a.b;margin:.5rem;width:1.5em}", "kit-"),
     ).toEqual([]);
+  });
+});
+
+describe("extension stylesheet escapes (W-1118)", () => {
+  test("grouping at-rules are matched in any case", () => {
+    expect(scopeExtensionCss("@MEDIA screen{h1{color:red}}", "kit")).toBe(
+      `@MEDIA screen{${W} h1{color:red}}`,
+    );
+    expect(scopeExtensionCss("@Supports (color:red){p{display:none}}", "kit")).toBe(
+      `@Supports (color:red){${W} p{display:none}}`,
+    );
+  });
+  test("@scope and @import are dropped", () => {
+    expect(scopeExtensionCss("@scope (html){h1{color:red}}p{margin:0}", "kit")).toBe(
+      `${W} p{margin:0}`,
+    );
+    expect(scopeExtensionCss('@import url("https://x.test/a.css");p{margin:0}', "kit")).toBe(
+      `${W} p{margin:0}`,
+    );
+  });
+  test("a rule ending in an emvb class is scoped, not left global", () => {
+    expect(scopeExtensionCss(".emvb-root{display:none}", "kit")).toBe(
+      `${W} .emvb-root{display:none}`,
+    );
   });
 });
