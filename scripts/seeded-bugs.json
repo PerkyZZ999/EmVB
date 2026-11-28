@@ -59136,6 +59136,73 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1102/carbon-tag-colour-dropped",
+      "requirement": "W-1102",
+      "description": "The Carbon tag loses its colour class, so every tag renders uncoloured.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/index.ts",
+          "search": "`cds--tag--${choice(TAG_TYPES, props.type)}`",
+          "replace": "\"cds--tag--gray\""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-carbon/src/index.test.ts"],
+      "expect": "\\(fail\\).*the tag renders a label span with its colour class"
+    },
+    {
+      "id": "W-1102/carbon-notification-role-lost",
+      "requirement": "W-1102",
+      "description": "The Carbon inline notification drops its role, so screen readers never announce it.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/index.ts",
+          "search": "attrs: { role: kind === \"error\" ? \"alert\" : \"status\" }",
+          "replace": "attrs: {}"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-carbon/src/index.test.ts"],
+      "expect": "\\(fail\\).*an error notification is an alert"
+    },
+    {
+      "id": "W-1102/carbon-tile-slot-dropped",
+      "requirement": "W-1102",
+      "description": "The Carbon tile forgets its slot marker, so the author's content inside it disappears.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/index.ts",
+          "search": "            { type: \"ext-slot\", name: \"content\" },\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-carbon/src/index.test.ts"],
+      "expect": "\\(fail\\).*the tile renders its heading at the chosen level and the slot content inside"
+    },
+    {
+      "id": "W-1102/carbon-focus-ring-lost",
+      "requirement": "W-1102",
+      "description": "The Carbon link button's keyboard focus ring is removed from the built stylesheet.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/carbon.css",
+          "search": ".cds--btn.cds--emvb-link:focus-visible {\n  outline: 2px solid #111;",
+          "replace": ".cds--btn.cds--emvb-link:focus-visible {\n  outline: none;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-carbon.prod.ts",
+        "--project=node-public",
+        "-g",
+        "W-1102: Carbon starter elements"
+      ],
+      "expect": "✘.*\\[node-public\\].*W-1102: Carbon starter elements",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }

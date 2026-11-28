@@ -1,0 +1,28 @@
+/*! IBM Carbon Styles 1.120.0, copyright IBM Corp., Apache-2.0. See LICENSE-Carbon.txt. */
+@use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/components/button";
+@use "@carbon/styles/scss/components/tag";
+@use "@carbon/styles/scss/components/tile";
+@use "@carbon/styles/scss/components/notification/tokens" as notification-tokens;
+@use "@carbon/styles/scss/components/notification/inline-notification";
+@use "@carbon/styles/scss/utilities/visually-hidden";
+
+// The inline notification alone: the notification index also builds toasts and actionable ones.
+@include theme.add-component-tokens(notification-tokens.$notification-tokens);
+@include inline-notification.inline-notification;
+
+// Each element's root carries Carbon's White theme, so nothing is declared on the page root.
+.cds--emvb-theme {
+  @include theme.theme();
+}
+
+.cds--btn.cds--emvb-link {
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.cds--btn.cds--emvb-link:focus-visible {
+  outline: 2px solid #111;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px #fff;
+}

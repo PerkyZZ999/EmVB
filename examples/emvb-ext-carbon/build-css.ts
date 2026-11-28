@@ -3,8 +3,8 @@ import { dirname, join } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { compile } from "sass";
 
-const input = fileURLToPath(new URL("./src/button.scss", import.meta.url));
-const output = new URL("./src/button.css", import.meta.url);
+const input = fileURLToPath(new URL("./src/carbon.scss", import.meta.url));
+const output = new URL("./src/carbon.css", import.meta.url);
 const { css } = compile(input, {
   importers: [
     {
