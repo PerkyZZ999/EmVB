@@ -1,0 +1,43 @@
+/*! Bulma 1.0.4, copyright Jeremy Thomas, MIT. See LICENSE-Bulma.txt. */
+// Only the starter components and the themes; Bulma's base (reset and generic) is left out.
+// `:root` is the default variables host; EmVB declares it on the extension wrapper (D-074).
+@use "bulma/sass/utilities" with (
+  $class-prefix: "bulma-"
+);
+@use "bulma/sass/elements/button";
+@use "bulma/sass/elements/tag";
+@use "bulma/sass/elements/notification";
+@use "bulma/sass/components/card";
+@use "bulma/sass/themes/light";
+@use "bulma/sass/themes/dark";
+@use "bulma/sass/themes/setup";
+
+:root {
+  @include light.light-theme;
+  @include setup.setup-theme;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    @include dark.dark-theme;
+    @include setup.setup-theme;
+  }
+}
+
+.bulma-card,
+.bulma-notification,
+.bulma-tag {
+  overflow-wrap: anywhere;
+}
+
+.bulma-button {
+  // Long labels wrap inside narrow columns instead of overflowing.
+  white-space: normal;
+  height: auto;
+}
+
+// Bulma's own focus ring is a faint shadow; keyboard focus needs a clear outline.
+.bulma-button:focus-visible {
+  outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
+  outline-offset: 2px;
+}

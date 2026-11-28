@@ -5,7 +5,7 @@
   "license": "MIT",
   "files": [
     "src/index.ts",
-    "src/card.css",
+    "src/bulma.css",
     "LICENSE-Bulma.txt"
   ],
   "type": "module",
@@ -13,7 +13,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build:css": "bun x --bun --no-install sass --load-path=node_modules --load-path=../../node_modules --no-source-map src/card.scss src/card.css && oxfmt src/card.css"
+    "build:css": "bun build-css.ts && oxfmt src/bulma.css"
   },
   "devDependencies": {
     "bulma": "1.0.4",

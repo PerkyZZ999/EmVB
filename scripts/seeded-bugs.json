@@ -58913,6 +58913,73 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/core/extensions/markup.test.ts"],
       "expect": "\\(fail\\).*name on a tag that becomes a document property"
+    },
+    {
+      "id": "W-1101/bulma-card-slot-dropped",
+      "requirement": "W-1101",
+      "description": "The Bulma card's output loses its body slot, so content dropped into the card never renders.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/index.ts",
+          "search": "const content: ExtensionOutputNode[] = [{ type: \"ext-slot\", name: \"body\" }];",
+          "replace": "const content: ExtensionOutputNode[] = [];"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-bulma/src/index.test.ts"],
+      "expect": "\\(fail\\).*renders the author's content in its body slot"
+    },
+    {
+      "id": "W-1101/bulma-card-legacy-body-dropped",
+      "requirement": "W-1101",
+      "description": "A Bulma card saved before 1.5 loses its body text once the body became a slot.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/index.ts",
+          "search": "if (body) content.unshift(",
+          "replace": "if (body && false) content.unshift("
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-bulma/src/index.test.ts"],
+      "expect": "\\(fail\\).*a card saved before 1.5 still shows its body text"
+    },
+    {
+      "id": "W-1101/bulma-button-modifiers-dropped",
+      "requirement": "W-1101",
+      "description": "The Bulma link button ignores its colour and size settings.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/index.ts",
+          "search": "          ...modifier(props.color, COLORS),\n          ...modifier(props.size, SIZES),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-bulma/src/index.test.ts"],
+      "expect": "\\(fail\\).*the button is a real link with its colour and size modifiers"
+    },
+    {
+      "id": "W-1101/bulma-button-focus-outline-dropped",
+      "requirement": "W-1101",
+      "description": "The Bulma link button falls back to Bulma's faint focus shadow, with no visible keyboard outline.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/bulma.css",
+          "search": "  outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-bulma.prod.ts",
+        "--project=node-public",
+        "-g",
+        "Bulma starter elements"
+      ],
+      "expect": "✘.*\\[node-public\\].*Bulma starter elements",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }

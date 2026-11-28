@@ -1,6 +1,6 @@
 /*! Bulma 1.0.4, copyright Jeremy Thomas, MIT. See LICENSE-Bulma.txt. */
 /* Bulma Utilities */
-.bulma-card {
+:root {
   --bulma-control-radius: var(--bulma-radius);
   --bulma-control-radius-small: var(--bulma-radius-small);
   --bulma-control-border-width: 1px;
@@ -12,8 +12,1211 @@
   --bulma-control-focus-shadow-l: 50%;
 }
 
-.bulma-card:not(:last-child) {
+.bulma-card:not(:last-child),
+.bulma-notification:not(:last-child),
+.bulma-tags:not(:last-child),
+.bulma-buttons:not(:last-child) {
   margin-bottom: var(--bulma-block-spacing);
+}
+
+.bulma-button {
+  align-items: center;
+  appearance: none;
+  border-color: transparent;
+  border-style: solid;
+  border-width: var(--bulma-control-border-width);
+  border-radius: var(--bulma-control-radius);
+  box-shadow: none;
+  display: inline-flex;
+  font-size: var(--bulma-control-size);
+  height: var(--bulma-control-height);
+  justify-content: flex-start;
+  line-height: var(--bulma-control-line-height);
+  padding-bottom: var(--bulma-control-padding-vertical);
+  padding-left: var(--bulma-control-padding-horizontal);
+  padding-right: var(--bulma-control-padding-horizontal);
+  padding-top: var(--bulma-control-padding-vertical);
+  position: relative;
+  transition-duration: var(--bulma-duration);
+  transition-property: background-color, border-color, box-shadow, color;
+  vertical-align: top;
+}
+.bulma-button:focus,
+.bulma-button:focus-visible,
+.bulma-button:focus-within,
+.bulma-is-focused.bulma-button,
+.bulma-button:active,
+.bulma-is-active.bulma-button {
+  outline: none;
+}
+[disabled].bulma-button,
+fieldset[disabled] .bulma-button {
+  cursor: not-allowed;
+}
+
+.bulma-button.bulma-is-loading::after {
+  animation: spinAround 500ms infinite linear;
+  border: 2px solid var(--bulma-loading-color);
+  border-radius: var(--bulma-radius-rounded);
+  border-right-color: transparent;
+  border-top-color: transparent;
+  content: "";
+  display: block;
+  height: 1em;
+  position: relative;
+  width: 1em;
+}
+
+.bulma-button {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+  user-select: none;
+}
+
+.bulma-button {
+  --bulma-button-family: false;
+  --bulma-button-weight: var(--bulma-weight-medium);
+  --bulma-button-border-color: var(--bulma-border);
+  --bulma-button-border-style: solid;
+  --bulma-button-border-width: var(--bulma-control-border-width);
+  --bulma-button-padding-vertical: 0.5em;
+  --bulma-button-padding-horizontal: 1em;
+  --bulma-button-focus-border-color: var(--bulma-link-focus-border);
+  --bulma-button-focus-box-shadow-size: 0 0 0 0.125em;
+  --bulma-button-focus-box-shadow-color: hsla(
+    var(--bulma-link-h),
+    var(--bulma-link-s),
+    var(--bulma-link-on-scheme-l),
+    0.25
+  );
+  --bulma-button-active-color: var(--bulma-link-active);
+  --bulma-button-active-border-color: var(--bulma-link-active-border);
+  --bulma-button-text-color: var(--bulma-text);
+  --bulma-button-text-decoration: underline;
+  --bulma-button-text-hover-background-color: var(--bulma-background);
+  --bulma-button-text-hover-color: var(--bulma-text-strong);
+  --bulma-button-ghost-background: none;
+  --bulma-button-ghost-border-color: transparent;
+  --bulma-button-ghost-color: var(--bulma-link-text);
+  --bulma-button-ghost-decoration: none;
+  --bulma-button-ghost-hover-color: var(--bulma-link);
+  --bulma-button-ghost-hover-decoration: underline;
+  --bulma-button-disabled-background-color: var(--bulma-scheme-main);
+  --bulma-button-disabled-border-color: var(--bulma-border);
+  --bulma-button-disabled-shadow: none;
+  --bulma-button-disabled-opacity: 0.5;
+  --bulma-button-static-color: var(--bulma-text-weak);
+  --bulma-button-static-background-color: var(--bulma-scheme-main-ter);
+  --bulma-button-static-border-color: var(--bulma-border);
+}
+
+.bulma-button {
+  --bulma-button-h: var(--bulma-scheme-h);
+  --bulma-button-s: var(--bulma-scheme-s);
+  --bulma-button-l: var(--bulma-scheme-main-l);
+  --bulma-button-background-l: var(--bulma-scheme-main-l);
+  --bulma-button-background-l-delta: 0%;
+  --bulma-button-hover-background-l-delta: var(--bulma-hover-background-l-delta);
+  --bulma-button-active-background-l-delta: var(--bulma-active-background-l-delta);
+  --bulma-button-color-l: var(--bulma-text-strong-l);
+  --bulma-button-border-l: var(--bulma-border-l);
+  --bulma-button-border-l-delta: 0%;
+  --bulma-button-hover-border-l-delta: var(--bulma-hover-border-l-delta);
+  --bulma-button-active-border-l-delta: var(--bulma-active-border-l-delta);
+  --bulma-button-focus-border-l-delta: var(--bulma-focus-border-l-delta);
+  --bulma-button-outer-shadow-h: 0;
+  --bulma-button-outer-shadow-s: 0%;
+  --bulma-button-outer-shadow-l: 20%;
+  --bulma-button-outer-shadow-a: 0.05;
+  --bulma-loading-color: hsl(
+    var(--bulma-button-h),
+    var(--bulma-button-s),
+    var(--bulma-button-color-l)
+  );
+  background-color: hsl(
+    var(--bulma-button-h),
+    var(--bulma-button-s),
+    calc(var(--bulma-button-background-l) + var(--bulma-button-background-l-delta))
+  );
+  border-color: hsl(
+    var(--bulma-button-h),
+    var(--bulma-button-s),
+    calc(var(--bulma-button-border-l) + var(--bulma-button-border-l-delta))
+  );
+  border-style: var(--bulma-button-border-style);
+  border-width: var(--bulma-button-border-width);
+  box-shadow:
+    0px 0.0625em 0.125em
+      hsla(
+        var(--bulma-button-outer-shadow-h),
+        var(--bulma-button-outer-shadow-s),
+        var(--bulma-button-outer-shadow-l),
+        var(--bulma-button-outer-shadow-a)
+      ),
+    0px 0.125em 0.25em
+      hsla(
+        var(--bulma-button-outer-shadow-h),
+        var(--bulma-button-outer-shadow-s),
+        var(--bulma-button-outer-shadow-l),
+        var(--bulma-button-outer-shadow-a)
+      );
+  color: hsl(var(--bulma-button-h), var(--bulma-button-s), var(--bulma-button-color-l));
+  cursor: pointer;
+  font-weight: var(--bulma-button-weight);
+  height: auto;
+  justify-content: center;
+  padding-bottom: calc(var(--bulma-button-padding-vertical) - var(--bulma-button-border-width));
+  padding-left: calc(var(--bulma-button-padding-horizontal) - var(--bulma-button-border-width));
+  padding-right: calc(var(--bulma-button-padding-horizontal) - var(--bulma-button-border-width));
+  padding-top: calc(var(--bulma-button-padding-vertical) - var(--bulma-button-border-width));
+  text-align: center;
+  white-space: nowrap;
+}
+.bulma-button strong {
+  color: inherit;
+}
+.bulma-button .bulma-icon,
+.bulma-button .bulma-icon.bulma-is-small,
+.bulma-button .bulma-icon.bulma-is-medium,
+.bulma-button .bulma-icon.bulma-is-large {
+  height: 1.5em;
+  width: 1.5em;
+}
+.bulma-button .bulma-icon:first-child:not(:last-child) {
+  margin-inline-start: calc(-0.5 * var(--bulma-button-padding-horizontal));
+  margin-inline-end: calc(var(--bulma-button-padding-horizontal) * 0.25);
+}
+.bulma-button .bulma-icon:last-child:not(:first-child) {
+  margin-inline-start: calc(var(--bulma-button-padding-horizontal) * 0.25);
+  margin-inline-end: calc(-0.5 * var(--bulma-button-padding-horizontal));
+}
+.bulma-button .bulma-icon:first-child:last-child {
+  margin-inline-start: calc(-0.5 * var(--bulma-button-padding-horizontal));
+  margin-inline-end: calc(-0.5 * var(--bulma-button-padding-horizontal));
+}
+.bulma-button:hover,
+.bulma-button.bulma-is-hovered {
+  --bulma-button-background-l-delta: var(--bulma-button-hover-background-l-delta);
+  --bulma-button-border-l-delta: var(--bulma-button-hover-border-l-delta);
+}
+.bulma-button:focus-visible,
+.bulma-button.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+  border-color: hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
+  box-shadow: var(--bulma-focus-shadow-size)
+    hsla(
+      var(--bulma-focus-h),
+      var(--bulma-focus-s),
+      var(--bulma-focus-l),
+      var(--bulma-focus-shadow-alpha)
+    );
+}
+.bulma-button:active,
+.bulma-button.bulma-is-active {
+  --bulma-button-background-l-delta: var(--bulma-button-active-background-l-delta);
+  --bulma-button-border-l-delta: var(--bulma-button-active-border-l-delta);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button[disabled],
+fieldset[disabled] .bulma-button {
+  background-color: var(--bulma-button-disabled-background-color);
+  border-color: var(--bulma-button-disabled-border-color);
+  box-shadow: var(--bulma-button-disabled-shadow);
+  opacity: var(--bulma-button-disabled-opacity);
+}
+.bulma-button.bulma-is-white {
+  --bulma-button-h: var(--bulma-white-h);
+  --bulma-button-s: var(--bulma-white-s);
+  --bulma-button-l: var(--bulma-white-l);
+  --bulma-button-background-l: var(--bulma-white-l);
+  --bulma-button-border-l: var(--bulma-white-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-white-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-white:focus-visible,
+.bulma-button.bulma-is-white.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-white.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-white.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-white[disabled],
+fieldset[disabled] .bulma-button.bulma-is-white {
+  background-color: var(--bulma-white);
+  border-color: var(--bulma-white);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-black {
+  --bulma-button-h: var(--bulma-black-h);
+  --bulma-button-s: var(--bulma-black-s);
+  --bulma-button-l: var(--bulma-black-l);
+  --bulma-button-background-l: var(--bulma-black-l);
+  --bulma-button-border-l: var(--bulma-black-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-black-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-black:focus-visible,
+.bulma-button.bulma-is-black.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-black.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-black.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-black[disabled],
+fieldset[disabled] .bulma-button.bulma-is-black {
+  background-color: var(--bulma-black);
+  border-color: var(--bulma-black);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-light {
+  --bulma-button-h: var(--bulma-light-h);
+  --bulma-button-s: var(--bulma-light-s);
+  --bulma-button-l: var(--bulma-light-l);
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-border-l: var(--bulma-light-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-light-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-light:focus-visible,
+.bulma-button.bulma-is-light.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-light.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-light.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-light[disabled],
+fieldset[disabled] .bulma-button.bulma-is-light {
+  background-color: var(--bulma-light);
+  border-color: var(--bulma-light);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-dark {
+  --bulma-button-h: var(--bulma-dark-h);
+  --bulma-button-s: var(--bulma-dark-s);
+  --bulma-button-l: var(--bulma-dark-l);
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-border-l: var(--bulma-dark-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-dark-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-dark:focus-visible,
+.bulma-button.bulma-is-dark.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-dark.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-dark.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-dark[disabled],
+fieldset[disabled] .bulma-button.bulma-is-dark {
+  background-color: var(--bulma-dark);
+  border-color: var(--bulma-dark);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-text {
+  --bulma-button-h: var(--bulma-text-h);
+  --bulma-button-s: var(--bulma-text-s);
+  --bulma-button-l: var(--bulma-text-l);
+  --bulma-button-background-l: var(--bulma-text-l);
+  --bulma-button-border-l: var(--bulma-text-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-text-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-text:focus-visible,
+.bulma-button.bulma-is-text.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-text.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-text-light-invert-l);
+}
+.bulma-button.bulma-is-text.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-text-dark-invert-l);
+}
+.bulma-button.bulma-is-text.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-text.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-text[disabled],
+fieldset[disabled] .bulma-button.bulma-is-text {
+  background-color: var(--bulma-text);
+  border-color: var(--bulma-text);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-primary {
+  --bulma-button-h: var(--bulma-primary-h);
+  --bulma-button-s: var(--bulma-primary-s);
+  --bulma-button-l: var(--bulma-primary-l);
+  --bulma-button-background-l: var(--bulma-primary-l);
+  --bulma-button-border-l: var(--bulma-primary-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-primary-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-primary:focus-visible,
+.bulma-button.bulma-is-primary.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-primary.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-primary-light-invert-l);
+}
+.bulma-button.bulma-is-primary.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-primary-dark-invert-l);
+}
+.bulma-button.bulma-is-primary.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-primary.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-primary[disabled],
+fieldset[disabled] .bulma-button.bulma-is-primary {
+  background-color: var(--bulma-primary);
+  border-color: var(--bulma-primary);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-link {
+  --bulma-button-h: var(--bulma-link-h);
+  --bulma-button-s: var(--bulma-link-s);
+  --bulma-button-l: var(--bulma-link-l);
+  --bulma-button-background-l: var(--bulma-link-l);
+  --bulma-button-border-l: var(--bulma-link-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-link-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-link:focus-visible,
+.bulma-button.bulma-is-link.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-link.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-link-light-invert-l);
+}
+.bulma-button.bulma-is-link.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-link-dark-invert-l);
+}
+.bulma-button.bulma-is-link.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-link.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-link[disabled],
+fieldset[disabled] .bulma-button.bulma-is-link {
+  background-color: var(--bulma-link);
+  border-color: var(--bulma-link);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-info {
+  --bulma-button-h: var(--bulma-info-h);
+  --bulma-button-s: var(--bulma-info-s);
+  --bulma-button-l: var(--bulma-info-l);
+  --bulma-button-background-l: var(--bulma-info-l);
+  --bulma-button-border-l: var(--bulma-info-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-info-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-info:focus-visible,
+.bulma-button.bulma-is-info.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-info.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-info-light-invert-l);
+}
+.bulma-button.bulma-is-info.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-info-dark-invert-l);
+}
+.bulma-button.bulma-is-info.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-info.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-info[disabled],
+fieldset[disabled] .bulma-button.bulma-is-info {
+  background-color: var(--bulma-info);
+  border-color: var(--bulma-info);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-success {
+  --bulma-button-h: var(--bulma-success-h);
+  --bulma-button-s: var(--bulma-success-s);
+  --bulma-button-l: var(--bulma-success-l);
+  --bulma-button-background-l: var(--bulma-success-l);
+  --bulma-button-border-l: var(--bulma-success-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-success-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-success:focus-visible,
+.bulma-button.bulma-is-success.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-success.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-success-light-invert-l);
+}
+.bulma-button.bulma-is-success.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-success-dark-invert-l);
+}
+.bulma-button.bulma-is-success.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-success.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-success[disabled],
+fieldset[disabled] .bulma-button.bulma-is-success {
+  background-color: var(--bulma-success);
+  border-color: var(--bulma-success);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-warning {
+  --bulma-button-h: var(--bulma-warning-h);
+  --bulma-button-s: var(--bulma-warning-s);
+  --bulma-button-l: var(--bulma-warning-l);
+  --bulma-button-background-l: var(--bulma-warning-l);
+  --bulma-button-border-l: var(--bulma-warning-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-warning-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-warning:focus-visible,
+.bulma-button.bulma-is-warning.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-warning.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-warning-light-invert-l);
+}
+.bulma-button.bulma-is-warning.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-warning-dark-invert-l);
+}
+.bulma-button.bulma-is-warning.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-warning.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-warning[disabled],
+fieldset[disabled] .bulma-button.bulma-is-warning {
+  background-color: var(--bulma-warning);
+  border-color: var(--bulma-warning);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-danger {
+  --bulma-button-h: var(--bulma-danger-h);
+  --bulma-button-s: var(--bulma-danger-s);
+  --bulma-button-l: var(--bulma-danger-l);
+  --bulma-button-background-l: var(--bulma-danger-l);
+  --bulma-button-border-l: var(--bulma-danger-l);
+  --bulma-button-border-width: 0px;
+  --bulma-button-color-l: var(--bulma-danger-invert-l);
+  --bulma-button-outer-shadow-a: 0;
+}
+.bulma-button.bulma-is-danger:focus-visible,
+.bulma-button.bulma-is-danger.bulma-is-focused {
+  --bulma-button-border-width: 1px;
+}
+.bulma-button.bulma-is-danger.bulma-is-light {
+  --bulma-button-background-l: var(--bulma-light-l);
+  --bulma-button-color-l: var(--bulma-danger-light-invert-l);
+}
+.bulma-button.bulma-is-danger.bulma-is-dark {
+  --bulma-button-background-l: var(--bulma-dark-l);
+  --bulma-button-color-l: var(--bulma-danger-dark-invert-l);
+}
+.bulma-button.bulma-is-danger.bulma-is-soft {
+  --bulma-button-background-l: var(--bulma-soft-l);
+  --bulma-button-color-l: var(--bulma-soft-invert-l);
+}
+.bulma-button.bulma-is-danger.bulma-is-bold {
+  --bulma-button-background-l: var(--bulma-bold-l);
+  --bulma-button-color-l: var(--bulma-bold-invert-l);
+}
+.bulma-button.bulma-is-danger[disabled],
+fieldset[disabled] .bulma-button.bulma-is-danger {
+  background-color: var(--bulma-danger);
+  border-color: var(--bulma-danger);
+  box-shadow: none;
+}
+.bulma-button.bulma-is-outlined {
+  --bulma-button-border-width: max(1px, 0.0625em);
+  --bulma-loading-color: hsl(var(--bulma-button-h), var(--bulma-button-s), var(--bulma-button-l));
+  background-color: transparent;
+  border-color: hsl(var(--bulma-button-h), var(--bulma-button-s), var(--bulma-button-l));
+  color: hsl(var(--bulma-button-h), var(--bulma-button-s), var(--bulma-button-l));
+}
+.bulma-button.bulma-is-outlined:hover {
+  --bulma-button-border-width: max(2px, 0.125em);
+  --bulma-button-outer-shadow-alpha: 1;
+}
+.bulma-button.bulma-is-outlined[disabled],
+fieldset[disabled] .bulma-button.bulma-is-outlined {
+  background-color: transparent;
+  box-shadow: none;
+}
+.bulma-button.bulma-is-inverted {
+  background-color: hsl(
+    var(--bulma-button-h),
+    var(--bulma-button-s),
+    calc(var(--bulma-button-color-l) + var(--bulma-button-background-l-delta))
+  );
+  color: hsl(var(--bulma-button-h), var(--bulma-button-s), var(--bulma-button-background-l));
+}
+.bulma-button.bulma-is-text {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--bulma-button-text-color);
+  text-decoration: var(--bulma-button-text-decoration);
+}
+.bulma-button.bulma-is-text:hover,
+.bulma-button.bulma-is-text.bulma-is-hovered {
+  background-color: var(--bulma-button-text-hover-background-color);
+  color: var(--bulma-button-text-hover-color);
+}
+.bulma-button.bulma-is-text:active,
+.bulma-button.bulma-is-text.bulma-is-active {
+  color: var(--bulma-button-text-hover-color);
+}
+.bulma-button.bulma-is-text[disabled],
+fieldset[disabled] .bulma-button.bulma-is-text {
+  background-color: transparent;
+  border-color: transparent;
+  box-shadow: none;
+}
+.bulma-button.bulma-is-ghost {
+  background: var(--bulma-button-ghost-background);
+  border-color: var(--bulma-button-ghost-border-color);
+  box-shadow: none;
+  color: var(--bulma-button-ghost-color);
+  text-decoration: var(--bulma-button-ghost-decoration);
+}
+.bulma-button.bulma-is-ghost:hover,
+.bulma-button.bulma-is-ghost.bulma-is-hovered {
+  color: var(--bulma-button-ghost-hover-color);
+  text-decoration: var(--bulma-button-ghost-hover-decoration);
+}
+.bulma-button.bulma-is-small {
+  --bulma-control-size: var(--bulma-size-small);
+  --bulma-control-radius: var(--bulma-radius-small);
+}
+.bulma-button.bulma-is-normal {
+  --bulma-control-size: var(--bulma-size-normal);
+  --bulma-control-radius: var(--bulma-radius);
+}
+.bulma-button.bulma-is-medium {
+  --bulma-control-size: var(--bulma-size-medium);
+  --bulma-control-radius: var(--bulma-radius-medium);
+}
+.bulma-button.bulma-is-large {
+  --bulma-control-size: var(--bulma-size-large);
+  --bulma-control-radius: var(--bulma-radius-medium);
+}
+.bulma-button.bulma-is-fullwidth {
+  display: flex;
+  width: 100%;
+}
+.bulma-button.bulma-is-loading {
+  box-shadow: none;
+  color: transparent !important;
+  pointer-events: none;
+}
+.bulma-button.bulma-is-loading::after {
+  position: absolute;
+  left: calc(50% - 1em * 0.5);
+  top: calc(50% - 1em * 0.5);
+  position: absolute !important;
+}
+.bulma-button.bulma-is-static {
+  background-color: var(--bulma-button-static-background-color);
+  border-color: var(--bulma-button-static-border-color);
+  color: var(--bulma-button-static-color);
+  box-shadow: none;
+  pointer-events: none;
+}
+.bulma-button.bulma-is-rounded {
+  border-radius: var(--bulma-radius-rounded);
+  padding-left: calc(
+    var(--bulma-button-padding-horizontal) + 0.25em - var(--bulma-button-border-width)
+  );
+  padding-right: calc(
+    var(--bulma-button-padding-horizontal) + 0.25em - var(--bulma-button-border-width)
+  );
+}
+
+.bulma-buttons {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  justify-content: flex-start;
+}
+.bulma-buttons.bulma-are-small {
+  --bulma-control-size: var(--bulma-size-small);
+  --bulma-control-radius: var(--bulma-radius-small);
+}
+.bulma-buttons.bulma-are-medium {
+  --bulma-control-size: var(--bulma-size-medium);
+  --bulma-control-radius: var(--bulma-radius-medium);
+}
+.bulma-buttons.bulma-are-large {
+  --bulma-control-size: var(--bulma-size-large);
+  --bulma-control-radius: var(--bulma-radius-large);
+}
+.bulma-buttons.bulma-has-addons {
+  gap: 0;
+}
+.bulma-buttons.bulma-has-addons .bulma-button:not(:first-child) {
+  border-end-start-radius: 0;
+  border-start-start-radius: 0;
+}
+.bulma-buttons.bulma-has-addons .bulma-button:not(:last-child) {
+  border-end-end-radius: 0;
+  border-start-end-radius: 0;
+  margin-inline-end: -1px;
+}
+.bulma-buttons.bulma-has-addons .bulma-button:hover,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-hovered {
+  z-index: 2;
+}
+.bulma-buttons.bulma-has-addons .bulma-button:focus,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-focused,
+.bulma-buttons.bulma-has-addons .bulma-button:active,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-active,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-selected {
+  z-index: 3;
+}
+.bulma-buttons.bulma-has-addons .bulma-button:focus:hover,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-focused:hover,
+.bulma-buttons.bulma-has-addons .bulma-button:active:hover,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-active:hover,
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-selected:hover {
+  z-index: 4;
+}
+.bulma-buttons.bulma-has-addons .bulma-button.bulma-is-expanded {
+  flex-grow: 1;
+  flex-shrink: 1;
+}
+.bulma-buttons.bulma-is-centered {
+  justify-content: center;
+}
+.bulma-buttons.bulma-is-right {
+  justify-content: flex-end;
+}
+
+@media screen and (max-width: 768px) {
+  .bulma-button.bulma-is-responsive.bulma-is-small {
+    font-size: calc(var(--bulma-size-small) * 0.75);
+  }
+  .bulma-button.bulma-is-responsive,
+  .bulma-button.bulma-is-responsive.bulma-is-normal {
+    font-size: calc(var(--bulma-size-small) * 0.875);
+  }
+  .bulma-button.bulma-is-responsive.bulma-is-medium {
+    font-size: var(--bulma-size-small);
+  }
+  .bulma-button.bulma-is-responsive.bulma-is-large {
+    font-size: var(--bulma-size-normal);
+  }
+}
+@media screen and (min-width: 769px) and (max-width: 1023px) {
+  .bulma-button.bulma-is-responsive.bulma-is-small {
+    font-size: calc(var(--bulma-size-small) * 0.875);
+  }
+  .bulma-button.bulma-is-responsive,
+  .bulma-button.bulma-is-responsive.bulma-is-normal {
+    font-size: var(--bulma-size-small);
+  }
+  .bulma-button.bulma-is-responsive.bulma-is-medium {
+    font-size: var(--bulma-size-normal);
+  }
+  .bulma-button.bulma-is-responsive.bulma-is-large {
+    font-size: var(--bulma-size-medium);
+  }
+}
+.bulma-tags {
+  align-items: center;
+  color: hsl(var(--bulma-tag-h), var(--bulma-tag-s), var(--bulma-tag-color-l));
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  justify-content: flex-start;
+}
+.bulma-tags.bulma-are-medium .bulma-tag:not(.bulma-is-normal):not(.bulma-is-large) {
+  font-size: var(--bulma-size-normal);
+}
+.bulma-tags.bulma-are-large .bulma-tag:not(.bulma-is-normal):not(.bulma-is-medium) {
+  font-size: var(--bulma-size-medium);
+}
+.bulma-tags.bulma-is-centered {
+  gap: 0.25rem;
+  justify-content: center;
+}
+.bulma-tags.bulma-is-right {
+  justify-content: flex-end;
+}
+.bulma-tags.bulma-has-addons {
+  gap: 0;
+}
+.bulma-tags.bulma-has-addons .bulma-tag:not(:first-child) {
+  border-start-start-radius: 0;
+  border-end-start-radius: 0;
+}
+.bulma-tags.bulma-has-addons .bulma-tag:not(:last-child) {
+  border-start-end-radius: 0;
+  border-end-end-radius: 0;
+}
+
+.bulma-tag {
+  --bulma-tag-h: var(--bulma-scheme-h);
+  --bulma-tag-s: var(--bulma-scheme-s);
+  --bulma-tag-background-l: var(--bulma-background-l);
+  --bulma-tag-background-l-delta: 0%;
+  --bulma-tag-hover-background-l-delta: var(--bulma-hover-background-l-delta);
+  --bulma-tag-active-background-l-delta: var(--bulma-active-background-l-delta);
+  --bulma-tag-color-l: var(--bulma-text-l);
+  --bulma-tag-radius: var(--bulma-radius);
+  --bulma-tag-delete-margin: 1px;
+  align-items: center;
+  background-color: hsl(
+    var(--bulma-tag-h),
+    var(--bulma-tag-s),
+    calc(var(--bulma-tag-background-l) + var(--bulma-tag-background-l-delta))
+  );
+  border-radius: var(--bulma-radius);
+  color: hsl(var(--bulma-tag-h), var(--bulma-tag-s), var(--bulma-tag-color-l));
+  display: inline-flex;
+  font-size: var(--bulma-size-small);
+  height: 2em;
+  justify-content: center;
+  line-height: 1.5;
+  padding-left: 0.75em;
+  padding-right: 0.75em;
+  white-space: nowrap;
+}
+.bulma-tag .bulma-delete {
+  margin-inline-start: 0.25rem;
+  margin-inline-end: -0.375rem;
+}
+.bulma-tag.bulma-is-white {
+  --bulma-tag-h: var(--bulma-white-h);
+  --bulma-tag-s: var(--bulma-white-s);
+  --bulma-tag-background-l: var(--bulma-white-l);
+  --bulma-tag-color-l: var(--bulma-white-invert-l);
+}
+.bulma-tag.bulma-is-white.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-white-light-invert-l);
+}
+.bulma-tag.bulma-is-black {
+  --bulma-tag-h: var(--bulma-black-h);
+  --bulma-tag-s: var(--bulma-black-s);
+  --bulma-tag-background-l: var(--bulma-black-l);
+  --bulma-tag-color-l: var(--bulma-black-invert-l);
+}
+.bulma-tag.bulma-is-black.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-black-light-invert-l);
+}
+.bulma-tag.bulma-is-light {
+  --bulma-tag-h: var(--bulma-light-h);
+  --bulma-tag-s: var(--bulma-light-s);
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-light-invert-l);
+}
+.bulma-tag.bulma-is-light.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-light-light-invert-l);
+}
+.bulma-tag.bulma-is-dark {
+  --bulma-tag-h: var(--bulma-dark-h);
+  --bulma-tag-s: var(--bulma-dark-s);
+  --bulma-tag-background-l: var(--bulma-dark-l);
+  --bulma-tag-color-l: var(--bulma-dark-invert-l);
+}
+.bulma-tag.bulma-is-dark.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-dark-light-invert-l);
+}
+.bulma-tag.bulma-is-text {
+  --bulma-tag-h: var(--bulma-text-h);
+  --bulma-tag-s: var(--bulma-text-s);
+  --bulma-tag-background-l: var(--bulma-text-l);
+  --bulma-tag-color-l: var(--bulma-text-invert-l);
+}
+.bulma-tag.bulma-is-text.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-text-light-invert-l);
+}
+.bulma-tag.bulma-is-primary {
+  --bulma-tag-h: var(--bulma-primary-h);
+  --bulma-tag-s: var(--bulma-primary-s);
+  --bulma-tag-background-l: var(--bulma-primary-l);
+  --bulma-tag-color-l: var(--bulma-primary-invert-l);
+}
+.bulma-tag.bulma-is-primary.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-primary-light-invert-l);
+}
+.bulma-tag.bulma-is-link {
+  --bulma-tag-h: var(--bulma-link-h);
+  --bulma-tag-s: var(--bulma-link-s);
+  --bulma-tag-background-l: var(--bulma-link-l);
+  --bulma-tag-color-l: var(--bulma-link-invert-l);
+}
+.bulma-tag.bulma-is-link.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-link-light-invert-l);
+}
+.bulma-tag.bulma-is-info {
+  --bulma-tag-h: var(--bulma-info-h);
+  --bulma-tag-s: var(--bulma-info-s);
+  --bulma-tag-background-l: var(--bulma-info-l);
+  --bulma-tag-color-l: var(--bulma-info-invert-l);
+}
+.bulma-tag.bulma-is-info.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-info-light-invert-l);
+}
+.bulma-tag.bulma-is-success {
+  --bulma-tag-h: var(--bulma-success-h);
+  --bulma-tag-s: var(--bulma-success-s);
+  --bulma-tag-background-l: var(--bulma-success-l);
+  --bulma-tag-color-l: var(--bulma-success-invert-l);
+}
+.bulma-tag.bulma-is-success.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-success-light-invert-l);
+}
+.bulma-tag.bulma-is-warning {
+  --bulma-tag-h: var(--bulma-warning-h);
+  --bulma-tag-s: var(--bulma-warning-s);
+  --bulma-tag-background-l: var(--bulma-warning-l);
+  --bulma-tag-color-l: var(--bulma-warning-invert-l);
+}
+.bulma-tag.bulma-is-warning.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-warning-light-invert-l);
+}
+.bulma-tag.bulma-is-danger {
+  --bulma-tag-h: var(--bulma-danger-h);
+  --bulma-tag-s: var(--bulma-danger-s);
+  --bulma-tag-background-l: var(--bulma-danger-l);
+  --bulma-tag-color-l: var(--bulma-danger-invert-l);
+}
+.bulma-tag.bulma-is-danger.bulma-is-light {
+  --bulma-tag-background-l: var(--bulma-light-l);
+  --bulma-tag-color-l: var(--bulma-danger-light-invert-l);
+}
+.bulma-tag.bulma-is-normal {
+  font-size: var(--bulma-size-small);
+}
+.bulma-tag.bulma-is-medium {
+  font-size: var(--bulma-size-normal);
+}
+.bulma-tag.bulma-is-large {
+  font-size: var(--bulma-size-medium);
+}
+.bulma-tag .bulma-icon:first-child:not(:last-child) {
+  margin-inline-start: -0.375em;
+  margin-inline-end: 0.1875em;
+}
+.bulma-tag .bulma-icon:last-child:not(:first-child) {
+  margin-inline-start: 0.1875em;
+  margin-inline-end: -0.375em;
+}
+.bulma-tag .bulma-icon:first-child:last-child {
+  margin-inline-start: -0.375em;
+  margin-inline-end: -0.375em;
+}
+.bulma-tag.bulma-is-delete {
+  margin-inline-start: var(--bulma-tag-delete-margin);
+  padding: 0;
+  position: relative;
+  width: 2em;
+}
+.bulma-tag.bulma-is-delete::before,
+.bulma-tag.bulma-is-delete::after {
+  background-color: currentColor;
+  content: "";
+  display: block;
+  left: 50%;
+  position: absolute;
+  top: 50%;
+  transform: translateX(-50%) translateY(-50%) rotate(45deg);
+  transform-origin: center center;
+}
+.bulma-tag.bulma-is-delete::before {
+  height: 1px;
+  width: 50%;
+}
+.bulma-tag.bulma-is-delete::after {
+  height: 50%;
+  width: 1px;
+}
+.bulma-tag.bulma-is-rounded {
+  border-radius: var(--bulma-radius-rounded);
+}
+
+a.bulma-tag,
+button.bulma-tag,
+a.bulma-tag:hover,
+button.bulma-tag:hover,
+a.bulma-tag:active,
+button.bulma-tag:active,
+.bulma-notification {
+  --bulma-notification-h: var(--bulma-scheme-h);
+  --bulma-notification-s: var(--bulma-scheme-s);
+  --bulma-notification-background-l: var(--bulma-background-l);
+  --bulma-notification-color-l: var(--bulma-text-strong-l);
+  --bulma-notification-code-background-color: var(--bulma-scheme-main);
+  --bulma-notification-radius: var(--bulma-radius);
+  --bulma-notification-padding: 1.375em 1.5em;
+}
+
+.bulma-notification {
+  background-color: hsl(
+    var(--bulma-notification-h),
+    var(--bulma-notification-s),
+    var(--bulma-notification-background-l)
+  );
+  border-radius: var(--bulma-notification-radius);
+  color: hsl(
+    var(--bulma-notification-h),
+    var(--bulma-notification-s),
+    var(--bulma-notification-color-l)
+  );
+  padding: var(--bulma-notification-padding);
+  position: relative;
+}
+.bulma-notification a:not(.bulma-button):not(.bulma-dropdown-item) {
+  color: currentColor;
+  text-decoration: underline;
+}
+.bulma-notification strong {
+  color: currentColor;
+}
+.bulma-notification code,
+.bulma-notification pre {
+  background: var(--bulma-notification-code-background-color);
+}
+.bulma-notification pre code {
+  background: transparent;
+}
+.bulma-notification > .bulma-delete {
+  position: absolute;
+  inset-inline-end: 1rem;
+  top: 1rem;
+}
+.bulma-notification .bulma-title,
+.bulma-notification .bulma-subtitle,
+.bulma-notification .bulma-content {
+  color: currentColor;
+}
+.bulma-notification.bulma-is-white {
+  --bulma-notification-h: var(--bulma-white-h);
+  --bulma-notification-s: var(--bulma-white-s);
+  --bulma-notification-background-l: var(--bulma-white-l);
+  --bulma-notification-color-l: var(--bulma-white-invert-l);
+}
+.bulma-notification.bulma-is-white.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-white-light-invert-l);
+}
+.bulma-notification.bulma-is-white.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-white-dark-invert-l);
+}
+.bulma-notification.bulma-is-black {
+  --bulma-notification-h: var(--bulma-black-h);
+  --bulma-notification-s: var(--bulma-black-s);
+  --bulma-notification-background-l: var(--bulma-black-l);
+  --bulma-notification-color-l: var(--bulma-black-invert-l);
+}
+.bulma-notification.bulma-is-black.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-black-light-invert-l);
+}
+.bulma-notification.bulma-is-black.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-black-dark-invert-l);
+}
+.bulma-notification.bulma-is-light {
+  --bulma-notification-h: var(--bulma-light-h);
+  --bulma-notification-s: var(--bulma-light-s);
+  --bulma-notification-background-l: var(--bulma-light-l);
+  --bulma-notification-color-l: var(--bulma-light-invert-l);
+}
+.bulma-notification.bulma-is-light.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-light-light-invert-l);
+}
+.bulma-notification.bulma-is-light.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-light-dark-invert-l);
+}
+.bulma-notification.bulma-is-dark {
+  --bulma-notification-h: var(--bulma-dark-h);
+  --bulma-notification-s: var(--bulma-dark-s);
+  --bulma-notification-background-l: var(--bulma-dark-l);
+  --bulma-notification-color-l: var(--bulma-dark-invert-l);
+}
+.bulma-notification.bulma-is-dark.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-dark-light-invert-l);
+}
+.bulma-notification.bulma-is-dark.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-dark-dark-invert-l);
+}
+.bulma-notification.bulma-is-text {
+  --bulma-notification-h: var(--bulma-text-h);
+  --bulma-notification-s: var(--bulma-text-s);
+  --bulma-notification-background-l: var(--bulma-text-l);
+  --bulma-notification-color-l: var(--bulma-text-invert-l);
+}
+.bulma-notification.bulma-is-text.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-text-light-invert-l);
+}
+.bulma-notification.bulma-is-text.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-text-dark-invert-l);
+}
+.bulma-notification.bulma-is-primary {
+  --bulma-notification-h: var(--bulma-primary-h);
+  --bulma-notification-s: var(--bulma-primary-s);
+  --bulma-notification-background-l: var(--bulma-primary-l);
+  --bulma-notification-color-l: var(--bulma-primary-invert-l);
+}
+.bulma-notification.bulma-is-primary.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-primary-light-invert-l);
+}
+.bulma-notification.bulma-is-primary.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-primary-dark-invert-l);
+}
+.bulma-notification.bulma-is-link {
+  --bulma-notification-h: var(--bulma-link-h);
+  --bulma-notification-s: var(--bulma-link-s);
+  --bulma-notification-background-l: var(--bulma-link-l);
+  --bulma-notification-color-l: var(--bulma-link-invert-l);
+}
+.bulma-notification.bulma-is-link.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-link-light-invert-l);
+}
+.bulma-notification.bulma-is-link.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-link-dark-invert-l);
+}
+.bulma-notification.bulma-is-info {
+  --bulma-notification-h: var(--bulma-info-h);
+  --bulma-notification-s: var(--bulma-info-s);
+  --bulma-notification-background-l: var(--bulma-info-l);
+  --bulma-notification-color-l: var(--bulma-info-invert-l);
+}
+.bulma-notification.bulma-is-info.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-info-light-invert-l);
+}
+.bulma-notification.bulma-is-info.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-info-dark-invert-l);
+}
+.bulma-notification.bulma-is-success {
+  --bulma-notification-h: var(--bulma-success-h);
+  --bulma-notification-s: var(--bulma-success-s);
+  --bulma-notification-background-l: var(--bulma-success-l);
+  --bulma-notification-color-l: var(--bulma-success-invert-l);
+}
+.bulma-notification.bulma-is-success.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-success-light-invert-l);
+}
+.bulma-notification.bulma-is-success.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-success-dark-invert-l);
+}
+.bulma-notification.bulma-is-warning {
+  --bulma-notification-h: var(--bulma-warning-h);
+  --bulma-notification-s: var(--bulma-warning-s);
+  --bulma-notification-background-l: var(--bulma-warning-l);
+  --bulma-notification-color-l: var(--bulma-warning-invert-l);
+}
+.bulma-notification.bulma-is-warning.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-warning-light-invert-l);
+}
+.bulma-notification.bulma-is-warning.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-warning-dark-invert-l);
+}
+.bulma-notification.bulma-is-danger {
+  --bulma-notification-h: var(--bulma-danger-h);
+  --bulma-notification-s: var(--bulma-danger-s);
+  --bulma-notification-background-l: var(--bulma-danger-l);
+  --bulma-notification-color-l: var(--bulma-danger-invert-l);
+}
+.bulma-notification.bulma-is-danger.bulma-is-light {
+  --bulma-notification-background-l: 90%;
+  --bulma-notification-color-l: var(--bulma-danger-light-invert-l);
+}
+.bulma-notification.bulma-is-danger.bulma-is-dark {
+  --bulma-notification-background-l: 20%;
+  --bulma-notification-color-l: var(--bulma-danger-dark-invert-l);
 }
 
 .bulma-card {
@@ -134,7 +1337,7 @@
   margin-bottom: var(--bulma-card-media-margin);
 }
 
-.bulma-card {
+:root {
   --bulma-scheme-h: 221;
   --bulma-scheme-s: 14%;
   --bulma-light-l: 90%;
@@ -2560,11 +3763,10 @@
     0 0.5em 1em -0.125em
       hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.1),
     0 0px 0 1px hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.02);
-  overflow-wrap: anywhere;
 }
 
 @media (prefers-color-scheme: dark) {
-  .bulma-card {
+  :root {
     --bulma-white-on-scheme-l: 100%;
     --bulma-white-on-scheme: hsla(
       var(--bulma-white-h),
@@ -2763,4 +3965,19 @@
         hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.1),
       0 0px 0 1px hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.02);
   }
+}
+.bulma-card,
+.bulma-notification,
+.bulma-tag {
+  overflow-wrap: anywhere;
+}
+
+.bulma-button {
+  white-space: normal;
+  height: auto;
+}
+
+.bulma-button:focus-visible {
+  outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
+  outline-offset: 2px;
 }
