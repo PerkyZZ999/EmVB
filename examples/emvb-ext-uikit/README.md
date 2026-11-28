@@ -1,6 +1,23 @@
 # emvb-ext-uikit
 
-**UIkit Badge** adds a short count or status. Use the text to give the number context, such as “3 updates.” It renders as text and uses UIkit’s Badge stylesheet.
+UIkit 3.25.31 elements for EmVB, with UIkit's own class names and markup:
+
+| Element                                                                                                                                | Add panel | UIkit classes                                                                        |
+| -------------------------------------------------------------------------------------------------------------------------------------- | --------- | ------------------------------------------------------------------------------------ |
+| **UIkit Badge**: a short count or status, such as “3 updates”                                                                          | Content   | `uk-badge`                                                                           |
+| **UIkit Button**: a link styled Default, Primary, Secondary, Danger or Text                                                            | Content   | `uk-button`, `uk-button-<style>`                                                     |
+| **UIkit Card**: Default, Primary or Secondary, an optional title with its heading level (H2–H6), and a body slot for your own elements | Layout    | `uk-card`, `uk-card-<style>`, `uk-card-body`, `uk-card-title`                        |
+| **UIkit Alert**: a Primary, Success, Warning or Danger message                                                                         | Content   | `uk-alert`, `uk-alert-<style>`                                                       |
+| **UIkit Accordion**: holds **UIkit Accordion Item**s (title and text); one opens at a time                                             | Layout    | `uk-accordion`, `uk-accordion-default`, `uk-accordion-title`, `uk-accordion-content` |
+
+The Accordion runs on UIkit's own JavaScript (`uikit-core.min.js`, unchanged, no icon set). It is
+loaded only on pages that show a UIkit element. Each item title is a button: Enter and Space open
+it, and UIkit sets `aria-expanded` and `aria-controls`. With reduced motion, panels open without
+the height animation. The colours of Primary, Danger and the alerts are darker shades of UIkit's
+so their text meets WCAG AA contrast.
+
+UIkit's styles are compiled from Less with fixed values, so they don't follow the Site styles
+colours or fonts.
 
 Register it in `astro.config`:
 
@@ -11,5 +28,5 @@ import uikit from "emvb-ext-uikit";
 emvb({ extensions: [uikit] });
 ```
 
-Run `bun run build:css` in this package to rebuild the bundled stylesheet.
-The [upstream license](LICENSE-UIkit.md) applies to the compiled component styles.
+Run `bun run build:css` in this package to rebuild the stylesheet and copy UIkit's JavaScript.
+The [upstream license](LICENSE-UIkit.md) applies to the compiled component styles and the script.

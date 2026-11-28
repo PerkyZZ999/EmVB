@@ -59058,6 +59058,84 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1103/uikit-card-level-ignored",
+      "requirement": "W-1103",
+      "description": "the UIkit card ignores its title heading level",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/index.ts",
+          "search": "tag: `h${oneOf(props.level, LEVELS)}`",
+          "replace": "tag: \"h3\""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-uikit/src/index.test.ts"],
+      "expect": "\\(fail\\).*the card takes its title level"
+    },
+    {
+      "id": "W-1103/uikit-runtime-dropped",
+      "requirement": "W-1103",
+      "description": "the UIkit extension no longer ships UIkit's JS",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/index.ts",
+          "search": "  runtime: \"./uikit-core.min.js\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-uikit/src/index.test.ts"],
+      "expect": "\\(fail\\).*the runtime is UIkit's core JS unchanged"
+    },
+    {
+      "id": "W-1103/uikit-hidden-rule-dropped",
+      "requirement": "W-1103",
+      "description": "closed UIkit accordion panels stay visible without the [hidden] rule",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/uikit.css",
+          "search": ".uk-accordion-content[hidden] {",
+          "replace": ".uk-accordion-content[data-seed] {"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-uikit.prod.ts",
+        "--project=node-public",
+        "-g",
+        "runs the Accordion"
+      ],
+      "expect": "✘.*\\[node-public\\].*runs the Accordion",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1103/uikit-focus-ring-lost",
+      "requirement": "W-1103",
+      "description": "the UIkit button loses its keyboard focus ring",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/uikit.css",
+          "search": ".uk-button:focus-visible,",
+          "replace": ".uk-button:focus-within:not(a),"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-uikit.prod.ts",
+        "--project=node-public",
+        "-g",
+        "visible focus"
+      ],
+      "expect": "✘.*\\[node-public\\].*visible focus",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }

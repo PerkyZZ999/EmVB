@@ -1,0 +1,734 @@
+/*! UIkit 3.25.31, copyright YOOtheme, MIT. See LICENSE-UIkit.md. */
+/* ========================================================================
+   Component: Badge
+ ========================================================================== */
+/*
+ * 1. Style
+ * 2. Center child vertically and horizontally
+ */
+.uk-badge {
+  box-sizing: border-box;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 500px;
+  vertical-align: middle;
+  /* 1 */
+  background: #0069c8;
+  color: #fff !important;
+  font-size: 11px;
+  /* 2 */
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  line-height: 0;
+}
+/*
+ * Required for `a`
+ */
+.uk-badge:hover {
+  text-decoration: none;
+}
+/* ========================================================================
+   Component: Button
+ ========================================================================== */
+/*
+ * 1. Remove margins in Chrome, Safari and Opera.
+ * 2. Remove borders for `button`.
+ * 3. Address `overflow` set to `hidden` in IE.
+ * 4. Correct `font` properties and `color` not being inherited for `button`.
+ * 5. Remove the inheritance of text transform in Edge, Firefox, and IE.
+ * 6. Remove default style for `input type="submit"`in iOS.
+ * 7. Style
+ * 8. `line-height` is used to create a height because it also centers the text vertically for `a` elements.
+ *    Better would be to use height and flexbox to center the text vertically but flexbox doesn't work in Firefox on `button` elements.
+ * 9. Align text if button has a width
+ * 10. Required for `a`.
+ */
+.uk-button {
+  /* 1 */
+  margin: 0;
+  /* 2 */
+  border: none;
+  /* 3 */
+  overflow: visible;
+  /* 4 */
+  font: inherit;
+  color: inherit;
+  /* 5 */
+  text-transform: none;
+  /* 6 */
+  -webkit-appearance: none;
+  border-radius: 0;
+  /* 7 */
+  display: inline-block;
+  box-sizing: border-box;
+  padding: 0 30px;
+  vertical-align: middle;
+  font-size: 16px;
+  /* 8 */
+  line-height: 40px;
+  /* 9 */
+  text-align: center;
+  /* 10 */
+  text-decoration: none;
+}
+.uk-button:not(:disabled) {
+  cursor: pointer;
+}
+/* Hover */
+.uk-button:hover {
+  /* 9 */
+  text-decoration: none;
+}
+/* OnClick + Active */
+/* Style modifiers
+ ========================================================================== */
+/*
+ * Default
+ */
+.uk-button-default {
+  background-color: #f8f8f8;
+  color: #333;
+}
+/* Hover */
+.uk-button-default:hover {
+  background-color: #ebebeb;
+  color: #333;
+}
+/* OnClick + Active */
+.uk-button-default:active,
+.uk-button-default.uk-active {
+  background-color: #dfdfdf;
+  color: #333;
+}
+/*
+ * Primary
+ */
+.uk-button-primary {
+  background-color: #0069c8;
+  color: #fff;
+}
+/* Hover */
+.uk-button-primary:hover {
+  background-color: #005caf;
+  color: #fff;
+}
+/* OnClick + Active */
+.uk-button-primary:active,
+.uk-button-primary.uk-active {
+  background-color: #004e95;
+  color: #fff;
+}
+/*
+ * Secondary
+ */
+.uk-button-secondary {
+  background-color: #222;
+  color: #fff;
+}
+/* Hover */
+.uk-button-secondary:hover {
+  background-color: #151515;
+  color: #fff;
+}
+/* OnClick + Active */
+.uk-button-secondary:active,
+.uk-button-secondary.uk-active {
+  background-color: #080808;
+  color: #fff;
+}
+/*
+ * Danger
+ */
+.uk-button-danger {
+  background-color: #c8102e;
+  color: #fff;
+}
+/* Hover */
+.uk-button-danger:hover {
+  background-color: #b00e29;
+  color: #fff;
+}
+/* OnClick + Active */
+.uk-button-danger:active,
+.uk-button-danger.uk-active {
+  background-color: #990c23;
+  color: #fff;
+}
+/*
+ * Disabled
+ * The same for all style modifiers
+ */
+.uk-button-default:disabled,
+.uk-button-primary:disabled,
+.uk-button-secondary:disabled,
+.uk-button-danger:disabled {
+  background-color: #f8f8f8;
+  color: #999;
+}
+/* Size modifiers
+ ========================================================================== */
+.uk-button-small {
+  padding: 0 15px;
+  line-height: 30px;
+  font-size: 0.875rem;
+}
+.uk-button-large {
+  padding: 0 40px;
+  line-height: 55px;
+  font-size: 1.25rem;
+}
+/* Text modifiers
+ ========================================================================== */
+/*
+ * Text
+ * 1. Reset
+ * 2. Style
+ */
+.uk-button-text {
+  /* 1 */
+  padding: 0;
+  line-height: 1.5;
+  background: none;
+  /* 2 */
+  color: #333;
+}
+/* Hover */
+.uk-button-text:hover {
+  color: #999;
+}
+/* Disabled */
+.uk-button-text:disabled {
+  color: #999;
+}
+/*
+ * Link
+ * 1. Reset
+ * 2. Style
+ */
+.uk-button-link {
+  /* 1 */
+  padding: 0;
+  line-height: 1.5;
+  background: none;
+  /* 2 */
+  color: #333;
+}
+/* Hover */
+.uk-button-link:hover {
+  color: #999;
+  text-decoration: none;
+}
+/* Disabled */
+.uk-button-link:disabled {
+  color: #999;
+  text-decoration: none;
+}
+/* Group
+ ========================================================================== */
+/*
+ * 1. Using `flex` instead of `inline-block` to prevent whitespace between child elements
+ * 2. Behave like button
+ * 3. Create position context
+ */
+.uk-button-group {
+  /* 1 */
+  display: inline-flex;
+  /* 2 */
+  vertical-align: middle;
+  /* 3 */
+  position: relative;
+}
+/* ========================================================================
+   Component: Card
+ ========================================================================== */
+.uk-card {
+  position: relative;
+  box-sizing: border-box;
+}
+/* Sections
+ ========================================================================== */
+.uk-card-body {
+  display: flow-root;
+  padding: 30px 30px;
+}
+.uk-card-header {
+  display: flow-root;
+  padding: 15px 30px;
+}
+.uk-card-footer {
+  display: flow-root;
+  padding: 15px 30px;
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  .uk-card-body {
+    padding: 40px 40px;
+  }
+  .uk-card-header {
+    padding: 20px 40px;
+  }
+  .uk-card-footer {
+    padding: 20px 40px;
+  }
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-card-body > :last-child,
+.uk-card-header > :last-child,
+.uk-card-footer > :last-child {
+  margin-bottom: 0;
+}
+/* Media
+ ========================================================================== */
+/*
+ * Reserved alignment modifier to style the media element, e.g. with `border-radius`
+ * Implemented by the theme
+ */
+/* Title
+ ========================================================================== */
+.uk-card-title {
+  font-size: 1.5rem;
+  line-height: 1.4;
+}
+/* Badge
+ ========================================================================== */
+/*
+ * 1. Position
+ * 2. Size
+ * 3. Style
+ * 4. Center child vertically
+ */
+.uk-card-badge {
+  /* 1 */
+  position: absolute;
+  top: 15px;
+  right: 15px;
+  z-index: 1;
+  /* 2 */
+  height: 22px;
+  padding: 0 10px;
+  /* 3 */
+  background: #1e87f0;
+  color: #fff;
+  font-size: 0.875rem;
+  /* 4 */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  line-height: 0;
+}
+/*
+ * Remove margin from adjacent element
+ */
+.uk-card-badge:first-child + * {
+  margin-top: 0;
+}
+/* Hover modifier
+ ========================================================================== */
+.uk-card-hover:not(.uk-card-default, .uk-card-primary, .uk-card-secondary, .uk-card-overlay):hover {
+  background-color: #f8f8f8;
+}
+/* Style modifiers
+ ========================================================================== */
+/*
+ * Default
+ * Note: Header and Footer are only implemented for the default style
+ */
+.uk-card-default {
+  --uk-inverse: dark;
+  background-color: #f8f8f8;
+  color: #666;
+}
+.uk-card-default .uk-card-title {
+  color: #333;
+}
+.uk-card-default.uk-card-hover:hover {
+  background-color: #ebebeb;
+}
+/*
+ * Primary
+ */
+.uk-card-primary {
+  --uk-inverse: light;
+  background-color: #0069c8;
+  color: #fff;
+}
+.uk-card-primary .uk-card-title {
+  color: #fff;
+}
+.uk-card-primary.uk-card-hover:hover {
+  background-color: #005caf;
+}
+/*
+ * Secondary
+ */
+.uk-card-secondary {
+  --uk-inverse: light;
+  background-color: #222;
+  color: #fff;
+}
+.uk-card-secondary .uk-card-title {
+  color: #fff;
+}
+.uk-card-secondary.uk-card-hover:hover {
+  background-color: #151515;
+}
+/*
+ * Overlay
+ */
+.uk-card-overlay {
+  --uk-inverse: dark;
+  background-color: rgba(255, 255, 255, 0.9);
+  color: #666;
+}
+.uk-card-overlay .uk-card-title {
+  color: #333;
+}
+.uk-card-overlay.uk-card-hover:hover {
+  background-color: #ffffff;
+}
+/* Size modifier
+ ========================================================================== */
+/*
+ * Small
+ */
+.uk-card-small.uk-card-body,
+.uk-card-small .uk-card-body {
+  padding: 20px 20px;
+}
+.uk-card-small .uk-card-header {
+  padding: 13px 20px;
+}
+.uk-card-small .uk-card-footer {
+  padding: 13px 20px;
+}
+/*
+ * Large
+ */
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  .uk-card-large.uk-card-body,
+  .uk-card-large .uk-card-body {
+    padding: 70px 70px;
+  }
+  .uk-card-large .uk-card-header {
+    padding: 35px 70px;
+  }
+  .uk-card-large .uk-card-footer {
+    padding: 35px 70px;
+  }
+}
+/* ========================================================================
+   Component: Alert
+ ========================================================================== */
+.uk-alert {
+  position: relative;
+  margin-bottom: 20px;
+  padding: 15px 29px 15px 15px;
+  background: #f8f8f8;
+  color: #666;
+}
+/* Add margin if adjacent element */
+* + .uk-alert {
+  margin-top: 20px;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-alert > :last-child {
+  margin-bottom: 0;
+}
+/* Close
+ * Adopts `uk-close`
+ ========================================================================== */
+.uk-alert-close {
+  position: absolute;
+  top: 20px;
+  right: 15px;
+}
+/*
+ * Remove margin from adjacent element
+ */
+.uk-alert-close:first-child + * {
+  margin-top: 0;
+}
+/*
+ * Hover
+ */
+/* Style modifiers
+ ========================================================================== */
+/*
+ * Primary
+ */
+.uk-alert-primary {
+  background: #d8eafc;
+  color: #0058a8;
+}
+/*
+ * Success
+ */
+.uk-alert-success {
+  background: #edfbf6;
+  color: #146c43;
+}
+/*
+ * Warning
+ */
+.uk-alert-warning {
+  background: #fff6ee;
+  color: #8a4b0f;
+}
+/*
+ * Danger
+ */
+.uk-alert-danger {
+  background: #fef4f6;
+  color: #b0102a;
+}
+/* ========================================================================
+   Component: Accordion
+ ========================================================================== */
+.uk-accordion {
+  padding: 0;
+  list-style: none;
+}
+.uk-accordion-title {
+  display: block;
+}
+.uk-accordion-content {
+  display: flow-root;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-accordion-content > :last-child {
+  margin-bottom: 0;
+}
+/* Default modifier
+ ========================================================================== */
+/*
+ * Item
+ */
+.uk-accordion-default > :nth-child(n + 2) {
+  margin-top: 20px;
+}
+/* Active */
+/*
+ * Title
+ */
+/*
+* 1. Center content vertically, e.g. an icon
+* 2. Imitate white space gap when using flexbox
+* 3. Reset link
+ */
+.uk-accordion-default .uk-accordion-title {
+  /* 1 */
+  display: flex;
+  align-items: center;
+  /* 2 */
+  column-gap: 15px;
+  /* 3 */
+  font-size: 1.25rem;
+  line-height: 1.4;
+  color: #333;
+}
+/* Hover */
+.uk-accordion-default .uk-accordion-title:hover {
+  color: #666;
+  text-decoration: none;
+}
+/* Active */
+/*
+ * Icon
+ */
+.uk-accordion-default .uk-accordion-icon {
+  flex: none;
+  margin-left: auto;
+}
+/*
+ * Content
+ */
+.uk-accordion-default .uk-accordion-content {
+  margin-top: 20px;
+}
+.uk-card-primary.uk-card-body .uk-badge,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-badge,
+.uk-card-secondary.uk-card-body .uk-badge,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-badge {
+  background-color: #fff;
+  color: #666 !important;
+}
+.uk-card-primary.uk-card-body .uk-button-default,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-default,
+.uk-card-secondary.uk-card-body .uk-button-default,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default {
+  background-color: #fff;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-default:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-default:hover,
+.uk-card-secondary.uk-card-body .uk-button-default:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default:hover {
+  background-color: #f2f2f2;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-default:active,
+.uk-card-primary.uk-card-body .uk-button-default.uk-active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-default:active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-default.uk-active,
+.uk-card-secondary.uk-card-body .uk-button-default:active,
+.uk-card-secondary.uk-card-body .uk-button-default.uk-active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default:active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default.uk-active {
+  background-color: #e6e6e6;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-primary,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-primary,
+.uk-card-secondary.uk-card-body .uk-button-primary,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary {
+  background-color: #fff;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-primary:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-primary:hover,
+.uk-card-secondary.uk-card-body .uk-button-primary:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary:hover {
+  background-color: #f2f2f2;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-primary:active,
+.uk-card-primary.uk-card-body .uk-button-primary.uk-active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-primary:active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-primary.uk-active,
+.uk-card-secondary.uk-card-body .uk-button-primary:active,
+.uk-card-secondary.uk-card-body .uk-button-primary.uk-active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary:active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary.uk-active {
+  background-color: #e6e6e6;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-secondary,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-secondary,
+.uk-card-secondary.uk-card-body .uk-button-secondary,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary {
+  background-color: #fff;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-secondary:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-secondary:hover,
+.uk-card-secondary.uk-card-body .uk-button-secondary:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary:hover {
+  background-color: #f2f2f2;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-secondary:active,
+.uk-card-primary.uk-card-body .uk-button-secondary.uk-active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-secondary:active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-secondary.uk-active,
+.uk-card-secondary.uk-card-body .uk-button-secondary:active,
+.uk-card-secondary.uk-card-body .uk-button-secondary.uk-active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary:active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary.uk-active {
+  background-color: #e6e6e6;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-button-text,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-text,
+.uk-card-secondary.uk-card-body .uk-button-text,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-button-text:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-text:hover,
+.uk-card-secondary.uk-card-body .uk-button-text:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text:hover {
+  color: rgba(255, 255, 255, 0.5);
+}
+.uk-card-primary.uk-card-body .uk-button-text:disabled,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-text:disabled,
+.uk-card-secondary.uk-card-body .uk-button-text:disabled,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text:disabled {
+  color: rgba(255, 255, 255, 0.5);
+}
+.uk-card-primary.uk-card-body .uk-button-link,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-link,
+.uk-card-secondary.uk-card-body .uk-button-link,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-link {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-button-link:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-button-link:hover,
+.uk-card-secondary.uk-card-body .uk-button-link:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-link:hover {
+  color: rgba(255, 255, 255, 0.5);
+}
+.uk-card-primary.uk-card-body.uk-card-badge,
+.uk-card-primary > :not([class*="uk-card-media"]).uk-card-badge,
+.uk-card-secondary.uk-card-body.uk-card-badge,
+.uk-card-secondary > :not([class*="uk-card-media"]).uk-card-badge {
+  background-color: #fff;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-accordion-default .uk-accordion-title,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title,
+.uk-card-secondary.uk-card-body .uk-accordion-default .uk-accordion-title,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-accordion-default .uk-accordion-title:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title:hover,
+.uk-card-secondary.uk-card-body .uk-accordion-default .uk-accordion-title:hover,
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-accordion-default
+  .uk-accordion-title:hover {
+  color: rgba(255, 255, 255, 0.7);
+}
+.uk-card-primary.uk-card-body,
+.uk-card-primary > :not([class*="uk-card-media"]),
+.uk-card-secondary.uk-card-body,
+.uk-card-secondary > :not([class*="uk-card-media"]) {
+  --uk-inverse: light;
+}
+.uk-card-default.uk-card-body,
+.uk-card-default > :not([class*="uk-card-media"]),
+.uk-card-overlay.uk-card-body,
+.uk-card-overlay > :not([class*="uk-card-media"]) {
+  --uk-inverse: dark;
+}
+.uk-badge {
+  height: auto;
+  min-height: 18px;
+  max-inline-size: 100%;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+.uk-card-title {
+  margin: 0 0 20px;
+}
+.uk-button:focus-visible,
+.uk-accordion-title:focus-visible {
+  outline: 2px dotted #333;
+  outline-offset: 1px;
+}
+button.uk-accordion-title {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+.uk-accordion-content[hidden] {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .uk-accordion .uk-transition {
+    transition: none !important;
+  }
+}

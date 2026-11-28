@@ -5,7 +5,8 @@
   "license": "MIT",
   "files": [
     "src/index.ts",
-    "src/badge.css",
+    "src/uikit.css",
+    "src/uikit-core.min.js",
     "LICENSE-UIkit.md"
   ],
   "type": "module",
@@ -13,7 +14,7 @@
     ".": "./src/index.ts"
   },
   "scripts": {
-    "build:css": "bun build-css.mjs && oxfmt src/badge.css"
+    "build:css": "bun build-css.mjs && oxfmt src/uikit.css"
   },
   "devDependencies": {
     "less": "4.9.1",
