@@ -170,6 +170,7 @@ const jobs: Job[] = [
       "./packages",
       "./scripts",
       "./test",
+      "./examples",
     ],
     memGB: Math.ceil(unitWorkers * 0.5),
     cpu: unitWorkers,

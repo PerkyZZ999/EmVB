@@ -29,7 +29,7 @@
     "site:build": "bun run --cwd site build",
     "check:runtime": "bun scripts/check-runtime.ts",
     "check:seeds": "bun scripts/seeded-bug.ts --verify",
-    "test": "bun test ./packages ./scripts ./test",
+    "test": "bun test ./packages ./scripts ./test ./examples",
     "test:astro": "bun run --cwd packages/emvb test:astro",
     "e2e": "playwright test",
     "e2e:prod": "playwright test -c playwright.prod.config.ts",

@@ -222,7 +222,9 @@ test("W-1101–W-1103: individual kit styles reach the built site", async ({ pag
     expect(count(html ?? "", `/* emvb-ext-${kit} */`)).toBe(1);
   }
   expect(html).not.toContain("/* emvb-ext-pure */");
-  expect(html).not.toContain("data-emvb-ext-runtime");
+  // Only UIkit ships a runtime (its accordion script), and the page has a UIkit element.
+  expect(count(html ?? "", "data-emvb-ext-runtime")).toBe(1);
+  expect(html).toContain('data-emvb-ext-runtime="emvb-ext-uikit"');
 
   const card = page.locator(".bulma-card");
   await expect(card.getByRole("heading", { name: "Sample card", level: 3 })).toBeVisible();
