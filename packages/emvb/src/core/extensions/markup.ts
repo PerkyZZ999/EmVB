@@ -30,6 +30,14 @@ const MAX_VALUE = 2000;
 /** Attributes whose value is a URL. */
 const URL_ATTRS: ReadonlySet<string> = new Set(["href", "src", "action", "xlink:href"]);
 
+const NAMED_ON_DOCUMENT: ReadonlySet<string> = new Set([
+  "img",
+  "form",
+  "iframe",
+  "embed",
+  "object",
+]);
+
 const MARKUP = new WeakMap<object, MarkupSpec>();
 
 /** The spec of a validated output node that is markup, or undefined. */
@@ -48,7 +56,7 @@ export const setMarkup = (node: object, spec: MarkupSpec): void => {
 export function markupSpec(props: Record<string, unknown>): MarkupSpec | undefined {
   const { tag, attrs, text } = props;
   if (typeof tag !== "string" || !isAllowedTag(tag)) return undefined;
-  const kept = checkedAttrs(attrs);
+  const kept = checkedAttrs(attrs, tag);
   if (kept === undefined) return undefined;
   if (text !== undefined && (typeof text !== "string" || text.length > MAX_VALUE)) return undefined;
   return {
@@ -59,12 +67,12 @@ export function markupSpec(props: Record<string, unknown>): MarkupSpec | undefin
 }
 
 /** The attributes kept (`{}` when there are none), or undefined when one is refused. */
-function checkedAttrs(attrs: unknown): Record<string, string> | undefined {
+function checkedAttrs(attrs: unknown, tag: string): Record<string, string> | undefined {
   if (attrs === undefined) return {};
   if (!attrs || typeof attrs !== "object" || Array.isArray(attrs)) return undefined;
   const out: Record<string, string> = {};
   for (const [name, value] of Object.entries(attrs)) {
-    const kept = checkedValue(name, value);
+    const kept = checkedValue(name, value, tag);
     if (kept === undefined) return undefined;
     out[name] = kept;
   }
@@ -72,10 +80,13 @@ function checkedAttrs(attrs: unknown): Record<string, string> | undefined {
 }
 
 /** One attribute's cleaned value, or undefined when its name, value or URL is refused. */
-function checkedValue(name: string, value: unknown): string | undefined {
+function checkedValue(name: string, value: unknown, tag: string): string | undefined {
   if (typeof value !== "string" || value.length > MAX_VALUE) return undefined;
-  if (!isAllowedAttr(name) || name === "class") return undefined;
-  if (name === "id" && value.startsWith("emvb")) return undefined;
+  if (!isAllowedAttr(name) || name === "class" || name.startsWith("data-emvb")) return undefined;
+  // A `name` on these tags becomes a `document` property and could clobber its built-ins.
+  if (name === "name" && NAMED_ON_DOCUMENT.has(tag)) return undefined;
   const cleaned = cleanBoundText(value, MAX_VALUE);
+  // Checked after cleaning, which trims and drops control characters (" emvb-x" stays refused).
+  if (name === "id" && cleaned.startsWith("emvb")) return undefined;
   return URL_ATTRS.has(name) ? sanitizeHref(cleaned) : cleaned;
 }

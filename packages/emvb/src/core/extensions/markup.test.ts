@@ -352,3 +352,18 @@ describe("emvb ids in extension output (#52 review)", () => {
     expect(markupSpec({ tag: "p", attrs: { id: "emvb-taken" } })).toBeUndefined();
   });
 });
+
+describe("markup security review (W-1118)", () => {
+  test("an emvb id hidden behind whitespace or a control character is refused", () => {
+    expect(markupSpec({ tag: "p", attrs: { id: " emvb-root" } })).toBeUndefined();
+    expect(markupSpec({ tag: "p", attrs: { id: "\u0085emvb-field-inpt0001" } })).toBeUndefined();
+  });
+  test("name on a tag that becomes a document property is refused, elsewhere it is kept", () => {
+    expect(markupSpec({ tag: "img", attrs: { name: "cookie" } })).toBeUndefined();
+    expect(markupSpec({ tag: "form", attrs: { name: "getElementById" } })).toBeUndefined();
+    expect(markupSpec({ tag: "p", attrs: { name: "x" } })).toBeDefined();
+  });
+  test("data-emvb attributes are refused", () => {
+    expect(markupSpec({ tag: "p", attrs: { "data-emvb-id": "x" } })).toBeUndefined();
+  });
+});
