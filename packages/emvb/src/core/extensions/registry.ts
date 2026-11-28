@@ -7,9 +7,11 @@
  * and the renderer look them up by id.
  */
 
-import { cleanExtensionAssets, normalizeClasses } from "./classes.ts";
+import { clearSlotRules, setSlotRules } from "./slot-rules.ts";
+import { cleanExtensionAssets, normalizeClasses, type ExtensionVarRule } from "./classes.ts";
 import { normalizeExtension } from "./normalize.ts";
 import type { EmVBExtension, ExtensionAssets, ExtensionManifest } from "./types.ts";
+import { cssScopeToken, scopeExtensionCss } from "../css/scope.ts";
 
 const KEY = Symbol.for("emvb.extensions.v1");
 
@@ -18,8 +20,16 @@ type Store = {
   manifests: ExtensionManifest[];
   /** W-1086: stylesheet and runtime text read at build time, by extension id. */
   assets?: Map<string, ExtensionAssets>;
+  /**
+   * extensionApi 1.5: each extension's scoped stylesheet, by extension id. The rewrite is stable, so
+   * a page render, a canvas render and the HTML export reuse it. It is dropped whenever the
+   * extension's assets are set again or the extensions are cleared.
+   */
+  scoped?: Map<string, string>;
   /** W-1086: each extension's class allowlist as a set, by extension id. */
   allow?: Map<string, ReadonlySet<string>>;
+  /** extensionApi 1.5: what each extension's `extVars` may set, by extension id. */
+  varRules?: Map<string, ExtensionVarRule>;
 };
 
 function store(): Store {
@@ -40,12 +50,27 @@ function allowMap(): Map<string, ReadonlySet<string>> {
   return s.allow;
 }
 
+function varRuleMap(): Map<string, ExtensionVarRule> {
+  const s = store();
+  s.varRules ??= new Map();
+  return s.varRules;
+}
+/** Keep (or clear) the class allowlist and the `extVars` rule of extension `id`. */
+function rememberClasses(id: string, classes: ExtensionManifest["classes"]): void {
+  if (classes) {
+    allowMap().set(id, new Set(classes.allow));
+    varRuleMap().set(id, { prefix: classes.prefix, vars: new Set(classes.vars ?? []) });
+  } else {
+    allowMap().delete(id);
+    varRuleMap().delete(id);
+  }
+}
 function rememberManifest(manifest: ExtensionManifest): void {
   const s = store();
   s.manifests = s.manifests.filter((m) => m.id !== manifest.id);
   s.manifests.push(manifest);
-  if (manifest.classes) allowMap().set(manifest.id, new Set(manifest.classes.allow));
-  else allowMap().delete(manifest.id);
+  rememberClasses(manifest.id, manifest.classes);
+  setSlotRules(s.manifests.flatMap((m) => m.elements));
 }
 
 /** Register live extensions from `emvb({ extensions })`. Returns serializable manifests. */
@@ -94,6 +119,7 @@ export function rememberExtensionAssets(id: string, assets: unknown): void {
   const clean = cleanExtensionAssets(assets);
   if (clean) assetsMap().set(id, clean);
   else assetsMap().delete(id);
+  store().scoped?.delete(id);
 }
 
 /** W-1086: the build-time stylesheet and runtime text of extension `id`, if any. */
@@ -111,14 +137,28 @@ export function extensionStylesheets(ids: Iterable<string>): string {
     .toSorted()
     .flatMap((id) => {
       const css = extensionAssets(id)?.css;
-      return css ? [`/* ${id} */\n${css}\n`] : [];
+      const token = cssScopeToken(id);
+      return css && token ? [`/* ${id} */\n${scopedStylesheet(id, css, token)}\n`] : [];
     })
     .join("");
+}
+/** extensionApi 1.5: the stylesheet scoped to the extension's wrapper, rewritten once per text. */
+function scopedStylesheet(id: string, css: string, token: string): string {
+  const cache = (store().scoped ??= new Map());
+  const hit = cache.get(id);
+  if (hit !== undefined) return hit;
+  const scoped = scopeExtensionCss(css, token);
+  cache.set(id, scoped);
+  return scoped;
 }
 
 /** W-1086: the class allowlist of extension `id` (empty when it declares none). */
 export function extensionClassAllowlist(id: string): ReadonlySet<string> | undefined {
   return store().allow?.get(id);
+}
+/** extensionApi 1.5: what extension `id`'s `extVars` may set (none without a class prefix). */
+export function extensionVarRule(id: string): ExtensionVarRule | undefined {
+  return store().varRules?.get(id);
 }
 
 /**
@@ -170,13 +210,27 @@ export function liveElement(type: string):
   return undefined;
 }
 
+/**
+ * The manifest of a stored element type, from the manifests remembered here. The admin has these
+ * (from editor/config) without any live extension code, so slot rules read this, not `liveElement`.
+ */
+export function elementManifest(type: string): ExtensionManifest["elements"][number] | undefined {
+  for (const manifest of store().manifests) {
+    const found = manifest.elements.find((e) => e.type === type);
+    if (found) return found;
+  }
+  return undefined;
+}
 /** Test helper: drop every registered extension. */
 export function clearExtensions(): void {
   const s = store();
   s.byId.clear();
   s.manifests = [];
+  s.scoped?.clear();
+  clearSlotRules();
   s.assets?.clear();
   s.allow?.clear();
+  s.varRules?.clear();
 }
 
 /** Rebuild manifests from options.extensions after createPlugin (ids only or full manifests). */
@@ -209,7 +263,7 @@ export function manifestsFromOptions(input: unknown): ExtensionManifest[] {
     const { assets: _assets, ...rest } = m;
     const classes = normalizeClasses(m.classes);
     const manifest = { ...rest, ...(classes ? { classes } : {}) };
-    if (classes) allowMap().set(m.id, new Set(classes.allow));
+    if (classes) rememberClasses(m.id, classes);
     const assets = extensionAssets(m.id);
     out.push(assets ? { ...manifest, assets } : manifest);
   }

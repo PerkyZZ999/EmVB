@@ -64,7 +64,54 @@ export type ExtensionField = Pick<
  * names from the extension's own `classes.allow` list. Names not on the list are dropped. This is
  * render output only; it is never stored in a layout.
  */
-export type ExtensionOutputNode = LayoutNode & { extClasses?: readonly string[] };
+export type ExtensionOutputNode =
+  | (WithOutputChildren<LayoutNode> & {
+      extClasses?: readonly string[];
+      /**
+       * extensionApi 1.5: CSS custom properties for this node, `{ "--daisy-value": "70" }`. Names
+       * start with `--` and the extension's class prefix, or are listed in `classes.vars`. Values
+       * are checked like style values. Written into the node's own rule, never into a `style`
+       * attribute.
+       */
+      extVars?: Readonly<Record<string, string>>;
+    })
+  | ExtensionMarkupNode
+  | ExtensionSlotNode;
+/**
+ * A built-in node whose `children` (when it has them) are output nodes too, so a markup node can sit
+ * inside a built-in container and the other way round. Optional `children` stay optional.
+ */
+type WithOutputChildren<N> = N extends unknown
+  ? "children" extends keyof N
+    ? Omit<N, "children"> &
+        (Record<never, never> extends Pick<N, "children">
+          ? { children?: readonly ExtensionOutputNode[] }
+          : { children: readonly ExtensionOutputNode[] })
+    : N
+  : never;
+
+/**
+ * extensionApi 1.5: the generic markup node. `tag` must be on the serializer's list and each
+ * attribute name on its list; a refused tag, attribute or URL refuses the whole element (markup.ts).
+ * It is output only: it is never stored, and `text` and `children` are alternatives.
+ */
+export type ExtensionMarkupNode = {
+  id?: string;
+  type: "markup";
+  props: { tag: string; attrs?: Readonly<Record<string, string>>; text?: string };
+  children?: readonly ExtensionOutputNode[];
+  extClasses?: readonly string[];
+  /**
+   * CSS custom properties for this node, as on any other output node: checked and written by the
+   * `extVars` rules, so a kit's markup can set `--daisy-value`. Without those rules they are ignored.
+   */
+  extVars?: Readonly<Record<string, string>>;
+};
+/**
+ * extensionApi 1.5: where the element's stored children render. `name` must be the slot the
+ * element declares; any other name renders nothing. Output only: it is never stored.
+ */
+export type ExtensionSlotNode = { type: "ext-slot"; name: string };
 
 /**
  * W-1086: the static class allowlist an extension declares. Every name starts with `prefix`
@@ -74,12 +121,35 @@ export type ExtensionOutputNode = LayoutNode & { extClasses?: readonly string[] 
 export type ExtensionClasses = {
   prefix: string;
   allow: readonly string[];
+  /**
+   * extensionApi 1.5: custom property names `extVars` may set besides `--<prefix>…`. Only for a kit
+   * whose CSS reads fixed names; a name that starts with `--` and the prefix needs no entry here.
+   */
+  vars?: readonly string[];
 };
 
 /** Context passed to an element render function (read-only source values). */
 export type ExtensionRenderContext = {
   /** Resolved values from this extension's sources, keyed by source name then field. */
   sources: Readonly<Record<string, Readonly<Record<string, string>>>>;
+};
+
+/**
+ * extensionApi 1.5: a slot an element's output marks with `{ type: "ext-slot", name }`. Stored
+ * children render there. `accepts` lists the child element names allowed (this extension's names,
+ * or built-in types); absent means any child.
+ */
+export type ExtensionSlot = {
+  name: string;
+  label: string;
+  accepts?: readonly string[];
+};
+
+/** A slot as the manifest holds it: `accepts` as stored types. */
+export type ExtensionSlotManifest = {
+  name: string;
+  label: string;
+  accepts?: readonly string[];
 };
 
 /**
@@ -94,6 +164,10 @@ export type ExtensionElement = {
   schema: ExtensionPropSchema;
   fields: readonly ExtensionField[];
   defaults?: () => Record<string, unknown>;
+  /** extensionApi 1.5: where stored children render. One slot per element in 1.5. */
+  slots?: readonly ExtensionSlot[];
+  /** extensionApi 1.5: this extension's element names that may only live inside this element. */
+  parts?: readonly string[];
   render: (
     props: Record<string, unknown>,
     ctx: ExtensionRenderContext,
@@ -175,6 +249,10 @@ export type ExtensionElementManifest = {
   schema: ExtensionPropSchema;
   fields: readonly ExtensionField[];
   defaults: Record<string, unknown>;
+  /** extensionApi 1.5: at most one entry; types as stored (`ext:<pkg>/<name>` or a built-in type). */
+  slots?: readonly ExtensionSlotManifest[];
+  /** extensionApi 1.5: stored types that may only be children of this element. */
+  parts?: readonly string[];
 };
 
 export type ExtensionPanelManifest = {

@@ -25,6 +25,7 @@ emvb({
 Use `defineExtension({ ... })` from `@perkyzz/emvb` so `extensionApi: 1` is set.
 See [`examples/emvb-ext-hello`](../examples/emvb-ext-hello) for a full sample
 (element + panel + source).
+An extension can register up to 128 elements; any beyond that are ignored.
 
 ## Namespace
 
@@ -113,8 +114,15 @@ servers through the plugin options. The module must sit in a package whose `pack
 - `prefix`: 2–16 characters, lowercase letters, digits and single hyphens, ending in `-`
   (`d-`, `acme-ui-`). It may not start with `emvb`. A refused prefix drops the whole allowlist
   (the extension still registers, without classes).
-- `allow`: up to 512 names, each `^[a-z][a-z0-9-]*$`, at most 64 characters, starting with the
-  prefix and longer than it. Other names are dropped one by one.
+- `allow`: up to 1,024 names, at most 64 characters, starting with the prefix and longer than it.
+  A name starts with the prefix, then uses letters of either case (`spectrum-Button`), digits, `-`,
+  and `: / ! . _ @` (`uk-width-1-2@m`). Square brackets, spaces,
+  quotes and markup are not allowed. Names are matched exactly and never parsed: whatever a name
+  means comes from the kit's CSS. Other names are dropped one by one.
+- Every name starts with the prefix, including a responsive one. Tailwind builds a prefixed
+  variant class variant-first (`sm:daisy-card-side`), so a kit that ships `daisy-sm:card-side`
+  asks Tailwind for the variant-first name and renames the selector in the built CSS. The
+  allowlist and the CSS must use the same, prefix-first, spelling.
 - A node returned by `render()` may carry `extClasses: string[]`. EmVB keeps only exact names
   from this extension's allowlist, at most 16 per node, without duplicates; anything else (free
   text, names with spaces, quotes or `<`, `emvb-*` names, unlisted names) is dropped. They are
@@ -123,6 +131,51 @@ servers through the plugin options. The module must sit in a package whose `pack
 - `extClasses` is render output, not stored data: it never enters a layout, and the layout
   schema is unchanged. Class names never come from props or editors.
 
+### `extVars` (extensionApi 1.5)
+
+A node returned by `render()` may carry `extVars`, CSS custom properties for that node:
+
+```ts
+render: (props) => ({
+  type: "heading",
+  props: { text: `${props.percent}%`, level: 2 },
+  extClasses: ["daisy-radial-progress"],
+  extVars: { "--daisy-value": String(props.percent) },
+});
+```
+
+- A name must start with `--` and the extension's class `prefix` (`--daisy-value` for the prefix
+  `daisy-`), with something after it. A kit whose CSS reads fixed names lists them in
+  `classes.vars` (`vars: ["--tw-ring-color"]`, up to 64 names). Any other name is dropped, so an
+  extension cannot set a site variable such as `--color-primary`. Names that start with `--emvb`
+  are never allowed.
+- A value is **one** number, length, percentage, angle or colour, and nothing else:
+  - number: `70`, `-1.5`, `.5`
+  - length: `12px`, `1.5rem`, `50vw` (the units EmVB's own styles take: `px`, `rem`, `em`, `vw`,
+    `vh`, `ch`)
+  - percentage: `50%`
+  - angle: `90deg`, `.25turn` (`deg`, `grad`, `rad`, `turn`)
+  - colour: `#fff`, `#1a2b3c`, `#1a2b3c80`, `transparent`, `currentColor`, or a function with
+    three or four numeric arguments: `rgb(0 0 0 / 50%)`, `hsl(120deg 50% 50%)`,
+    `oklch(70% 0.2 150)` (`rgb`, `rgba`, `hsl`, `hsla`, `hwb`, `lab`, `lch`, `oklab`, `oklch`).
+    Named colours such as `red` are not accepted, as in EmVB's own style colours.
+
+  A list of tokens (`70px 2`, `1px solid red`), `var()`, `calc()`, exponents (`1e3`) and any other
+  keyword are dropped. The value must also pass the style value check: at most 200 characters, no
+  `{ } ; < > \ " '`, no backtick, no `url(`, no comments, no newlines. A value that fails is
+  dropped and the rest stay. At most 16 variables stay on one node.
+- They are written into the node's own rule, `.emvb-e-<id>{--daisy-value:70}`, never into a
+  `style` attribute, so the public page, the editor canvas and the HTML export carry them the same
+  way. The value is read when the page is rendered on the server.
+- To change a value in the browser, the extension's own `runtime` calls
+  `el.style.setProperty("--daisy-value", n)`. The class allowlist limits only what the server
+  writes, not what a script does on the page.
+- An extension with no `classes` declares no prefix, so it can set no variables. One that only
+  sets variables and has no class of its own declares `classes: { prefix, allow: [], vars: [...] }`;
+  a list of `vars` keeps the declaration even though `allow` is empty. With neither a class nor a
+  valid variable, the declaration is dropped.
+- Like `extClasses`, `extVars` is render output, not stored data.
+
 ### `css` and `runtime`
 
 - Paths are relative to `module` (`./file`, `../dir/file`), must stay inside the extension's
@@ -130,7 +183,7 @@ servers through the plugin options. The module must sit in a package whose `pack
   `//host`), absolute paths and `\` are refused, with a build-time warning.
 - They are read **once at build time** by `emvb()`, and their text travels in the plugin's
   serialized options. Nothing is fetched or `import()`ed at request time.
-- Limits: stylesheet 256 KB, runtime 64 KB. A stylesheet containing `</style` is refused; a
+- Limits: stylesheet 512 KB, runtime 256 KB. A stylesheet containing `</style` is refused; a
   runtime containing `<script`, `</script` or `<!--`, or a line starting with `import` or
   `export`, is refused.
 - The runtime must be a **self-contained browser script** (wrap it in an IIFE). Public pages
@@ -141,6 +194,30 @@ servers through the plugin options. The module must sit in a package whose `pack
   The build compiles it (never runs it) as a strict classic script and refuses it with a warning
   when it doesn't parse. Sites with a Content Security Policy must allow it, as for EmVB's own
   inline page styles.
+- **Scoping (extensionApi 1.5):** the stylesheet is scoped to the extension's own wrapper,
+  `.emvb-ext--<id>`, so it cannot restyle the page around its elements.
+  - A selector with no class (`h1`, `button`, `*`) becomes `:where(.emvb-ext--<id>) h1`, which adds
+    no specificity.
+  - A leading `html` or `body` is the wrapper itself, and its qualifiers move onto it:
+    `body button` is `:where(.emvb-ext--<id>) button`, `body.dark button` is
+    `:where(.emvb-ext--<id>).dark button`, and `html.dark body button` is the same. The qualifier is
+    a class or attribute on the wrapper, so the extension's runtime sets it (`dark` on its wrapper
+    when the host is dark). A page's own `dark` class on `<html>` does not reach the kit.
+  - The document's variables (`:root`, `:host`, unprefixed daisyUI palette included) are declared on
+    the wrapper, not the page root, so a kit's `--color-primary` can't overwrite the host's. The kit's
+    elements read them as usual.
+  - **Theme.** A kit rule keyed on `[data-theme=X]` applies when the host root carries it, when the
+    host root carries EmVB's `data-emvb-theme=X` (the Theme toggle and the pre-paint choice), when the
+    wrapper carries `data-theme=X` (the extension's own theme), or when an element inside it does.
+    A kit's default rule (`:root:not([data-theme])`) does not apply when `data-emvb-theme` is set,
+    so the host's choice beats the operating system's.
+  - **A class selector is left as written**, except for its leading root, which is still mapped. This
+    assumes every class in the stylesheet is the extension's own, so every class it names must start
+    with the extension's `prefix`, including a class that only the runtime adds. The build warns about
+    each class that does not (`.page-heading` would style content outside the extension); it is a
+    warning, not a refusal.
+  - A rule that changes nothing keeps its exact bytes, so a stylesheet of the extension's own
+    classes is emitted exactly as written.
 - **Emitted only where used:** a public page gets the stylesheet and the runtime only when it, or
   one of its theme parts, renders at least one of the extension's elements, and each **once per
   response**: a page with the element in its header, footer and body ships the stylesheet once
@@ -179,6 +256,41 @@ EmVB's accessibility check can't see inside extension markup or scripts. The pac
   `prefers-reduced-motion` (the sample only waves under `no-preference`).
 - **Keyboard use:** anything interactive must work with the keyboard and show focus.
 - **ARIA:** roles, names and states for anything the runtime makes interactive.
+
+## Slots and parts (extensionApi 1.5)
+
+An element can hold stored children in a **slot**. Declare it in the element, and mark where
+the children go in the output with `{ type: "ext-slot", name }`:
+
+```ts
+{
+  name: "card",
+  // ...schema, fields, render
+  slots: [{ name: "body", label: "Body", accepts: ["heading", "text"] }],
+  render: () => [{ type: "ext-slot", name: "body" }],
+}
+```
+
+- One slot per element in 1.5. An element declaring two is not registered.
+- `accepts` lists the child types the slot takes: built-in types as they are, or this
+  extension's element names. Without `accepts`, any child.
+- `parts` lists this extension's element names that may only live inside this element
+  (a tab panel inside tabs). A part is refused anywhere else in the editor.
+- A marker whose name the element does not declare renders nothing.
+- The children render directly where the marker is, with no wrapper element of their own, so a
+  kit's `.card-body > h2` still matches. They are the author's content: they keep their own ids
+  and links exactly as outside an extension. Only the extension's own output is id-scoped.
+- Don't put a slot directly inside table or list markup (`table`, `tbody`, `tr`, `ul`, `ol`). The
+  children are built-in elements and other extension elements, which render as `div`s, and a
+  `div` is not valid there. Put the slot inside a `td` or an `li`.
+- Children are ordinary stored nodes, so the layout format is unchanged. The slot marker is
+  output only; it is never stored.
+- If the extension is missing, its children stay saved and visitors see nothing, as for any
+  extension element.
+
+The drop rules apply wherever the editor places an element: drag and drop on the canvas and in
+Layers, the Add panel, paste, and proposals. Saving a page does not re-check them. A child that
+breaks them is kept, and the page draws it only if the slot's `accepts` list allows it.
 
 ## Panels
 

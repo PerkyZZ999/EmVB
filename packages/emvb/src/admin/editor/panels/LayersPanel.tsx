@@ -3,7 +3,6 @@ import * as React from "react";
 import {
   firstChild,
   hasStateStyles,
-  isParentNode,
   nextInOrder,
   parentOf,
   previousInOrder,
@@ -15,7 +14,7 @@ import {
   type PageScript,
 } from "../../../core/index.ts";
 import { clipText } from "../../../core/limits.ts";
-import { indexLayout } from "../../../core/tree-ops.ts";
+import { canParent, indexLayout, nodeChildren } from "../../../core/tree-ops.ts";
 import { EXISTING_ELEMENT_MIME } from "../dnd/drop-target.ts";
 import { ELEMENT_NAMES, elementIcon } from "../element-chrome.ts";
 import { editorText } from "../editor-language.ts";
@@ -39,10 +38,9 @@ function rows(root: LayoutNode, depth: number, collapsed: Set<string>): LayerEnt
   const result: LayerEntry[] = [];
   const walk = (node: LayoutNode, level: number, position: number, siblings: number) => {
     result.push({ node, depth: level, position, siblings });
-    if (!isParentNode(node) || collapsed.has(node.id)) return;
-    node.children.forEach((child, index) =>
-      walk(child, level + 1, index + 1, node.children.length),
-    );
+    const children = nodeChildren(node);
+    if (!canParent(node) || collapsed.has(node.id)) return;
+    children.forEach((child, index) => walk(child, level + 1, index + 1, children.length));
   };
   walk(root, depth, 1, 1);
   return result;
@@ -99,7 +97,7 @@ function menuItems(
     surface: "layers",
     targetId: node.id,
     isRoot,
-    isParent: isParentNode(node),
+    isParent: canParent(node),
     device: "desktop",
     canDuplicate: !isRoot,
     canDelete: !isRoot,
@@ -157,7 +155,7 @@ export function treeKey(
     case "ArrowRight":
       return collapsed.has(id) ? { toggle: true } : { select: firstChild(layout, id) };
     case "ArrowLeft": {
-      const open = !!node && isParentNode(node) && !collapsed.has(id) && node.children.length > 0;
+      const open = !!node && canParent(node) && !collapsed.has(id) && nodeChildren(node).length > 0;
       return open ? { toggle: true } : { select: parentOf(layout, id) };
     }
     case "Enter":
@@ -490,7 +488,7 @@ const LayerRow = React.memo(function LayerRow({
     : preview
       ? `${typeName}: ${preview}`
       : typeName;
-  const hasChildren = isParentNode(node) && node.children.length > 0;
+  const hasChildren = canParent(node) && nodeChildren(node).length > 0;
   const [renaming, setRenaming] = React.useState(false);
   const startRename = () => {
     if (actions.onRename) setRenaming(true);
