@@ -54770,7 +54770,7 @@
       "edits": [
         {
           "file": "examples/emvb-ext-carbon/src/index.ts",
-          "search": "props.variant === \"secondary\" ? \"cds--btn--secondary\" : \"cds--btn--primary\"",
+          "search": "`cds--btn--${choice(BUTTON_VARIANTS, props.variant)}`",
           "replace": "\"cds--btn--secondary\""
         }
       ],
