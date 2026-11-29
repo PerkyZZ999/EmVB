@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-11-29
+
+Fixes from an independent review of EmVB on EmDash: agent tools, starter templates, rich-text export, Elementor columns, dark host themes and settings you now pick instead of type. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and the MCP tools are unchanged, so admins don't need to approve them again.
+
 ### Fixed
 
 - **AI agents page after a tool schema change (W-1130).** When an update changes only what a tool takes or returns (as `list_versions` did in 1.5), the AI agents page no longer says an agent has used this version's tools; it points you to approve them again in Plugins, since EmDash hides them until you do.
@@ -965,7 +969,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.0...v1.4.1
