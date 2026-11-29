@@ -148,6 +148,12 @@ export const DOC_GROUPS: DocGroup[] = [
           "How extensions work, and how to write one: your own elements with their own classes, stylesheet and script.",
       },
       {
+        slug: "ui-kits",
+        title: "UI kits",
+        summary:
+          "The five official kits: Bulma, Carbon, UIkit, Pure.css and Spectrum elements in the Add panel.",
+      },
+      {
         slug: "extensions-api",
         title: "Extensions API reference",
         summary: "Every key and limit of the Extensions API 1.x, and its stability rules.",

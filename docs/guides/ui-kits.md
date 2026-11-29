@@ -1,0 +1,62 @@
+# UI kits
+
+EmVB 1.5 comes with five official UI kit extensions. Each one adds a few elements to the Add panel
+that use a well-known CSS framework's own class names and markup, so a site can mix EmVB's built-in
+elements with Bulma cards, Carbon tiles or UIkit accordions on the same page. Each kit is its own
+package and is registered on its own.
+
+1.5 ships a starter set of core elements for each kit. More of each kit's components will follow.
+
+| Kit | Package | Elements |
+| --- | --- | --- |
+| Bulma 1.0.4 | `emvb-ext-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification |
+| Carbon (`@carbon/styles` 1.120.0) | `emvb-ext-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification |
+| UIkit 3.25.31 | `emvb-ext-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
+| Pure.css 3.1.0 | `emvb-ext-pure` | Link Button, Table, Horizontal Menu, Grid with Grid Units |
+| Spectrum CSS (Button 14.2, Badge 6.2, Divider 5.2) | `emvb-ext-spectrum` | Button, Badge, Divider |
+
+The packages live in the repository's [`examples/`](../../examples) folder. Each has a README with
+its elements, settings and the command that rebuilds its stylesheet.
+
+## Register a kit
+
+Add the kits you want to `emvb({ extensions })` in `astro.config.mjs`:
+
+```js
+import { emvb } from "@perkyzz/emvb";
+import bulma from "emvb-ext-bulma";
+import uikit from "emvb-ext-uikit";
+
+emvb({ extensions: [bulma, uikit] });
+```
+
+Restart the dev server. The kit's elements appear in the Add panel under Content or Layout, with the
+kit's name in front (**Bulma Card**, **UIkit Accordion**).
+
+## What a kit adds to your pages
+
+- **Only where it's used.** A kit's stylesheet is written only on pages that show one of its
+  elements, and only once per page. A page with no kit elements is unchanged.
+- **Scoped styles.** Each kit's CSS is scoped to its own elements, so it does not restyle your
+  headings, links or the rest of the page. The kits leave out their frameworks' global reset.
+- **No script, except UIkit.** Bulma, Carbon, Pure and Spectrum are CSS only. UIkit adds its own
+  unchanged script (about 100 KB) on pages that have a UIkit element, which is what makes its
+  Accordion open and close. Under reduced motion the Accordion opens without animating.
+- **Your own content inside.** Containers (Bulma Card, Carbon Tile, UIkit Card, UIkit Accordion,
+  Pure Grid) have a slot: drop your own EmVB elements into them as into a Box. Some slots take only
+  their own parts: a UIkit Accordion holds Accordion Items, and a Pure Grid holds Grid Units.
+- **Accessible defaults.** Buttons are real links with a visible keyboard focus ring, headings let
+  you pick their level, tables use header cells, notifications have the right role for screen
+  readers, and each kit's elements pass an automated accessibility check on a built site.
+
+## Colours and fonts
+
+The kits keep their frameworks' own colours, fonts and radius. They don't follow Site styles yet,
+because each framework stores its theme differently. Where a kit's colours didn't meet text
+contrast guidelines, the kit uses a darker shade.
+
+## Write your own kit
+
+The kits are ordinary extensions. To build one for another framework, see
+[Extensions](extensions.md) and the [Extensions API reference](../EXTENSIONS.md). The five kits are
+good starting points: each has a build script that compiles only the components it uses.
