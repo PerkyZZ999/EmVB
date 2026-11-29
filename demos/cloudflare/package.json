@@ -21,6 +21,7 @@
     "emvb-ext-carbon": "workspace:*",
     "emvb-ext-hello": "workspace:*",
     "emvb-ext-pure": "workspace:*",
+    "emvb-ext-spectrum": "workspace:*",
     "emvb-ext-uikit": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"

@@ -190,7 +190,7 @@
       "edits": [
         {
           "file": "demos/node/astro.config.mjs",
-          "search": "      plugins: [\n        formsPlugin(),\n        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [bulma, carbon, hello, pure, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),\n      ],",
+          "search": "      plugins: [\n        formsPlugin(),\n        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [bulma, carbon, hello, pure, spectrum, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),\n      ],",
           "replace": "      plugins: [\n        formsPlugin(),\n      ],"
         }
       ],
@@ -40748,8 +40748,8 @@
       "edits": [
         {
           "file": "demos/node/astro.config.mjs",
-          "search": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [bulma, carbon, hello, pure, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),",
-          "replace": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          extensions: [bulma, carbon, hello, pure, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),"
+          "search": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          canvasCollections: [\"pages\"],\n          extensions: [bulma, carbon, hello, pure, spectrum, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),",
+          "replace": "        emvb({\n          canvasStyles: [\"/site.css\"],\n          extensions: [bulma, carbon, hello, pure, spectrum, uikit],\n          // The e2e sends Cloudflare's country header to this local server (S-10, W-999).\n          trustGeoHeaders: true,\n          // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).\n          visitorCookie: \"consent\",\n          visitorCookieConsent: { cookie: \"emvb_demo_consent\" },\n        }),"
         },
         {
           "file": "packages/emvb/src/server/hooks.ts",
@@ -59200,6 +59200,59 @@
         "W-1102: Carbon starter elements"
       ],
       "expect": "✘.*\\[node-public\\].*W-1102: Carbon starter elements",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1105/spectrum-button-variant-dropped",
+      "requirement": "W-1105",
+      "description": "The Spectrum Button ignores its variant and always renders the accent one.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/index.ts",
+          "search": "`spectrum-Button--${oneOf(props.variant, BUTTON_VARIANTS)}`,",
+          "replace": "\"spectrum-Button--accent\","
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-spectrum/src/index.test.ts"],
+      "expect": "\\(fail\\).*the Button is a link with Spectrum's mixed-case classes"
+    },
+    {
+      "id": "W-1105/spectrum-divider-size-swapped",
+      "requirement": "W-1105",
+      "description": "The Small Spectrum Divider gets the Large size class.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/index.ts",
+          "search": "s: \"spectrum-Divider--sizeS\",",
+          "replace": "s: \"spectrum-Divider--sizeL\","
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-spectrum/src/index.test.ts"],
+      "expect": "\\(fail\\).*the Divider of size s is an hr"
+    },
+    {
+      "id": "W-1105/spectrum-button-focus-ring-dropped",
+      "requirement": "W-1105",
+      "description": "The Spectrum Button loses its keyboard focus ring on built sites.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/spectrum.css",
+          "search": "box-shadow: 0 0 0 var(--spectrum-button-focus-ring-thickness)\n    var(--spectrum-button-focus-indicator-color);",
+          "replace": "box-shadow: none;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-spectrum.prod.ts",
+        "--project=node-public",
+        "-g",
+        "Spectrum Button, Badge and Divider render"
+      ],
+      "expect": "✘.*\\[node-public\\].*Spectrum Button, Badge and Divider render",
       "env": {
         "CI": "1"
       }

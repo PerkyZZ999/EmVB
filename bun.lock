@@ -36,6 +36,7 @@
         "emvb-ext-carbon": "workspace:*",
         "emvb-ext-hello": "workspace:*",
         "emvb-ext-pure": "workspace:*",
+        "emvb-ext-spectrum": "workspace:*",
         "emvb-ext-uikit": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -59,6 +60,7 @@
         "emvb-ext-carbon": "workspace:*",
         "emvb-ext-hello": "workspace:*",
         "emvb-ext-pure": "workspace:*",
+        "emvb-ext-spectrum": "workspace:*",
         "emvb-ext-uikit": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
@@ -99,6 +101,19 @@
       "version": "0.1.0",
       "devDependencies": {
         "purecss": "3.1.0",
+      },
+      "peerDependencies": {
+        "@perkyzz/emvb": "^1.4.2",
+      },
+    },
+    "examples/emvb-ext-spectrum": {
+      "name": "emvb-ext-spectrum",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@spectrum-css/badge": "6.2.0",
+        "@spectrum-css/button": "14.2.0",
+        "@spectrum-css/divider": "5.2.0",
+        "@spectrum-css/tokens": "16.0.2",
       },
       "peerDependencies": {
         "@perkyzz/emvb": "^1.4.2",
@@ -844,6 +859,14 @@
 
     "@sindresorhus/is": ["@sindresorhus/is@7.2.0", "", {}, "sha512-P1Cz1dWaFfR4IR+U13mqqiGsLFf1KbayybWwdd2vfctdV6hDpUkgCY0nKOLLTMSoRd/jJNjtbqzf13K8DCCXQw=="],
 
+    "@spectrum-css/badge": ["@spectrum-css/badge@6.2.0", "", { "peerDependencies": { "@spectrum-css/icon": ">=9.0.0 <10.0.0", "@spectrum-css/tokens": ">=16.0.0 <17.0.0" }, "optionalPeers": ["@spectrum-css/icon", "@spectrum-css/tokens"] }, "sha512-XqnX6p/T0YDw63F8kRReGJ0Dd//G6eRLHWidq6KuzxbvLw2/YZSe8r2jyiOXoecK44hYsL8+LDb9J+fuNakRIg=="],
+
+    "@spectrum-css/button": ["@spectrum-css/button@14.2.0", "", { "peerDependencies": { "@spectrum-css/icon": ">=9.0.0 <10.0.0", "@spectrum-css/progresscircle": ">=5.0.0 <6.0.0", "@spectrum-css/tokens": ">=16.0.0 <17.0.0" }, "optionalPeers": ["@spectrum-css/icon", "@spectrum-css/progresscircle", "@spectrum-css/tokens"] }, "sha512-akl8q58zlDK/BoxEUaM1duHlA42/4kJqNPRZSaYTYTYkBE+d2PCVfXGFuRXUL0e4jzKMrEw16i1fmjo7DcgFFw=="],
+
+    "@spectrum-css/divider": ["@spectrum-css/divider@5.2.0", "", { "peerDependencies": { "@spectrum-css/tokens": ">=16.0.1" }, "optionalPeers": ["@spectrum-css/tokens"] }, "sha512-yGg81ROGYfuqv9bHUQ49btLzO6b7cm/EZRLmwaNP46Dt2FQPFbCDFi8qyiKdaSjIVMpNhzo/MlKXUIBPwMSv/w=="],
+
+    "@spectrum-css/tokens": ["@spectrum-css/tokens@16.0.2", "", {}, "sha512-VF/O5I903qpwO6TUZY4hTvYTy7t5HHe1nY6xBD2ZbaT4tX5Dm7RsSw8umVw5qbjCinHJL/pEsb0xsWtlsyUicQ=="],
+
     "@speed-highlight/core": ["@speed-highlight/core@1.2.24", "", {}, "sha512-qeW2e1l78afw8VhRPfPQ1Gjj+KU5XFQ/OFV5ti6eTa9bruO7mJyZtA4vw0ofqmA3tKCkROE9xLk3VZoeRc98nw=="],
 
     "@standard-schema/spec": ["@standard-schema/spec@1.1.0", "", {}, "sha512-l2aFy5jALhniG5HgqrD6jXLi/rUWrKvqN/qJx6yoJsgKhblVd+iqqU4RCXavm/jPityDo5TCvKMnpjKnOriy0w=="],
@@ -1241,6 +1264,8 @@
     "emvb-ext-hello": ["emvb-ext-hello@workspace:examples/emvb-ext-hello"],
 
     "emvb-ext-pure": ["emvb-ext-pure@workspace:examples/emvb-ext-pure"],
+
+    "emvb-ext-spectrum": ["emvb-ext-spectrum@workspace:examples/emvb-ext-spectrum"],
 
     "emvb-ext-uikit": ["emvb-ext-uikit@workspace:examples/emvb-ext-uikit"],
 

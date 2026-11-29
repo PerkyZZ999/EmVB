@@ -1,0 +1,27 @@
+{
+  "name": "emvb-ext-spectrum",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT AND Apache-2.0",
+  "files": [
+    "src/index.ts",
+    "src/spectrum.css",
+    "LICENSE-Spectrum.txt"
+  ],
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build:css": "bun build-css.ts && oxfmt src/spectrum.css"
+  },
+  "devDependencies": {
+    "@spectrum-css/badge": "6.2.0",
+    "@spectrum-css/button": "14.2.0",
+    "@spectrum-css/divider": "5.2.0",
+    "@spectrum-css/tokens": "16.0.2"
+  },
+  "peerDependencies": {
+    "@perkyzz/emvb": "^1.4.2"
+  }
+}

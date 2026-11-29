@@ -7,6 +7,7 @@ import bulma from "emvb-ext-bulma";
 import carbon from "emvb-ext-carbon";
 import hello from "emvb-ext-hello";
 import pure from "emvb-ext-pure";
+import spectrum from "emvb-ext-spectrum";
 import uikit from "emvb-ext-uikit";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
@@ -49,7 +50,7 @@ export default defineConfig({
         emvb({
           canvasStyles: ["/site.css"],
           canvasCollections: ["pages"],
-          extensions: [bulma, carbon, hello, pure, uikit],
+          extensions: [bulma, carbon, hello, pure, spectrum, uikit],
           // The e2e sends Cloudflare's country header to this local server (S-10, W-999).
           trustGeoHeaders: true,
           // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).

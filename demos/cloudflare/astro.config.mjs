@@ -8,6 +8,7 @@ import bulma from "emvb-ext-bulma";
 import carbon from "emvb-ext-carbon";
 import hello from "emvb-ext-hello";
 import pure from "emvb-ext-pure";
+import spectrum from "emvb-ext-spectrum";
 import uikit from "emvb-ext-uikit";
 import emdash from "emdash/astro";
 
@@ -44,7 +45,7 @@ export default defineConfig({
         emvb({
           canvasStyles: ["/site.css"],
           canvasCollections: ["pages"],
-          extensions: [bulma, carbon, hello, pure, uikit],
+          extensions: [bulma, carbon, hello, pure, spectrum, uikit],
           // W-1092: the returning-visitor cookie waits for this consent cookie (e2e sets it).
           visitorCookie: "consent",
           visitorCookieConsent: { cookie: "emvb_demo_consent" },
