@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **For contributors (W-1141, #55).** Dev tools are on their latest compatible versions (axe-core Playwright 4.14.1, Vitest 5.1.2, Wrangler 4.168.0, Cloudflare Workers types, React types); Lucide 1.81 and Tabler 3.53 bring the Icon library to 15,070 icons. Oxlint stays at 1.94: 1.95's new React rules flag 11 places to review first. Nothing changes on sites.
+
 ## [1.5.1] - 2026-11-29
 
 Fixes from an independent review of EmVB on EmDash: agent tools, starter templates, rich-text export, Elementor columns, dark host themes and settings you now pick instead of type. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and the MCP tools are unchanged, so admins don't need to approve them again.

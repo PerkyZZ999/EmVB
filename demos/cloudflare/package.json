@@ -27,8 +27,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261124.1",
-    "wrangler": "4.167.0"
+    "@cloudflare/workers-types": "^5.20261125.1",
+    "wrangler": "4.168.0"
   },
   "emdash": {
     "label": "EmVB demo (Cloudflare, local only)",
