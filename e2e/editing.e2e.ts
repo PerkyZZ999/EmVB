@@ -130,7 +130,12 @@ test("growing a page past the size limit shows the size error and saves nothing"
   const before = await getPage(request, id);
   await openEditor(page, id);
   await openLayers(page);
-  await overlay(page).locator(".emvb-layer-select").last().click();
+  // The page has more rows than Layers draws at once (W-1119), so go to the last one with End.
+  await overlay(page).locator('[data-emvb-layer="root0001"] .emvb-layer-select').click();
+  await page.keyboard.press("End");
+  await expect(
+    overlay(page).locator('[data-emvb-layer="hlast001"] .emvb-layer-select'),
+  ).toHaveAttribute("aria-current", "true");
   await overlay(page)
     .getByLabel("Text", { exact: true })
     .fill("x".repeat(900) + "y".repeat(300));

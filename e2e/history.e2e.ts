@@ -72,7 +72,9 @@ test("W-1109: saved undo survives reopening, and discarded edits and other accou
   await expect(previous()).toBeVisible();
   await expect(other()).toBeVisible();
 
-  const second = await browser.newContext();
+  // Start signed out: a context inherits the project's sign-in, and the dev sign-in would then
+  // move the primary admin's shared server session to the second account.
+  const second = await browser.newContext({ storageState: { cookies: [], origins: [] } });
   try {
     await signInSecondDevUser(second, testInfo.project.name, suffix);
     const secondPage = await second.newPage();

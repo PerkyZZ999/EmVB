@@ -33,17 +33,16 @@ describe("W-1016: version bump", () => {
 
   test("no other tracked file quotes the current version", async () => {
     const listed = new Set(VERSIONED.map((v) => v.file));
-    const files = (await $`git ls-files`.cwd(ROOT).text())
-      .split("\n")
-      .filter(
-        (f) =>
-          f &&
-          !listed.has(f) &&
-          !/^(docs\/|CHANGELOG\.md$|README\.md$|bun\.lock$|packages\/emvb-icons\/[^/]+\.json$|packages\/emvb\/test\/compat\/)/.test(
-            f,
-          ) &&
-          /\.(ts|tsx|json|mjs|astro)$/.test(f),
-      );
+    const files = (await $`git ls-files`.cwd(ROOT).text()).split("\n").filter(
+      (f) =>
+        f &&
+        !listed.has(f) &&
+        // use-emdash.ts lists EmDash versions, which can equal EmVB's (both had a 1.5.0).
+        !/^(docs\/|CHANGELOG\.md$|README\.md$|bun\.lock$|scripts\/use-emdash\.ts$|packages\/emvb-icons\/[^/]+\.json$|packages\/emvb\/test\/compat\/)/.test(
+          f,
+        ) &&
+        /\.(ts|tsx|json|mjs|astro)$/.test(f),
+    );
     const texts = await Promise.all(files.map(async (f) => [f, await read(f)] as const));
     expect(texts.filter(([, text]) => quotesVersion(text, current)).map(([f]) => f)).toEqual([]);
   });
