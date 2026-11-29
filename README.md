@@ -17,7 +17,7 @@ Try it without installing anything in the [playground](https://emvb.dev/playgrou
 
 ![The EmVB editor: the element tree, the canvas and the Style panel](site/public/screenshots/editor-1600.webp)
 
-**Current release:** 1.5.0 adds five official UI kits (Bulma, Carbon, UIkit, Pure.css and Spectrum CSS), Extensions API 1.5 (markup, slots, scoped stylesheets, CSS variables), version compare and named versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables and filterable Loops. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
+**Current release:** 1.5.1 fixes what an independent review found: agent tools, starter templates, rich-text export, Elementor columns, dark host themes, and Loop and Data table collections you now pick from a list. 1.5.0 added five official UI kits and Extensions API 1.5. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
 
 ## Requirements
 
