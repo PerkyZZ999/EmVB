@@ -6,7 +6,8 @@ import { sanitizeUrl } from "./sanitize/url.ts";
 /**
  * W-963: the reverse of Convert to EmVB. A layout becomes EmDash rich text (Portable Text): the
  * words, headings, lists, links and images, in reading order, without the design. What can't be
- * rich text (forms, embeds, icons, dividers, loops) is counted by type, never guessed at.
+ * rich text (forms, embeds, icons, dividers, loops) is counted by type, never guessed at. Icon boxes,
+ * testimonials and price tables come across as their headings, paragraphs and lists (W-1135).
  */
 
 type Span = { _type: "span"; _key: string; text: string; marks: string[] };
@@ -55,6 +56,8 @@ const BOXES = new Set([
 
 /** Leaves with no words (or nothing that rich text can hold), left out without a count. */
 const QUIET = new Set(["spacer"]);
+
+const str = (value: unknown) => (typeof value === "string" ? value.trim() : "");
 
 /** A relative site path is kept as is; anything else must be a safe absolute URL. */
 function safeHref(raw: string | undefined, schemes = LINK_SCHEMES): string | undefined {
@@ -130,6 +133,22 @@ export function layoutToPortableText(
     body.push({ _type: "block", _key: key(), style, children, markDefs });
   };
 
+  /** A list's non-empty items as list blocks; true when any came across. */
+  const listItems = (items: unknown, listItem: "bullet" | "number") => {
+    let any = false;
+    for (const item of Array.isArray(items) ? items : []) {
+      if (typeof item !== "string" || !item.trim()) continue;
+      block(item.trim());
+      const last = body.at(-1);
+      if (last?._type === "block") {
+        last.listItem = listItem;
+        last.level = 1;
+      }
+      any = true;
+    }
+    return any;
+  };
+
   const visit = (node: LayoutNode, seen: ReadonlySet<string>) => {
     // An A/B test's B element repeats what A says; A is kept.
     if (node.variant?.arm === "b") {
@@ -169,23 +188,55 @@ export function layoutToPortableText(
         return;
       }
       case "list": {
-        const items = Array.isArray(props["items"]) ? props["items"] : [];
         const ordered =
           props["ordered"] === true ||
           (typeof props["marker"] === "string" &&
             !["disc", "circle", "square", "none"].includes(props["marker"]));
-        let any = false;
-        for (const item of items) {
-          if (typeof item !== "string" || !item.trim()) continue;
-          block(item.trim());
-          const last = body.at(-1);
-          if (last?._type === "block") {
-            last.listItem = ordered ? "number" : "bullet";
-            last.level = 1;
-          }
-          any = true;
-        }
-        if (any) converted++;
+        if (listItems(props["items"], ordered ? "number" : "bullet")) converted++;
+        return;
+      }
+      // W-1135: icon boxes, testimonials and price tables keep their words.
+      case "icon-box": {
+        const title = str(props["title"]);
+        const href = safeHref(props["href"] as string | undefined);
+        const link = href ? { href, newTab: props["newTab"] === true } : undefined;
+        if (title) block(title, `h${Number(props["titleLevel"]) || 3}`, [], link);
+        if (text) block(text);
+        if (title || text) converted++;
+        return;
+      }
+      case "testimonial": {
+        const quote = str(props["quote"]);
+        for (const line of quote.split(/\n+/)) if (line.trim()) block(line.trim(), "blockquote");
+        const who = [str(props["name"]), str(props["role"])].filter(Boolean).join(", ");
+        if (who) block(who);
+        if (quote || who) converted++;
+        return;
+      }
+      case "price-table": {
+        const title = str(props["title"]);
+        if (title) block(title, `h${Number(props["titleLevel"]) || 3}`);
+        const description = str(props["description"]);
+        if (description) block(description);
+        const currency = str(props["currency"]);
+        const regular = str(props["regularPrice"]);
+        const price = [`${currency}${str(props["price"])}`, str(props["period"])]
+          .filter(Boolean)
+          .join(" ");
+        if (price) block(regular ? `${price} (regular price ${currency}${regular})` : price);
+        listItems(props["features"], "bullet");
+        const excluded = Array.isArray(props["excluded"]) ? props["excluded"] : [];
+        listItems(
+          excluded.map((item) =>
+            typeof item === "string" && item.trim() ? `Not included: ${item.trim()}` : "",
+          ),
+          "bullet",
+        );
+        const buttonText = str(props["buttonText"]);
+        const href = safeHref(props["buttonHref"] as string | undefined);
+        if (buttonText && href)
+          block(buttonText, "normal", [], { href, newTab: props["newTab"] === true });
+        converted++;
         return;
       }
       case "image": {

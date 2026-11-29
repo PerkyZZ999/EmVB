@@ -1567,3 +1567,49 @@ describe("Elementor form steps, numbers and dates (W-1065)", () => {
     expect(notes(result)).not.toContain("Form steps");
   });
 });
+
+describe("Elementor rows of % columns (W-1136)", () => {
+  const priceTable = (id: string) => ({
+    id,
+    elType: "widget",
+    widgetType: "price-table",
+    settings: { heading: "Pro", price: "29", button_text: "Buy", link: { url: "/x" } },
+  });
+  const row = (widths: number[], wrap: Record<string, string>) =>
+    importElementor(
+      JSON.stringify([
+        {
+          id: "row",
+          elType: "container",
+          settings: { flex_direction: "row", flex_gap: { unit: "px", size: 0 }, ...wrap },
+          elements: widths.map((size, i) => ({
+            id: `col${i}`,
+            elType: "container",
+            settings: {
+              content_width: "full",
+              width: { unit: "%", size },
+              ...(i === 0 ? { width_tablet: { unit: "%", size: 50 } } : {}),
+            },
+            elements: [priceTable(`pt${i}`)],
+          })),
+        },
+      ]),
+    );
+  const rowRule = (css: string) => /\.emvb-e-\w+\{flex-direction:row;[^}]*\}/.exec(css)?.[0] ?? "";
+
+  test("three price tables at 33.33% in a wrapping row stay on one row", () => {
+    const result = ok(row([33.3333, 33.3333, 33.3333], { flex_wrap: "wrap" }));
+    expect(ofType(result.layout, "price-table")).toHaveLength(3);
+    const { css } = renderPage(result.layout, emptyDesign());
+    // EmVB boxes are content-box: 3 × 33.33% plus each column's 10px padding can't fit a wrap.
+    expect(css.match(/width:33\.3333%;padding-top:10px/g)).toHaveLength(3);
+    expect(rowRule(css)).toContain("flex-wrap:nowrap");
+    // On tablets the first column is 50%: the three no longer fit, so the row wraps there.
+    expect(css).toMatch(/@media \(max-width: 1024\.98px\)\{[^@]*flex-wrap:wrap/);
+  });
+
+  test("a wrapping row whose columns add up to more than 100% still wraps", () => {
+    const { css } = renderPage(ok(row([50, 50, 50], { flex_wrap: "wrap" })).layout, emptyDesign());
+    expect(rowRule(css)).toContain("flex-wrap:wrap");
+  });
+});

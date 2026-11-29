@@ -221,11 +221,11 @@ test("W-963: published pages copy into a collection as rich-text drafts", async 
   if (copy) await api(request, "DELETE", `/_emdash/api/content/pages/${copy.id}`);
 });
 
-/** An Icon box, which rich text can't hold (W-1091). */
-const iconBox = (id: string) => ({
+/** A Flip box, which rich text can't hold (W-1091; icon boxes come across since W-1135). */
+const flipBox = (id: string) => ({
   id,
-  type: "icon-box",
-  props: { iconId: "star", title: "Fast", text: "Quick to load" },
+  type: "flip-box",
+  props: { frontTitle: "Fast", frontText: "Quick", backTitle: "More", backText: "Detail" },
 });
 
 test("W-1091 (#39): the rich-text summary names what it left out, with proper plurals", async ({
@@ -245,8 +245,8 @@ test("W-1091 (#39): the rich-text summary names what it left out, with proper pl
         props: {},
         children: [
           { id: "head0001", type: "heading", props: { text: title, level: 1 } },
-          iconBox("ibox0001"),
-          iconBox("ibox0002"),
+          flipBox("flip0001"),
+          flipBox("flip0002"),
         ],
       },
     },
@@ -263,7 +263,7 @@ test("W-1091 (#39): the rich-text summary names what it left out, with proper pl
   await page.getByRole("option", { name: title, exact: true }).click();
   await dialog.getByRole("button", { name: "Copy pages", exact: true }).click();
   await expect(dialog.locator("[data-emvb-export-status]")).toHaveText(
-    "Created 1 draft in Pages. Left out, as rich text can't hold them: 2 icon boxes.",
+    "Created 1 draft in Pages. Left out, as rich text can't hold them: 2 flip boxes.",
   );
   const list = await api(request, "GET", `/_emdash/api/content/pages?limit=50`);
   const items = ((list.json ?? {})["data"] as { items: { id: string; slug: string }[] }).items;

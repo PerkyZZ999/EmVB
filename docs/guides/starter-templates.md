@@ -35,13 +35,14 @@ and edit each on its own; one Undo removes it. A page has one H1: on a page that
 
 **New page** offers **Landing page**, **About page** and **Contact page** under **Page template**,
 marked "(starter)", next to your own page templates from Theme Builder. The new page holds the
-template's sections in order, in your Site styles.
+template's sections in order, in your Site styles. Page templates leave the footer to your
+site's Footer theme part; add the **Footer** section yourself if you want one on the page.
 
 | Page | Sections |
 | --- | --- |
-| Landing page | Hero, Features, Stats, Testimonials, Pricing, FAQ, Call to action, Footer |
-| About page | Page intro, Stats, Team, Testimonials, Call to action, Footer |
-| Contact page | Page intro, Contact details, FAQ, Footer |
+| Landing page | Hero, Features, Stats, Testimonials, Pricing, FAQ, Call to action |
+| About page | Page intro, Stats, Team, Testimonials, Call to action |
+| Contact page | Page intro, Contact details, FAQ |
 
 ## Site styles and dark mode
 

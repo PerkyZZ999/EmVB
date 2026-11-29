@@ -84,8 +84,10 @@ For entries in your own collections that have an EmVB layout:
 4. To show the rich text on your site, clear the layout (Edit with EmVB, delete the elements,
    Apply) and save the entry. Your site's own template takes over again.
 
-The design (colours, columns, spacing) doesn't come across as rich text. Forms, icons, dividers,
-embeds and similar elements are left out and named by their element names ("2 icon boxes, 1
+The design (colours, columns, spacing) doesn't come across as rich text. Icon boxes keep their
+title and text, testimonials their quote (as a quotation) and the name and role, and price tables
+their plan name, price, features as a bulleted list and the button as a link. Forms, icons,
+dividers, embeds and similar elements are left out and named by their element names ("2 icons, 1
 form"), never guessed at.
 
 ### As JSON

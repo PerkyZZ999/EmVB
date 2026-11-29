@@ -585,7 +585,9 @@ class Walker {
     if (tag && !props["tag"] && tag !== "a")
       ctx.note("approximated", "Container", `HTML tag "${tag.slice(0, 20)}" is shown as a div.`);
     const columns = grid ? gridColumns(s) : undefined;
-    const layoutDevices = layoutDs.devices;
+    const layoutDevices = row
+      ? unwrapFullRows(innerStyle, layoutDs.devices, children)
+      : layoutDs.devices;
 
     if (!boxed) {
       const style = mergeStyles(outerStyle, innerStyle);
@@ -664,6 +666,45 @@ class Walker {
     if (Object.keys(outerDevices).length > 0) outer["devices"] = outerDevices;
     return [outer];
   }
+}
+
+/**
+ * W-1136: Elementor sizes boxes border-box, EmVB content-box, so children whose % widths fill a
+ * wrapping row (3 × 33.33%) no longer fit beside their padding and wrap onto a second row. On each
+ * device where such a row's children fit by their widths, the row doesn't wrap. Gaps aren't
+ * counted: a row Elementor wrapped only because of its gap looked broken there too.
+ */
+function unwrapFullRows(
+  style: Style,
+  devices: Record<string, Style> | undefined,
+  children: N[],
+): Record<string, Style> | undefined {
+  if (children.length < 2) return devices;
+  const out: Record<string, Style> = { ...devices };
+  const widths: unknown[] = children.map((c) => (c["style"] as Style | undefined)?.["width"]);
+  let wanted: unknown = style["flexWrap"] ?? "nowrap";
+  let shown = wanted;
+  for (const device of ["", "laptop", "tablet", "mobile"]) {
+    const own = device ? out[device] : style;
+    if (own?.["flexWrap"] !== undefined) wanted = own["flexWrap"];
+    children.forEach((c, i) => {
+      const w = device
+        ? (c["devices"] as Record<string, Style> | undefined)?.[device]?.["width"]
+        : undefined;
+      if (w !== undefined) widths[i] = w;
+    });
+    let sum = 0;
+    for (const w of widths) {
+      const length = w as { value?: unknown; unit?: unknown } | undefined;
+      sum += length?.unit === "%" && typeof length.value === "number" ? length.value : Infinity;
+    }
+    const wrap = wanted === "wrap" && sum <= 100.01 ? "nowrap" : wanted;
+    if (wrap === shown) continue;
+    if (device) out[device] = { ...out[device], flexWrap: wrap };
+    else style["flexWrap"] = wrap;
+    shown = wrap;
+  }
+  return Object.keys(out).length > 0 ? out : undefined;
 }
 
 /** Grid props: three columns and one on phones unless the container says otherwise. */

@@ -140,6 +140,16 @@ describe("W-1068 starter templates", () => {
     }
   }
 
+  test("W-1134 page templates leave the footer to the site's Footer part", () => {
+    for (const template of PAGE_TEMPLATES) {
+      const layout = templatePageLayout(template.id, emptyDesign());
+      const labels = nodeChildren(layout?.root ?? page().root).map((n) => n.editorLabel);
+      expect(labels.length).toBeGreaterThan(0);
+      expect(labels).not.toContain("Footer");
+      expect(template.description.toLowerCase()).not.toContain("footer");
+    }
+  });
+
   test("W-1068 templates take the site's colours, scales and classes", () => {
     const hero = JSON.stringify(templateSectionNode("hero", branded(), page()));
     expect(hero).toContain('{"var":"fs-4xl","from":"fontSize"}');

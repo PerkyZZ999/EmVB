@@ -45061,8 +45061,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/portable-text-export.ts",
-          "search": "last.listItem = ordered ? \"number\" : \"bullet\";",
-          "replace": "last.listItem = \"bullet\";"
+          "search": "listItems(props[\"items\"], ordered ? \"number\" : \"bullet\")",
+          "replace": "listItems(props[\"items\"], \"bullet\")"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/core/portable-text-export.test.ts"],
@@ -55470,7 +55470,7 @@
     {
       "id": "W-1091/left-out-raw-type-plural-e2e",
       "requirement": "W-963",
-      "description": "#39 (e2e): the Export pages rich-text summary reads \"2 icon-boxs\" instead of \"2 icon boxes\".",
+      "description": "#39 (e2e): the Export pages rich-text summary reads \"2 flip-boxs\" instead of \"2 flip boxes\".",
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/ConvertToRichText.tsx",
@@ -59398,6 +59398,76 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/extension-build.test.ts"],
       "expect": "\\(fail\\).*the build warns, naming the element and suggesting a rename"
+    },
+    {
+      "id": "W-1134/landing-template-footer-back",
+      "requirement": "W-1134",
+      "description": "The Landing page template adds the starter Footer section again, under the site's own Footer part.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/templates/pages.ts",
+          "search": "sections: [\"hero\", \"features\", \"stats\", \"testimonials\", \"pricing\", \"faq\", \"cta\"],",
+          "replace": "sections: [\"hero\", \"features\", \"stats\", \"testimonials\", \"pricing\", \"faq\", \"cta\", \"footer\"],"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/templates/templates.test.ts"],
+      "expect": "\\(fail\\).*W-1134"
+    },
+    {
+      "id": "W-1135/icon-box-left-out",
+      "requirement": "W-1135",
+      "description": "Export as rich text drops icon boxes again instead of keeping their title and text.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/portable-text-export.ts",
+          "search": "      case \"icon-box\": {",
+          "replace": "      case \"icon-box-gone\": {"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/portable-text-export.test.ts"],
+      "expect": "\\(fail\\).*W-1135"
+    },
+    {
+      "id": "W-1135/testimonial-quote-not-quoted",
+      "requirement": "W-1135",
+      "description": "A testimonial's quote comes across as plain paragraphs, not as a quotation.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/portable-text-export.ts",
+          "search": "block(line.trim(), \"blockquote\");",
+          "replace": "block(line.trim());"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/portable-text-export.test.ts"],
+      "expect": "\\(fail\\).*W-1135"
+    },
+    {
+      "id": "W-1136/full-row-still-wraps",
+      "requirement": "W-1136",
+      "description": "Three Elementor columns at 33.33% in a wrapping row wrap onto two rows after import, as content-box padding no longer fits.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/elementor/index.ts",
+          "search": "const wrap = wanted === \"wrap\" && sum <= 100.01 ? \"nowrap\" : wanted;",
+          "replace": "const wrap = wanted;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/import/elementor/elementor.test.ts"],
+      "expect": "\\(fail\\).*W-1136.*one row"
+    },
+    {
+      "id": "W-1136/device-widths-ignored",
+      "requirement": "W-1136",
+      "description": "The fit check ignores tablet column widths, so a row whose tablet columns add up to more than 100% stops wrapping on tablets.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/elementor/index.ts",
+          "search": "if (w !== undefined) widths[i] = w;",
+          "replace": "void w;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/import/elementor/elementor.test.ts"],
+      "expect": "\\(fail\\).*W-1136.*one row"
     }
   ]
 }

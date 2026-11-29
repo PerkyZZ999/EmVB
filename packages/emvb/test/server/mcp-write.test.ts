@@ -160,7 +160,7 @@ describe("EmVB MCP write tools (W-457, W-458)", () => {
     });
     const created = await layoutOf(out.pageId);
     const sections = created.layout.root.children ?? [];
-    expect(sections.length).toBe(8);
+    expect(sections.length).toBe(7);
     const json = JSON.stringify(created.layout);
     expect(json.includes("tpl-")).toBe(false);
     expect(json.match(/"level":1/g)?.length).toBe(1);

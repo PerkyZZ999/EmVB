@@ -12,6 +12,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Two H1s from `update_element` (W-1131).** Setting another heading's level to 1 now removes the page's untouched title heading, as adding an H1 with `add_element` already did, and the result names the removed heading. A title heading someone edited stays.
 - **Archive Loops with a collection in the check list (W-1132).** In an Archive template, a Loop that lists its own collection shows the same entries on every archive page. The editor's accessibility check list now names it, and a Pagination that pages through nothing, as the settings panel already did. The note doesn't lower the accessibility score.
 - **Extension elements named like a built-in element (W-1133).** An extension element whose name is a built-in type, such as `menu`, `grid` or `button`, is still left out, but the site build now prints a warning that names it and suggests a new name, instead of the element just missing from the editor.
+- **Page templates leave the footer to your site (W-1134).** The Landing, About and Contact page templates no longer end with a Footer section, which showed above your site's own Footer part. The Footer starter section is still there to add yourself.
+- **Rich text keeps more words (W-1135).** Export as rich text and Convert to rich text now keep icon boxes (title, text and link), testimonials (the quote as a quotation, then the name and role) and price tables (plan name, price, features as a bulleted list and the button as a link). Forms are still left out and listed.
+- **Elementor columns stay side by side (W-1136).** Three containers at 33.33% in a wrapping Elementor row, such as three price tables, wrapped onto two rows after import: EmVB adds a box's padding to its width, Elementor doesn't. A wrapping row whose columns add up to 100% or less no longer wraps on that device.
 
 ## [1.5.0] - 2026-11-28
 

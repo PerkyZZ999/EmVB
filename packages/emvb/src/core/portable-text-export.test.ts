@@ -135,6 +135,59 @@ test("tabs and accordions read as a heading per panel, then its content", () => 
   expect(texts(out.body)).toEqual(["h3:Specs", "normal:Steel"]);
 });
 
+test("W-1135 icon boxes, testimonials and price tables keep their words; forms stay out", () => {
+  const out = layoutToPortableText(
+    layout([
+      {
+        id: "ib1",
+        type: "icon-box",
+        props: { iconId: "star", title: "Fast", text: "Pages in minutes.", href: "/speed" },
+      },
+      {
+        id: "q1",
+        type: "testimonial",
+        props: { quote: "Loved it.\nWould buy again.", name: "Sam", role: "CTO", src: "" },
+      },
+      {
+        id: "pt1",
+        type: "price-table",
+        props: {
+          title: "Pro",
+          titleLevel: 2,
+          description: "For teams.",
+          currency: "$",
+          price: "29",
+          period: "per month",
+          regularPrice: "39",
+          features: ["Unlimited pages", " "],
+          excluded: ["Custom domain"],
+          buttonText: "Choose Pro",
+          buttonHref: "/signup",
+        },
+      },
+      { id: "f1", type: "form", props: { formId: "x" }, children: [] } as LayoutNode,
+    ] as LayoutNode[]),
+    { key: keys() },
+  );
+  expect(texts(out.body)).toEqual([
+    "h3:Fast",
+    "normal:Pages in minutes.",
+    "blockquote:Loved it.",
+    "blockquote:Would buy again.",
+    "normal:Sam, CTO",
+    "h2:Pro",
+    "normal:For teams.",
+    "normal:$29 per month (regular price $39)",
+    "bullet:Unlimited pages",
+    "bullet:Not included: Custom domain",
+    "normal:Choose Pro",
+  ]);
+  expect(out.converted).toBe(3);
+  expect(out.skipped).toEqual({ form: 1 });
+  const links = out.body.flatMap((b) => (b._type === "block" ? b.markDefs.map((d) => d.href) : []));
+  expect(links).toEqual(["/speed", "/signup"]);
+});
+
 test("synced sections bring their words; an A/B test keeps only A", () => {
   const section = layout([{ id: "x1", type: "text", props: { text: "From the section" } }]);
   const out = layoutToPortableText(
