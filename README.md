@@ -120,7 +120,7 @@ Edit a library picture without leaving the admin: crop, adjust, filters, curves,
 
 **Icons**
 
-An Icon library of 15,017 icons from Lucide, Font Awesome Free, Tabler and Remix Icon, plus your own uploads. Icons can be styled and animated with CSS; Loop forever keeps a spinner turning. See the [icon library guide](docs/guides/icon-library.md).
+An Icon library of 15,070 icons from Lucide, Font Awesome Free, Tabler and Remix Icon, plus your own uploads. Icons can be styled and animated with CSS; Loop forever keeps a spinner turning. See the [icon library guide](docs/guides/icon-library.md).
 
 **Theme Builder**
 
