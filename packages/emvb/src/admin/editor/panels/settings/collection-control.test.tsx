@@ -64,12 +64,18 @@ describe("W-1138: the Loop and Data table Collection is picked from the site's c
     expect(shown()).toContain("No collection");
     const trigger = document.querySelector('[data-emvb-collection-picker="list"]');
     // Labelled for screen readers: the list as Collection, the box as Collection slug.
-    const nameOf = (selector: string) =>
-      (document.querySelector(selector)?.getAttribute("aria-labelledby") ?? "")
-        .split(" ")
-        .map((id) => document.getElementById(id)?.textContent ?? "")
-        .join(" ")
-        .trim();
+    // Kumo 2.6 (EmDash 1.4) names the trigger with aria-label, later Kumo with aria-labelledby.
+    const nameOf = (selector: string) => {
+      const el = document.querySelector(selector);
+      return (
+        el?.getAttribute("aria-label") ??
+        (el?.getAttribute("aria-labelledby") ?? "")
+          .split(" ")
+          .map((id) => document.getElementById(id)?.textContent ?? "")
+          .join(" ")
+          .trim()
+      );
+    };
     expect(nameOf('button[role="combobox"]')).toBe("Collection");
     expect(nameOf('input[data-emvb-field="collection"]')).toBe("Collection slug");
     await pickOption(trigger, "team");
