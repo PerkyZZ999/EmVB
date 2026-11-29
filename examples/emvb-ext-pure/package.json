@@ -19,6 +19,6 @@
     "purecss": "3.1.0"
   },
   "peerDependencies": {
-    "@perkyzz/emvb": "^1.4.2"
+    "@perkyzz/emvb": "^1.5"
   }
 }

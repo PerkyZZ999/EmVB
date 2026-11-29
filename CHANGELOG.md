@@ -6,6 +6,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-11-28
+
 Official UI kits, Extensions API 1.5, editor history, keyboard editing and content features: five kit extensions (Bulma, Carbon, UIkit, Pure.css, Spectrum CSS), extension markup, slots and scoped stylesheets, compare and name saved versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables, Loops that visitors can filter and sort, related posts, an author box, live values in more fields, and a French editor. Everything is additive: new optional keys and three new element types only (Breadcrumbs, Code block, Data table), so pages saved by 1.4 open and save unchanged (layout schema 18, design schema 17), and EmVB 1.4 keeps the new elements on save without showing them. Extensions written for 1.4 work unchanged. Public pages still load no script unless an element opts in; the new scripts are the in-place Loop filter and the UIkit kit's own script on pages with UIkit elements, both written by `<EmVBWidgetRuntimes names={theme.runtimes} />` like the others. The MCP tools keep their names, but `list_versions` now returns version names, so an admin approves EmVB's tools again on EmDash's Plugins screen after updating.
 
 ### Added
@@ -951,7 +953,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.2...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.1...v1.4.2
 [1.4.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.3.0...v1.4.0

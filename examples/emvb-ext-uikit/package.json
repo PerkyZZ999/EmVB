@@ -21,6 +21,6 @@
     "uikit": "3.25.31"
   },
   "peerDependencies": {
-    "@perkyzz/emvb": "^1.4.2"
+    "@perkyzz/emvb": "^1.5"
   }
 }

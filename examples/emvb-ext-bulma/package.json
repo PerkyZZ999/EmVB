@@ -20,6 +20,6 @@
     "sass": "1.108.2"
   },
   "peerDependencies": {
-    "@perkyzz/emvb": "^1.4.2"
+    "@perkyzz/emvb": "^1.5"
   }
 }
