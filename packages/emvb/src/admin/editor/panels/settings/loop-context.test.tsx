@@ -3,7 +3,7 @@ import { emptyDesign, type Layout, type LayoutNode } from "../../../../core/inde
 import type { Fetcher } from "../../../api.ts";
 import { ElementPanel } from "../ElementPanel.tsx";
 import { cleanup, mount } from "../../../../../test/dom/mount.ts";
-import { loopContextNote } from "./loop-context.ts";
+import { loopContextNote } from "../../../../core/theme/loop-context.ts";
 
 const stubFetcher: Fetcher = async () => new Response("{}", { status: 200 });
 afterEach(async () => {

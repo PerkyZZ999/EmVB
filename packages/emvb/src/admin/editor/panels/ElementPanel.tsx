@@ -19,7 +19,7 @@ import {
   unnamedBoxLink,
 } from "./settings/box-link-name.ts";
 import { imageAltNote } from "./settings/image-alt.ts";
-import { loopContextNote } from "./settings/loop-context.ts";
+import { loopContextNote } from "../../../core/theme/loop-context.ts";
 import { buttonUrlNote } from "./settings/button-url.ts";
 import { svgImagesLeftOut, svgImagesNotice } from "./settings/svg-images.ts";
 import { duplicateFieldName } from "./settings/form-names.ts";

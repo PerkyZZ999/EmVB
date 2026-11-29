@@ -95,6 +95,47 @@ describe("W-1089 #28: create_page's title heading and an agent's own H1", () => 
     expect(h1s(await layoutOf(pageId)).length).toBe(2);
   });
 
+  test("W-1131 making a heading H1 with update_element replaces the untouched title heading", async () => {
+    const { pageId } = await ok<{ pageId: string }>("create_page", { title: "Pricing" });
+    const root = await layoutOf(pageId);
+    const title = h1s(root)[0] as Node;
+    const added = await ok<{ changed: string[] }>("add_element", {
+      pageId,
+      parentId: root.id,
+      element: { type: "heading", props: { text: "Plans for every team", level: 2 } },
+    });
+    const id = added.changed[0] as string;
+    const updated = await ok<{ changed: string[]; summary: string }>("update_element", {
+      pageId,
+      nodeId: id,
+      set: { props: { level: 1 } },
+    });
+    expect(h1s(await layoutOf(pageId)).map((h) => h.id)).toEqual([id]);
+    expect(updated.changed).toEqual([id, title.id]);
+    expect(updated.summary).toContain("title heading");
+  });
+
+  test("W-1131 update_element keeps an edited title heading and the title heading itself", async () => {
+    const { pageId } = await ok<{ pageId: string }>("create_page", { title: "Jobs" });
+    const root = await layoutOf(pageId);
+    const title = h1s(root)[0] as Node;
+    // Setting the title heading's own level keeps it.
+    await ok("update_element", { pageId, nodeId: title.id, set: { props: { level: 1 } } });
+    expect(h1s(await layoutOf(pageId)).map((h) => h.id)).toEqual([title.id]);
+    await ok("update_element", { pageId, nodeId: title.id, set: { props: { text: "Work here" } } });
+    const added = await ok<{ changed: string[] }>("add_element", {
+      pageId,
+      parentId: root.id,
+      element: { type: "heading", props: { text: "Open roles", level: 2 } },
+    });
+    await ok("update_element", {
+      pageId,
+      nodeId: added.changed[0],
+      set: { props: { level: 1 } },
+    });
+    expect(h1s(await layoutOf(pageId)).length).toBe(2);
+  });
+
   test("W-1089 create_page with titleHeading false starts empty; the default keeps the heading", async () => {
     const { pageId } = await ok<{ pageId: string }>("create_page", {
       title: "Blank",

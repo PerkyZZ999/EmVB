@@ -35,7 +35,9 @@ Stored element types are `ext:<package>/<name>`:
 - name: `^[a-z][a-z0-9-]{0,31}$`
 
 Path escape (`..`), extra colons, HTML/control characters and collisions with
-built-in element types are refused at registration. A stored type that is not a
+built-in element types are refused at registration. An element whose `name` is a built-in type
+(`menu`, `grid`, `button`, …) is left out, and the site build prints a warning naming it (1.5.1);
+give it another name, such as `my-menu`. A stored type that is not a
 valid extension type still saves (W-022) and never runs extension code.
 
 ## Element contract

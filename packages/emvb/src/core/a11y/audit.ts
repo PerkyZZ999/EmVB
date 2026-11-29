@@ -7,6 +7,8 @@ import { MAX_SECTION_DEPTH } from "../render/section.ts";
 import { ICON_ANIMATION_LIMIT_MS, iconAnimationRuns } from "../icons/animation-runs.ts";
 import { someNode, updateNode } from "../tree-ops.ts";
 import { DEVICES } from "../theme/popup-rules.ts";
+import { loopContextNote } from "../theme/loop-context.ts";
+import type { ThemePartType } from "../theme/part-types.ts";
 import { hiddenOnEveryDevice } from "../design/devices.ts";
 import { sanitizeHref } from "../sanitize/href.ts";
 import { SOCIAL_COLORS, SOCIAL_NAMES } from "../elements/widgets.ts";
@@ -52,7 +54,8 @@ export type A11yIssue = {
     | "countdown-title"
     | "hotspot-names"
     | "mega-panel"
-    | "form-steps";
+    | "form-steps"
+    | "archive-loop";
   severity: "error" | "warning";
   message: string;
   /** The one-click fix, when there is a safe one. */
@@ -251,11 +254,13 @@ function boxHasName(node: LayoutNode): boolean {
 /**
  * `panels` are the Section parts the page's mega menu items open (W-1126): what's inside a panel
  * is checked too, reported on the menu item that opens it, once per part however many open it.
+ * `partType` is the theme part's type when the layout is one (W-1132: archive Loop notes).
  */
 export function auditPage(
   layout: Layout,
   design: DesignSystem,
   panels: Readonly<Record<string, Layout>> = {},
+  partType?: ThemePartType,
 ): A11yReport {
   const issues: A11yIssue[] = [];
   // W-1126: the page's menu item whose panel is being walked, and the parts opened to get there.
@@ -317,6 +322,11 @@ export function auditPage(
   };
   const visitNode = (node: LayoutNode, bg: string | undefined, color: string | undefined): void => {
     const props = node.props as Record<string, unknown>;
+    // W-1132: the settings panel's archive notes, so the check list shows them too.
+    const loopNote =
+      partType === "archive" && !panelOwner && loopContextNote(node, partType, layout);
+    if (loopNote)
+      add({ nodeId: node.id, rule: "archive-loop", severity: "warning", message: loopNote });
     const style = effectiveStyle(node, design) as
       | {
           backgroundColor?: unknown;
@@ -920,7 +930,11 @@ export function auditPage(
       message: "The page has no H1. Pages that use the site layout may get one from it.",
     });
   }
-  const penalty = issues.reduce((sum, issue) => sum + WEIGHT[issue.severity], 0);
+  // An archive Loop note is about which posts show, not accessibility: it leaves the score alone.
+  const penalty = issues.reduce(
+    (sum, issue) => sum + (issue.rule === "archive-loop" ? 0 : WEIGHT[issue.severity]),
+    0,
+  );
   return { score: Math.max(0, 100 - penalty), issues };
 }
 

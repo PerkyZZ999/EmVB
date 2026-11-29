@@ -1,3 +1,4 @@
+import { z } from "zod";
 import type { ToolDef } from "../mcp/tools.ts";
 
 /**
@@ -13,12 +14,28 @@ type Kv = {
   set(key: string, value: unknown): Promise<void>;
 };
 
-/** FNV-1a over what EmDash's consent covers: names, descriptions and the destructive flag. */
+/** The route and permission `mcpRoutes` gives every tool; EmDash's consent covers both. */
+export const toolRoute = (name: string) => `mcp/${name}`;
+export const TOOL_PERMISSION = "content:edit_any";
+
+/**
+ * FNV-1a over what EmDash's consent snapshot covers (`serializePluginMcpConsent`): name,
+ * description, route, permission, destructive flag and the input and output JSON schemas
+ * (W-1130).
+ */
 export function toolListFingerprint(tools: readonly ToolDef[]): string {
   let hash = 0x811c9dc5;
-  const text = tools
-    .map((t) => `${t.name}\u0000${t.description}\u0000${t.destructive}`)
-    .join("\u0001");
+  const text = JSON.stringify(
+    tools.map((t) => [
+      t.name,
+      t.description,
+      toolRoute(t.name),
+      TOOL_PERMISSION,
+      t.destructive,
+      z.toJSONSchema(t.input, { target: "draft-7" }),
+      z.toJSONSchema(t.output, { target: "draft-7" }),
+    ]),
+  );
   for (let i = 0; i < text.length; i++) {
     hash ^= text.charCodeAt(i);
     hash = Math.imul(hash, 0x01000193) >>> 0;

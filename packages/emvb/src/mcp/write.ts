@@ -481,6 +481,22 @@ function untouchedTitleHeading(layout: Layout, title: string): LayoutNode | unde
   });
 }
 
+/**
+ * W-1089 (#28), W-1131: when a change gives the page an H1 and its only H1 so far is the untouched
+ * title heading, the title heading goes, so agents can't leave two H1s. `keepId` is the element
+ * the change is in, which is never removed. Returns the removed heading's id.
+ */
+function dropTitleHeading(
+  before: Layout,
+  next: Layout,
+  title: string,
+  keepId: string,
+): { layout: Layout; removedId?: string } {
+  const heading = untouchedTitleHeading(before, title);
+  if (!heading || heading.id === keepId || h1Ids(before.root).length !== 1) return { layout: next };
+  return { layout: removeNode(next, heading.id).layout, removedId: heading.id };
+}
+
 export async function addElement(ports: EmvbPorts, input: z.infer<typeof AddElementInput>) {
   const element = resolveDesignRefs(input.element, (await ports.getDesign()).design);
   return mutatePage(ports, "add_element", input.pageId, input.expectedRev, (layout, page) => {
@@ -500,11 +516,13 @@ export async function addElement(ports: EmvbPorts, input: z.infer<typeof AddElem
     let summary = `Added ${node.type} ${node.id}`;
     // W-1089 (#28): an agent that builds the page's own H1 replaces the title heading
     // create_page started it with, instead of leaving two H1s with the title out of place.
-    const title = h1Ids(node).length > 0 ? untouchedTitleHeading(layout, page.title) : undefined;
-    if (title && h1Ids(layout.root).length === 1 && input.parentId !== title.id) {
-      next = removeNode(next, title.id).layout;
-      changed.push(title.id);
-      summary += `; removed the page's title heading ${title.id} (the new element has the page's H1)`;
+    if (h1Ids(node).length > 0) {
+      const dropped = dropTitleHeading(layout, next, page.title, input.parentId);
+      next = dropped.layout;
+      if (dropped.removedId) {
+        changed.push(dropped.removedId);
+        summary += `; removed the page's title heading ${dropped.removedId} (the new element has the page's H1)`;
+      }
     }
     return { layout: next, changed, summary };
   });
@@ -615,10 +633,10 @@ function nestDevices(devices: Record<string, unknown>): Record<string, unknown> 
 
 export async function updateElement(ports: EmvbPorts, input: z.infer<typeof UpdateElementInput>) {
   const set = currentSetNames(resolveDesignRefs(input.set ?? {}, (await ports.getDesign()).design));
-  return mutatePage(ports, "update_element", input.pageId, input.expectedRev, (layout) => {
-    if (!findNode(layout, input.nodeId))
-      refused(`No element with id ${input.nodeId} on this page.`);
-    const next = updateNode(layout, input.nodeId, (node) => {
+  return mutatePage(ports, "update_element", input.pageId, input.expectedRev, (layout, page) => {
+    const target = findNode(layout, input.nodeId);
+    if (!target) refused(`No element with id ${input.nodeId} on this page.`);
+    let next = updateNode(layout, input.nodeId, (node) => {
       const copy = structuredClone(node) as Record<string, unknown>;
       for (const [key, value] of Object.entries(set)) {
         if (value === undefined) continue;
@@ -661,7 +679,19 @@ export async function updateElement(ports: EmvbPorts, input: z.infer<typeof Upda
       }
       return copy as LayoutNode;
     });
-    return { layout: next, changed: [input.nodeId], summary: `Updated ${input.nodeId}` };
+    const changed = [input.nodeId];
+    let summary = `Updated ${input.nodeId}`;
+    // W-1131: making a heading H1 replaces the untouched title heading, as adding one does.
+    const updated = findNode(next, input.nodeId);
+    if (target && !isH1(target) && updated && isH1(updated)) {
+      const dropped = dropTitleHeading(layout, next, page.title, input.nodeId);
+      next = dropped.layout;
+      if (dropped.removedId) {
+        changed.push(dropped.removedId);
+        summary += `; removed the page's title heading ${dropped.removedId} (this element is now the page's H1)`;
+      }
+    }
+    return { layout: next, changed, summary };
   });
 }
 

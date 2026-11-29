@@ -1,6 +1,6 @@
-import type { Layout, LayoutNode } from "../../../../core/index.ts";
-import type { ThemePartType } from "../../../../core/theme/part-types.ts";
-import { someNode } from "../../../../core/tree-ops.ts";
+import type { Layout, LayoutNode } from "../schema/layout.ts";
+import { someNode } from "../tree-ops.ts";
+import type { ThemePartType } from "./part-types.ts";
 
 /**
  * Parts where a Loop can get posts: archive templates, and synced sections (which an archive
@@ -26,7 +26,8 @@ const onlyCollectionLoops = (layout: Layout): boolean =>
  * W-271: a Loop or Pagination outside an archive template previews sample posts on the canvas,
  * but the live page gets no posts, so it renders nothing there. W-1090 (#31): in an archive
  * template, a Loop with a collection lists the same entries on every archive page. Undefined
- * where it works as it looks.
+ * where it works as it looks. The settings panel shows it, and the page audit lists the archive
+ * notes (W-1132).
  */
 export function loopContextNote(
   node: LayoutNode,

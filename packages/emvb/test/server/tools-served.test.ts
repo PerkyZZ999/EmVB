@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { z } from "zod";
 import { TOOLS } from "../../src/mcp/tools.ts";
 import { toolListFingerprint } from "../../src/server/tools-served.ts";
 import { createTestRuntime, ROLES, userWithRole } from "./runtime.ts";
@@ -41,5 +42,20 @@ describe("which tool list EmDash last served (W-932)", () => {
     );
     expect(toolListFingerprint(rest)).not.toBe(base);
     expect(toolListFingerprint(TOOLS)).toBe(base);
+  });
+
+  test("a change to only a tool's input or output schema changes the fingerprint (W-1130)", () => {
+    // EmDash's consent snapshot covers both JSON schemas, so 1.5's new `list_versions` output
+    // hid the tools while the AI agents page still said they worked.
+    const base = toolListFingerprint(TOOLS);
+    const [first, ...rest] = TOOLS;
+    if (!first) throw new Error("no tools");
+    const extra = { extra: z.string().optional() };
+    expect(
+      toolListFingerprint([{ ...first, output: first.output.extend(extra) }, ...rest]),
+    ).not.toBe(base);
+    expect(toolListFingerprint([{ ...first, input: first.input.extend(extra) }, ...rest])).not.toBe(
+      base,
+    );
   });
 });

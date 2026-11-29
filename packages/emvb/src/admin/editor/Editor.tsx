@@ -416,9 +416,9 @@ function EditorApp({
   const a11y = React.useMemo(
     () =>
       state.page.layout
-        ? auditPage(state.page.layout, state.design, sectionTemplates)
+        ? auditPage(state.page.layout, state.design, sectionTemplates, state.page.partType)
         : { score: 100, issues: [] },
-    [state.page.layout, state.design, sectionTemplates],
+    [state.page.layout, state.design, sectionTemplates, state.page.partType],
   );
   const shortcutHandlers: ShortcutHandlers = {
     save,

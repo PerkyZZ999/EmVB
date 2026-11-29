@@ -120,8 +120,8 @@ the token, never the token. Calls signed in without a token are counted per user
   from section `recipes` or from a starter page `template` (`list_templates`), not both.
 - **The title heading (1.4.1).** Without a template or a `hero` recipe first, `create_page` starts
   the page with an H1 of its title. An agent that builds its own H1 can pass `titleHeading: false`
-  to leave it out. Otherwise, the first `add_element` whose element holds an H1 removes that title
-  heading, as long as nobody has changed it and it is the page's only H1, so the page keeps one
+  to leave it out. Otherwise, the first `add_element` whose element holds an H1, or
+  `update_element` that sets another heading's `level` to 1 (1.5.1), removes that title heading, as long as nobody has changed it and it is the page's only H1, so the page keeps one
   H1 and it comes first; the write's `changed` and `summary` name the removed heading. A title
   heading someone edited stays. In a proposal, delete it yourself (see `list_page_outline`).
 - `insert_template` adds a starter section template in the site's styles with new ids; its H1

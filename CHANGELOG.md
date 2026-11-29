@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **AI agents page after a tool schema change (W-1130).** When an update changes only what a tool takes or returns (as `list_versions` did in 1.5), the AI agents page no longer says an agent has used this version's tools; it points you to approve them again in Plugins, since EmDash hides them until you do.
+- **Two H1s from `update_element` (W-1131).** Setting another heading's level to 1 now removes the page's untouched title heading, as adding an H1 with `add_element` already did, and the result names the removed heading. A title heading someone edited stays.
+- **Archive Loops with a collection in the check list (W-1132).** In an Archive template, a Loop that lists its own collection shows the same entries on every archive page. The editor's accessibility check list now names it, and a Pagination that pages through nothing, as the settings panel already did. The note doesn't lower the accessibility score.
+- **Extension elements named like a built-in element (W-1133).** An extension element whose name is a built-in type, such as `menu`, `grid` or `button`, is still left out, but the site build now prints a warning that names it and suggests a new name, instead of the element just missing from the editor.
+
 ## [1.5.0] - 2026-11-28
 
 Official UI kits, Extensions API 1.5, editor history, keyboard editing and content features: five kit extensions (Bulma, Carbon, UIkit, Pure.css, Spectrum CSS), extension markup, slots and scoped stylesheets, compare and name saved versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables, Loops that visitors can filter and sort, related posts, an author box, live values in more fields, and a French editor. Everything is additive: new optional keys and three new element types only (Breadcrumbs, Code block, Data table), so pages saved by 1.4 open and save unchanged (layout schema 18, design schema 17), and EmVB 1.4 keeps the new elements on save without showing them. Extensions written for 1.4 work unchanged. Public pages still load no script unless an element opts in; the new scripts are the in-place Loop filter and the UIkit kit's own script on pages with UIkit elements, both written by `<EmVBWidgetRuntimes names={theme.runtimes} />` like the others. The MCP tools keep their names, but `list_versions` now returns version names, so an admin approves EmVB's tools again on EmDash's Plugins screen after updating.

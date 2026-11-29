@@ -14,7 +14,7 @@ import {
   type EmVBExtension,
   type ExtensionManifest,
 } from "./core/extensions/index.ts";
-import { astroCli, prepareExtensionBuild } from "./extension-build.ts";
+import { astroCli, builtinNameWarnings, prepareExtensionBuild } from "./extension-build.ts";
 import { createPlugin } from "./server/plugin.ts";
 
 /** Options a host site passes to `emvb()` in astro.config. */
@@ -78,7 +78,7 @@ export function emvb(options: EmVBOptions = {}): PluginDescriptor {
           astroCli(process.argv, process.cwd(), process.env["NODE_ENV"]),
         )
       : { warnings: [] };
-  for (const warning of build.warnings) {
+  for (const warning of [...builtinNameWarnings(options.extensions), ...build.warnings]) {
     // oxlint-disable-next-line no-console -- build-time notice for the site owner (W-1086)
     console.warn(`[emvb] extension ${warning}`);
   }

@@ -1,4 +1,4 @@
-import { afterAll, beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, beforeEach, describe, expect, spyOn, test } from "bun:test";
 import {
   mkdirSync,
   mkdtempSync,
@@ -11,7 +11,12 @@ import {
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { clearExtensions, extensionAssets, rememberExtensions } from "./core/extensions/index.ts";
+import {
+  clearExtensions,
+  extensionAssets,
+  listedExtensionManifests,
+  rememberExtensions,
+} from "./core/extensions/index.ts";
 import { astroCli, prepareExtensionBuild, serverEntrySource } from "./extension-build.ts";
 import { emvb } from "./index.ts";
 
@@ -265,6 +270,31 @@ describe("prepareExtensionBuild (W-1086)", () => {
       );
       expect(build.warnings.join()).toContain("must parse as a strict classic script");
       expect(extensionAssets("emvb-ext-kit")).toBeUndefined();
+    }
+  });
+});
+
+describe("an extension element named like a built-in element (W-1133)", () => {
+  test("the build warns, naming the element and suggesting a rename, and still leaves it out", () => {
+    const warn = spyOn(console, "warn").mockImplementation(() => undefined);
+    try {
+      const element = (name: string) => ({
+        name,
+        label: name,
+        schema: { type: "object", properties: {} },
+        render: () => [],
+      });
+      emvb({
+        extensions: [ext("emvb-ext-kit", { elements: [element("menu"), element("kit-card")] })],
+      } as never);
+      const said = warn.mock.calls.map((call) => String(call[0]));
+      expect(said).toContain(
+        '[emvb] extension emvb-ext-kit: element "menu" has the same name as the built-in menu element, so it was left out; rename it, for example to "my-menu"',
+      );
+      expect(said.join()).not.toContain('"kit-card"');
+      expect(listedExtensionManifests()[0]?.elements.map((e) => e.name)).toEqual(["kit-card"]);
+    } finally {
+      warn.mockRestore();
     }
   });
 });

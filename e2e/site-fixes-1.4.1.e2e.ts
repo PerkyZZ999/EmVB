@@ -96,6 +96,11 @@ test("a Loop with a collection in an Archive template says it ignores the archiv
     .first()
     .click();
   await expect(note).toContainText("To page through the archive, leave its Collection empty.");
+  // W-1132: the editor's check list names both, as the page audit does.
+  await overlay(page).locator("[data-emvb-a11y-open]").click();
+  const issues = page.locator('[data-emvb-a11y-issue^="archive-loop:"]');
+  await expect(issues).toHaveCount(2);
+  await expect(issues.first()).toContainText("same entries on every page of the archive");
 });
 
 test("a Loop shows a post image picked in the admin, and its Image field lists the image fields (W-1090, #32)", async ({

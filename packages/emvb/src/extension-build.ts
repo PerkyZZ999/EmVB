@@ -27,6 +27,7 @@ import {
 } from "./core/extensions/index.ts";
 import { MAX_EXTENSION_CSS_BYTES, MAX_EXTENSION_RUNTIME_BYTES } from "./core/extensions/classes.ts";
 import { foreignClassSelectors } from "./core/css/scope.ts";
+import { KNOWN_ELEMENT_TYPES } from "./core/schema/layout.ts";
 import { PACKAGE_NAME } from "./constants.ts";
 
 type NodeApis = { fs: typeof Fs; path: typeof Path; url: typeof Url; vm?: typeof Vm };
@@ -150,6 +151,26 @@ function classicScriptIssue(apis: NodeApis, code: string): string | undefined {
     const message = error instanceof Error ? error.message : "syntax error";
     return `the runtime must parse as a strict classic script (no top-level await): ${message}`;
   }
+}
+
+/**
+ * W-1133: an extension element named like a built-in element type is left out when the extension
+ * registers (namespace.ts). Say so, instead of the element just missing from the editor.
+ */
+export function builtinNameWarnings(extensions: unknown): string[] {
+  if (!Array.isArray(extensions)) return [];
+  const builtin = new Set<string>(KNOWN_ELEMENT_TYPES);
+  return extensions.flatMap((ext: { id?: unknown; elements?: unknown }) => {
+    if (!ext || typeof ext.id !== "string" || !Array.isArray(ext.elements)) return [];
+    const id = ext.id;
+    return ext.elements.flatMap((element: { name?: unknown }) =>
+      typeof element?.name === "string" && builtin.has(element.name)
+        ? [
+            `${id}: element "${element.name}" has the same name as the built-in ${element.name} element, so it was left out; rename it, for example to "my-${element.name}"`,
+          ]
+        : [],
+    );
+  });
 }
 
 export type ExtensionBuild = {
