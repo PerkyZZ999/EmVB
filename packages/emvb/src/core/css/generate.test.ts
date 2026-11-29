@@ -82,3 +82,28 @@ test("an empty design emits no variable block", () => {
 
 const EXPECTED =
   ".emvb-root{--emvb-c-brand:#112233;--emvb-f-body:Inter, sans-serif;--emvb-fs-lg:1.5rem;--emvb-s-gap:16px}.emvb-heading{margin:0}.emvb-text{margin:0}.emvb-k-card{color:#abcdef}.emvb-e-abc{color:red}";
+
+test("W-1137: a Site styles Background colour paints the page root, its dark value included", () => {
+  const css = (colors: DesignSystem["variables"]["colors"]) =>
+    generateCss({
+      design: { schemaVersion: 17, variables: { colors } },
+      usedTypes: new Set(),
+      baseCss: new Map(),
+      localRules: [],
+    });
+  const painted = css([
+    { id: "ink", name: "Text", value: "#111111", dark: "#eeeeee" },
+    { id: "page", name: "Page background", value: "#ffffff", dark: "#0b0b0b" },
+  ]);
+  expect(painted).toContain(":where(.emvb-root){background-color:var(--emvb-c-page)}");
+  // The dark value redefines the same variable, so the painted background follows it.
+  expect(painted).toContain("--emvb-c-page:#0b0b0b");
+  expect(css([{ id: "bg", name: "Canvas", value: "#fafafa" }])).toContain(
+    "background-color:var(--emvb-c-bg)",
+  );
+  // A colour that only mentions a background, or no such colour, paints nothing.
+  expect(css([{ id: "button-bg", name: "Button background", value: "#ff0000" }])).not.toContain(
+    "background-color",
+  );
+  expect(css([{ id: "ink", name: "Text", value: "#111111" }])).not.toContain("background-color");
+});

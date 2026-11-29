@@ -15,7 +15,7 @@ const MANUAL = "__manual__";
 const formLabel = (form: FormListItem) => (form.paused ? `${form.name} (paused)` : form.name);
 
 /**
- * Form id binder (W-036 / D-015): admins pick from forms/list; others enter the id.
+ * Form id binder (W-036 / D-015): pick from forms/list (Forms 0.2.12+ lets Editors read it, W-1139); a refused list falls back to typing the id.
  */
 export function FormBindControl({
   value,

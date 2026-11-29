@@ -59468,6 +59468,70 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/core/import/elementor/elementor.test.ts"],
       "expect": "\\(fail\\).*W-1136.*one row"
+    },
+    {
+      "id": "W-1137/page-background-not-painted",
+      "requirement": "W-1137",
+      "description": "A Site styles Background colour no longer paints the page root, so default text lands on a dark host page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/generate.ts",
+          "search": "    pageBackgroundCss(colors),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/generate.test.ts"],
+      "expect": "\\(fail\\) W-1137"
+    },
+    {
+      "id": "W-1137/page-background-any-mention",
+      "requirement": "W-1137",
+      "description": "Any colour that mentions a background (a Button background) paints the whole page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/generate.ts",
+          "search": "/^(page[ -]?)?(background|bg)$/",
+          "replace": "/(background|bg)/"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/generate.test.ts"],
+      "expect": "\\(fail\\) W-1137"
+    },
+    {
+      "id": "W-1138/collection-picker-not-used",
+      "requirement": "W-1138",
+      "description": "The Loop and Data table Collection is free text again: no list of the site's collections.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/FieldControl.tsx",
+          "search": "(node.type === \"loop\" || node.type === \"data-table\") &&",
+          "replace": "false &&"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/settings/collection-control.test.tsx"
+      ],
+      "expect": "\\(fail\\) W-1138"
+    },
+    {
+      "id": "W-1138/collection-picker-ignores-allowlist",
+      "requirement": "W-1138",
+      "description": "The Collection picker offers collections outside the host's loopCollections allowlist.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/CollectionControl.tsx",
+          "search": "(!allowed || allowed.includes(c.slug))",
+          "replace": "true"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/settings/collection-control.test.tsx"
+      ],
+      "expect": "\\(fail\\) W-1138"
     }
   ]
 }

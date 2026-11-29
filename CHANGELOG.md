@@ -15,6 +15,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Page templates leave the footer to your site (W-1134).** The Landing, About and Contact page templates no longer end with a Footer section, which showed above your site's own Footer part. The Footer starter section is still there to add yourself.
 - **Rich text keeps more words (W-1135).** Export as rich text and Convert to rich text now keep icon boxes (title, text and link), testimonials (the quote as a quotation, then the name and role) and price tables (plan name, price, features as a bulleted list and the button as a link). Forms are still left out and listed.
 - **Elementor columns stay side by side (W-1136).** Three containers at 33.33% in a wrapping Elementor row, such as three price tables, wrapped onto two rows after import: EmVB adds a box's padding to its width, Elementor doesn't. A wrapping row whose columns add up to 100% or less no longer wraps on that device.
+- **Pages keep their contrast on dark host themes (W-1137).** EmVB painted no page background, so on a host theme that turns dark, EmVB's dark default text landed on a dark page. A Site styles colour named Background (id `background`, `bg` or `page-background`) now paints every EmVB page and theme part, with its Dark mode value in dark mode; an element's own background still wins. See [Dark host themes](docs/guides/install-in-a-host-site.md#dark-host-themes).
+- **Pick a Loop's or Data table's collection from a list (W-1138).** The **Collection** setting was a text box where you had to know the slug. It is now a list of your site's collections (only those in `loopCollections` when the site sets it), with the **Collection slug** box below it for any other slug.
 
 ## [1.5.0] - 2026-11-28
 

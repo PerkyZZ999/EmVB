@@ -4,6 +4,7 @@ import type { FieldDescriptor, LayoutNode } from "../../../../core/index.ts";
 import type { Fetcher } from "../../../api.ts";
 import { FIELD } from "../../../ui.ts";
 import { DraftTextField } from "./DraftTextField.tsx";
+import { CollectionControl } from "./CollectionControl.tsx";
 import { FieldBindControl } from "./FieldBindControl.tsx";
 import { FormBindControl } from "./FormBindControl.tsx";
 import { HintedSwitch } from "./HintedSwitch.tsx";
@@ -51,6 +52,23 @@ export function FieldControl({
         />
         <RequiredFieldsNotice node={node} fetcher={fetcher} />
       </React.Fragment>
+    );
+  }
+
+  if (
+    field.key === "collection" &&
+    (node.type === "loop" || node.type === "data-table") &&
+    fetcher
+  ) {
+    // W-1138: picked from the site's collections, or typed.
+    return (
+      <CollectionControl
+        key={field.key}
+        field={field}
+        node={node}
+        fetcher={fetcher}
+        onChange={onChange}
+      />
     );
   }
 

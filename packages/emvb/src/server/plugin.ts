@@ -1,4 +1,4 @@
-import { setLoopCollections } from "../core/loop-collections.ts";
+import { loopCollectionSlugs, setLoopCollections } from "../core/loop-collections.ts";
 import { setGeoTrust } from "../core/geo-trust.ts";
 import { setVisitorCookie } from "../core/visitor-cookie.ts";
 import {
@@ -73,6 +73,8 @@ export function createPlugin(
   setCanvasCollections(options.canvasCollections);
   const canvasStyles = canvasStyleUrls(options.canvasStyles);
   const canvasCollections = canvasCollectionSlugs(options.canvasCollections);
+  // W-1138: the editor's Collection picker lists only these when the host set them.
+  const loopCollections = loopCollectionSlugs(options.loopCollections);
   const extensions = manifestsFromOptions(options.extensions);
   return definePlugin({
     // W-1005: EmDash 1.5 shows these on its plugins screen; 1.4 ignores them. Spread from a
@@ -152,6 +154,7 @@ export function createPlugin(
           canvasStyles,
           canvasCollections,
           extensions,
+          ...(loopCollections ? { loopCollections } : {}),
         }),
       },
       "editor/extensions/render": extensionRenderRoute,

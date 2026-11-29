@@ -175,6 +175,21 @@ function darkCss(colors: DesignSystem["variables"]["colors"]): string {
   );
 }
 
+const isBackground = (text: string) =>
+  /^(page[ -]?)?(background|bg)$/.test(text.trim().toLowerCase());
+
+/**
+ * W-1137: the page background. A Site styles colour named Background (id or name `background`,
+ * `bg` or `page background`) paints every EmVB root, so default text never lands on a host
+ * theme's own (dark) page. Its dark value follows through the variable; `:where` lets the page
+ * root's own background win.
+ */
+function pageBackgroundCss(colors: DesignSystem["variables"]["colors"]): string {
+  const color = colors.find((c) => isBackground(c.id) || isBackground(c.name));
+  const property = color && safe(color.value) ? colorVariableName(color.id) : undefined;
+  return property ? `:where(.emvb-root){background-color:var(${property})}` : "";
+}
+
 /** W-319: declarations that play scroll motion. */
 const usesMotion = (declarations: readonly Declaration[]) =>
   declarations.some((d) => d.property === "animation" && /\bemvb-m[otsrb]\b/.test(d.value));
@@ -404,6 +419,7 @@ export function generateCss({
     entrances.length > 0 && sticky ? STICKY_KEYFRAMES : "",
     block(".emvb-root", variables),
     darkCss(colors),
+    pageBackgroundCss(colors),
     defaultsCss,
     backgroundVideo
       ? ".emvb-has-bg-video{position:relative;overflow:hidden}.emvb-bg-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}.emvb-has-bg-video>:not(.emvb-bg-video){position:relative;z-index:1}" +

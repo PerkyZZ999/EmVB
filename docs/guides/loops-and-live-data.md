@@ -9,7 +9,7 @@ covers the features added in 1.5. The full reference is in
 
 A Loop that lists a collection can offer its own filter and sort controls.
 
-1. Add a **Loop** (Add → Dynamic) and set its **Collection**, such as `posts`.
+1. Add a **Loop** (Add → Dynamic) and pick its **Collection** from the list of your site's collections, or type its slug, such as `posts`, under **Collection slug**.
 2. Under **Filter visitors can choose**, pick **Category** or **Tag**.
 3. Turn on **Visitors can change the sort order** to add a **Sort by** list: **Newest first**,
    **Oldest first** or **By title**.

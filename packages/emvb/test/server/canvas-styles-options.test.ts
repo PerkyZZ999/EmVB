@@ -48,3 +48,14 @@ describe("canvasCollections option (W-897)", () => {
     });
   });
 });
+
+describe("loopCollections in editor/config (W-1138)", () => {
+  test("answers the kept allowlist for the Collection picker, and nothing when unset", async () => {
+    const route = createPlugin({ loopCollections: ["posts", "Bad", "team"] }).routes[
+      "editor/config"
+    ] as { handler: (ctx: never) => Promise<Record<string, unknown>> };
+    expect((await route.handler({} as never)).loopCollections).toEqual(["posts", "team"]);
+    const none = createPlugin().routes["editor/config"] as typeof route;
+    expect("loopCollections" in (await none.handler({} as never))).toBe(false);
+  });
+});

@@ -249,6 +249,10 @@ In **Site styles → Colors**, open a colour and give it a **Dark mode** value. 
 is set to dark see those colours (and dark scrollbars and form controls); the others see the
 normal ones. Colours without a dark value stay the same in both.
 
+A colour named **Background** (or with the id `background`, `bg` or `page-background`) paints the
+background of every EmVB page and theme part, in its dark value too, so text keeps its contrast
+whatever the site's own theme draws behind it. An element's own background still wins.
+
 Add → Content → **Theme toggle** adds a "Dark mode" button (a toggle screen readers hear as on or
 off) that lets visitors choose for themselves; the choice is remembered in their browser. It needs
 a small script that loads only on pages with a toggle, so on a page without it no button shows.

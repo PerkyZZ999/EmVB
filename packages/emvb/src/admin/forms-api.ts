@@ -41,7 +41,7 @@ async function formsPluginAnswers(fetcher: Fetcher): Promise<boolean> {
   }
 }
 
-/** Probe forms plugin + list (admin). Editors get manual-id fallback (D-015). */
+/** Probe forms plugin + list. Forms 0.2.12+ lets Editors read it (W-1139); a 401/403 falls back to typing the id (D-015). */
 export async function loadFormsCapability(fetcher: Fetcher): Promise<FormsCapability> {
   try {
     const data = await requestJson<{ items: (FormListItem & { status?: unknown })[] }>(

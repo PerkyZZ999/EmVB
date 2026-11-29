@@ -61,6 +61,10 @@ emvb({
 - The canvas runs no scripts, so script-loaded fonts won't apply; use a stylesheet with `@font-face` or a font service's CSS URL.
 - The demo sites load their `public/site.css` this way.
 
+### Dark host themes
+
+EmVB paints no page background of its own: its pages sit on whatever your theme draws. If your theme turns dark (for example with `prefers-color-scheme`) while EmVB's text stays dark, the text loses its contrast. Add a colour named **Background** in **Site styles → Colors** with a **Dark mode** value, and EmVB paints its pages and theme parts with it in both modes (see [Light and dark](widgets.md#light-and-dark-and-the-theme-toggle)). Give your text colours a Dark mode value too.
+
 ### EmVB layouts on your own collections
 
 `canvasCollections` lets entries in your own collections carry an EmVB layout, edited in place from the entry form:
@@ -95,7 +99,7 @@ A Loop element lists the published entries of a collection your editors pick, wi
 emvb({ loopCollections: ["posts", "team"] });
 ```
 
-A Loop on any other collection then renders empty. Without the option, Loops can list any collection, as before.
+A Loop on any other collection then renders empty. Without the option, Loops can list any collection, as before. The editor's **Collection** list (on Loops and Data tables) offers only these.
 
 ## 3. Public route
 
