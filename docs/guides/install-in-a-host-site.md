@@ -4,7 +4,7 @@ EmVB is a **native** EmDash plugin: add the package, register it in `astro.confi
 
 Project website: <https://emvb.dev>. Package: [`@perkyzz/emvb`](https://www.npmjs.com/package/@perkyzz/emvb).
 
-EmVB 1.4 is verified on EmDash 1.4.0 and 1.5.0: each release is installed on a fresh `create-emdash` site of each version, Node and Cloudflare, following this guide (on 2026-11-21 with Astro 7.4.13 on both), and every change is tested on both in CI. EmVB 1.0 was verified on EmDash 1.4.0 with Astro 7.4.7 and 7.4.8; earlier releases on 1.0.1 and 1.2.0. The package ships TypeScript source (no `bun build` step for the plugin).
+EmVB 1.4.2 supports EmDash 1.4.0, 1.5.0 and 1.6.0 on Node and Cloudflare. Release checks install the package on stock sites for all three versions and run the full demo browser suite on 1.4.0 and 1.6.0.
 
 ## 1. Install the package
 
@@ -15,7 +15,7 @@ npm i @perkyzz/emvb
 # or: bun add @perkyzz/emvb
 ```
 
-EmVB ships TypeScript source and has no build step; your site's Vite build compiles it. Its peers are what an EmDash 1.4 or 1.5 site already has: `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@cloudflare/kumo` 2.6.0 (EmDash 1.4's exact pin) or 2.15.0 (EmDash 1.5's) and `@phosphor-icons/react` ^2.1.10. npm and Bun install missing peers on their own. Keep the Astro version your EmDash site came with; you don't need to change it. EmVB takes any zod 4 from 4.5.4 up, so it can share EmDash's copy; if your package manager still installs another copy for Astro, that is expected and harmless.
+EmVB ships TypeScript source that your site's Vite build compiles. Its peers are `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version EmDash pins: 2.6.0 (1.4), 2.15.0 (1.5) or 2.19.0 (1.6). Keep the Astro version your site came with. EmVB accepts zod 4 from 4.5.4 up so it can share EmDash's copy.
 
 It also installs two dependencies: `zod` and `@perkyzz/emvb-icons`, the icon sets for the editor's Icon library (pinned to the exact version EmVB was built with). Only the editor loads the icon sets; a placed icon is saved into the page as SVG, so public pages never fetch them.
 
@@ -23,6 +23,7 @@ Optional (forms on EmVB pages): EmDash Forms pins EmDash's exact Kumo version, s
 that matches your EmDash:
 
 ```bash
+npm i @emdash-cms/plugin-forms@0.2.14   # EmDash 1.6 (Kumo 2.19.0)
 npm i @emdash-cms/plugin-forms@0.2.13   # EmDash 1.5 (Kumo 2.15.0)
 npm i @emdash-cms/plugin-forms@0.2.12   # EmDash 1.4 (Kumo 2.6.0; 0.2.9 to 0.2.12 work)
 ```
@@ -154,7 +155,7 @@ Public pages are script-free except for these runtimes, and each one is mounted 
 
 Headers, footers, popups, floats and the Single Post, Archive, Search Results and Error 404 templates appear only where the page calls `resolveThemeParts`. A display condition of **Entire site** means every page that does, not every URL on your site. EmVB pages do when your layout does; routes built from your site's own templates (a starter blog's home, `/posts`, category and tag pages) show none of it until their layout adds them.
 
-To cover a route, render it with the layout that calls `resolveThemeParts`, as every route in the demos does through `demos/node/src/layouts/Base.astro`: it picks the request's context (`themeContextFrom(Astro.url, { content })` for an entry or archive, `themeContextFront()` for the home page, `themeContextSearch` and `themeContext404` for those routes), puts `theme.css` in the head, replaces the starter header and footer with `theme.header` and `theme.footer`, uses `theme.content` in place of the page body when a template wins, and adds `theme.popups` and `theme.floats` before `EmDashBodyEnd`, with their runtimes when `needsPopupsRuntime` or `needsFloatsRuntime` is true. See [Theme parts § Public render](../system/theme-parts.md#public-render) for every field it returns.
+To cover a route, render it with the layout that calls `resolveThemeParts`, as every route in the demos does through `demos/node/src/layouts/Base.astro`: it picks the request's context (`themeContextFrom(Astro.url, { content })` for an entry or archive, `themeContextFront()` for the home page, `themeContextSearch` and `themeContext404` for those routes), puts `theme.css` in the head, replaces the starter header and footer with `theme.header` and `theme.footer`, uses `theme.content` in place of the page body when a template wins, and adds `theme.popups` and `theme.floats` before `EmDashBodyEnd`, with their runtimes when `needsPopupsRuntime` or `needsFloatsRuntime` is true. Put `theme.header.html` and `theme.footer.html` straight in `<body>`, not inside a box of your own, so a sticky header or footer part can stay on screen along the whole page (W-1097). See [Theme parts § Public render](../system/theme-parts.md#public-render) for every field it returns.
 
 ### Tell EmVB what you know about the visitor
 

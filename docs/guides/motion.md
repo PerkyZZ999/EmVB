@@ -34,6 +34,16 @@ phones only, or off for them). Hiding uses a
 small script that loads only on pages that use it; the rest is CSS. Browsers without scroll-driven
 animations, and visitors who prefer reduced motion, see the header as you made it.
 
+In a **Header** theme part, set Sticky on the part itself or on a box right inside it (the top
+level in Navigator), not deeper. The whole part then stays at the top of the page as the visitor
+scrolls (since 1.4.2; before that it scrolled away with the header, #42), and "Hide while
+scrolling down" slides the whole part away and back. Anything else in the part, such as a top bar
+above the menu, stays with it, so keep a bar that should scroll away out of the header part. Set
+**Z-index** (10 is plenty) so the page's own boxes pass under the header. A **Footer** part's box
+held with **Bottom** 0 works the same way at the bottom of the screen. Your site's layout must put
+the header straight in `<body>`, as the [install guide](install-in-a-host-site.md) shows: a
+sticky box can't move outside the box around it.
+
 ## Hover effects
 
 Use the **Normal / Hover / Focus / Active** switch under the Classes box with a **Transition**:
