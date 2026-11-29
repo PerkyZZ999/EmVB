@@ -17,7 +17,7 @@ Try it without installing anything in the [playground](https://emvb.dev/playgrou
 
 ![The EmVB editor: the element tree, the canvas and the Style panel](site/public/screenshots/editor-1600.webp)
 
-**Current release:** 1.4.2 adds EmDash 1.6.0 support and fixes sticky headers and footers defined as theme parts ([#42](https://github.com/PerkyZZ999/EmVB/issues/42)). Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
+**Current release:** 1.5.0 adds five official UI kits (Bulma, Carbon, UIkit, Pure.css and Spectrum CSS), Extensions API 1.5 (markup, slots, scoped stylesheets, CSS variables), version compare and named versions, undo that survives reopening the editor, breadcrumbs, code blocks, data tables and filterable Loops. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
 
 ## Requirements
 
@@ -180,6 +180,7 @@ To try the editor locally, sign in to the demo admin with the dev-only link <htt
 - [Languages](docs/guides/languages.md)
 - [Motion](docs/guides/motion.md)
 - [Extensions](docs/guides/extensions.md)
+- [UI kits](docs/guides/ui-kits.md)
 - [Saved sections](docs/guides/saved-sections.md)
 - [Image editor](docs/guides/image-editor.md)
 - [Icon library](docs/guides/icon-library.md)
