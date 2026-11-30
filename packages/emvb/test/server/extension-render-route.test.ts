@@ -95,9 +95,7 @@ describe("editor/extensions/render (W-1086)", () => {
       const body = await route.handler({
         input: {
           ...(mode ? { mode } : {}),
-          nodes: [
-            { type: "ext:emvb-ext-modes/dialog-box", ...(childCount ? { childCount } : {}) },
-          ],
+          nodes: [{ type: "ext:emvb-ext-modes/dialog-box", ...(childCount ? { childCount } : {}) }],
         },
       } as never);
       const [answer] = body.outputs;

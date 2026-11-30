@@ -120,11 +120,7 @@ describe("useExtensionOutputs (W-1086)", () => {
     extensionOutputKey({ type: "ext:kit/tile", props: { text }, mode });
 
   /** Mounts the hook; returns a way to change the layout and the latest outputs. */
-  async function mountHook(
-    fetcher: unknown,
-    first: unknown,
-    mode?: "editor" | "public",
-  ) {
+  async function mountHook(fetcher: unknown, first: unknown, mode?: "editor" | "public") {
     let latest: ReadonlyMap<string, unknown> = new Map();
     const Probe = (props: { layout: unknown }) => {
       latest = useExtensionOutputs(props.layout, fetcher as never, mode);
