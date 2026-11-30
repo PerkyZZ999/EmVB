@@ -59544,11 +59544,7 @@
           "replace": ""
         }
       ],
-      "command": [
-        "bun",
-        "test",
-        "packages/emvb/src/core/extensions/scope-ids.test.ts"
-      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/scope-ids.test.ts"],
       "expect": "\\(fail\\).*two copies of one element get a group each"
     }
   ]

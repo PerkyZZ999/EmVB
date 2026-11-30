@@ -344,6 +344,7 @@ describe("radio groups are scoped per element (#60)", () => {
       },
     };
     const { html } = renderPage(layout, emptyDesign(), { mode: "public" });
+    expect(html).toContain('type="radio"');
     const inputs = [...html.matchAll(/<input[^>]*>/g)].map((m) => m[0]);
     const nameOf = (tag: string) => /name="([^"]*)"/.exec(tag)?.[1];
     const radios = inputs.filter((tag) => tag.includes('type="radio"')).map(nameOf);
