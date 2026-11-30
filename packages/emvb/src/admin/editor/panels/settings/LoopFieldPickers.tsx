@@ -9,6 +9,7 @@ import {
 import { requestJson, type Fetcher } from "../../../api.ts";
 import { titleOf, type ContentItem } from "../../../content-item.ts";
 import { FIELD } from "../../../ui.ts";
+import { editorText } from "../../editor-language.ts";
 import { DraftTextField } from "./DraftTextField.tsx";
 import { useCollectionSchema, type SchemaField } from "./collection-schema.ts";
 import { propsOf, withProp } from "./node-props.ts";
@@ -38,9 +39,9 @@ export function ExcerptFieldControl({ field, node, collection, fetcher, onChange
       field={field}
       node={node}
       options={schema ? excerptOptions(schema.fields) : null}
-      emptyLabel="Excerpt (default)"
+      emptyLabel={editorText("Excerpt (default)")}
       notListed={(value) => `${value} (not a text field here)`}
-      typedLabel="Excerpt field name"
+      typedLabel={editorText("Excerpt field name")}
       marker="excerpt-picker"
       onChange={onChange}
     />
@@ -66,7 +67,7 @@ export function PermalinkControl({ field, node, collection, fetcher, onChange }:
       options={schema ? permalinkOptions(schema.urlPattern) : null}
       emptyLabel={`Default (/${collection ?? "collection"}/{slug})`}
       notListed={(value) => value}
-      typedLabel="Custom link pattern"
+      typedLabel={editorText("Custom link pattern")}
       marker="permalink-picker"
       onChange={onChange}
     />
@@ -91,8 +92,8 @@ export function knownValues(f: SchemaField): PickOption[] | null {
   if (f.type === "boolean") {
     // Stored as 1 or 0; EmDash compares filter values as text.
     return [
-      { value: "1", label: "Yes" },
-      { value: "0", label: "No" },
+      { value: "1", label: editorText("Yes") },
+      { value: "0", label: editorText("No") },
     ];
   }
   if (f.type === "select") {
@@ -182,21 +183,21 @@ export function LoopFilterControl({ field, node, collection, fetcher, onChange }
       <DraftTextField field={field} node={node} onChange={onChange} />
       {fields.length > 0 && (
         <fieldset className="emvb-field-group" data-emvb-filter-add="">
-          <legend className="emvb-field-label">Add a condition</legend>
+          <legend className="emvb-field-label">{editorText("Add a condition")}</legend>
           <Select
-            label="Filter field"
+            label={editorText("Filter field")}
             className={FIELD}
             value={picked || NO_FIELD}
             renderValue={(current: unknown) =>
               current === NO_FIELD
-                ? "Choose a field"
+                ? editorText("Choose a field")
                 : labelOf(
                     fields.find((f) => f.slug === current) ?? { slug: String(current), type: "" },
                   )
             }
             onValueChange={(next) => pickField(String(next ?? NO_FIELD))}
           >
-            <Select.Option value={NO_FIELD}>Choose a field</Select.Option>
+            <Select.Option value={NO_FIELD}>{editorText("Choose a field")}</Select.Option>
             {fields.map((f) => (
               <Select.Option key={f.slug} value={f.slug}>
                 <span data-emvb-option={f.slug}>{labelOf(f)}</span>
@@ -205,17 +206,17 @@ export function LoopFilterControl({ field, node, collection, fetcher, onChange }
           </Select>
           {chosen && values ? (
             <Select
-              label="Filter value"
+              label={editorText("Filter value")}
               className={FIELD}
               value={value || NO_FIELD}
               renderValue={(current: unknown) =>
                 current === NO_FIELD
-                  ? "Choose a value"
+                  ? editorText("Choose a value")
                   : (values.find((v) => v.value === current)?.label ?? String(current))
               }
               onValueChange={(next) => setValue(next && next !== NO_FIELD ? String(next) : "")}
             >
-              <Select.Option value={NO_FIELD}>Choose a value</Select.Option>
+              <Select.Option value={NO_FIELD}>{editorText("Choose a value")}</Select.Option>
               {values.map((v) => (
                 <Select.Option key={v.value} value={v.value}>
                   <span data-emvb-option={v.value}>{v.label}</span>
@@ -224,7 +225,7 @@ export function LoopFilterControl({ field, node, collection, fetcher, onChange }
             </Select>
           ) : chosen ? (
             <Input
-              label="Filter value"
+              label={editorText("Filter value")}
               data-emvb-filter-value=""
               className={FIELD}
               value={value}
@@ -239,7 +240,7 @@ export function LoopFilterControl({ field, node, collection, fetcher, onChange }
           ) : null}
           {pair !== null && !valid && (
             <p className="emvb-helper" data-emvb-filter-add-hint="">
-              A value can't hold ; = &lt; or &gt;, or start or end with a space.
+              {editorText("A value can't hold ; = < or >, or start or end with a space.")}
             </p>
           )}
           <Button
@@ -250,7 +251,7 @@ export function LoopFilterControl({ field, node, collection, fetcher, onChange }
             disabled={!valid}
             onClick={add}
           >
-            Add condition
+            {editorText("Add condition")}
           </Button>
         </fieldset>
       )}

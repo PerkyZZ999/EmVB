@@ -567,4 +567,7 @@ export const FRENCH_TOP: Record<string, string> = {
     "État vide : affiché quand il n’y a aucune entrée",
   "Needs a screen at least {n} px wide; the canvas shows Wide screen at any size":
     "Demande un écran d’au moins {n} px de large. Le canevas affiche la vue Grand écran quelle que soit sa taille.",
+  "That Site styles version is no longer kept.":
+    "Cette version des styles du site n’est plus conservée.",
+  "That Site styles version can't be read.": "Cette version des styles du site est illisible.",
 };

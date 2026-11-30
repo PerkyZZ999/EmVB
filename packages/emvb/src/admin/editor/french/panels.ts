@@ -540,4 +540,16 @@ export const FRENCH_PANELS: Record<string, string> = {
   "No collection": "Aucune collection",
   "{value} (not in the list)": "{value} (absent de la liste)",
   "{label} slug": "{label} (identifiant)",
+  "Add a condition": "Ajouter une condition",
+  "Filter field": "Champ du filtre",
+  "Filter value": "Valeur du filtre",
+  "Choose a field": "Choisir un champ",
+  "Choose a value": "Choisir une valeur",
+  "Add condition": "Ajouter la condition",
+  "A value can't hold ; = < or >, or start or end with a space.":
+    "Une valeur ne peut pas contenir ; = < ou >, ni commencer ou finir par une espace.",
+  "Excerpt (default)": "Extrait (par défaut)",
+  "Excerpt field name": "Nom du champ d’extrait",
+  "Custom link pattern": "Modèle de lien personnalisé",
+  No: "Non",
 };
