@@ -59085,7 +59085,7 @@
       "edits": [
         {
           "file": "examples/emvb-ext-uikit/src/index.ts",
-          "search": "  runtime: \"./uikit-core.min.js\",\n",
+          "search": "  runtime: \"./uikit-runtime.min.js\",\n",
           "replace": ""
         }
       ],
@@ -60363,6 +60363,70 @@
         "on a dark page Pure's menu"
       ],
       "expect": "✘.*\\[node-public\\].*on a dark page Pure's menu",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1144/uikit-switcher-panes-hidden-in-editor",
+      "requirement": "W-1144",
+      "description": "The UIkit Switcher keeps UIkit's switcher class in the editor, so the canvas (which runs no script) hides every pane and its content can't be edited.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/index.ts",
+          "search": "ctx.mode === \"editor\" ? [] : [\"uk-switcher\"],",
+          "replace": "[\"uk-switcher\"],"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-uikit/src/index.test.ts"],
+      "expect": "\\(fail\\).*the switcher is UIkit's tab list"
+    },
+    {
+      "id": "W-1144/uikit-modal-button-opens-nothing",
+      "requirement": "W-1144",
+      "description": "The UIkit Modal's button no longer names the modal after it, so it never opens.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/index.ts",
+          "search": "\"data-uk-toggle\": \"target: + .uk-modal\",",
+          "replace": "\"data-uk-toggle\": \"\","
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-uikit.prod.ts",
+        "--project=node-public",
+        "-g",
+        "Modal opens from its button"
+      ],
+      "expect": "✘.*\\[node-public\\].*Modal opens from its button",
+      "env": {
+        "CI": "1"
+      }
+    },
+    {
+      "id": "W-1144/uikit-dark-text-wrong-scheme",
+      "requirement": "W-1144",
+      "description": "The UIkit kit's dark text follows the light system scheme, so on a dark page its accordion titles, subnav, tabs and meta lines keep UIkit's dark text and fail contrast.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-uikit/src/uikit.css",
+          "search": "@media (prefers-color-scheme: dark) {",
+          "replace": "@media (prefers-color-scheme: light) {"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-uikit.prod.ts",
+        "--project=node-public",
+        "-g",
+        "on a dark page UIkit"
+      ],
+      "expect": "✘.*\\[node-public\\].*on a dark page UIkit",
       "env": {
         "CI": "1"
       }

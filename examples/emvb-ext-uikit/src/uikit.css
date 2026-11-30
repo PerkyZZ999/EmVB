@@ -165,7 +165,7 @@
 .uk-button-secondary:disabled,
 .uk-button-danger:disabled {
   background-color: #f8f8f8;
-  color: #999;
+  color: #666;
 }
 /* Size modifiers
  ========================================================================== */
@@ -196,11 +196,11 @@
 }
 /* Hover */
 .uk-button-text:hover {
-  color: #999;
+  color: #666;
 }
 /* Disabled */
 .uk-button-text:disabled {
-  color: #999;
+  color: #666;
 }
 /*
  * Link
@@ -217,12 +217,12 @@
 }
 /* Hover */
 .uk-button-link:hover {
-  color: #999;
+  color: #666;
   text-decoration: none;
 }
 /* Disabled */
 .uk-button-link:disabled {
-  color: #999;
+  color: #666;
   text-decoration: none;
 }
 /* Group
@@ -554,24 +554,2289 @@
 .uk-accordion-default .uk-accordion-content {
   margin-top: 20px;
 }
+/* ========================================================================
+   Component: Close
+ ========================================================================== */
+/*
+ * Adopts `uk-icon`
+ */
+.uk-close {
+  color: #666;
+}
+/* Hover */
+.uk-close:hover {
+  color: #666;
+}
+/* ========================================================================
+   Component: Label
+ ========================================================================== */
+.uk-label {
+  display: inline-block;
+  padding: 0 10px;
+  background: #0069c8;
+  line-height: 1.5;
+  font-size: 0.875rem;
+  color: #fff;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+/* Color modifiers
+ ========================================================================== */
+/*
+ * Success
+ */
+.uk-label-success {
+  background-color: #146c43;
+  color: #fff;
+}
+/*
+ * Warning
+ */
+.uk-label-warning {
+  background-color: #8a4b0f;
+  color: #fff;
+}
+/*
+ * Danger
+ */
+.uk-label-danger {
+  background-color: #c8102e;
+  color: #fff;
+}
+/* ========================================================================
+   Component: Grid
+ ========================================================================== */
+/*
+ * 1. Allow cells to wrap into the next line
+ * 2. Reset list
+ */
+.uk-grid {
+  display: flex;
+  /* 1 */
+  flex-wrap: wrap;
+  /* 2 */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/*
+ * Grid cell
+ * Note: Space is allocated solely based on content dimensions, but shrinks: 0 1 auto
+ * Reset margin for e.g. paragraphs
+ */
+.uk-grid > * {
+  margin: 0;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-grid > * > :last-child {
+  margin-bottom: 0;
+}
+/* Gutter
+ ========================================================================== */
+/*
+ * Default
+ */
+/* Horizontal */
+.uk-grid {
+  margin-left: -30px;
+}
+.uk-grid > * {
+  padding-left: 30px;
+}
+/* Vertical */
+.uk-grid + .uk-grid,
+.uk-grid > .uk-grid-margin,
+* + .uk-grid-margin {
+  margin-top: 30px;
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  /* Horizontal */
+  .uk-grid {
+    margin-left: -40px;
+  }
+  .uk-grid > * {
+    padding-left: 40px;
+  }
+  /* Vertical */
+  .uk-grid + .uk-grid,
+  .uk-grid > .uk-grid-margin,
+  * + .uk-grid-margin {
+    margin-top: 40px;
+  }
+}
+/*
+ * Small
+ */
+/* Horizontal */
+.uk-grid-small,
+.uk-grid-column-small {
+  margin-left: -15px;
+}
+.uk-grid-small > *,
+.uk-grid-column-small > * {
+  padding-left: 15px;
+}
+/* Vertical */
+.uk-grid + .uk-grid-small,
+.uk-grid + .uk-grid-row-small,
+.uk-grid-small > .uk-grid-margin,
+.uk-grid-row-small > .uk-grid-margin,
+* + .uk-grid-margin-small {
+  margin-top: 15px;
+}
+/*
+ * Medium
+ */
+/* Horizontal */
+.uk-grid-medium,
+.uk-grid-column-medium {
+  margin-left: -30px;
+}
+.uk-grid-medium > *,
+.uk-grid-column-medium > * {
+  padding-left: 30px;
+}
+/* Vertical */
+.uk-grid + .uk-grid-medium,
+.uk-grid + .uk-grid-row-medium,
+.uk-grid-medium > .uk-grid-margin,
+.uk-grid-row-medium > .uk-grid-margin,
+* + .uk-grid-margin-medium {
+  margin-top: 30px;
+}
+/*
+ * Large
+ */
+/* Horizontal */
+.uk-grid-large,
+.uk-grid-column-large {
+  margin-left: -40px;
+}
+.uk-grid-large > *,
+.uk-grid-column-large > * {
+  padding-left: 40px;
+}
+/* Vertical */
+.uk-grid + .uk-grid-large,
+.uk-grid + .uk-grid-row-large,
+.uk-grid-large > .uk-grid-margin,
+.uk-grid-row-large > .uk-grid-margin,
+* + .uk-grid-margin-large {
+  margin-top: 40px;
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  /* Horizontal */
+  .uk-grid-large,
+  .uk-grid-column-large {
+    margin-left: -70px;
+  }
+  .uk-grid-large > *,
+  .uk-grid-column-large > * {
+    padding-left: 70px;
+  }
+  /* Vertical */
+  .uk-grid + .uk-grid-large,
+  .uk-grid + .uk-grid-row-large,
+  .uk-grid-large > .uk-grid-margin,
+  .uk-grid-row-large > .uk-grid-margin,
+  * + .uk-grid-margin-large {
+    margin-top: 70px;
+  }
+}
+/*
+ * Collapse
+ */
+/* Horizontal */
+.uk-grid-collapse,
+.uk-grid-column-collapse {
+  margin-left: 0;
+}
+.uk-grid-collapse > *,
+.uk-grid-column-collapse > * {
+  padding-left: 0;
+}
+/* Vertical */
+.uk-grid + .uk-grid-collapse,
+.uk-grid + .uk-grid-row-collapse,
+.uk-grid-collapse > .uk-grid-margin,
+.uk-grid-row-collapse > .uk-grid-margin {
+  margin-top: 0;
+}
+/* Divider
+ ========================================================================== */
+.uk-grid-divider > * {
+  position: relative;
+}
+.uk-grid-divider > :not(.uk-first-column)::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  border-left: 1px solid #e5e5e5;
+}
+/* Vertical */
+.uk-grid-divider.uk-grid-stack > .uk-grid-margin::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  border-top: 1px solid #e5e5e5;
+}
+/*
+ * Default
+ */
+/* Horizontal */
+.uk-grid-divider {
+  margin-left: -60px;
+}
+.uk-grid-divider > * {
+  padding-left: 60px;
+}
+.uk-grid-divider > :not(.uk-first-column)::before {
+  left: 30px;
+}
+/* Vertical */
+.uk-grid-divider.uk-grid-stack > .uk-grid-margin {
+  margin-top: 60px;
+}
+.uk-grid-divider.uk-grid-stack > .uk-grid-margin::before {
+  top: -30px;
+  left: 60px;
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  /* Horizontal */
+  .uk-grid-divider {
+    margin-left: -80px;
+  }
+  .uk-grid-divider > * {
+    padding-left: 80px;
+  }
+  .uk-grid-divider > :not(.uk-first-column)::before {
+    left: 40px;
+  }
+  /* Vertical */
+  .uk-grid-divider.uk-grid-stack > .uk-grid-margin {
+    margin-top: 80px;
+  }
+  .uk-grid-divider.uk-grid-stack > .uk-grid-margin::before {
+    top: -40px;
+    left: 80px;
+  }
+}
+/*
+ * Small
+ */
+/* Horizontal */
+.uk-grid-divider.uk-grid-small,
+.uk-grid-divider.uk-grid-column-small {
+  margin-left: -30px;
+}
+.uk-grid-divider.uk-grid-small > *,
+.uk-grid-divider.uk-grid-column-small > * {
+  padding-left: 30px;
+}
+.uk-grid-divider.uk-grid-small > :not(.uk-first-column)::before,
+.uk-grid-divider.uk-grid-column-small > :not(.uk-first-column)::before {
+  left: 15px;
+}
+/* Vertical */
+.uk-grid-divider.uk-grid-small.uk-grid-stack > .uk-grid-margin,
+.uk-grid-divider.uk-grid-row-small.uk-grid-stack > .uk-grid-margin {
+  margin-top: 30px;
+}
+.uk-grid-divider.uk-grid-small.uk-grid-stack > .uk-grid-margin::before {
+  top: -15px;
+  left: 30px;
+}
+.uk-grid-divider.uk-grid-row-small.uk-grid-stack > .uk-grid-margin::before {
+  top: -15px;
+}
+.uk-grid-divider.uk-grid-column-small.uk-grid-stack > .uk-grid-margin::before {
+  left: 30px;
+}
+/*
+ * Medium
+ */
+/* Horizontal */
+.uk-grid-divider.uk-grid-medium,
+.uk-grid-divider.uk-grid-column-medium {
+  margin-left: -60px;
+}
+.uk-grid-divider.uk-grid-medium > *,
+.uk-grid-divider.uk-grid-column-medium > * {
+  padding-left: 60px;
+}
+.uk-grid-divider.uk-grid-medium > :not(.uk-first-column)::before,
+.uk-grid-divider.uk-grid-column-medium > :not(.uk-first-column)::before {
+  left: 30px;
+}
+/* Vertical */
+.uk-grid-divider.uk-grid-medium.uk-grid-stack > .uk-grid-margin,
+.uk-grid-divider.uk-grid-row-medium.uk-grid-stack > .uk-grid-margin {
+  margin-top: 60px;
+}
+.uk-grid-divider.uk-grid-medium.uk-grid-stack > .uk-grid-margin::before {
+  top: -30px;
+  left: 60px;
+}
+.uk-grid-divider.uk-grid-row-medium.uk-grid-stack > .uk-grid-margin::before {
+  top: -30px;
+}
+.uk-grid-divider.uk-grid-column-medium.uk-grid-stack > .uk-grid-margin::before {
+  left: 60px;
+}
+/*
+ * Large
+ */
+/* Horizontal */
+.uk-grid-divider.uk-grid-large,
+.uk-grid-divider.uk-grid-column-large {
+  margin-left: -80px;
+}
+.uk-grid-divider.uk-grid-large > *,
+.uk-grid-divider.uk-grid-column-large > * {
+  padding-left: 80px;
+}
+.uk-grid-divider.uk-grid-large > :not(.uk-first-column)::before,
+.uk-grid-divider.uk-grid-column-large > :not(.uk-first-column)::before {
+  left: 40px;
+}
+/* Vertical */
+.uk-grid-divider.uk-grid-large.uk-grid-stack > .uk-grid-margin,
+.uk-grid-divider.uk-grid-row-large.uk-grid-stack > .uk-grid-margin {
+  margin-top: 80px;
+}
+.uk-grid-divider.uk-grid-large.uk-grid-stack > .uk-grid-margin::before {
+  top: -40px;
+  left: 80px;
+}
+.uk-grid-divider.uk-grid-row-large.uk-grid-stack > .uk-grid-margin::before {
+  top: -40px;
+}
+.uk-grid-divider.uk-grid-column-large.uk-grid-stack > .uk-grid-margin::before {
+  left: 80px;
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  /* Horizontal */
+  .uk-grid-divider.uk-grid-large,
+  .uk-grid-divider.uk-grid-column-large {
+    margin-left: -140px;
+  }
+  .uk-grid-divider.uk-grid-large > *,
+  .uk-grid-divider.uk-grid-column-large > * {
+    padding-left: 140px;
+  }
+  .uk-grid-divider.uk-grid-large > :not(.uk-first-column)::before,
+  .uk-grid-divider.uk-grid-column-large > :not(.uk-first-column)::before {
+    left: 70px;
+  }
+  /* Vertical */
+  .uk-grid-divider.uk-grid-large.uk-grid-stack > .uk-grid-margin,
+  .uk-grid-divider.uk-grid-row-large.uk-grid-stack > .uk-grid-margin {
+    margin-top: 140px;
+  }
+  .uk-grid-divider.uk-grid-large.uk-grid-stack > .uk-grid-margin::before {
+    top: -70px;
+    left: 140px;
+  }
+  .uk-grid-divider.uk-grid-row-large.uk-grid-stack > .uk-grid-margin::before {
+    top: -70px;
+  }
+  .uk-grid-divider.uk-grid-column-large.uk-grid-stack > .uk-grid-margin::before {
+    left: 140px;
+  }
+}
+/* Match child of a grid cell
+ ========================================================================== */
+/*
+ * Behave like a block element
+ * 1. Wrap into the next line
+ * 2. Take the full width, at least 100%. Only if no class from the Width component is set.
+ * 3. Expand width even if larger than 100%, e.g. because of negative margin (Needed for nested grids)
+ */
+.uk-grid-match > *,
+.uk-grid-item-match {
+  display: flex;
+  /* 1 */
+  flex-wrap: wrap;
+}
+.uk-grid-match > * > :not([class*="uk-width"]),
+.uk-grid-item-match > :not([class*="uk-width"]) {
+  /* 2 */
+  box-sizing: border-box;
+  width: 100%;
+  /* 3 */
+  flex: auto;
+}
+/* ========================================================================
+   Component: Width
+ ========================================================================== */
+/* Equal child widths
+ ========================================================================== */
+[class*="uk-child-width"] > * {
+  box-sizing: border-box;
+  width: 100%;
+}
+.uk-child-width-1-2 > * {
+  width: 50%;
+}
+.uk-child-width-1-3 > * {
+  width: calc(100% / 3);
+}
+.uk-child-width-1-4 > * {
+  width: 25%;
+}
+.uk-child-width-1-5 > * {
+  width: 20%;
+}
+.uk-child-width-1-6 > * {
+  width: calc(100% / 6);
+}
+.uk-child-width-auto > * {
+  width: auto;
+}
+/*
+ * 1. Reset the `min-width`, which is set to auto by default, because
+ *    flex items won't shrink below their minimum intrinsic content size.
+ *    Using `1px` instead of `0`, so items still wrap into the next line,
+ *    if they have zero width and padding and the predecessor is 100% wide.
+ */
+.uk-child-width-expand > :not([class*="uk-width"]) {
+  flex: 1;
+  /* 1 */
+  min-width: 1px;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  .uk-child-width-1-1\@s > * {
+    width: 100%;
+  }
+  .uk-child-width-1-2\@s > * {
+    width: 50%;
+  }
+  .uk-child-width-1-3\@s > * {
+    width: calc(100% / 3);
+  }
+  .uk-child-width-1-4\@s > * {
+    width: 25%;
+  }
+  .uk-child-width-1-5\@s > * {
+    width: 20%;
+  }
+  .uk-child-width-1-6\@s > * {
+    width: calc(100% / 6);
+  }
+  .uk-child-width-auto\@s > * {
+    width: auto;
+  }
+  .uk-child-width-expand\@s > :not([class*="uk-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-child-width-1-1\@s > :not([class*="uk-width"]),
+  .uk-child-width-1-2\@s > :not([class*="uk-width"]),
+  .uk-child-width-1-3\@s > :not([class*="uk-width"]),
+  .uk-child-width-1-4\@s > :not([class*="uk-width"]),
+  .uk-child-width-1-5\@s > :not([class*="uk-width"]),
+  .uk-child-width-1-6\@s > :not([class*="uk-width"]),
+  .uk-child-width-auto\@s > :not([class*="uk-width"]) {
+    flex: initial;
+  }
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-child-width-1-1\@m > * {
+    width: 100%;
+  }
+  .uk-child-width-1-2\@m > * {
+    width: 50%;
+  }
+  .uk-child-width-1-3\@m > * {
+    width: calc(100% / 3);
+  }
+  .uk-child-width-1-4\@m > * {
+    width: 25%;
+  }
+  .uk-child-width-1-5\@m > * {
+    width: 20%;
+  }
+  .uk-child-width-1-6\@m > * {
+    width: calc(100% / 6);
+  }
+  .uk-child-width-auto\@m > * {
+    width: auto;
+  }
+  .uk-child-width-expand\@m > :not([class*="uk-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-child-width-1-1\@m > :not([class*="uk-width"]),
+  .uk-child-width-1-2\@m > :not([class*="uk-width"]),
+  .uk-child-width-1-3\@m > :not([class*="uk-width"]),
+  .uk-child-width-1-4\@m > :not([class*="uk-width"]),
+  .uk-child-width-1-5\@m > :not([class*="uk-width"]),
+  .uk-child-width-1-6\@m > :not([class*="uk-width"]),
+  .uk-child-width-auto\@m > :not([class*="uk-width"]) {
+    flex: initial;
+  }
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  .uk-child-width-1-1\@l > * {
+    width: 100%;
+  }
+  .uk-child-width-1-2\@l > * {
+    width: 50%;
+  }
+  .uk-child-width-1-3\@l > * {
+    width: calc(100% / 3);
+  }
+  .uk-child-width-1-4\@l > * {
+    width: 25%;
+  }
+  .uk-child-width-1-5\@l > * {
+    width: 20%;
+  }
+  .uk-child-width-1-6\@l > * {
+    width: calc(100% / 6);
+  }
+  .uk-child-width-auto\@l > * {
+    width: auto;
+  }
+  .uk-child-width-expand\@l > :not([class*="uk-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-child-width-1-1\@l > :not([class*="uk-width"]),
+  .uk-child-width-1-2\@l > :not([class*="uk-width"]),
+  .uk-child-width-1-3\@l > :not([class*="uk-width"]),
+  .uk-child-width-1-4\@l > :not([class*="uk-width"]),
+  .uk-child-width-1-5\@l > :not([class*="uk-width"]),
+  .uk-child-width-1-6\@l > :not([class*="uk-width"]),
+  .uk-child-width-auto\@l > :not([class*="uk-width"]) {
+    flex: initial;
+  }
+}
+/* Large screen and bigger */
+@media (min-width: 1600px) {
+  .uk-child-width-1-1\@xl > * {
+    width: 100%;
+  }
+  .uk-child-width-1-2\@xl > * {
+    width: 50%;
+  }
+  .uk-child-width-1-3\@xl > * {
+    width: calc(100% / 3);
+  }
+  .uk-child-width-1-4\@xl > * {
+    width: 25%;
+  }
+  .uk-child-width-1-5\@xl > * {
+    width: 20%;
+  }
+  .uk-child-width-1-6\@xl > * {
+    width: calc(100% / 6);
+  }
+  .uk-child-width-auto\@xl > * {
+    width: auto;
+  }
+  .uk-child-width-expand\@xl > :not([class*="uk-width"]) {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-child-width-1-1\@xl > :not([class*="uk-width"]),
+  .uk-child-width-1-2\@xl > :not([class*="uk-width"]),
+  .uk-child-width-1-3\@xl > :not([class*="uk-width"]),
+  .uk-child-width-1-4\@xl > :not([class*="uk-width"]),
+  .uk-child-width-1-5\@xl > :not([class*="uk-width"]),
+  .uk-child-width-1-6\@xl > :not([class*="uk-width"]),
+  .uk-child-width-auto\@xl > :not([class*="uk-width"]) {
+    flex: initial;
+  }
+}
+/* Single Widths
+ ========================================================================== */
+/*
+ * 1. `max-width` is needed for the pixel-based classes
+ */
+[class*="uk-width"] {
+  box-sizing: border-box;
+  width: 100%;
+  /* 1 */
+  max-width: 100%;
+}
+/* Halves */
+.uk-width-1-2 {
+  width: 50%;
+}
+/* Thirds */
+.uk-width-1-3 {
+  width: calc(100% / 3);
+}
+.uk-width-2-3 {
+  width: calc(200% / 3);
+}
+/* Quarters */
+.uk-width-1-4 {
+  width: 25%;
+}
+.uk-width-3-4 {
+  width: 75%;
+}
+/* Fifths */
+.uk-width-1-5 {
+  width: 20%;
+}
+.uk-width-2-5 {
+  width: 40%;
+}
+.uk-width-3-5 {
+  width: 60%;
+}
+.uk-width-4-5 {
+  width: 80%;
+}
+/* Sixths */
+.uk-width-1-6 {
+  width: calc(100% / 6);
+}
+.uk-width-5-6 {
+  width: calc(500% / 6);
+}
+/* Pixel */
+.uk-width-small {
+  width: 150px;
+}
+.uk-width-medium {
+  width: 300px;
+}
+.uk-width-large {
+  width: 450px;
+}
+.uk-width-xlarge {
+  width: 600px;
+}
+.uk-width-2xlarge {
+  width: 750px;
+}
+/* Auto */
+.uk-width-auto {
+  width: auto;
+}
+/* Expand */
+.uk-width-expand {
+  flex: 1;
+  min-width: 1px;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  /* Whole */
+  .uk-width-1-1\@s {
+    width: 100%;
+  }
+  /* Halves */
+  .uk-width-1-2\@s {
+    width: 50%;
+  }
+  /* Thirds */
+  .uk-width-1-3\@s {
+    width: calc(100% / 3);
+  }
+  .uk-width-2-3\@s {
+    width: calc(200% / 3);
+  }
+  /* Quarters */
+  .uk-width-1-4\@s {
+    width: 25%;
+  }
+  .uk-width-3-4\@s {
+    width: 75%;
+  }
+  /* Fifths */
+  .uk-width-1-5\@s {
+    width: 20%;
+  }
+  .uk-width-2-5\@s {
+    width: 40%;
+  }
+  .uk-width-3-5\@s {
+    width: 60%;
+  }
+  .uk-width-4-5\@s {
+    width: 80%;
+  }
+  /* Sixths */
+  .uk-width-1-6\@s {
+    width: calc(100% / 6);
+  }
+  .uk-width-5-6\@s {
+    width: calc(500% / 6);
+  }
+  /* Pixel */
+  .uk-width-small\@s {
+    width: 150px;
+  }
+  .uk-width-medium\@s {
+    width: 300px;
+  }
+  .uk-width-large\@s {
+    width: 450px;
+  }
+  .uk-width-xlarge\@s {
+    width: 600px;
+  }
+  .uk-width-2xlarge\@s {
+    width: 750px;
+  }
+  /* Auto */
+  .uk-width-auto\@s {
+    width: auto;
+  }
+  /* Expand */
+  .uk-width-expand\@s {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-width-1-1\@s,
+  .uk-width-1-2\@s,
+  .uk-width-1-3\@s,
+  .uk-width-2-3\@s,
+  .uk-width-1-4\@s,
+  .uk-width-3-4\@s,
+  .uk-width-1-5\@s,
+  .uk-width-2-5\@s,
+  .uk-width-3-5\@s,
+  .uk-width-4-5\@s,
+  .uk-width-1-6\@s,
+  .uk-width-5-6\@s,
+  .uk-width-small\@s,
+  .uk-width-medium\@s,
+  .uk-width-large\@s,
+  .uk-width-xlarge\@s,
+  .uk-width-2xlarge\@s,
+  .uk-width-auto\@s {
+    flex: initial;
+  }
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  /* Whole */
+  .uk-width-1-1\@m {
+    width: 100%;
+  }
+  /* Halves */
+  .uk-width-1-2\@m {
+    width: 50%;
+  }
+  /* Thirds */
+  .uk-width-1-3\@m {
+    width: calc(100% / 3);
+  }
+  .uk-width-2-3\@m {
+    width: calc(200% / 3);
+  }
+  /* Quarters */
+  .uk-width-1-4\@m {
+    width: 25%;
+  }
+  .uk-width-3-4\@m {
+    width: 75%;
+  }
+  /* Fifths */
+  .uk-width-1-5\@m {
+    width: 20%;
+  }
+  .uk-width-2-5\@m {
+    width: 40%;
+  }
+  .uk-width-3-5\@m {
+    width: 60%;
+  }
+  .uk-width-4-5\@m {
+    width: 80%;
+  }
+  /* Sixths */
+  .uk-width-1-6\@m {
+    width: calc(100% / 6);
+  }
+  .uk-width-5-6\@m {
+    width: calc(500% / 6);
+  }
+  /* Pixel */
+  .uk-width-small\@m {
+    width: 150px;
+  }
+  .uk-width-medium\@m {
+    width: 300px;
+  }
+  .uk-width-large\@m {
+    width: 450px;
+  }
+  .uk-width-xlarge\@m {
+    width: 600px;
+  }
+  .uk-width-2xlarge\@m {
+    width: 750px;
+  }
+  /* Auto */
+  .uk-width-auto\@m {
+    width: auto;
+  }
+  /* Expand */
+  .uk-width-expand\@m {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-width-1-1\@m,
+  .uk-width-1-2\@m,
+  .uk-width-1-3\@m,
+  .uk-width-2-3\@m,
+  .uk-width-1-4\@m,
+  .uk-width-3-4\@m,
+  .uk-width-1-5\@m,
+  .uk-width-2-5\@m,
+  .uk-width-3-5\@m,
+  .uk-width-4-5\@m,
+  .uk-width-1-6\@m,
+  .uk-width-5-6\@m,
+  .uk-width-small\@m,
+  .uk-width-medium\@m,
+  .uk-width-large\@m,
+  .uk-width-xlarge\@m,
+  .uk-width-2xlarge\@m,
+  .uk-width-auto\@m {
+    flex: initial;
+  }
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  /* Whole */
+  .uk-width-1-1\@l {
+    width: 100%;
+  }
+  /* Halves */
+  .uk-width-1-2\@l {
+    width: 50%;
+  }
+  /* Thirds */
+  .uk-width-1-3\@l {
+    width: calc(100% / 3);
+  }
+  .uk-width-2-3\@l {
+    width: calc(200% / 3);
+  }
+  /* Quarters */
+  .uk-width-1-4\@l {
+    width: 25%;
+  }
+  .uk-width-3-4\@l {
+    width: 75%;
+  }
+  /* Fifths */
+  .uk-width-1-5\@l {
+    width: 20%;
+  }
+  .uk-width-2-5\@l {
+    width: 40%;
+  }
+  .uk-width-3-5\@l {
+    width: 60%;
+  }
+  .uk-width-4-5\@l {
+    width: 80%;
+  }
+  /* Sixths */
+  .uk-width-1-6\@l {
+    width: calc(100% / 6);
+  }
+  .uk-width-5-6\@l {
+    width: calc(500% / 6);
+  }
+  /* Pixel */
+  .uk-width-small\@l {
+    width: 150px;
+  }
+  .uk-width-medium\@l {
+    width: 300px;
+  }
+  .uk-width-large\@l {
+    width: 450px;
+  }
+  .uk-width-xlarge\@l {
+    width: 600px;
+  }
+  .uk-width-2xlarge\@l {
+    width: 750px;
+  }
+  /* Auto */
+  .uk-width-auto\@l {
+    width: auto;
+  }
+  /* Expand */
+  .uk-width-expand\@l {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-width-1-1\@l,
+  .uk-width-1-2\@l,
+  .uk-width-1-3\@l,
+  .uk-width-2-3\@l,
+  .uk-width-1-4\@l,
+  .uk-width-3-4\@l,
+  .uk-width-1-5\@l,
+  .uk-width-2-5\@l,
+  .uk-width-3-5\@l,
+  .uk-width-4-5\@l,
+  .uk-width-1-6\@l,
+  .uk-width-5-6\@l,
+  .uk-width-small\@l,
+  .uk-width-medium\@l,
+  .uk-width-large\@l,
+  .uk-width-xlarge\@l,
+  .uk-width-2xlarge\@l,
+  .uk-width-auto\@l {
+    flex: initial;
+  }
+}
+/* Large screen and bigger */
+@media (min-width: 1600px) {
+  /* Whole */
+  .uk-width-1-1\@xl {
+    width: 100%;
+  }
+  /* Halves */
+  .uk-width-1-2\@xl {
+    width: 50%;
+  }
+  /* Thirds */
+  .uk-width-1-3\@xl {
+    width: calc(100% / 3);
+  }
+  .uk-width-2-3\@xl {
+    width: calc(200% / 3);
+  }
+  /* Quarters */
+  .uk-width-1-4\@xl {
+    width: 25%;
+  }
+  .uk-width-3-4\@xl {
+    width: 75%;
+  }
+  /* Fifths */
+  .uk-width-1-5\@xl {
+    width: 20%;
+  }
+  .uk-width-2-5\@xl {
+    width: 40%;
+  }
+  .uk-width-3-5\@xl {
+    width: 60%;
+  }
+  .uk-width-4-5\@xl {
+    width: 80%;
+  }
+  /* Sixths */
+  .uk-width-1-6\@xl {
+    width: calc(100% / 6);
+  }
+  .uk-width-5-6\@xl {
+    width: calc(500% / 6);
+  }
+  /* Pixel */
+  .uk-width-small\@xl {
+    width: 150px;
+  }
+  .uk-width-medium\@xl {
+    width: 300px;
+  }
+  .uk-width-large\@xl {
+    width: 450px;
+  }
+  .uk-width-xlarge\@xl {
+    width: 600px;
+  }
+  .uk-width-2xlarge\@xl {
+    width: 750px;
+  }
+  /* Auto */
+  .uk-width-auto\@xl {
+    width: auto;
+  }
+  /* Expand */
+  .uk-width-expand\@xl {
+    flex: 1;
+    min-width: 1px;
+  }
+  /* Reset expand */
+  .uk-width-1-1\@xl,
+  .uk-width-1-2\@xl,
+  .uk-width-1-3\@xl,
+  .uk-width-2-3\@xl,
+  .uk-width-1-4\@xl,
+  .uk-width-3-4\@xl,
+  .uk-width-1-5\@xl,
+  .uk-width-2-5\@xl,
+  .uk-width-3-5\@xl,
+  .uk-width-4-5\@xl,
+  .uk-width-1-6\@xl,
+  .uk-width-5-6\@xl,
+  .uk-width-small\@xl,
+  .uk-width-medium\@xl,
+  .uk-width-large\@xl,
+  .uk-width-xlarge\@xl,
+  .uk-width-2xlarge\@xl,
+  .uk-width-auto\@xl {
+    flex: initial;
+  }
+}
+/* Intrinsic Widths
+ ========================================================================== */
+.uk-width-fit-content {
+  width: fit-content;
+}
+.uk-width-max-content {
+  width: max-content;
+}
+.uk-width-min-content {
+  width: min-content;
+}
+/* ========================================================================
+   Component: Overlay
+ ========================================================================== */
+.uk-overlay {
+  padding: 30px 30px;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-overlay > :last-child {
+  margin-bottom: 0;
+}
+/* Icon
+ ========================================================================== */
+/* Style modifiers
+ ========================================================================== */
+/*
+ * Default
+ */
+.uk-overlay-default {
+  --uk-inverse: dark;
+  background: rgba(255, 255, 255, 0.9);
+}
+/*
+ * Primary
+ */
+.uk-overlay-primary {
+  --uk-inverse: light;
+  background: rgba(34, 34, 34, 0.9);
+}
+/* ========================================================================
+   Component: Position
+ ========================================================================== */
+:root {
+  --uk-position-margin-offset: 0px;
+}
+/* Directions
+ ========================================================================== */
+/*
+ * 1. Prevent content overflow.
+ */
+[class*="uk-position-top"],
+[class*="uk-position-bottom"],
+[class*="uk-position-left"],
+[class*="uk-position-right"],
+[class*="uk-position-center"] {
+  position: absolute !important;
+  /* 1 */
+  max-width: calc(100% - (var(--uk-position-margin-offset) * 2));
+  box-sizing: border-box;
+}
+/*
+ * Edges
+ * Don't use `width: 100%` because it's wrong if the parent has padding.
+ */
+.uk-position-top {
+  top: 0;
+  left: 0;
+  right: 0;
+}
+.uk-position-bottom {
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+.uk-position-left {
+  top: 0;
+  bottom: 0;
+  left: 0;
+}
+.uk-position-right {
+  top: 0;
+  bottom: 0;
+  right: 0;
+}
+/*
+ * Corners
+ */
+.uk-position-top-left {
+  top: 0;
+  left: 0;
+}
+.uk-position-top-right {
+  top: 0;
+  right: 0;
+}
+.uk-position-bottom-left {
+  bottom: 0;
+  left: 0;
+}
+.uk-position-bottom-right {
+  bottom: 0;
+  right: 0;
+}
+/*
+ * Center
+ * 1. Fix text wrapping if content is larger than 50% of the container.
+ *    Using `max-content` requires `max-width` of 100% which is set generally.
+ */
+.uk-position-center {
+  top: calc(50% - var(--uk-position-margin-offset));
+  left: calc(50% - var(--uk-position-margin-offset));
+  --uk-position-translate-x: -50%;
+  --uk-position-translate-y: -50%;
+  transform: translate(var(--uk-position-translate-x), var(--uk-position-translate-y));
+  /* 1 */
+  width: max-content;
+}
+/* Vertical */
+[class*="uk-position-center-left"],
+[class*="uk-position-center-right"],
+.uk-position-center-vertical {
+  top: calc(50% - var(--uk-position-margin-offset));
+  --uk-position-translate-y: -50%;
+  transform: translate(0, var(--uk-position-translate-y));
+}
+.uk-position-center-left {
+  left: 0;
+}
+.uk-position-center-right {
+  right: 0;
+}
+.uk-position-center-vertical {
+  left: 0;
+  right: 0;
+}
+.uk-position-center-left-out {
+  right: 100%;
+  width: max-content;
+}
+.uk-position-center-right-out {
+  left: 100%;
+  width: max-content;
+}
+/* Horizontal */
+.uk-position-top-center,
+.uk-position-bottom-center,
+.uk-position-center-horizontal {
+  left: calc(50% - var(--uk-position-margin-offset));
+  --uk-position-translate-x: -50%;
+  transform: translate(var(--uk-position-translate-x), 0);
+  /* 1 */
+  width: max-content;
+}
+.uk-position-top-center {
+  top: 0;
+}
+.uk-position-bottom-center {
+  bottom: 0;
+}
+.uk-position-center-horizontal {
+  top: 0;
+  bottom: 0;
+}
+/*
+ * Cover
+ */
+.uk-position-cover {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  right: 0;
+}
+/* Margin
+ ========================================================================== */
+.uk-position-small {
+  margin: 15px;
+  --uk-position-margin-offset: 15px;
+}
+.uk-position-medium {
+  margin: 30px;
+  --uk-position-margin-offset: 30px;
+}
+.uk-position-large {
+  margin: 30px;
+  --uk-position-margin-offset: 30px;
+}
+/* Desktop and bigger */
+@media (min-width: 1200px) {
+  .uk-position-large {
+    margin: 50px;
+    --uk-position-margin-offset: 50px;
+  }
+}
+/* Schemes
+ ========================================================================== */
+.uk-position-relative {
+  position: relative !important;
+}
+.uk-position-absolute {
+  position: absolute !important;
+}
+.uk-position-fixed {
+  position: fixed !important;
+}
+.uk-position-sticky {
+  position: sticky !important;
+}
+/* Layer
+ ========================================================================== */
+.uk-position-z-index {
+  z-index: 1;
+}
+.uk-position-z-index-zero {
+  z-index: 0;
+}
+.uk-position-z-index-negative {
+  z-index: -1;
+}
+.uk-position-z-index-high {
+  z-index: 990;
+}
+.uk-position-z-index-highest {
+  z-index: 1060;
+}
+/* ========================================================================
+   Component: Container
+ ========================================================================== */
+/*
+ * 1. Box sizing has to be `content-box` so the max-width is always the same and
+ *    unaffected by the padding on different breakpoints. It's important for the size modifiers.
+ */
+.uk-container {
+  display: flow-root;
+  /* 1 */
+  box-sizing: content-box;
+  max-width: 1200px;
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 15px;
+  padding-right: 15px;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  .uk-container {
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-container {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-container > :last-child {
+  margin-bottom: 0;
+}
+/*
+ * Remove padding from nested containers
+ */
+.uk-container .uk-container {
+  padding-left: 0;
+  padding-right: 0;
+}
+/* Size modifier
+ ========================================================================== */
+.uk-container-xsmall {
+  max-width: 750px;
+}
+.uk-container-small {
+  max-width: 900px;
+}
+.uk-container-large {
+  max-width: 1400px;
+}
+.uk-container-xlarge {
+  max-width: 1600px;
+}
+.uk-container-expand {
+  max-width: none;
+}
+/* Expand modifier
+ ========================================================================== */
+/*
+ * Expand one side only
+ */
+.uk-container-expand-left {
+  margin-left: 0;
+}
+.uk-container-expand-right {
+  margin-right: 0;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  .uk-container-expand-left.uk-container-xsmall,
+  .uk-container-expand-right.uk-container-xsmall {
+    max-width: calc(50% + (750px / 2) - 30px);
+  }
+  .uk-container-expand-left.uk-container-small,
+  .uk-container-expand-right.uk-container-small {
+    max-width: calc(50% + (900px / 2) - 30px);
+  }
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-container-expand-left,
+  .uk-container-expand-right {
+    max-width: calc(50% + (1200px / 2) - 40px);
+  }
+  .uk-container-expand-left.uk-container-xsmall,
+  .uk-container-expand-right.uk-container-xsmall {
+    max-width: calc(50% + (750px / 2) - 40px);
+  }
+  .uk-container-expand-left.uk-container-small,
+  .uk-container-expand-right.uk-container-small {
+    max-width: calc(50% + (900px / 2) - 40px);
+  }
+  .uk-container-expand-left.uk-container-large,
+  .uk-container-expand-right.uk-container-large {
+    max-width: calc(50% + (1400px / 2) - 40px);
+  }
+  .uk-container-expand-left.uk-container-xlarge,
+  .uk-container-expand-right.uk-container-xlarge {
+    max-width: calc(50% + (1600px / 2) - 40px);
+  }
+}
+/* Item
+ ========================================================================== */
+/*
+ * Utility classes to reset container padding on the left or right side
+ * Note: It has to be negative margin on the item, because it's specific to the item.
+ */
+.uk-container-item-padding-remove-left,
+.uk-container-item-padding-remove-right {
+  width: calc(100% + 15px);
+}
+.uk-container-item-padding-remove-left {
+  margin-left: -15px;
+}
+.uk-container-item-padding-remove-right {
+  margin-right: -15px;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  .uk-container-item-padding-remove-left,
+  .uk-container-item-padding-remove-right {
+    width: calc(100% + 30px);
+  }
+  .uk-container-item-padding-remove-left {
+    margin-left: -30px;
+  }
+  .uk-container-item-padding-remove-right {
+    margin-right: -30px;
+  }
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-container-item-padding-remove-left,
+  .uk-container-item-padding-remove-right {
+    width: calc(100% + 40px);
+  }
+  .uk-container-item-padding-remove-left {
+    margin-left: -40px;
+  }
+  .uk-container-item-padding-remove-right {
+    margin-right: -40px;
+  }
+}
+/* ========================================================================
+   Component: Section
+ ========================================================================== */
+/*
+ * 1. Make it work with `100vh` and height in general
+ */
+.uk-section {
+  display: flow-root;
+  box-sizing: border-box;
+  /* 1 */
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+/* Desktop and bigger */
+@media (min-width: 960px) {
+  .uk-section {
+    padding-top: 70px;
+    padding-bottom: 70px;
+  }
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-section > :last-child {
+  margin-bottom: 0;
+}
+/* Size modifiers
+ ========================================================================== */
+/*
+ * XSmall
+ */
+.uk-section-xsmall {
+  padding-top: 20px;
+  padding-bottom: 20px;
+}
+.uk-section-xsmall-top {
+  padding-top: 20px;
+}
+.uk-section-xsmall-bottom {
+  padding-bottom: 20px;
+}
+/*
+ * Small
+ */
+.uk-section-small {
+  padding-top: 40px;
+  padding-bottom: 40px;
+}
+.uk-section-small-top {
+  padding-top: 40px;
+}
+.uk-section-small-bottom {
+  padding-bottom: 40px;
+}
+/*
+ * Medium
+ */
+.uk-section-medium-top {
+  padding-top: 40px;
+}
+.uk-section-medium-bottom {
+  padding-bottom: 40px;
+}
+/* Desktop and bigger */
+@media (min-width: 960px) {
+  .uk-section-medium-top {
+    padding-top: 70px;
+  }
+  .uk-section-medium-bottom {
+    padding-bottom: 70px;
+  }
+}
+/*
+ * Large
+ */
+.uk-section-large {
+  padding-top: 70px;
+  padding-bottom: 70px;
+}
+.uk-section-large-top {
+  padding-top: 70px;
+}
+.uk-section-large-bottom {
+  padding-bottom: 70px;
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-section-large {
+    padding-top: 140px;
+    padding-bottom: 140px;
+  }
+  .uk-section-large-top {
+    padding-top: 140px;
+  }
+  .uk-section-large-bottom {
+    padding-bottom: 140px;
+  }
+}
+/*
+ * XLarge
+ */
+.uk-section-xlarge {
+  padding-top: 140px;
+  padding-bottom: 140px;
+}
+.uk-section-xlarge-top {
+  padding-top: 140px;
+}
+.uk-section-xlarge-bottom {
+  padding-bottom: 140px;
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-section-xlarge {
+    padding-top: 210px;
+    padding-bottom: 210px;
+  }
+  .uk-section-xlarge-top {
+    padding-top: 210px;
+  }
+  .uk-section-xlarge-bottom {
+    padding-bottom: 210px;
+  }
+}
+/* Style modifiers
+ ========================================================================== */
+/*
+ * Default
+ */
+.uk-section-default {
+  --uk-inverse: dark;
+  background: #fff;
+}
+/*
+ * Muted
+ */
+.uk-section-muted {
+  --uk-inverse: dark;
+  background: #f8f8f8;
+}
+/*
+ * Primary
+ */
+.uk-section-primary {
+  --uk-inverse: light;
+  background: #0069c8;
+}
+/*
+ * Secondary
+ */
+.uk-section-secondary {
+  --uk-inverse: light;
+  background: #222;
+}
+/* Overlap modifier
+ ========================================================================== */
+/*
+ * Reserved modifier to make a section overlap another section with an border image
+ * Implemented by the theme
+ */
+/* ========================================================================
+   Component: Subnav
+ ========================================================================== */
+/*
+ * 1. Allow items to wrap into the next line
+ * 2. Center items vertically if they have a different height
+ * 3. Gutter
+ * 4. Reset list
+ */
+.uk-subnav {
+  display: flex;
+  /* 1 */
+  flex-wrap: wrap;
+  /* 2 */
+  align-items: center;
+  /* 3 */
+  margin-left: -20px;
+  /* 4 */
+  padding: 0;
+  list-style: none;
+}
+/*
+ * 1. Space is allocated solely based on content dimensions: 0 0 auto
+ * 2. Gutter
+ * 3. Create position context for dropdowns
+ */
+.uk-subnav > * {
+  /* 1 */
+  flex: none;
+  /* 2 */
+  padding-left: 20px;
+  /* 3 */
+  position: relative;
+}
+/* Items
+ ========================================================================== */
+/*
+ * Items must target `a` elements to exclude other elements (e.g. dropdowns)
+ * Using `:first-child` instead of `a` to support `span` elements for text
+ * 1. Center content vertically, e.g. an icon
+ * 2. Imitate white space gap when using flexbox
+ * 3. Style
+ */
+.uk-subnav > * > :first-child {
+  /* 1 */
+  display: flex;
+  align-items: center;
+  /* 2 */
+  column-gap: 0.25em;
+  /* 3 */
+  color: #666;
+}
+/* Hover */
+.uk-subnav > * > :is(a, button, span):hover {
+  color: #666;
+  text-decoration: none;
+}
+/* Active */
+.uk-subnav > .uk-active > :is(a, button, span) {
+  color: #333;
+}
+/* Divider modifier
+ ========================================================================== */
+/*
+ * Set gutter
+ */
+.uk-subnav-divider {
+  margin-left: -41px;
+}
+/*
+ * Align items and divider vertically
+ */
+.uk-subnav-divider > * {
+  display: flex;
+  align-items: center;
+}
+/*
+ * Divider
+ * 1. `nth-child` makes it also work without JS if it's only one row
+ */
+.uk-subnav-divider > ::before {
+  content: "";
+  height: 1.5em;
+  margin-left: 0px;
+  margin-right: 20px;
+  border-left: 1px solid transparent;
+}
+/* 1 */
+.uk-subnav-divider > :nth-child(n + 2):not(.uk-first-column)::before {
+  border-left-color: #e5e5e5;
+}
+/* Pill modifier
+ ========================================================================== */
+/*
+ * Gutter
+ */
+.uk-subnav-pill {
+  margin-left: -20px;
+}
+.uk-subnav-pill > * {
+  padding-left: 20px;
+}
+.uk-subnav-pill > * > :first-child {
+  padding: 5px 10px;
+  background: transparent;
+  color: #666;
+}
+/* Hover */
+.uk-subnav-pill > * > :is(a, button, span):hover {
+  background-color: #f8f8f8;
+  color: #666;
+}
+/* OnClick */
+.uk-subnav-pill > * > :is(a, button, span):active {
+  background-color: #f8f8f8;
+  color: #666;
+}
+/* Active */
+.uk-subnav-pill > .uk-active > :is(a, button, span) {
+  background-color: #0069c8;
+  color: #fff;
+}
+/* Disabled
+ * The same for all style modifiers
+ ========================================================================== */
+.uk-subnav > .uk-disabled > :first-child {
+  color: #666;
+}
+/* ========================================================================
+   Component: Breadcrumb
+ ========================================================================== */
+/*
+ * 1. Reset list
+ * 2. Remove space between elements
+ */
+.uk-breadcrumb {
+  /* 1 */
+  padding: 0;
+  list-style: none;
+  /* 2 */
+  font-size: 0;
+}
+/*
+ * 1. Doesn't generate any box and replaced by child boxes
+ */
+.uk-breadcrumb > * {
+  display: contents;
+}
+/* Items
+ ========================================================================== */
+.uk-breadcrumb > * > * {
+  font-size: 0.875rem;
+  color: #666;
+}
+/* Hover */
+.uk-breadcrumb > * > :hover {
+  color: #666;
+  text-decoration: none;
+}
+/* Disabled */
+/* Active */
+.uk-breadcrumb > :last-child > span,
+.uk-breadcrumb > :last-child > a:not([href]) {
+  color: #666;
+}
+/*
+ * Divider
+ * `nth-child` makes it also work without JS if it's only one row
+ * 1. Use alternative text to hide divider from screen readers
+ * 2. Remove space between inline block elements.
+ * 3. Style
+ */
+.uk-breadcrumb > :nth-child(n + 2):not(.uk-first-column)::before {
+  /* 1 */
+  content: "/" / "";
+  display: inline-block;
+  /* 2 */
+  margin: 0 20px;
+  /* 3 */
+  font-size: 0.875rem;
+  color: #666;
+}
+/* ========================================================================
+   Component: Article
+ ========================================================================== */
+.uk-article {
+  display: flow-root;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-article > :last-child {
+  margin-bottom: 0;
+}
+/* Adjacent sibling
+ ========================================================================== */
+.uk-article + .uk-article {
+  margin-top: 70px;
+}
+/* Title
+ ========================================================================== */
+.uk-article-title {
+  font-size: 2.23125rem;
+  line-height: 1.2;
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-article-title {
+    font-size: 2.625rem;
+  }
+}
+/* Meta
+ ========================================================================== */
+.uk-article-meta {
+  font-size: 0.875rem;
+  line-height: 1.4;
+  color: #666;
+}
+/* ========================================================================
+   Component: Switcher
+ ========================================================================== */
+/*
+ * Reset list
+ */
+.uk-switcher {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* Items
+ ========================================================================== */
+/*
+ * Hide not active items
+ */
+.uk-switcher > :not(.uk-active) {
+  display: none;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-switcher > * > :last-child {
+  margin-bottom: 0;
+}
+/* ========================================================================
+   Component: Tab
+ ========================================================================== */
+/*
+ * 1. Allow items to wrap into the next line
+ * 2. Gutter
+ * 3. Reset list
+ */
+.uk-tab {
+  display: flex;
+  /* 1 */
+  flex-wrap: wrap;
+  /* 2 */
+  margin-left: -20px;
+  /* 3 */
+  padding: 0;
+  list-style: none;
+}
+/*
+ * 1. Space is allocated solely based on content dimensions: 0 0 auto
+ * 2. Gutter
+ * 3. Create position context for dropdowns
+ */
+.uk-tab > * {
+  /* 1 */
+  flex: none;
+  /* 2 */
+  padding-left: 20px;
+  /* 3 */
+  position: relative;
+}
+/* Items
+ ========================================================================== */
+/*
+ * Items must target `a` elements to exclude other elements (e.g. dropdowns)
+ * 1. Center content vertically, e.g. an icon
+ * 2. Imitate white space gap when using flexbox
+ * 3. Center content if a width is set
+ * 4. Style
+ */
+.uk-tab > * > :is(a, button, span) {
+  /* 1 */
+  display: flex;
+  align-items: center;
+  /* 2 */
+  column-gap: 0.25em;
+  /* 3 */
+  justify-content: center;
+  /* 4 */
+  padding: 5px 10px;
+  color: #666;
+}
+/* Hover */
+.uk-tab > * > :is(a, button, span):hover {
+  color: #666;
+  text-decoration: none;
+}
+/* Active */
+.uk-tab > .uk-active > :is(a, button, span) {
+  color: #333;
+}
+/* Disabled */
+.uk-tab > .uk-disabled > :is(a, button, span) {
+  color: #666;
+}
+/* Position modifier
+ ========================================================================== */
+/*
+ * Bottom
+ */
+/*
+ * Left + Right
+ * 1. Reset Gutter
+ */
+.uk-tab-left,
+.uk-tab-right {
+  flex-direction: column;
+  /* 1 */
+  margin-left: 0;
+}
+/* 1 */
+.uk-tab-left > *,
+.uk-tab-right > * {
+  padding-left: 0;
+}
+.uk-tab-left > * > :is(a, button, span) {
+  justify-content: left;
+}
+.uk-tab-right > * > :is(a, button, span) {
+  justify-content: left;
+}
+/* ========================================================================
+   Component: Slider
+ ========================================================================== */
+/*
+ * 1. Prevent tab highlighting on iOS.
+ */
+.uk-slider {
+  /* 1 */
+  -webkit-tap-highlight-color: transparent;
+}
+/* Container
+ ========================================================================== */
+/*
+ * 1. Fallback for Safari 15 and older
+ * 2. Clip child elements
+ *    `clip` prevents accidental scrolling through elements in slide getting focused
+ *    `clip` also works in only one direction
+ */
+.uk-slider-container {
+  /* 1 */
+  overflow-x: hidden;
+  /* 2 */
+  overflow-x: clip;
+}
+/*
+ * Widen container to prevent box-shadows from clipping, `large-box-shadow`
+ */
+.uk-slider-container-offset {
+  margin-left: -25px;
+  margin-right: -25px;
+  padding-left: 25px;
+  padding-right: 25px;
+}
+/* Items
+ ========================================================================== */
+/*
+ * 1. Optimize animation
+ * 2. Create a containing block. In Safari it's neither created by `transform` nor `will-change`.
+ * 3. Disable horizontal panning gestures
+ */
+.uk-slider-items {
+  /* 1 */
+  will-change: transform;
+  /* 2 */
+  position: relative;
+  /* 3 */
+  touch-action: pan-y;
+}
+/*
+ * 1. Reset list style without interfering with grid
+ * 2. Prevent displaying the callout information on iOS.
+ */
+.uk-slider-items:not(.uk-grid) {
+  display: flex;
+  /* 1 */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  /* 2 */
+  -webkit-touch-callout: none;
+}
+.uk-slider-items.uk-grid {
+  flex-wrap: nowrap;
+}
+/* Item
+ ========================================================================== */
+/*
+ * 1. Let items take content dimensions (0 0 auto)
+ *    `max-width` needed to keep image responsiveness and prevent content overflow
+ * 2. Create position context
+ */
+.uk-slider-items > * {
+  /* 1 */
+  flex: none !important;
+  box-sizing: border-box;
+  max-width: 100%;
+  /* 2 */
+  position: relative;
+}
+/* ========================================================================
+   Component: Slidenav
+ ========================================================================== */
+/*
+ * Adopts `uk-icon`
+ */
+.uk-slidenav {
+  padding: 5px 10px;
+  color: #666;
+}
+/* Hover */
+.uk-slidenav:hover {
+  color: #333;
+}
+/* OnClick */
+.uk-slidenav:active {
+  color: #666;
+}
+/* Icon modifier
+ ========================================================================== */
+/*
+ * Previous
+ */
+/*
+ * Next
+ */
+/* Size modifier
+ ========================================================================== */
+.uk-slidenav-large {
+  padding: 10px 10px;
+}
+/* Container
+ ========================================================================== */
+.uk-slidenav-container {
+  display: flex;
+}
+/* ========================================================================
+   Component: Modal
+ ========================================================================== */
+/*
+ * 1. Hide by default
+ * 2. Set position
+ * 3. Allow scrolling for the modal dialog
+ * 4. Horizontal padding
+ * 5. Mask the background page
+ * 6. Fade-in transition
+ */
+.uk-modal {
+  /* 1 */
+  display: none;
+  /* 2 */
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1010;
+  /* 3 */
+  overflow-y: auto;
+  /* 4 */
+  padding: 15px 15px;
+  /* 5 */
+  background: rgba(0, 0, 0, 0.6);
+  /* 6 */
+  opacity: 0;
+  transition: opacity 0.15s linear;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  .uk-modal {
+    padding: 50px 30px;
+  }
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  .uk-modal {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
+}
+/*
+ * Open
+ */
+.uk-modal.uk-open {
+  opacity: 1;
+}
+/* Page
+ ========================================================================== */
+/*
+ * Prevent scrollbars
+ */
+.uk-modal-page {
+  overflow: hidden;
+}
+/* Dialog
+ ========================================================================== */
+/*
+ * 1. Create position context for spinner and close button
+ * 2. Dimensions
+ * 3. `!important` is needed to overwrite `uk-width-auto`. See `#modal-media-image` in tests
+ * 4. Style
+ * 5. Slide-in transition
+ */
+.uk-modal-dialog {
+  /* 1 */
+  position: relative;
+  /* 2 */
+  box-sizing: border-box;
+  margin: 0 auto;
+  width: 600px;
+  /* 3 */
+  max-width: 100% !important;
+  /* 4 */
+  background: #fff;
+  /* 5 */
+  opacity: 0;
+  transform: translateY(-100px);
+  transition: 0.3s linear;
+  transition-property: opacity, transform;
+}
+/*
+ * Open
+ */
+.uk-open > .uk-modal-dialog {
+  opacity: 1;
+  transform: translateY(0);
+}
+/* Size modifier
+ ========================================================================== */
+/*
+ * Container size
+ * Take the same size as the Container component
+ */
+.uk-modal-container .uk-modal-dialog {
+  width: 1200px;
+}
+/*
+ * Full size
+ * 1. Remove padding and background from modal
+ * 2. Reset all default declarations from modal dialog
+ */
+/* 1 */
+.uk-modal-full {
+  padding: 0;
+  background: none;
+}
+/* 2 */
+.uk-modal-full .uk-modal-dialog {
+  margin: 0;
+  width: 100%;
+  max-width: 100%;
+  transform: translateY(0);
+}
+/* Sections
+ ========================================================================== */
+.uk-modal-body {
+  display: flow-root;
+  padding: 20px 20px;
+}
+.uk-modal-header {
+  display: flow-root;
+  padding: 10px 20px;
+  background: #f8f8f8;
+}
+.uk-modal-footer {
+  display: flow-root;
+  padding: 10px 20px;
+  background: #f8f8f8;
+}
+/* Phone landscape and bigger */
+@media (min-width: 640px) {
+  .uk-modal-body {
+    padding: 30px 30px;
+  }
+  .uk-modal-header {
+    padding: 15px 30px;
+  }
+  .uk-modal-footer {
+    padding: 15px 30px;
+  }
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-modal-body > :last-child,
+.uk-modal-header > :last-child,
+.uk-modal-footer > :last-child {
+  margin-bottom: 0;
+}
+/* Title
+ ========================================================================== */
+.uk-modal-title {
+  font-size: 2rem;
+  line-height: 1.3;
+}
+/* Close
+ * Adopts `uk-close`
+ ========================================================================== */
+[class*="uk-modal-close-"] {
+  position: absolute;
+  z-index: 1010;
+  top: 10px;
+  right: 10px;
+  padding: 5px;
+}
+/*
+ * Remove margin from adjacent element
+ */
+[class*="uk-modal-close-"]:first-child + * {
+  margin-top: 0;
+}
+/*
+ * Hover
+ */
+/*
+ * Default
+ */
+/*
+ * Outside
+ * 1. Prevent scrollbar on small devices
+ */
+.uk-modal-close-outside {
+  top: 0;
+  /* 1 */
+  right: -5px;
+  transform: translate(0, -100%);
+  color: #ffffff;
+}
+.uk-modal-close-outside:hover {
+  color: #fff;
+}
+/* Tablet landscape and bigger */
+@media (min-width: 960px) {
+  /* 1 */
+  .uk-modal-close-outside {
+    right: 0;
+    transform: translate(100%, -100%);
+  }
+}
+/*
+ * Full
+ */
+/* ========================================================================
+   Component: Placeholder
+ ========================================================================== */
+.uk-placeholder {
+  margin-bottom: 20px;
+  padding: 30px 30px;
+  background: #f8f8f8;
+}
+/* Add margin if adjacent element */
+* + .uk-placeholder {
+  margin-top: 20px;
+}
+/*
+ * Remove margin from the last-child
+ */
+.uk-placeholder > :last-child {
+  margin-bottom: 0;
+}
 .uk-card-primary.uk-card-body .uk-badge,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-badge,
 .uk-card-secondary.uk-card-body .uk-badge,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-badge {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-badge,
+.uk-overlay-primary .uk-badge,
+.uk-section-primary:not(.uk-preserve-color) .uk-badge,
+.uk-section-secondary:not(.uk-preserve-color) .uk-badge {
   background-color: #fff;
   color: #666 !important;
 }
 .uk-card-primary.uk-card-body .uk-button-default,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-default,
 .uk-card-secondary.uk-card-body .uk-button-default,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default,
+.uk-overlay-primary .uk-button-default,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-default,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-default {
   background-color: #fff;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-button-default:hover,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-default:hover,
 .uk-card-secondary.uk-card-body .uk-button-default:hover,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default:hover {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default:hover,
+.uk-overlay-primary .uk-button-default:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-default:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-default:hover {
   background-color: #f2f2f2;
   color: #666;
 }
@@ -582,21 +2847,33 @@
 .uk-card-secondary.uk-card-body .uk-button-default:active,
 .uk-card-secondary.uk-card-body .uk-button-default.uk-active,
 .uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default:active,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default.uk-active {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-default.uk-active,
+.uk-overlay-primary .uk-button-default:active,
+.uk-overlay-primary .uk-button-default.uk-active,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-default:active,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-default.uk-active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-default:active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-default.uk-active {
   background-color: #e6e6e6;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-button-primary,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-primary,
 .uk-card-secondary.uk-card-body .uk-button-primary,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary,
+.uk-overlay-primary .uk-button-primary,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-primary,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-primary {
   background-color: #fff;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-button-primary:hover,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-primary:hover,
 .uk-card-secondary.uk-card-body .uk-button-primary:hover,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary:hover {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary:hover,
+.uk-overlay-primary .uk-button-primary:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-primary:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-primary:hover {
   background-color: #f2f2f2;
   color: #666;
 }
@@ -607,21 +2884,33 @@
 .uk-card-secondary.uk-card-body .uk-button-primary:active,
 .uk-card-secondary.uk-card-body .uk-button-primary.uk-active,
 .uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary:active,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary.uk-active {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-primary.uk-active,
+.uk-overlay-primary .uk-button-primary:active,
+.uk-overlay-primary .uk-button-primary.uk-active,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-primary:active,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-primary.uk-active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-primary:active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-primary.uk-active {
   background-color: #e6e6e6;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-button-secondary,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-secondary,
 .uk-card-secondary.uk-card-body .uk-button-secondary,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary,
+.uk-overlay-primary .uk-button-secondary,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-secondary,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-secondary {
   background-color: #fff;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-button-secondary:hover,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-secondary:hover,
 .uk-card-secondary.uk-card-body .uk-button-secondary:hover,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary:hover {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary:hover,
+.uk-overlay-primary .uk-button-secondary:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-secondary:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-secondary:hover {
   background-color: #f2f2f2;
   color: #666;
 }
@@ -632,72 +2921,399 @@
 .uk-card-secondary.uk-card-body .uk-button-secondary:active,
 .uk-card-secondary.uk-card-body .uk-button-secondary.uk-active,
 .uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary:active,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary.uk-active {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-secondary.uk-active,
+.uk-overlay-primary .uk-button-secondary:active,
+.uk-overlay-primary .uk-button-secondary.uk-active,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-secondary:active,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-secondary.uk-active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-secondary:active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-secondary.uk-active {
   background-color: #e6e6e6;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-button-text,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-text,
 .uk-card-secondary.uk-card-body .uk-button-text,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text,
+.uk-overlay-primary .uk-button-text,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-text,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-text {
   color: #fff;
 }
 .uk-card-primary.uk-card-body .uk-button-text:hover,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-text:hover,
 .uk-card-secondary.uk-card-body .uk-button-text:hover,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text:hover {
-  color: rgba(255, 255, 255, 0.5);
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text:hover,
+.uk-overlay-primary .uk-button-text:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-text:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-text:hover {
+  color: rgba(255, 255, 255, 0.92);
 }
 .uk-card-primary.uk-card-body .uk-button-text:disabled,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-text:disabled,
 .uk-card-secondary.uk-card-body .uk-button-text:disabled,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text:disabled {
-  color: rgba(255, 255, 255, 0.5);
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-text:disabled,
+.uk-overlay-primary .uk-button-text:disabled,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-text:disabled,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-text:disabled {
+  color: rgba(255, 255, 255, 0.92);
 }
 .uk-card-primary.uk-card-body .uk-button-link,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-link,
 .uk-card-secondary.uk-card-body .uk-button-link,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-link {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-link,
+.uk-overlay-primary .uk-button-link,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-link,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-link {
   color: #fff;
 }
 .uk-card-primary.uk-card-body .uk-button-link:hover,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-button-link:hover,
 .uk-card-secondary.uk-card-body .uk-button-link:hover,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-link:hover {
-  color: rgba(255, 255, 255, 0.5);
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-button-link:hover,
+.uk-overlay-primary .uk-button-link:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-button-link:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-button-link:hover {
+  color: rgba(255, 255, 255, 0.92);
 }
 .uk-card-primary.uk-card-body.uk-card-badge,
 .uk-card-primary > :not([class*="uk-card-media"]).uk-card-badge,
 .uk-card-secondary.uk-card-body.uk-card-badge,
-.uk-card-secondary > :not([class*="uk-card-media"]).uk-card-badge {
+.uk-card-secondary > :not([class*="uk-card-media"]).uk-card-badge,
+.uk-overlay-primary.uk-card-badge,
+.uk-section-primary:not(.uk-preserve-color).uk-card-badge,
+.uk-section-secondary:not(.uk-preserve-color).uk-card-badge {
   background-color: #fff;
   color: #666;
 }
 .uk-card-primary.uk-card-body .uk-accordion-default .uk-accordion-title,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title,
 .uk-card-secondary.uk-card-body .uk-accordion-default .uk-accordion-title,
-.uk-card-secondary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title {
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title,
+.uk-overlay-primary .uk-accordion-default .uk-accordion-title,
+.uk-section-primary:not(.uk-preserve-color) .uk-accordion-default .uk-accordion-title,
+.uk-section-secondary:not(.uk-preserve-color) .uk-accordion-default .uk-accordion-title {
   color: #fff;
 }
 .uk-card-primary.uk-card-body .uk-accordion-default .uk-accordion-title:hover,
 .uk-card-primary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title:hover,
 .uk-card-secondary.uk-card-body .uk-accordion-default .uk-accordion-title:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-accordion-default .uk-accordion-title:hover,
+.uk-overlay-primary .uk-accordion-default .uk-accordion-title:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-accordion-default .uk-accordion-title:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-accordion-default .uk-accordion-title:hover {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-close,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-close,
+.uk-card-secondary.uk-card-body .uk-close,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-close,
+.uk-overlay-primary .uk-close,
+.uk-section-primary:not(.uk-preserve-color) .uk-close,
+.uk-section-secondary:not(.uk-preserve-color) .uk-close {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-close:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-close:hover,
+.uk-card-secondary.uk-card-body .uk-close:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-close:hover,
+.uk-overlay-primary .uk-close:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-close:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-close:hover {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-label,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-label,
+.uk-card-secondary.uk-card-body .uk-label,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-label,
+.uk-overlay-primary .uk-label,
+.uk-section-primary:not(.uk-preserve-color) .uk-label,
+.uk-section-secondary:not(.uk-preserve-color) .uk-label {
+  background-color: #fff;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-grid-divider > :not(.uk-first-column)::before,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-grid-divider > :not(.uk-first-column)::before,
+.uk-card-secondary.uk-card-body .uk-grid-divider > :not(.uk-first-column)::before,
 .uk-card-secondary
   > :not([class*="uk-card-media"])
-  .uk-accordion-default
-  .uk-accordion-title:hover {
+  .uk-grid-divider
+  > :not(.uk-first-column)::before,
+.uk-overlay-primary .uk-grid-divider > :not(.uk-first-column)::before,
+.uk-section-primary:not(.uk-preserve-color) .uk-grid-divider > :not(.uk-first-column)::before,
+.uk-section-secondary:not(.uk-preserve-color) .uk-grid-divider > :not(.uk-first-column)::before {
+  border-left-color: rgba(255, 255, 255, 0.2);
+}
+.uk-card-primary.uk-card-body .uk-grid-divider.uk-grid-stack > .uk-grid-margin::before,
+.uk-card-primary
+  > :not([class*="uk-card-media"])
+  .uk-grid-divider.uk-grid-stack
+  > .uk-grid-margin::before,
+.uk-card-secondary.uk-card-body .uk-grid-divider.uk-grid-stack > .uk-grid-margin::before,
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-grid-divider.uk-grid-stack
+  > .uk-grid-margin::before,
+.uk-overlay-primary .uk-grid-divider.uk-grid-stack > .uk-grid-margin::before,
+.uk-section-primary:not(.uk-preserve-color)
+  .uk-grid-divider.uk-grid-stack
+  > .uk-grid-margin::before,
+.uk-section-secondary:not(.uk-preserve-color)
+  .uk-grid-divider.uk-grid-stack
+  > .uk-grid-margin::before {
+  border-top-color: rgba(255, 255, 255, 0.2);
+}
+.uk-card-primary.uk-card-body .uk-subnav > * > :first-child,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav > * > :first-child,
+.uk-card-secondary.uk-card-body .uk-subnav > * > :first-child,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-subnav > * > :first-child,
+.uk-overlay-primary .uk-subnav > * > :first-child,
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav > * > :first-child,
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav > * > :first-child {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-subnav > * > :is(a, button, span):hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav > * > :is(a, button, span):hover,
+.uk-card-secondary.uk-card-body .uk-subnav > * > :is(a, button, span):hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-subnav > * > :is(a, button, span):hover,
+.uk-overlay-primary .uk-subnav > * > :is(a, button, span):hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav > * > :is(a, button, span):hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav > * > :is(a, button, span):hover {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-subnav > .uk-active > :is(a, button, span),
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav > .uk-active > :is(a, button, span),
+.uk-card-secondary.uk-card-body .uk-subnav > .uk-active > :is(a, button, span),
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-subnav > .uk-active > :is(a, button, span),
+.uk-overlay-primary .uk-subnav > .uk-active > :is(a, button, span),
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav > .uk-active > :is(a, button, span),
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav > .uk-active > :is(a, button, span) {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-subnav-divider > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-card-primary
+  > :not([class*="uk-card-media"])
+  .uk-subnav-divider
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-card-secondary.uk-card-body
+  .uk-subnav-divider
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-subnav-divider
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-overlay-primary .uk-subnav-divider > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-section-primary:not(.uk-preserve-color)
+  .uk-subnav-divider
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-section-secondary:not(.uk-preserve-color)
+  .uk-subnav-divider
+  > :nth-child(n + 2):not(.uk-first-column)::before {
+  border-left-color: rgba(255, 255, 255, 0.2);
+}
+.uk-card-primary.uk-card-body .uk-subnav-pill > * > :first-child,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav-pill > * > :first-child,
+.uk-card-secondary.uk-card-body .uk-subnav-pill > * > :first-child,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-subnav-pill > * > :first-child,
+.uk-overlay-primary .uk-subnav-pill > * > :first-child,
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav-pill > * > :first-child,
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav-pill > * > :first-child {
+  background-color: transparent;
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-subnav-pill > * > :is(a, button, span):hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav-pill > * > :is(a, button, span):hover,
+.uk-card-secondary.uk-card-body .uk-subnav-pill > * > :is(a, button, span):hover,
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-subnav-pill
+  > *
+  > :is(a, button, span):hover,
+.uk-overlay-primary .uk-subnav-pill > * > :is(a, button, span):hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav-pill > * > :is(a, button, span):hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav-pill > * > :is(a, button, span):hover {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-subnav-pill > * > :is(a, button, span):active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav-pill > * > :is(a, button, span):active,
+.uk-card-secondary.uk-card-body .uk-subnav-pill > * > :is(a, button, span):active,
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-subnav-pill
+  > *
+  > :is(a, button, span):active,
+.uk-overlay-primary .uk-subnav-pill > * > :is(a, button, span):active,
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav-pill > * > :is(a, button, span):active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav-pill > * > :is(a, button, span):active {
+  background-color: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-subnav-pill > .uk-active > :is(a, button, span),
+.uk-card-primary
+  > :not([class*="uk-card-media"])
+  .uk-subnav-pill
+  > .uk-active
+  > :is(a, button, span),
+.uk-card-secondary.uk-card-body .uk-subnav-pill > .uk-active > :is(a, button, span),
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-subnav-pill
+  > .uk-active
+  > :is(a, button, span),
+.uk-overlay-primary .uk-subnav-pill > .uk-active > :is(a, button, span),
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav-pill > .uk-active > :is(a, button, span),
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav-pill > .uk-active > :is(a, button, span) {
+  background-color: #fff;
+  color: #666;
+}
+.uk-card-primary.uk-card-body .uk-subnav > .uk-disabled > :is(a, button, span),
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-subnav > .uk-disabled > :is(a, button, span),
+.uk-card-secondary.uk-card-body .uk-subnav > .uk-disabled > :is(a, button, span),
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-subnav
+  > .uk-disabled
+  > :is(a, button, span),
+.uk-overlay-primary .uk-subnav > .uk-disabled > :is(a, button, span),
+.uk-section-primary:not(.uk-preserve-color) .uk-subnav > .uk-disabled > :is(a, button, span),
+.uk-section-secondary:not(.uk-preserve-color) .uk-subnav > .uk-disabled > :is(a, button, span) {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-breadcrumb > * > *,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-breadcrumb > * > *,
+.uk-card-secondary.uk-card-body .uk-breadcrumb > * > *,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-breadcrumb > * > *,
+.uk-overlay-primary .uk-breadcrumb > * > *,
+.uk-section-primary:not(.uk-preserve-color) .uk-breadcrumb > * > *,
+.uk-section-secondary:not(.uk-preserve-color) .uk-breadcrumb > * > * {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-breadcrumb > * > :hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-breadcrumb > * > :hover,
+.uk-card-secondary.uk-card-body .uk-breadcrumb > * > :hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-breadcrumb > * > :hover,
+.uk-overlay-primary .uk-breadcrumb > * > :hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-breadcrumb > * > :hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-breadcrumb > * > :hover {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-breadcrumb > :last-child > *,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-breadcrumb > :last-child > *,
+.uk-card-secondary.uk-card-body .uk-breadcrumb > :last-child > *,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-breadcrumb > :last-child > *,
+.uk-overlay-primary .uk-breadcrumb > :last-child > *,
+.uk-section-primary:not(.uk-preserve-color) .uk-breadcrumb > :last-child > *,
+.uk-section-secondary:not(.uk-preserve-color) .uk-breadcrumb > :last-child > * {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-breadcrumb > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-card-primary
+  > :not([class*="uk-card-media"])
+  .uk-breadcrumb
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-card-secondary.uk-card-body .uk-breadcrumb > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-card-secondary
+  > :not([class*="uk-card-media"])
+  .uk-breadcrumb
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-overlay-primary .uk-breadcrumb > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-section-primary:not(.uk-preserve-color)
+  .uk-breadcrumb
+  > :nth-child(n + 2):not(.uk-first-column)::before,
+.uk-section-secondary:not(.uk-preserve-color)
+  .uk-breadcrumb
+  > :nth-child(n + 2):not(.uk-first-column)::before {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-article-meta,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-article-meta,
+.uk-card-secondary.uk-card-body .uk-article-meta,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-article-meta,
+.uk-overlay-primary .uk-article-meta,
+.uk-section-primary:not(.uk-preserve-color) .uk-article-meta,
+.uk-section-secondary:not(.uk-preserve-color) .uk-article-meta {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-tab > * > :is(a, button, span),
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-tab > * > :is(a, button, span),
+.uk-card-secondary.uk-card-body .uk-tab > * > :is(a, button, span),
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-tab > * > :is(a, button, span),
+.uk-overlay-primary .uk-tab > * > :is(a, button, span),
+.uk-section-primary:not(.uk-preserve-color) .uk-tab > * > :is(a, button, span),
+.uk-section-secondary:not(.uk-preserve-color) .uk-tab > * > :is(a, button, span) {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-tab > * > :is(a, button, span):hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-tab > * > :is(a, button, span):hover,
+.uk-card-secondary.uk-card-body .uk-tab > * > :is(a, button, span):hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-tab > * > :is(a, button, span):hover,
+.uk-overlay-primary .uk-tab > * > :is(a, button, span):hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-tab > * > :is(a, button, span):hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-tab > * > :is(a, button, span):hover {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-tab > .uk-active > :is(a, button, span),
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-tab > .uk-active > :is(a, button, span),
+.uk-card-secondary.uk-card-body .uk-tab > .uk-active > :is(a, button, span),
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-tab > .uk-active > :is(a, button, span),
+.uk-overlay-primary .uk-tab > .uk-active > :is(a, button, span),
+.uk-section-primary:not(.uk-preserve-color) .uk-tab > .uk-active > :is(a, button, span),
+.uk-section-secondary:not(.uk-preserve-color) .uk-tab > .uk-active > :is(a, button, span) {
+  color: #fff;
+}
+.uk-card-primary.uk-card-body .uk-tab > .uk-disabled > :is(a, button, span),
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-tab > .uk-disabled > :is(a, button, span),
+.uk-card-secondary.uk-card-body .uk-tab > .uk-disabled > :is(a, button, span),
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-tab > .uk-disabled > :is(a, button, span),
+.uk-overlay-primary .uk-tab > .uk-disabled > :is(a, button, span),
+.uk-section-primary:not(.uk-preserve-color) .uk-tab > .uk-disabled > :is(a, button, span),
+.uk-section-secondary:not(.uk-preserve-color) .uk-tab > .uk-disabled > :is(a, button, span) {
+  color: rgba(255, 255, 255, 0.92);
+}
+.uk-card-primary.uk-card-body .uk-slidenav,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-slidenav,
+.uk-card-secondary.uk-card-body .uk-slidenav,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-slidenav,
+.uk-overlay-primary .uk-slidenav,
+.uk-section-primary:not(.uk-preserve-color) .uk-slidenav,
+.uk-section-secondary:not(.uk-preserve-color) .uk-slidenav {
+  color: rgba(255, 255, 255, 0.7);
+}
+.uk-card-primary.uk-card-body .uk-slidenav:hover,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-slidenav:hover,
+.uk-card-secondary.uk-card-body .uk-slidenav:hover,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-slidenav:hover,
+.uk-overlay-primary .uk-slidenav:hover,
+.uk-section-primary:not(.uk-preserve-color) .uk-slidenav:hover,
+.uk-section-secondary:not(.uk-preserve-color) .uk-slidenav:hover {
+  color: rgba(255, 255, 255, 0.95);
+}
+.uk-card-primary.uk-card-body .uk-slidenav:active,
+.uk-card-primary > :not([class*="uk-card-media"]) .uk-slidenav:active,
+.uk-card-secondary.uk-card-body .uk-slidenav:active,
+.uk-card-secondary > :not([class*="uk-card-media"]) .uk-slidenav:active,
+.uk-overlay-primary .uk-slidenav:active,
+.uk-section-primary:not(.uk-preserve-color) .uk-slidenav:active,
+.uk-section-secondary:not(.uk-preserve-color) .uk-slidenav:active {
   color: rgba(255, 255, 255, 0.7);
 }
 .uk-card-primary.uk-card-body,
 .uk-card-primary > :not([class*="uk-card-media"]),
 .uk-card-secondary.uk-card-body,
-.uk-card-secondary > :not([class*="uk-card-media"]) {
+.uk-card-secondary > :not([class*="uk-card-media"]),
+.uk-overlay-primary,
+.uk-section-primary:not(.uk-preserve-color),
+.uk-section-secondary:not(.uk-preserve-color) {
   --uk-inverse: light;
 }
 .uk-card-default.uk-card-body,
 .uk-card-default > :not([class*="uk-card-media"]),
 .uk-card-overlay.uk-card-body,
-.uk-card-overlay > :not([class*="uk-card-media"]) {
+.uk-card-overlay > :not([class*="uk-card-media"]),
+.uk-overlay-default,
+.uk-section-default:not(.uk-preserve-color),
+.uk-section-muted:not(.uk-preserve-color) {
   --uk-inverse: dark;
 }
 .uk-badge {
@@ -711,12 +3327,19 @@
   margin: 0 0 20px;
 }
 .uk-button:focus-visible,
-.uk-accordion-title:focus-visible {
+.uk-accordion-title:focus-visible,
+.uk-subnav button:focus-visible,
+.uk-tab button:focus-visible,
+.uk-slidenav:focus-visible,
+.uk-close:focus-visible {
   outline: 2px dotted #333;
   outline-offset: 1px;
 }
-button.uk-accordion-title {
-  width: 100%;
+button.uk-accordion-title,
+.uk-subnav button,
+.uk-tab button,
+button.uk-slidenav,
+button.uk-close {
   padding: 0;
   border: 0;
   background: none;
@@ -724,11 +3347,346 @@ button.uk-accordion-title {
   text-align: start;
   cursor: pointer;
 }
+button.uk-accordion-title {
+  width: 100%;
+}
+.uk-tab button {
+  width: 100%;
+}
 .uk-accordion-content[hidden] {
   display: none;
 }
+.uk-inline {
+  display: inline-block;
+  position: relative;
+  max-width: 100%;
+  vertical-align: middle;
+}
+.uk-section-default,
+.uk-section-muted,
+.uk-overlay-default,
+.uk-modal-dialog {
+  color: #666;
+}
+.uk-section-primary,
+.uk-section-secondary,
+.uk-overlay-primary {
+  color: #fff;
+}
+.uk-overlay > :last-child,
+.uk-modal-title {
+  margin: 0;
+}
+.uk-slidenav-container {
+  margin-top: 20px;
+}
 @media (prefers-reduced-motion: reduce) {
-  .uk-accordion .uk-transition {
+  .uk-transition,
+  .uk-modal,
+  .uk-modal-dialog {
     transition: none !important;
   }
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-button-text:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-button-text:hover:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-accordion-title:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-accordion-title:hover:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-subnav:not(.uk-subnav-pill)
+    > *
+    > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-subnav:not(.uk-subnav-pill)
+    > .uk-active
+    > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-subnav-pill
+    > :not(.uk-active)
+    > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-subnav-pill
+    > :not(.uk-active)
+    > :first-child:hover:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    color: #222;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-tab
+    > *
+    > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-tab
+    > .uk-active
+    > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-tab:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *)::before {
+    border-color: rgba(255, 255, 255, 0.2);
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-breadcrumb
+    > *
+    > *:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-breadcrumb
+    > :last-child
+    > *:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-article-meta:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-slidenav:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #c7c7c7;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-slidenav:hover:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+    color: #fff;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-button:focus-visible:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    outline-color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-accordion-title:focus-visible:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    outline-color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-subnav
+    button:focus-visible:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    outline-color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-tab
+    button:focus-visible:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    outline-color: #f2f2f2;
+  }
+  :root:not([data-theme]):not([data-emvb-theme])
+    .uk-slidenav:focus-visible:not(
+      :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+    ) {
+    outline-color: #f2f2f2;
+  }
+}
+[data-theme="dark"]
+  .uk-button-text:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-button-text:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-button-text:hover:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-button-text:hover:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-accordion-title:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-accordion-title:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-accordion-title:hover:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ),
+[data-emvb-theme="dark"]
+  .uk-accordion-title:hover:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-subnav:not(.uk-subnav-pill)
+  > *
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-subnav:not(.uk-subnav-pill)
+  > *
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-subnav:not(.uk-subnav-pill)
+  > .uk-active
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-subnav:not(.uk-subnav-pill)
+  > .uk-active
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-subnav-pill
+  > :not(.uk-active)
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-subnav-pill
+  > :not(.uk-active)
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-subnav-pill
+  > :not(.uk-active)
+  > :first-child:hover:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-subnav-pill
+  > :not(.uk-active)
+  > :first-child:hover:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #222;
+}
+[data-theme="dark"]
+  .uk-tab
+  > *
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-tab
+  > *
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-tab
+  > .uk-active
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-tab
+  > .uk-active
+  > :first-child:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-tab:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *)::before,
+[data-emvb-theme="dark"]
+  .uk-tab:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *)::before {
+  border-color: rgba(255, 255, 255, 0.2);
+}
+[data-theme="dark"]
+  .uk-breadcrumb
+  > *
+  > *:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-breadcrumb
+  > *
+  > *:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-breadcrumb
+  > :last-child
+  > *:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-breadcrumb
+  > :last-child
+  > *:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-article-meta:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-article-meta:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-slidenav:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-slidenav:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #c7c7c7;
+}
+[data-theme="dark"]
+  .uk-slidenav:hover:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-slidenav:hover:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  color: #fff;
+}
+[data-theme="dark"]
+  .uk-button:focus-visible:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ),
+[data-emvb-theme="dark"]
+  .uk-button:focus-visible:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ) {
+  outline-color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-accordion-title:focus-visible:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ),
+[data-emvb-theme="dark"]
+  .uk-accordion-title:focus-visible:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ) {
+  outline-color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-subnav
+  button:focus-visible:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-subnav
+  button:focus-visible:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  outline-color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-tab
+  button:focus-visible:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *),
+[data-emvb-theme="dark"]
+  .uk-tab
+  button:focus-visible:not(:is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *) {
+  outline-color: #f2f2f2;
+}
+[data-theme="dark"]
+  .uk-slidenav:focus-visible:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ),
+[data-emvb-theme="dark"]
+  .uk-slidenav:focus-visible:not(
+    :is(.uk-section, .uk-card, .uk-overlay, .uk-alert, .uk-modal-dialog) *
+  ) {
+  outline-color: #f2f2f2;
 }

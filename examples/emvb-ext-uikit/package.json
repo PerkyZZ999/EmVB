@@ -1,7 +1,7 @@
 {
   "name": "@perkyzz/emvb-kit-uikit",
   "version": "1.5.1",
-  "description": "UIkit 3 elements for the EmVB page builder: Badge, Button, Card, Alert and Accordion.",
+  "description": "UIkit 3 elements for the EmVB page builder: Badge, Label, Button, Card, Alert, Accordion, Grid, Section, Article, Overlay, Subnav, Breadcrumb, Switcher, Slider and Modal.",
   "keywords": [
     "emdash",
     "emvb",
@@ -21,7 +21,7 @@
   "files": [
     "src/index.ts",
     "src/uikit.css",
-    "src/uikit-core.min.js",
+    "src/uikit-runtime.min.js",
     "LICENSE-UIkit.md"
   ],
   "type": "module",

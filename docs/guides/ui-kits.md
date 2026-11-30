@@ -11,7 +11,7 @@ package and is registered on its own.
 | --- | --- | --- |
 | Bulma 1.0.4 | `@perkyzz/emvb-kit-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification, Box, Hero, Message, Columns (each Column holds your own elements), Media Object, Level, Breadcrumb, Pagination, Progress, Table |
 | Carbon (`@carbon/styles` 1.120.0) | `@perkyzz/emvb-kit-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification, Accordion with Accordion Panels (each holds your own elements), Breadcrumb, Link, Progress Bar, Structured List, Data Table, Code Snippet |
-| UIkit 3.25.31 | `@perkyzz/emvb-kit-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
+| UIkit 3.25.31 | `@perkyzz/emvb-kit-uikit` | Badge, Label, Button, Card (with a body slot), Alert (optionally closable), Accordion with Accordion Items, Grid, Section and Article (each holds your own elements), Overlay (text over your Image), Subnav, Breadcrumb, Switcher with Switcher Panes (each holds your own elements), Slider (your own elements as slides), Modal (a button that opens a dialog with your own elements); text on the page turns light on a dark page |
 | Pure.css 3.1.0 | `@perkyzz/emvb-kit-pure` | Link Button (Primary, Active, Disabled look; five sizes), Table, Horizontal, Vertical and Dropdown Menus, Grid with responsive Grid Units, Image Grid |
 | Spectrum CSS (`@spectrum-css/*` with tokens 16.0) | `@perkyzz/emvb-kit-spectrum` | Button, Action Button, Link, Badge, Tag, Status Light, Avatar, Heading (pick its level), Body, Detail, Divider, Well and Card (both hold your own elements), Breadcrumbs, Progress Bar |
 
@@ -52,8 +52,9 @@ kit's name in front (**Bulma Card**, **UIkit Accordion**).
 - **Scoped styles.** Each kit's CSS is scoped to its own elements, so it does not restyle your
   headings, links or the rest of the page. The kits leave out their frameworks' global reset.
 - **No script, except UIkit.** Bulma, Carbon, Pure and Spectrum are CSS only. UIkit adds its own
-  unchanged script (about 100 KB) on pages that have a UIkit element, which is what makes its
-  Accordion open and close. Under reduced motion the Accordion opens without animating.
+  unchanged script (about 130 KB) on pages that have a UIkit element, which is what runs its
+  Accordion, Switcher, Slider, Modal and closable Alert. Under reduced motion they change without
+  animating.
 - **Your own content inside.** Containers (Bulma Card, Carbon Tile, UIkit Card, UIkit Accordion,
   Pure Grid) have a slot: drop your own EmVB elements into them as into a Box. Some slots take only
   their own parts: a UIkit Accordion holds Accordion Items, and a Pure Grid holds Grid Units.
