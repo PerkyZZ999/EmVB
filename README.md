@@ -17,7 +17,7 @@ Try it without installing anything in the [playground](https://emvb.dev/playgrou
 
 ![The EmVB editor: the element tree, the canvas and the Style panel](site/public/screenshots/editor-1600.webp)
 
-**Current release:** 1.5.1 fixes what an independent review found: agent tools, starter templates, rich-text export, Elementor columns, dark host themes, and Loop and Data table collections you now pick from a list. 1.5.0 added five official UI kits and Extensions API 1.5. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
+**Current release:** 1.6.0 grows the five official UI kits (Bulma, Carbon, UIkit, Pure.css, Spectrum CSS) into catalogs, publishes them on npm as `@perkyzz/emvb-kit-*`, and opens the [Extension Registry](https://emvb.dev/extensions/). The admin is fully in French when EmDash is, Site styles keep a history you can restore, and extensions know whether they draw in the editor. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
 
 ## Requirements
 
@@ -79,19 +79,20 @@ See the [bridge README](packages/emvb-mcp/README.md) and the [MCP guide](docs/gu
 
 - Drag, drop and nest elements; edit text on the canvas; copy, paste, undo and redo.
 - Preview wide screen, desktop, laptop, tablet and mobile.
-- A command palette, a version timeline that restores a whole version or one section, and shareable playground links.
+- A command palette, a version timeline that compares any two versions, names them and restores a whole version or one section, undo that survives reopening the editor, and shareable playground links. See [Version history and undo](docs/guides/version-history.md).
+- Full keyboard editing from Layers and the Style panel, and a Layers panel that stays fast on 2,000-element pages. The editor and EmVB's admin pages follow the EmDash admin's language, and are fully in French when it is French. See [Work in the editor](docs/guides/editor.md).
 
 **Elements**
 
 - Layout: sections, containers (flexbox or CSS Grid), dividers and spacers.
-- Content: headings, text, lists, links, buttons (with an optional icon), images, video and icons.
+- Content: headings, text, lists, links, buttons (with an optional icon), images, video, icons, code blocks with syntax colours and data tables.
 - Widgets: star rating, alert, icon and image boxes, testimonial, social icons, gallery, carousel, counters, progress bars, countdowns, maps, price tables and lists, calls to action, flip boxes, animated headlines, share buttons and hotspots. See the [widgets guide](docs/guides/widgets.md).
-- Interactive: tabs, accordions, a table of contents, menus with mega menu panels, a search form, a light and dark Theme toggle, popups and off-canvas panels, floating bars and forms.
-- Data: loops, pagination, and post fields for theme templates.
+- Interactive: tabs, accordions, a table of contents, breadcrumbs, menus with mega menu panels, a search form, a light and dark Theme toggle, popups and off-canvas panels, floating bars and forms.
+- Data: loops that visitors can filter and sort, related posts, pagination, and post fields for theme templates, including an author box. See [Loops, post fields and live data](docs/guides/loops-and-live-data.md).
 
 **Styles and classes**
 
-- Site styles: variables (including fluid type and spacing, dark mode colours, and custom fonts served from your own site), classes in a clear priority order, and tag defaults. Changes are staged until **Publish styles**, and you can import and export them as JSON.
+- Site styles: variables (including fluid type and spacing, dark mode colours, and custom fonts served from your own site), classes in a clear priority order, and tag defaults. Changes are staged until **Publish styles**, you can compare the draft with the published styles on a real page first, and you can import and export them as JSON.
 - Per element: Hover, Focus and Active states with transitions, per-device styles and hide on device, container queries, text direction, backgrounds (image, video, gradient, overlay), entrance animations and scroll motion, sticky header effects, custom attributes and print styles.
 
 **Starter templates**
@@ -128,7 +129,7 @@ Headers, footers, Error 404, Search Results, Single Page, Single Post, Archive, 
 
 **Live data and personalization**
 
-Bind text and images to a post, a site setting or a URL parameter. Show content by visitor rules (country, device, new or returning, hours, and segments your site passes), and run A/B tests decided on the server.
+Bind text, links and images to a post or the page's own entry, a site setting or a URL parameter. Show content by visitor rules (country, device, new or returning, hours, and segments your site passes), and run A/B tests decided on the server.
 
 **Checks while you build**
 
@@ -141,7 +142,7 @@ Published pages are plain HTML and CSS. The only EmVB scripts on the public site
 
 ## Development
 
-You need [Bun](https://bun.sh) 1.4.3 or later and Node 24. End-to-end tests use Chromium at `/usr/bin/chromium`, or the binary in `EMVB_CHROMIUM`.
+You need [Bun](https://bun.sh) 1.4.5 or later and Node 24. End-to-end tests use Chromium at `/usr/bin/chromium`, or the binary in `EMVB_CHROMIUM`.
 
 ```bash
 bun install
@@ -151,15 +152,16 @@ bun run demo:node    # Node demo on http://127.0.0.1:4411
 
 To try the editor locally, sign in to the demo admin with the dev-only link <http://127.0.0.1:4411/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin>, open **Pages VisualBuilder** and click **Set up EmVB**. The Cloudflare demo runs with `bun run demo:cf` on port 4412.
 
-| Task                                             | Command                                                      |
-| ------------------------------------------------ | ------------------------------------------------------------ |
-| All offline checks                               | `bun run check`                                              |
-| Unit tests only                                  | `bun run test`                                               |
-| End to end, both demos (Playwright)              | `bun run e2e`                                                |
-| Whole e2e suite, both demos at once (~17 min)    | `bun run e2e:full`                                           |
-| Public pages on production builds                | `bun run e2e:prod`                                           |
-| Seeded bugs (prove the tests catch real defects) | `bun run seeded-bugs`                                        |
-| Project site (source in `site/`)                 | `bun run site` (http://127.0.0.1:4455), `bun run site:build` |
+| Task                                                | Command                                                      |
+| --------------------------------------------------- | ------------------------------------------------------------ |
+| All offline checks                                  | `bun run check`                                              |
+| Unit tests only                                     | `bun run test`                                               |
+| End to end, both demos (Playwright)                 | `bun run e2e`                                                |
+| Whole e2e suite, both demos, split in parallel runs | `bun run e2e:full`                                           |
+| Public pages on production builds                   | `bun run e2e:prod`                                           |
+| Seeded bugs (prove the tests catch real defects)    | `bun run seeded-bugs`                                        |
+| Every gate side by side (day to day, release)       | `bun run verify`, `bun run verify:release`                   |
+| Project site (source in `site/`)                    | `bun run site` (http://127.0.0.1:4455), `bun run site:build` |
 
 [CONTRIBUTING.md](CONTRIBUTING.md) covers pull requests and common problems.
 
@@ -170,7 +172,10 @@ To try the editor locally, sign in to the demo admin with the dev-only link <htt
 - [Edit your own pages](docs/guides/native-page-editing.md)
 - [AI agents (MCP)](docs/guides/mcp.md)
 - [Co-design with an AI agent](docs/guides/co-design.md)
+- [Work in the editor](docs/guides/editor.md)
+- [Version history and undo](docs/guides/version-history.md)
 - [Widgets](docs/guides/widgets.md)
+- [Loops, post fields and live data](docs/guides/loops-and-live-data.md)
 - [Starter templates](docs/guides/starter-templates.md)
 - [Forms in steps, number and date boxes](docs/guides/forms.md)
 - [Popups and off-canvas panels](docs/guides/popups.md)
