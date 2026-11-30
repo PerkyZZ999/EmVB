@@ -13,24 +13,34 @@ const BATCH = 100;
 /** Different extension elements the admin asks about for one page or export. */
 const MAX_ELEMENTS = 1000;
 
-type ExtNode = { type: string; props?: Record<string, unknown> };
+type ExtNode = { id?: string; type: string; props?: Record<string, unknown> };
 
 /**
  * W-1086: every extension element in some layouts (stored layouts may arrive as JSON text), one
- * per type and props, in the order found.
+ * per node id, type and props, in the order found (#59: two elements with the same props are two).
  */
 export function extensionNodesIn(layouts: readonly unknown[]): ExtNode[] {
   const found = new Map<string, ExtNode>();
   const walk = (value: unknown, depth: number) => {
     if (found.size >= MAX_ELEMENTS || depth > 64 || !value || typeof value !== "object") return;
-    const node = value as { type?: unknown; props?: unknown; children?: unknown; root?: unknown };
+    const node = value as {
+      id?: unknown;
+      type?: unknown;
+      props?: unknown;
+      children?: unknown;
+      root?: unknown;
+    };
     if (node.root) walk(node.root, depth + 1);
     if (typeof node.type === "string" && isExtensionType(node.type)) {
       const props =
         node.props && typeof node.props === "object" && !Array.isArray(node.props)
           ? (node.props as Record<string, unknown>)
           : undefined;
-      const ext = { type: node.type, ...(props ? { props } : {}) };
+      const ext = {
+        ...(typeof node.id === "string" ? { id: node.id } : {}),
+        type: node.type,
+        ...(props ? { props } : {}),
+      };
       found.set(extensionOutputKey(ext), ext);
     }
     if (Array.isArray(node.children)) for (const child of node.children) walk(child, depth + 1);

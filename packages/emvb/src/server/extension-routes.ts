@@ -48,6 +48,7 @@ const RenderInput = z.object({
   nodes: z
     .array(
       z.object({
+        id: z.string().max(64).optional(),
         type: z.string().max(200),
         props: boundedProps.optional(),
       }),
@@ -57,9 +58,10 @@ const RenderInput = z.object({
 
 /**
  * W-1086: the admin has no extension code, so the editor canvas and the HTML export ask here for
- * the output of each extension element (by type and props). The output is the same checked node
- * tree the public page renders, with its allowlisted classes in `extClasses`; the admin checks it
- * again. `nodes: null` when the extension is missing, render throws or nothing legal is left.
+ * the output of each extension element (by node id, type and props). The output is the same
+ * checked node tree the public page renders, with its allowlisted classes in `extClasses`; the
+ * admin checks it again. `nodes: null` when the extension is missing, render throws or nothing
+ * legal is left.
  */
 export const extensionRenderRoute: PluginRoute<z.infer<typeof RenderInput>> = {
   permission: "content:edit_any",

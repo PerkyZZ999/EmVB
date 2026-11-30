@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { extensionOutputKey } from "../core/index.ts";
 import {
   EXTENSION_OUTPUTS_DEBOUNCE_MS,
   EXTENSION_OUTPUTS_RETRY_MS,
@@ -32,11 +33,44 @@ const layout = {
 };
 
 describe("extensionNodesIn (W-1086)", () => {
-  test("finds each extension element once by type and props, in stored JSON text too", () => {
+  test("finds each extension element once by id, type and props, in stored JSON text too", () => {
     expect(extensionNodesIn([layout, JSON.stringify(layout), "{broken"])).toEqual([
-      { type: "ext:kit/tile", props: { b: 1, a: 2 } },
-      { type: "ext:kit/tile" },
+      { id: "a0000001", type: "ext:kit/tile", props: { b: 1, a: 2 } },
+      { id: "a0000002", type: "ext:kit/tile", props: { a: 2, b: 1 } },
+      { id: "a0000003", type: "ext:kit/tile" },
     ]);
+  });
+  test("two elements with the same props are two (#59), and the key ignores prop order", () => {
+    const keys = extensionNodesIn([layout]).map(extensionOutputKey);
+    expect(keys).toHaveLength(3);
+    expect(new Set(keys).size).toBe(3);
+    const props = { id: "x0000001", type: "ext:kit/tile" };
+    expect(extensionOutputKey({ ...props, props: { b: 1, a: 2 } })).toBe(
+      extensionOutputKey({ ...props, props: { a: 2, b: 1 } }),
+    );
+  });
+  test("a page of 1,150 identical elements asks for 1,000 of them, 100 per request", async () => {
+    const children = Array.from({ length: 1150 }, (_, i) => ({
+      id: `e${String(i).padStart(7, "0")}`,
+      type: "ext:kit/tile",
+      props: { text: "same" },
+    }));
+    const page = { schemaVersion: 18, root: { id: "root0001", type: "container", children } };
+    const nodes = extensionNodesIn([page]);
+    expect(nodes).toHaveLength(1000);
+    const sizes: number[] = [];
+    const fetcher = (async (_path: string, init?: { body?: string }) => {
+      const body = JSON.parse(init?.body ?? "{}") as { nodes: { id?: string; type: string }[] };
+      sizes.push(body.nodes.length);
+      const outputs = body.nodes.map((n) => ({ key: extensionOutputKey(n), nodes: [] }));
+      return new Response(JSON.stringify({ data: { outputs } }), {
+        headers: { "content-type": "application/json" },
+      });
+    }) as never;
+    const answered = new Set<string>();
+    await fetchExtensionOutputs(fetcher, nodes, answered);
+    expect(sizes).toEqual(Array.from({ length: 10 }, () => 100));
+    expect(answered.size).toBe(1000);
   });
 
   test("fetchExtensionOutputs keeps array answers and drops a failed batch", async () => {
@@ -75,7 +109,8 @@ describe("useExtensionOutputs (W-1086)", () => {
     schemaVersion: 18,
     root: { id: "root0001", type: "container", props: {}, children },
   });
-  const keyOf = (text: string) => `ext:kit/tile\n{"text":${JSON.stringify(text)}}`;
+  const keyOf = (text: string, id = "a0000001") =>
+    extensionOutputKey({ id, type: "ext:kit/tile", props: { text } });
 
   /** Mounts the hook; returns a way to change the layout and the latest outputs. */
   async function mountHook(fetcher: unknown, first: unknown) {
@@ -102,11 +137,13 @@ describe("useExtensionOutputs (W-1086)", () => {
     const asked: string[][] = [];
     const state = { failing: false };
     const fetcher = async (_path: string, init?: { body?: string }) => {
-      const body = JSON.parse(init?.body ?? "{}") as { nodes: { type: string; props?: unknown }[] };
+      const body = JSON.parse(init?.body ?? "{}") as {
+        nodes: { id?: string; type: string; props?: unknown }[];
+      };
       asked.push(body.nodes.map((n) => JSON.stringify(n.props)));
       if (state.failing) return new Response("down", { status: 503 });
       const outputs = body.nodes.map((n) => ({
-        key: `${n.type}\n${JSON.stringify(n.props)}`,
+        key: extensionOutputKey(n),
         nodes: [{ id: "h0000001", type: "heading", props: { text: "x", level: 2 } }],
       }));
       return new Response(JSON.stringify({ data: { outputs } }), {
@@ -146,5 +183,20 @@ describe("useExtensionOutputs (W-1086)", () => {
     await hook.set(pageWith(tile("b")));
     await settle();
     expect(hook.outputs()).toEqual([keyOf("b")]);
+  });
+  test("two identical elements are asked for twice; a pasted copy asks for its own only (#59)", async () => {
+    const { fetcher, asked } = server();
+    const hook = await mountHook(fetcher, pageWith(tile("a"), { ...tile("a"), id: "a0000002" }));
+    await settle();
+    expect(asked).toEqual([['{"text":"a"}', '{"text":"a"}']]);
+    expect(hook.outputs()).toEqual([keyOf("a"), keyOf("a", "a0000002")]);
+    // A paste: the same props under a new id. Only that element is asked about.
+    await hook.set(
+      pageWith(tile("a"), { ...tile("a"), id: "a0000002" }, { ...tile("a"), id: "a0000003" }),
+    );
+    await settle();
+    expect(asked).toHaveLength(2);
+    expect(asked[1]).toEqual(['{"text":"a"}']);
+    expect(hook.outputs()).toEqual([keyOf("a"), keyOf("a", "a0000002"), keyOf("a", "a0000003")]);
   });
 });
