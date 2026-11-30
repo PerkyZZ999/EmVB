@@ -5,6 +5,7 @@ import {
   isExtensionType,
   rememberExtensionManifests,
   type ExtensionManifest,
+  type ExtensionRenderMode,
 } from "../core/index.ts";
 import { requestJson, type Fetcher } from "./api.ts";
 
@@ -13,11 +14,11 @@ const BATCH = 100;
 /** Different extension elements the admin asks about for one page or export. */
 const MAX_ELEMENTS = 1000;
 
-type ExtNode = { type: string; props?: Record<string, unknown> };
+type ExtNode = { type: string; props?: Record<string, unknown>; childCount?: number };
 
 /**
  * W-1086: every extension element in some layouts (stored layouts may arrive as JSON text), one
- * per type and props, in the order found.
+ * per type, props and child count, in the order found.
  */
 export function extensionNodesIn(layouts: readonly unknown[]): ExtNode[] {
   const found = new Map<string, ExtNode>();
@@ -30,7 +31,13 @@ export function extensionNodesIn(layouts: readonly unknown[]): ExtNode[] {
         node.props && typeof node.props === "object" && !Array.isArray(node.props)
           ? (node.props as Record<string, unknown>)
           : undefined;
-      const ext = { type: node.type, ...(props ? { props } : {}) };
+      // #57: an element's output depends on how many children it stores, so the count is asked.
+      const childCount = Array.isArray(node.children) ? node.children.length : 0;
+      const ext = {
+        type: node.type,
+        ...(props ? { props } : {}),
+        ...(childCount > 0 ? { childCount } : {}),
+      };
       found.set(extensionOutputKey(ext), ext);
     }
     if (Array.isArray(node.children)) for (const child of node.children) walk(child, depth + 1);
@@ -52,12 +59,14 @@ export function extensionNodesIn(layouts: readonly unknown[]): ExtNode[] {
 /**
  * W-1086: the server-rendered output of each extension element, by `extensionOutputKey`. A
  * failed request leaves its elements out (they show the placeholder). `answered`, when given,
- * collects the key of every element the server answered, including those with no output.
+ * collects the key of every element the server answered, including those with no output. `mode`
+ * is what the outputs are for (#56): the canvas draws `"editor"`, the HTML export `"public"`.
  */
 export async function fetchExtensionOutputs(
   fetcher: Fetcher,
   nodes: readonly ExtNode[],
   answered?: Set<string>,
+  mode: ExtensionRenderMode = "public",
 ): Promise<Map<string, unknown>> {
   const outputs = new Map<string, unknown>();
   for (let start = 0; start < nodes.length; start += BATCH) {
@@ -66,7 +75,7 @@ export async function fetchExtensionOutputs(
       const body = await requestJson<{ outputs?: { key?: unknown; nodes?: unknown }[] }>(
         fetcher,
         `/_emdash/api/plugins/${PLUGIN_ID}/editor/extensions/render`,
-        { method: "POST", body: { nodes: nodes.slice(start, start + BATCH) } },
+        { method: "POST", body: { mode, nodes: nodes.slice(start, start + BATCH) } },
       );
       for (const item of body?.outputs ?? []) {
         if (typeof item.key !== "string") continue;
@@ -114,14 +123,17 @@ const MAX_RETRIES = 3;
  * W-1086: extension outputs for the editor canvas. Once edits pause, asks the server for elements
  * it hasn't answered (a new element, or edited props), keeps earlier answers for elements still
  * on the page and drops the rest. Elements of a failed request are asked again a little later
- * (a few times) and on the next change.
+ * (a few times) and on the next change. `mode` is what the outputs are for (#56): the canvas draws
+ * `"editor"`; a preview of the public page asks for `"public"`.
  */
 export function useExtensionOutputs(
   layout: unknown,
   fetcher: Fetcher,
+  mode: ExtensionRenderMode = "editor",
 ): ReadonlyMap<string, unknown> {
   const nodes = layout ? extensionNodesIn([layout]) : [];
-  const key = nodes.map(extensionOutputKey).join("\u0000");
+  const keyOf = (node: ExtNode) => extensionOutputKey({ ...node, mode });
+  const key = nodes.map(keyOf).join("\u0000");
   const [outputs, setOutputs] = React.useState<ReadonlyMap<string, unknown>>(() => new Map());
   const asked = React.useRef(new Set<string>());
   const onPage = React.useRef(new Set<string>());
@@ -136,7 +148,7 @@ export function useExtensionOutputs(
     };
   }, []);
   React.useEffect(() => {
-    const current = new Set(nodes.map(extensionOutputKey));
+    const current = new Set(nodes.map(keyOf));
     onPage.current = current;
     const seen = asked.current;
     // Outputs of elements no longer on the page are dropped (and asked again if they come back).
@@ -147,15 +159,15 @@ export function useExtensionOutputs(
     });
     if (current.size === 0) return;
     const timer = setTimeout(() => {
-      const wanted = nodes.filter((node) => !seen.has(extensionOutputKey(node)));
+      const wanted = nodes.filter((node) => !seen.has(keyOf(node)));
       if (wanted.length === 0) return;
-      for (const node of wanted) seen.add(extensionOutputKey(node));
+      for (const node of wanted) seen.add(keyOf(node));
       const answered = new Set<string>();
-      void fetchExtensionOutputs(fetcher, wanted, answered).then((found) => {
+      void fetchExtensionOutputs(fetcher, wanted, answered, mode).then((found) => {
         // A failed batch: its elements are asked again later and on the next change.
         let failed = false;
         for (const node of wanted) {
-          const wantedKey = extensionOutputKey(node);
+          const wantedKey = keyOf(node);
           if (answered.has(wantedKey)) continue;
           seen.delete(wantedKey);
           failed = true;
@@ -174,7 +186,7 @@ export function useExtensionOutputs(
     return () => clearTimeout(timer);
     // `key` stands for `nodes`.
     // oxlint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, fetcher, retry]);
+  }, [key, fetcher, retry, mode]);
   return outputs;
 }
 

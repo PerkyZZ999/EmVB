@@ -9,7 +9,7 @@ import { extensionNamespaceIssue, extensionType, parseExtensionType } from "./na
 import { validateExtensionProps } from "./schema.ts";
 import { safeExtensionOutput } from "./safe-nodes.ts";
 import { EXTENSION_PLACEHOLDER_TEXT, extensionPlaceholderLabel } from "./placeholder.ts";
-import { resolveExtensionSource, syncSourceValues } from "./render-ext.ts";
+import { extensionOutputKey, resolveExtensionSource, syncSourceValues } from "./render-ext.ts";
 
 const hello = () =>
   defineExtension({
@@ -307,5 +307,97 @@ describe("source values (W-1088, #36)", () => {
     expect(values?.["name"]).toBe("gpj.exe");
     expect(values?.["long"]).toHaveLength(2000);
     expect(values?.["tab"]).toBe("a b");
+  });
+});
+describe("render() is told the mode and the child count (#56, #57)", () => {
+  const modal = () =>
+    defineExtension({
+      id: "emvb-ext-modal",
+      label: "Modal",
+      elements: [
+        {
+          name: "dialog-box",
+          label: "Dialog box",
+          schema: { type: "object", properties: {} },
+          fields: [],
+          defaults: () => ({}),
+          slots: [{ name: "body", label: "Content", accepts: ["text"] }],
+          render: (_props, ctx) => [
+            {
+              type: "markup",
+              props: {
+                tag: "p",
+                attrs: {},
+                text: `${ctx.mode === "editor" ? "open" : "closed"} with ${ctx.childCount}`,
+              },
+            },
+            { type: "ext-slot", name: "body" },
+          ],
+        },
+      ],
+    });
+  const layout: Layout = {
+    schemaVersion: LAYOUT_SCHEMA_VERSION,
+    root: {
+      id: "root0001",
+      type: "container",
+      props: {},
+      children: [
+        {
+          id: "dlg00001",
+          type: "ext:emvb-ext-modal/dialog-box",
+          props: {},
+          // Two stored children; the slot accepts only `text`, so it draws one of them.
+          children: [
+            { id: "text0001", type: "text", props: { text: "kept" } },
+            { id: "head0001", type: "heading", props: { text: "filtered", level: 2 } },
+          ],
+        },
+      ],
+    } as never,
+  };
+  test("the public page, the export and previews draw with mode public", () => {
+    rememberExtensions([modal()]);
+    const { html } = renderPage(layout, emptyDesign(), { mode: "public" });
+    expect(html).toContain("closed with 2");
+    expect(html).not.toContain("open with");
+  });
+  test("the editor canvas draws with mode editor; childCount counts before accepts filters", () => {
+    rememberExtensions([modal()]);
+    const { html } = renderPage(layout, emptyDesign(), { mode: "editor" });
+    expect(html).toContain("open with 2");
+    expect(html).toContain("kept");
+    expect(html).not.toContain("filtered");
+  });
+  test("the output key carries the mode and the child count", () => {
+    const base = { type: "ext:emvb-ext-modal/dialog-box", props: { a: 1 } };
+    const keys = [
+      extensionOutputKey(base),
+      extensionOutputKey({ ...base, mode: "public", childCount: 0 }),
+      extensionOutputKey({ ...base, mode: "editor" }),
+      extensionOutputKey({ ...base, childCount: 2 }),
+    ];
+    // No mode and no count mean public with no children; the others are each their own key.
+    expect(keys[0]).toBe(keys[1]);
+    expect(new Set(keys).size).toBe(3);
+  });
+  test("a server output is used only in the mode it was asked for", () => {
+    const node = { id: "dlg00001", type: "ext:emvb-ext-modal/dialog-box", props: {} };
+    const answer = [{ id: "head0001", type: "heading", props: { text: "from server", level: 2 } }];
+    const asked = new Map([[extensionOutputKey({ ...node, mode: "editor" }), answer]]);
+    const page = {
+      ...layout,
+      root: { ...layout.root, children: [node] },
+    } as Layout;
+    clearExtensions();
+    const editor = renderPage(page, emptyDesign(), { mode: "editor", extensionOutputs: asked });
+    expect(editor.html).toContain("from server");
+    const preview = renderPage(page, emptyDesign(), {
+      mode: "public",
+      extensionOutputs: asked,
+      extensionPlaceholders: true,
+    });
+    expect(preview.html).not.toContain("from server");
+    expect(preview.html).toContain("emvb-ext-missing");
   });
 });

@@ -59532,6 +59532,48 @@
         "./packages/emvb/src/admin/editor/panels/settings/collection-control.test.tsx"
       ],
       "expect": "\\(fail\\) W-1138"
+    },
+    {
+      "id": "ext15-mode/public-page-draws-editor-output",
+      "requirement": "extensionApi 1.5 render mode (#56)",
+      "description": "The public page tells render() it is the editor, so a modal is drawn open for visitors.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  let safe = liveExtensionOutput(node, mode, childCount);",
+          "replace": "  let safe = liveExtensionOutput(node, \"editor\", childCount);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
+      "expect": "\\(fail\\).*draw with mode public"
+    },
+    {
+      "id": "ext15-mode/key-ignores-mode",
+      "requirement": "extensionApi 1.5 render mode (#56)",
+      "description": "The output key ignores the mode, so the canvas and a preview share one cached output.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  const mode = node.mode === \"editor\" ? \"editor\" : \"public\";",
+          "replace": "  const mode = \"public\";"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
+      "expect": "\\(fail\\).*the output key carries the mode"
+    },
+    {
+      "id": "ext15-children/count-after-accepts",
+      "requirement": "extensionApi 1.5 child count (#57)",
+      "description": "childCount counts the children a slot draws, not the children stored.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  const childCount = storedChildrenOf(node).length;",
+          "replace": "  const childCount = slotChildren(storedChildrenOf(node), elementManifest(type)).length;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
+      "expect": "\\(fail\\).*childCount counts before accepts filters"
     }
   ]
 }

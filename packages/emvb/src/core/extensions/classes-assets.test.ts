@@ -408,7 +408,7 @@ describe("the admin renders the server's output (W-1086)", () => {
 
     rememberExtensionManifests(manifest);
     expect(extensionClassAllowlist("emvb-ext-kit")?.has("kit-btn")).toBe(true);
-    const outputs = new Map([[extensionOutputKey(button), json]]);
+    const outputs = new Map([[extensionOutputKey({ ...button, mode: "editor" }), json]]);
     const result = renderPage(page(button), emptyDesign(), {
       mode: "editor",
       extensionOutputs: outputs,

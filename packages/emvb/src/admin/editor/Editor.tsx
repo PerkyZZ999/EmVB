@@ -373,6 +373,13 @@ function EditorApp({
   // W-911: field mode previews the unsaved layout with the public renderer, in a sandboxed frame.
   const [fieldPreview, setFieldPreview] = React.useState(false);
   const [compareStyles, setCompareStyles] = React.useState(false);
+  // #56: a preview is the public page, so its extension outputs are the public ones (a modal drawn
+  // open for the canvas stays closed here). They are asked for only while a preview is open.
+  const previewOutputs = useExtensionOutputs(
+    fieldPreview || compareStyles ? previewLayout : undefined,
+    fetcher,
+    "public",
+  );
   const renderPreview = (
     previewDevice: EditorDevice,
     previewDesign: DesignSystem = state.design,
@@ -391,7 +398,7 @@ function EditorApp({
         collections,
       },
       previewDevice,
-      extensionOutputs,
+      extensionOutputs: previewOutputs,
       // W-1088 (#37): visitors get nothing for an extension that can't render; this preview
       // keeps the note so the editor knows something is missing.
       extensionPlaceholders: true,

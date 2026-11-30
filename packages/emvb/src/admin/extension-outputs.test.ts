@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
+import { extensionOutputKey } from "../core/index.ts";
 import {
   EXTENSION_OUTPUTS_DEBOUNCE_MS,
   EXTENSION_OUTPUTS_RETRY_MS,
@@ -37,6 +38,46 @@ describe("extensionNodesIn (W-1086)", () => {
       { type: "ext:kit/tile", props: { b: 1, a: 2 } },
       { type: "ext:kit/tile" },
     ]);
+  });
+  test("an element's stored child count is asked about, since render() is told it (#57)", () => {
+    const withChildren = {
+      schemaVersion: 18,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          {
+            id: "card0001",
+            type: "ext:kit/card",
+            props: {},
+            children: [
+              { id: "text0001", type: "text", props: { text: "a" } },
+              { id: "text0002", type: "text", props: { text: "b" } },
+            ],
+          },
+          { id: "card0002", type: "ext:kit/card", props: {}, children: [] },
+        ],
+      },
+    };
+    const nodes = extensionNodesIn([withChildren]);
+    expect(nodes).toEqual([
+      { type: "ext:kit/card", props: {}, childCount: 2 },
+      { type: "ext:kit/card", props: {} },
+    ]);
+    expect(new Set(nodes.map(extensionOutputKey)).size).toBe(2);
+  });
+  test("fetchExtensionOutputs asks for the mode it is given, public by default (#56)", async () => {
+    const bodies: { mode?: string }[] = [];
+    const fetcher = (async (_path: string, init?: { body?: string }) => {
+      bodies.push(JSON.parse(init?.body ?? "{}"));
+      return new Response(JSON.stringify({ data: { outputs: [] } }), {
+        headers: { "content-type": "application/json" },
+      });
+    }) as never;
+    await fetchExtensionOutputs(fetcher, [{ type: "ext:kit/tile" }]);
+    await fetchExtensionOutputs(fetcher, [{ type: "ext:kit/tile" }], undefined, "editor");
+    expect(bodies.map((b) => b.mode)).toEqual(["public", "editor"]);
   });
 
   test("fetchExtensionOutputs keeps array answers and drops a failed batch", async () => {
@@ -75,13 +116,18 @@ describe("useExtensionOutputs (W-1086)", () => {
     schemaVersion: 18,
     root: { id: "root0001", type: "container", props: {}, children },
   });
-  const keyOf = (text: string) => `ext:kit/tile\n{"text":${JSON.stringify(text)}}`;
+  const keyOf = (text: string, mode: "editor" | "public" = "editor") =>
+    extensionOutputKey({ type: "ext:kit/tile", props: { text }, mode });
 
   /** Mounts the hook; returns a way to change the layout and the latest outputs. */
-  async function mountHook(fetcher: unknown, first: unknown) {
+  async function mountHook(
+    fetcher: unknown,
+    first: unknown,
+    mode?: "editor" | "public",
+  ) {
     let latest: ReadonlyMap<string, unknown> = new Map();
     const Probe = (props: { layout: unknown }) => {
-      latest = useExtensionOutputs(props.layout, fetcher as never);
+      latest = useExtensionOutputs(props.layout, fetcher as never, mode);
       return null;
     };
     const host = document.createElement("div");
@@ -100,20 +146,25 @@ describe("useExtensionOutputs (W-1086)", () => {
   /** A fetcher that answers each asked element, or fails while `failing` is set. */
   function server() {
     const asked: string[][] = [];
+    const modes: string[] = [];
     const state = { failing: false };
     const fetcher = async (_path: string, init?: { body?: string }) => {
-      const body = JSON.parse(init?.body ?? "{}") as { nodes: { type: string; props?: unknown }[] };
+      const body = JSON.parse(init?.body ?? "{}") as {
+        mode?: string;
+        nodes: { type: string; props?: unknown }[];
+      };
       asked.push(body.nodes.map((n) => JSON.stringify(n.props)));
+      modes.push(body.mode ?? "");
       if (state.failing) return new Response("down", { status: 503 });
       const outputs = body.nodes.map((n) => ({
-        key: `${n.type}\n${JSON.stringify(n.props)}`,
+        key: extensionOutputKey({ ...n, mode: body.mode }),
         nodes: [{ id: "h0000001", type: "heading", props: { text: "x", level: 2 } }],
       }));
       return new Response(JSON.stringify({ data: { outputs } }), {
         headers: { "content-type": "application/json" },
       });
     };
-    return { fetcher, asked, state };
+    return { fetcher, asked, modes, state };
   }
 
   test("prop edits are asked for once they pause", async () => {
@@ -146,5 +197,19 @@ describe("useExtensionOutputs (W-1086)", () => {
     await hook.set(pageWith(tile("b")));
     await settle();
     expect(hook.outputs()).toEqual([keyOf("b")]);
+  });
+  test("the canvas asks for editor outputs, a preview for public ones (#56)", async () => {
+    const canvas = server();
+    const hook = await mountHook(canvas.fetcher, pageWith(tile("a")));
+    await settle();
+    expect(canvas.modes).toEqual(["editor"]);
+    expect(hook.outputs()).toEqual([keyOf("a", "editor")]);
+    await act(async () => root?.unmount());
+    const preview = server();
+    const publicHook = await mountHook(preview.fetcher, pageWith(tile("a")), "public");
+    await settle();
+    expect(preview.modes).toEqual(["public"]);
+    expect(publicHook.outputs()).toEqual([keyOf("a", "public")]);
+    expect(keyOf("a", "editor")).not.toBe(keyOf("a", "public"));
   });
 });

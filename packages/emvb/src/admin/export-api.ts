@@ -239,7 +239,7 @@ export async function exportSite(
   let extensionOutputs: Map<string, unknown> | undefined;
   if (extensionNodes.length > 0) {
     await loadExtensionManifests(fetcher);
-    extensionOutputs = await fetchExtensionOutputs(fetcher, extensionNodes);
+    extensionOutputs = await fetchExtensionOutputs(fetcher, extensionNodes, undefined, "public");
   }
   let site = buildSiteExport({
     ...data,
