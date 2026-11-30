@@ -90,6 +90,14 @@ for (const width of [1440, 1024]) {
             dialog: element.getBoundingClientRect().toJSON(),
           };
         });
+      // W-739: two lines are reserved whatever the current text needs, so a shorter or longer
+      // message never moves the toolbar, even where today's texts happen to wrap alike.
+      expect(
+        await note.evaluate((n) => {
+          const style = getComputedStyle(n);
+          return parseFloat(style.minHeight) >= 2 * parseFloat(style.lineHeight);
+        }),
+      ).toEqual(true);
       const geometry = await measure();
       await input.setInputFiles(file);
       await expect(note).toHaveText("Try saving again.");
