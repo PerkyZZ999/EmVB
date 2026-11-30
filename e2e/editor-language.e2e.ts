@@ -215,6 +215,7 @@ test("W-1125: no English on the French admin pages and their dialogs", async ({
   await check("AI agents");
 
   await page.goto("/_emdash/admin/plugins/emvb/collections");
-  await expect(page.locator("[data-emvb-collections]")).toBeVisible();
+  // The rows are the stored data the check allows: wait until they are listed, not just loading.
+  await expect(page.locator('[data-emvb-collections="ready"]')).toBeVisible();
   await check("Collections");
 });
