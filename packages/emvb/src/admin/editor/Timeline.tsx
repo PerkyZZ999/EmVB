@@ -16,7 +16,7 @@ import {
 } from "../../core/index.ts";
 import { ApiError, requestJson, type Fetcher } from "../api.ts";
 import { MAX_VERSION_NAME_LENGTH, PLUGIN_ID } from "../../constants.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { BUTTON } from "../ui.ts";
 import { editedNounOf, type EditedNoun } from "./edited-noun.ts";
 import { DialogCloseButton } from "./DialogCloseButton.tsx";
@@ -576,7 +576,7 @@ export function TimelineDialog({
                           <span className="emvb-timeline-kind">
                             {editorText(KIND_LABELS[change.kind])}
                           </span>{" "}
-                          {change.label || editorText(ELEMENT_NAMES[change.type] ?? change.type)}
+                          {change.label || editorText(elementName(change.type) ?? change.type)}
                           {change.kind === "changed" &&
                             !change.page &&
                             ` · ${editorText(change.edits === 1 ? "{n} element" : "{n} elements", { n: change.edits })}`}

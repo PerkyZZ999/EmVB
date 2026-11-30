@@ -6,7 +6,7 @@ import { clipText } from "../../core/limits.ts";
 import { canUseEmvb, useRole } from "../access/role.ts";
 import { defaultFetcher, type Fetcher } from "../api.ts";
 import { Editor } from "../editor/Editor.tsx";
-import { ELEMENT_NAMES, elementIcon } from "../editor/element-chrome.ts";
+import { elementName, elementIcon } from "../editor/element-chrome.ts";
 import { EditorHostContext, type EditorHost } from "../editor/host.ts";
 import { layerPreview } from "../editor/panels/LayersPanel.tsx";
 import { BUTTON, SOLID_PRIMARY } from "../ui.ts";
@@ -39,7 +39,7 @@ function Outline({ layout }: { layout: Layout }) {
           <li key={node.id}>
             <Icon size={14} aria-hidden="true" />
             <span className="emvb-canvas-outline-name">
-              {editorText(ELEMENT_NAMES[node.type] ?? "Element")}
+              {editorText(elementName(node.type) ?? "Element")}
             </span>
             {preview && <span className="emvb-canvas-outline-text">{clipText(preview, 60)}</span>}
           </li>

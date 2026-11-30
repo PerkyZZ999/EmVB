@@ -3,6 +3,7 @@ import * as React from "react";
 import {
   firstChild,
   hasStateStyles,
+  isExtensionType,
   nextInOrder,
   parentOf,
   previousInOrder,
@@ -16,7 +17,7 @@ import {
 import { clipText } from "../../../core/limits.ts";
 import { canParent, indexLayout, nodeChildren } from "../../../core/tree-ops.ts";
 import { EXISTING_ELEMENT_MIME } from "../dnd/drop-target.ts";
-import { ELEMENT_NAMES, elementIcon } from "../element-chrome.ts";
+import { elementName, elementIcon } from "../element-chrome.ts";
 import { editorMessage, editorText } from "../editor-language.ts";
 import { editorCommands } from "../editor-commands.ts";
 import { dragStash } from "../dnd/drag-stash.ts";
@@ -479,15 +480,19 @@ const LayerRow = React.memo(function LayerRow({
   const onMenu = (open: boolean) => menuRow(node.id, open);
   const Icon = elementIcon(node.type);
   const preview = layerPreview(node);
-  const typeName = editorText(ELEMENT_NAMES[node.type] ?? node.type);
+  const typeName = editorText(elementName(node.type) ?? node.type);
   // A label names the row in place of the type (W-157); the type stays in the tooltip.
   const name = node.editorLabel ?? typeName;
+  // An extension element is named by its manifest label; its stored type (`ext:pkg/name`) stays in
+  // the tooltip, so two extensions with the same label can still be told apart.
+  const tooltipType =
+    isExtensionType(node.type) && typeName !== node.type ? `${typeName} (${node.type})` : typeName;
   // Names and previews truncate, so the tooltip carries them in full (DESIGN.md, W-168).
   const tooltip = node.editorLabel
-    ? `${node.editorLabel} (${typeName})`
+    ? `${node.editorLabel} (${tooltipType})`
     : preview
-      ? `${typeName}: ${preview}`
-      : typeName;
+      ? `${tooltipType}: ${preview}`
+      : tooltipType;
   const hasChildren = canParent(node) && nodeChildren(node).length > 0;
   const [renaming, setRenaming] = React.useState(false);
   const startRename = () => {

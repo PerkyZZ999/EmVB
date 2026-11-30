@@ -205,3 +205,52 @@ describe("scopeIds", () => {
     expect(none).toEqual([]);
   });
 });
+describe("radio groups (#60)", () => {
+  const radio = (id: string, name = "plan") => el("input", { type: "radio", name, id });
+  const radios = (root: VNode): VNode[] =>
+    root.children.filter((c): c is VNode => typeof c !== "string");
+  test("the radios of one output keep one group, under a scoped name", () => {
+    const out = scopeIds(el("div", {}, radio("a"), radio("b"), radio("c", "other")), uniqueIds());
+    const [a, b, c] = radios(out);
+    expect(a?.attrs.name).toBe("ext-group-plan");
+    expect(b?.attrs.name).toBe(a?.attrs.name);
+    expect(c?.attrs.name).toBe("ext-group-other");
+  });
+  test("two copies of one element get a group each, so picking one does not clear the other", () => {
+    const uniqueId = uniqueIds();
+    const copy = () => el("div", {}, radio("a"), radio("b"));
+    const first = radios(scopeIds(copy(), uniqueId));
+    const second = radios(scopeIds(copy(), uniqueId));
+    expect(first[0]?.attrs.name).toBe(first[1]?.attrs.name);
+    expect(second[0]?.attrs.name).toBe(second[1]?.attrs.name);
+    expect(first[0]?.attrs.name).not.toBe(second[0]?.attrs.name);
+  });
+  test("only radios are renamed: a name on any other element stays as written", () => {
+    const out = scopeIds(
+      el(
+        "form",
+        {},
+        el("input", { type: "text", name: "plan" }),
+        el("input", { type: "checkbox", name: "plan" }),
+        el("button", { name: "plan" }),
+        el("input", { type: "radio" }),
+      ),
+      uniqueIds(),
+    );
+    const [text, check, button, bare] = radios(out);
+    expect(text?.attrs.name).toBe("plan");
+    expect(check?.attrs.name).toBe("plan");
+    expect(button?.attrs.name).toBe("plan");
+    expect(bare?.attrs).toEqual({ type: "radio" });
+  });
+  test("a name that is not a plain id still gets a group, and two such names stay apart", () => {
+    const out = scopeIds(
+      el("div", {}, radio("a", "plan b"), radio("b", "plan-b"), radio("c", "plan b")),
+      uniqueIds(),
+    );
+    const [a, b, c] = radios(out);
+    expect(a?.attrs.name).toBe(c?.attrs.name);
+    expect(a?.attrs.name).not.toBe(b?.attrs.name);
+    expect(a?.attrs.name).toMatch(/^ext-group-plan-b/);
+  });
+});

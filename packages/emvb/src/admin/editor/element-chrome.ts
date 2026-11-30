@@ -71,11 +71,19 @@ import {
   StepsIcon,
 } from "@phosphor-icons/react";
 import { ELEMENT_DESCRIPTORS } from "../../core/index.ts";
+import { adminExtensionLabel } from "./extension-manifests.ts";
 
 /** Labels for element types. One list, from the descriptors (W-361). */
-export const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(
+const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(
   ELEMENT_DESCRIPTORS.map((descriptor) => [descriptor.type, descriptor.name]),
 );
+/**
+ * The name of an element type for the editor's own text (Layers, command palette, announcements):
+ * a built-in's name, else the label of the extension element, else undefined so the caller can
+ * fall back to the raw type.
+ */
+export const elementName = (type: string): string | undefined =>
+  ELEMENT_NAMES[type] ?? adminExtensionLabel(type);
 
 /**
  * Phosphor icon for each element. The names in `docs/DESIGN.md` win. Types that table

@@ -9,7 +9,7 @@ import {
   WarningCircleIcon,
 } from "@phosphor-icons/react";
 import * as React from "react";
-import { ELEMENT_NAMES, elementIcon } from "../element-chrome.ts";
+import { elementName, elementIcon } from "../element-chrome.ts";
 import { indexLayout } from "../../../core/tree-ops.ts";
 import type { ThemePartType } from "../../../core/theme/part-types.ts";
 import { sharedPartH1 } from "./settings/heading-warning.ts";
@@ -916,7 +916,7 @@ function breadcrumb(
     if (!node) break;
     chain.unshift({
       id: node.id,
-      label: ELEMENT_NAMES[node.type] ?? node.type,
+      label: elementName(node.type) ?? node.type,
     });
     current = index.parentOf.get(current);
   }

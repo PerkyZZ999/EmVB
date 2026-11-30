@@ -60,6 +60,17 @@ An element declares:
 
 `ctx.sources` holds this package's resolved read-only source values.
 
+`ctx.mode` says where the output is drawn: `"editor"` on the editor canvas, `"public"` on the
+public page, in the HTML export and in previews of the page. `ctx.childCount` is how many children
+are stored in the element, counted before the slot's `accepts` filters them.
+
+**Editor affordances only.** `ctx.mode` is for what an editor needs and a visitor must not see:
+draw a modal, drawer or collapse open so its content can be edited, or show a hint in an element
+with no children (`ctx.mode === "editor" && ctx.childCount === 0`). The public page never renders
+`"editor"`, so nothing a visitor reads or interacts with may depend on it: the same content, the
+same links, the same behaviour, only the editor's own help differs. EmVB asks for and caches the
+output of each mode and child count separately.
+
 ## Classes, stylesheet and runtime (W-1086, extensionApi 1.x)
 
 These keys are additive and optional. An extension without them works exactly as before.
@@ -241,7 +252,8 @@ render: (props) => ({
 
 The admin bundle holds no extension code. The editor canvas and the HTML export ask the server
 (`POST /_emdash/api/plugins/emvb/editor/extensions/render`, editors and above) for each
-extension element's output by type and props, then check it again against the layout schema
+extension element's output by node id, type, mode, child count and props (two elements with the
+same props each get their own), then check it again against the layout schema
 and the allowlist before rendering it. The route takes at most 100 elements per request and
 refuses props nested deeper than 24 levels or larger than 512 KB. The canvas asks once edits
 pause (300 ms), asks again after a failed request (up to three times, then on the next change),

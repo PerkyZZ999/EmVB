@@ -46,7 +46,7 @@ import { useCanvasStyles, useEditorHost } from "./host.ts";
 import { LiveDataProvider, siteOrigin, useLiveData } from "./live-data.tsx";
 import { newElement, templateIdOf } from "./dnd/new-element.ts";
 import { editorCommands } from "./editor-commands.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { LeftPanel } from "./panels/LeftPanel.tsx";
 import { useExtensionManifests } from "./useExtensions.ts";
 import { adminExtensionDefaults } from "./extension-manifests.ts";
@@ -381,6 +381,13 @@ function EditorApp({
   const [fieldPreview, setFieldPreview] = React.useState(false);
   const [compareStyles, setCompareStyles] = React.useState(false);
   const [styleHistory, setStyleHistory] = React.useState(false);
+  // #56: a preview is the public page, so its extension outputs are the public ones (a modal drawn
+  // open for the canvas stays closed here). They are asked for only while a preview is open.
+  const previewOutputs = useExtensionOutputs(
+    fieldPreview || compareStyles || styleHistory ? previewLayout : undefined,
+    fetcher,
+    "public",
+  );
   const renderPreview = (
     previewDevice: EditorDevice,
     previewDesign: DesignSystem = state.design,
@@ -399,7 +406,7 @@ function EditorApp({
         collections,
       },
       previewDevice,
-      extensionOutputs,
+      extensionOutputs: previewOutputs,
       // W-1088 (#37): visitors get nothing for an extension that can't render; this preview
       // keeps the note so the editor knows something is missing.
       extensionPlaceholders: true,
@@ -450,7 +457,7 @@ function EditorApp({
     labelFor: (id) => {
       const node = layoutIndex?.byId.get(id);
       if (!node) return editorText("Element");
-      const name = node.editorLabel ?? editorText(ELEMENT_NAMES[node.type] ?? node.type);
+      const name = node.editorLabel ?? editorText(elementName(node.type) ?? node.type);
       // W-970: a synced section or Loop item drawn from unpublished changes says so on the canvas.
       const props = node.props as { partId?: unknown; panelPartId?: unknown } | undefined;
       const partId = props?.partId ?? props?.panelPartId;
@@ -916,5 +923,5 @@ function LoadBody({ data }: { data: EditorData }) {
 function sectionNameFor(layout: Layout | null, id: string | null): string {
   const node = layout && id ? findNode(layout, id) : undefined;
   if (!node) return "";
-  return node.editorLabel || editorText(ELEMENT_NAMES[node.type] ?? "Section");
+  return node.editorLabel || editorText(elementName(node.type) ?? "Section");
 }

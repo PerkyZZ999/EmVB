@@ -8,7 +8,7 @@ import { DialogCloseButton } from "../editor/DialogCloseButton.tsx";
 import { BUTTON, SOLID_DESTRUCTIVE, UI_CSS } from "../ui.ts";
 import { planRichText, writeRichText, type RichTextPlan } from "./convert-body.ts";
 import { editorMessage, editorText } from "../editor/editor-language.ts";
-import { ELEMENT_NAMES } from "../editor/element-chrome.ts";
+import { elementName } from "../editor/element-chrome.ts";
 
 type Plan = Extract<RichTextPlan, { ok: true }>;
 
@@ -17,7 +17,7 @@ export function leftOutText(skipped: Record<string, number>): string {
   return Object.entries(skipped)
     .map(([type, n]) => {
       // The French admin names the element as the Add panel does, with its count.
-      const name = ELEMENT_NAMES[type];
+      const name = elementName(type);
       return name && editorText(name) !== name
         ? `${editorText(name)} (${n})`
         : elementCount(type, n);

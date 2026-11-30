@@ -1516,7 +1516,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
-          "search": "    if (count > 1) {\n      const node = findNode(layout, id);\n      setDeleteAsk({\n        id,\n        label: editorText(ELEMENT_NAMES[node?.type ?? \"container\"] ?? \"Element\"),\n        count,\n      });\n      return;\n    }\n    finishDelete(id);",
+          "search": "    if (count > 1) {\n      const node = findNode(layout, id);\n      setDeleteAsk({\n        id,\n        label: editorText(elementName(node?.type ?? \"container\") ?? \"Element\"),\n        count,\n      });\n      return;\n    }\n    finishDelete(id);",
           "replace": "    if (count > 1) {\n      /* seeded: skip dialog */\n    }\n    finishDelete(id);"
         }
       ],
@@ -56238,8 +56238,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/server/extension-routes.ts",
-          "search": "      const nodes = liveExtensionOutput(node);\n",
-          "replace": "      const nodes = liveExtension(node.type.slice(4).split(\"/\")[0] ?? \"\")?.module\n        ? liveExtensionOutput(node)\n        : undefined;\n"
+          "search": "      const nodes = liveExtensionOutput(node, mode, node.childCount ?? 0);\n",
+          "replace": "      const nodes = liveExtension(node.type.slice(4).split(\"/\")[0] ?? \"\")?.module\n        ? liveExtensionOutput(node, mode, node.childCount ?? 0)\n        : undefined;\n"
         },
         {
           "file": "packages/emvb/src/server/extension-routes.ts",
@@ -60271,6 +60271,62 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "ext15-radios/radio-name-not-scoped",
+      "requirement": "extensionApi 1.5 radio groups (#60)",
+      "description": "A radio group name is left as the author wrote it, so two copies of one element share a group and picking a radio in one clears the other.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "    if (group !== undefined) attrs.name = group;",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*two copies of one element get a group each"
+    },
+    {
+      "id": "ext15-mode/public-page-draws-editor-output",
+      "requirement": "extensionApi 1.5 render mode (#56)",
+      "description": "The public page tells render() it is the editor, so a modal is drawn open for visitors.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  let safe = liveExtensionOutput(node, mode, childCount);",
+          "replace": "  let safe = liveExtensionOutput(node, \"editor\", childCount);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
+      "expect": "\\(fail\\).*draw with mode public"
+    },
+    {
+      "id": "ext15-mode/key-ignores-mode",
+      "requirement": "extensionApi 1.5 render mode (#56)",
+      "description": "The output key ignores the mode, so the canvas and a preview share one cached output.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  const mode = node.mode === \"editor\" ? \"editor\" : \"public\";",
+          "replace": "  const mode = \"public\";"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
+      "expect": "\\(fail\\).*the output key carries the mode"
+    },
+    {
+      "id": "ext15-children/count-after-accepts",
+      "requirement": "extensionApi 1.5 child count (#57)",
+      "description": "childCount counts the children a slot draws, not the children stored.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  const childCount = storedChildrenOf(node).length;",
+          "replace": "  const childCount = slotChildren(storedChildrenOf(node), elementManifest(type)).length;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
+      "expect": "\\(fail\\).*childCount counts before accepts filters"
     }
   ]
 }

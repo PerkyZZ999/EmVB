@@ -128,10 +128,22 @@ export type ExtensionClasses = {
   vars?: readonly string[];
 };
 
-/** Context passed to an element render function (read-only source values). */
+/** Context passed to an element render function (read-only source values and where it draws). */
 export type ExtensionRenderContext = {
   /** Resolved values from this extension's sources, keyed by source name then field. */
   sources: Readonly<Record<string, Readonly<Record<string, string>>>>;
+  /**
+   * Where this output is drawn: `"editor"` for the editor canvas, `"public"` for the public page,
+   * the HTML export and previews of the page. For editor affordances only: draw a modal open so
+   * it can be edited, or show a hint in an empty element. Nothing a visitor reads or interacts
+   * with may depend on it, because the public page never renders `"editor"`.
+   */
+  mode: "public" | "editor";
+  /**
+   * How many children are stored in this element, counted before the slot's `accepts` filters
+   * them. With `mode`, a kit can draw an empty-state hint in the editor only.
+   */
+  childCount: number;
 };
 
 /**

@@ -408,7 +408,7 @@ describe("the admin renders the server's output (W-1086)", () => {
 
     rememberExtensionManifests(manifest);
     expect(extensionClassAllowlist("emvb-ext-kit")?.has("kit-btn")).toBe(true);
-    const outputs = new Map([[extensionOutputKey(button), json]]);
+    const outputs = new Map([[extensionOutputKey({ ...button, mode: "editor" }), json]]);
     const result = renderPage(page(button), emptyDesign(), {
       mode: "editor",
       extensionOutputs: outputs,
@@ -421,6 +421,33 @@ describe("the admin renders the server's output (W-1086)", () => {
     );
   });
 
+  test("two elements with the same props each draw their own output (#59)", () => {
+    rememberExtensionManifests([
+      { extensionApi: 1, id: "emvb-ext-kit", elements: [], panels: [], sources: [] },
+    ]);
+    const tile = (id: string) => ({ id, type: TYPE, props: { text: "Buy" } });
+    const answer = (text: string) => [
+      { id: "head0001", type: "heading", props: { text, level: 2 } },
+    ];
+    const first = tile("ext00001");
+    const second = tile("ext00002");
+    const copy = tile("ext00003");
+    // Same type and props, three keys.
+    expect(new Set([first, second, copy].map(extensionOutputKey)).size).toBe(3);
+    const outputs = new Map([
+      [extensionOutputKey({ ...first, mode: "editor" }), answer("First")],
+      [extensionOutputKey({ ...second, mode: "editor" }), answer("Second")],
+    ]);
+    const { html } = renderPage(page(first, second, copy), emptyDesign(), {
+      mode: "editor",
+      extensionOutputs: outputs,
+    });
+    expect(html).toContain("First");
+    expect(html).toContain("Second");
+    // A pasted or duplicated element (a new id) has not been answered yet: it shows the
+    // placeholder, and does not borrow another element's output.
+    expect(html.match(/emvb-ext-missing/g)?.length).toBe(1);
+  });
   test("an output forged past the allowlist loses its unlisted classes on the admin too", () => {
     rememberExtensionManifests([
       {

@@ -3,7 +3,7 @@ import { applyProposal, type Proposal, type ProposalRefusal } from "../../core/p
 import type { DesignSystem } from "../../core/schema/design.ts";
 import type { Layout, LayoutNode } from "../../core/schema/layout.ts";
 import { findNode, forEachNode } from "../../core/tree-ops.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { adminExtensionInstalled } from "./extension-manifests.ts";
 
 const OPTIONS = { extensionInstalled: adminExtensionInstalled };
@@ -47,7 +47,7 @@ export const groupOf = (op: Op): OpGroup =>
 
 const nameOf = (node: { type?: unknown } | undefined | null): string =>
   editorText(
-    (typeof node?.type === "string" && ELEMENT_NAMES[node.type]) ||
+    (typeof node?.type === "string" && elementName(node.type)) ||
       (typeof node?.type === "string" ? node.type : "Element"),
   );
 

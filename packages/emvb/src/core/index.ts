@@ -698,6 +698,7 @@ export {
   type ExtensionPanelManifest,
   type ExtensionSourceManifest,
   type ExtensionRenderContext,
+  type ExtensionRenderMode,
 } from "./extensions/index.ts";
 export {
   ProposalTarget,

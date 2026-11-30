@@ -30,7 +30,7 @@ import {
 } from "../../core/index.ts";
 import { adminExtensionDefaults } from "./extension-manifests.ts";
 import { newElement, withLoopPostTitleLevel, withPageHeadingLevel } from "./dnd/new-element.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import type { ItemActions } from "./panels/settings/ItemList.tsx";
 import { isSharedPart } from "./panels/settings/heading-warning.ts";
 import type { EditorAction, EditorState } from "./store.ts";
@@ -45,8 +45,8 @@ function movedTo(layout: Layout, id: string): string {
   const siblings: LayoutNode[] =
     parent && "children" in parent && Array.isArray(parent.children) ? parent.children : [];
   const index = siblings.findIndex((child) => child.id === id);
-  const name = editorText(ELEMENT_NAMES[node?.type ?? "container"] ?? "Element");
-  const where = editorText(ELEMENT_NAMES[parent?.type ?? "container"] ?? "its container");
+  const name = editorText(elementName(node?.type ?? "container") ?? "Element");
+  const where = editorText(elementName(parent?.type ?? "container") ?? "its container");
   return editorText("Moved. {name} is {place} of {count} in {where}.", {
     name,
     place: index + 1,
@@ -112,7 +112,7 @@ export function useNodeActions({
     const layout = latest.current.page.layout;
     const count = layout ? subtreeSize(layout, id) : 1;
     const name = editorText(
-      ELEMENT_NAMES[(layout && findNode(layout, id)?.type) || "container"] ?? "Element",
+      elementName((layout && findNode(layout, id)?.type) || "container") ?? "Element",
     );
     const title =
       count > 1
@@ -152,7 +152,7 @@ export function useNodeActions({
       const node = findNode(layout, id);
       setDeleteAsk({
         id,
-        label: editorText(ELEMENT_NAMES[node?.type ?? "container"] ?? "Element"),
+        label: editorText(elementName(node?.type ?? "container") ?? "Element"),
         count,
       });
       return;
@@ -202,9 +202,7 @@ export function useNodeActions({
         return;
       }
       dispatch({ type: "apply-arranged", layout: result.layout, selected: parentId });
-      announce(
-        editorText("{name} added", { name: editorText(ELEMENT_NAMES[node.type] ?? "Item") }),
-      );
+      announce(editorText("{name} added", { name: editorText(elementName(node.type) ?? "Item") }));
     },
     remove: (id) => remove(id),
     move: (id, direction) => {
@@ -244,7 +242,7 @@ export function useNodeActions({
     const placed = withLoopPostTitleLevel(result.layout, node.id, latest.current.page.partType);
     dispatch({ type: "apply-arranged", layout: placed, selected: result.selected });
     const nameOf = (id: string) => {
-      const name = ELEMENT_NAMES[findNode(layout, id)?.type ?? "container"];
+      const name = elementName(findNode(layout, id)?.type ?? "container");
       return name === undefined ? undefined : editorText(name);
     };
     if (result.fallback) {
@@ -330,10 +328,10 @@ export function useNodeActions({
       }
       dispatch({ type: "add-node", node, parentId, index });
       const parent = findNode(layout, parentId);
-      const where = parentId === layout.root.id ? "Page" : ELEMENT_NAMES[parent?.type ?? ""];
+      const where = parentId === layout.root.id ? "Page" : elementName(parent?.type ?? "");
       announce(
         editorText("{name} added inside {where}", {
-          name: editorText(ELEMENT_NAMES[node.type] ?? "Element"),
+          name: editorText(elementName(node.type) ?? "Element"),
           where: editorText(where ?? "Container"),
         }),
       );

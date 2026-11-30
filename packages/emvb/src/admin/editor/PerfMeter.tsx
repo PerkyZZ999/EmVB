@@ -10,7 +10,7 @@ import {
   type PerfKind,
   type ThemeDynamicData,
 } from "../../core/index.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { useEditedNoun } from "./edited-noun.ts";
 import { DialogCloseButton } from "./DialogCloseButton.tsx";
 
@@ -124,7 +124,7 @@ export function PerfMeterDialog({
                             onOpenChange(false);
                           }}
                         >
-                          {section.label || editorText(ELEMENT_NAMES[section.type] ?? section.type)}
+                          {section.label || editorText(elementName(section.type) ?? section.type)}
                         </button>{" "}
                         {kb(section.bytes)}
                         {section.images > 0

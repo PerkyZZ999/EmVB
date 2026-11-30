@@ -20,7 +20,7 @@ import {
   type PasteMode,
 } from "../../core/index.ts";
 import { readClipboardText, useClipboardText, writeClipboardText } from "./clipboard-store.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import type { EditorAction, EditorState } from "./store.ts";
 
 const NOTICE_TIMEOUT_MS = 4000;
@@ -46,7 +46,7 @@ export type ClipboardActions = {
 };
 
 const nameOf = (node: LayoutNode | undefined) =>
-  node ? editorText(ELEMENT_NAMES[node.type] ?? node.type) : editorText("Element");
+  node ? editorText(elementName(node.type) ?? node.type) : editorText("Element");
 
 /** W-1125: core's droppedNotice, in the editor's language. */
 export function droppedText(dropped: Parameters<typeof droppedNotice>[0]): string | null {

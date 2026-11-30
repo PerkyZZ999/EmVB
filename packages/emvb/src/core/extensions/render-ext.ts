@@ -146,11 +146,27 @@ function stableJson(value: unknown): string {
 }
 
 /**
- * W-1086: the key of one extension element's output: its type and props. The admin has no
- * extension code, so the editor canvas and the HTML export ask the server for outputs by key.
+ * W-1086: the key of one extension element's output: its type, its node id, the mode it is drawn
+ * for, its stored child count and its props. The admin has no extension code, so the editor canvas
+ * and the HTML export ask the server for outputs by key. The id is part of the key (#59), so two
+ * elements with the same props each get their own request and output, and a pasted or duplicated
+ * element (a new id) asks for its own. The mode and the child count are in the key because
+ * `render()` is told both (#56, #57): each mode keeps its own output, and an element that gains a
+ * child asks again. A node without an id, mode or count (a request from an older admin) keys with
+ * no id, as `"public"` and with no children.
  */
-export function extensionOutputKey(node: { type: string; props?: unknown }): string {
-  return `${node.type}\n${stableJson(propsOf(node))}`;
+export function extensionOutputKey(node: {
+  id?: unknown;
+  type: string;
+  props?: unknown;
+  mode?: unknown;
+  childCount?: unknown;
+}): string {
+  const id = typeof node.id === "string" ? node.id : "";
+  const mode = node.mode === "editor" ? "editor" : "public";
+  const count =
+    typeof node.childCount === "number" && node.childCount > 0 ? Math.floor(node.childCount) : 0;
+  return `${node.type}\n${id}\n${mode}\n${count}\n${stableJson(propsOf(node))}`;
 }
 
 /** Raw render output per `extensionOutputKey`, rendered by the server for the admin. */
@@ -160,15 +176,16 @@ export type ExtensionOutputs = ReadonlyMap<string, unknown>;
  * Run the live render() of a stored extension element and check its output. Undefined when the
  * extension is missing here, render throws, or nothing legal is left.
  */
-export function liveExtensionOutput(node: {
-  type: string;
-  props?: unknown;
-}): LayoutNode[] | undefined {
+export function liveExtensionOutput(
+  node: { type: string; props?: unknown },
+  mode: ExtensionRenderMode = "public",
+  childCount = 0,
+): LayoutNode[] | undefined {
   const parsed = parseExtensionType(node.type);
   const found = parsed ? liveElement(node.type) : undefined;
   if (!parsed || !found) return undefined;
   const checked = validateExtensionProps(found.manifest.schema, propsOf(node));
-  const ctx: ExtensionRenderContext = { sources: syncSourceValues(parsed.pkg) };
+  const ctx: ExtensionRenderContext = { sources: syncSourceValues(parsed.pkg), mode, childCount };
   let raw: unknown;
   try {
     raw = found.element.render(checked.props, ctx);
@@ -206,11 +223,13 @@ export function renderExtensionNode(
     return extensionPlaceholderVNode(type, id, mode);
   }
 
-  let safe = liveExtensionOutput(node);
-  if (!safe && !liveElement(type) && outputs?.has(extensionOutputKey(node))) {
+  const childCount = storedChildrenOf(node).length;
+  const key = extensionOutputKey({ ...node, mode, childCount });
+  let safe = liveExtensionOutput(node, mode, childCount);
+  if (!safe && !liveElement(type) && outputs?.has(key)) {
     // The server's output is checked again here, with the allowlist the admin was sent.
     safe = safeExtensionOutput(
-      outputs.get(extensionOutputKey(node)),
+      outputs.get(key),
       Math.random,
       extensionClassAllowlist(parsed.pkg),
       extensionVarRule(parsed.pkg),

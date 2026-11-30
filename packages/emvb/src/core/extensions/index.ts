@@ -62,5 +62,6 @@ export {
   extensionOutputKey,
   liveExtensionOutput,
   type ExtensionOutputs,
+  type ExtensionRenderMode,
 } from "./render-ext.ts";
 export { defineExtension } from "./define.ts";

@@ -8,7 +8,7 @@ import {
   type A11yReport,
   type Layout,
 } from "../../core/index.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { editorMessage, editorText } from "./editor-language.ts";
 import { BUTTON, SOLID_PRIMARY } from "../ui.ts";
 
@@ -94,7 +94,7 @@ export function A11yDialog({
     const node = layout ? findNode(layout, id) : undefined;
     if (!node) return editorText("Element");
     if (layout && node.id === layout.root.id) return editorText("Page");
-    return node.editorLabel || editorText(ELEMENT_NAMES[node.type] ?? node.type);
+    return node.editorLabel || editorText(elementName(node.type) ?? node.type);
   };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>

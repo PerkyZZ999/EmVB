@@ -12,6 +12,8 @@ import { MAX_DEPTH, MAX_LAYOUT_BYTES } from "../core/limits.ts";
 
 /** Elements one request may render: a page's worth (the admin batches the rest). */
 const MAX_EXTENSION_RENDERS = 100;
+/** The most children one element may report; a layout holds far fewer. */
+const MAX_CHILD_COUNT = 10_000;
 /** Props deeper or larger than any stored layout holds are refused before they are keyed. */
 const MAX_PROPS_DEPTH = MAX_DEPTH;
 const MAX_PROPS_BYTES = MAX_LAYOUT_BYTES;
@@ -45,10 +47,15 @@ const boundedProps = z
   });
 
 const RenderInput = z.object({
+  /** #56: where the outputs are drawn; the key carries it, so each mode has its own. */
+  mode: z.enum(["public", "editor"]).optional(),
   nodes: z
     .array(
       z.object({
+        id: z.string().max(64).optional(),
         type: z.string().max(200),
+        /** #57: how many children the element stores (the key carries it). */
+        childCount: z.number().int().min(0).max(MAX_CHILD_COUNT).optional(),
         props: boundedProps.optional(),
       }),
     )
@@ -57,18 +64,20 @@ const RenderInput = z.object({
 
 /**
  * W-1086: the admin has no extension code, so the editor canvas and the HTML export ask here for
- * the output of each extension element (by type and props). The output is the same checked node
- * tree the public page renders, with its allowlisted classes in `extClasses`; the admin checks it
- * again. `nodes: null` when the extension is missing, render throws or nothing legal is left.
+ * the output of each extension element (by node id, type, mode, child count and props). The output
+ * is the same checked node tree the public page renders, with its allowlisted classes in
+ * `extClasses`; the admin checks it again. `nodes: null` when the extension is missing, render
+ * throws or nothing legal is left.
  */
 export const extensionRenderRoute: PluginRoute<z.infer<typeof RenderInput>> = {
   permission: "content:edit_any",
   input: RenderInput,
   handler: async (ctx) => ({
     outputs: ctx.input.nodes.map((node) => {
-      const key = extensionOutputKey(node);
+      const mode = ctx.input.mode ?? "public";
+      const key = extensionOutputKey({ ...node, mode });
       if (!isExtensionType(node.type)) return { key, nodes: null };
-      const nodes = liveExtensionOutput(node);
+      const nodes = liveExtensionOutput(node, mode, node.childCount ?? 0);
       return { key, nodes: nodes ? withExtensionClasses(nodes) : null };
     }),
   }),

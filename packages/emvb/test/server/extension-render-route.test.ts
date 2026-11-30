@@ -30,6 +30,25 @@ const kit = defineExtension({
   ],
 });
 
+const modeKit = defineExtension({
+  id: "emvb-ext-modes",
+  elements: [
+    {
+      name: "dialog-box",
+      label: "Dialog box",
+      schema: { type: "object", properties: {} },
+      fields: [],
+      render: (_props, ctx) => ({
+        id: "dlg00001",
+        type: "heading",
+        props: {
+          text: `${ctx.mode === "editor" ? "open" : "closed"} with ${ctx.childCount}`,
+          level: 2,
+        },
+      }),
+    },
+  ],
+});
 type Route = {
   permission?: string;
   input: { safeParse: (v: unknown) => { success: boolean } };
@@ -46,16 +65,20 @@ describe("editor/extensions/render (W-1086)", () => {
     const body = await route.handler({
       input: {
         nodes: [
-          { type: "ext:emvb-ext-kit/promo-tile", props: { text: "Hi" } },
+          { id: "tile0001", type: "ext:emvb-ext-kit/promo-tile", props: { text: "Hi" } },
+          { id: "tile0002", type: "ext:emvb-ext-kit/promo-tile", props: { text: "Hi" } },
+          // An older admin sends no id: the key is type and props alone.
           { type: "ext:emvb-ext-gone/x", props: {} },
-          { type: "heading", props: { text: "not an extension" } },
+          { id: "head0001", type: "heading", props: { text: "not an extension" } },
         ],
       },
     } as never);
+    // #59: the node id is in the key, so two elements with the same props are two outputs.
     expect(body.outputs.map((o) => o.key)).toEqual([
-      'ext:emvb-ext-kit/promo-tile\n{"text":"Hi"}',
-      "ext:emvb-ext-gone/x\n{}",
-      'heading\n{"text":"not an extension"}',
+      'ext:emvb-ext-kit/promo-tile\ntile0001\npublic\n0\n{"text":"Hi"}',
+      'ext:emvb-ext-kit/promo-tile\ntile0002\npublic\n0\n{"text":"Hi"}',
+      "ext:emvb-ext-gone/x\n\npublic\n0\n{}",
+      'heading\nhead0001\npublic\n0\n{"text":"not an extension"}',
     ]);
     expect(body.outputs[0]?.nodes).toEqual([
       {
@@ -65,10 +88,51 @@ describe("editor/extensions/render (W-1086)", () => {
         extClasses: ["kit-card"],
       },
     ]);
-    expect(body.outputs[1]?.nodes).toBeNull();
+    expect(body.outputs[1]?.nodes).toEqual(body.outputs[0]?.nodes);
     expect(body.outputs[2]?.nodes).toBeNull();
+    expect(body.outputs[3]?.nodes).toBeNull();
+  });
+  test("accepts the node id and refuses one that is not a short string", () => {
+    const options = emvb({ extensions: [kit] }).options;
+    const route = createPlugin(options).routes["editor/extensions/render"] as Route;
+    const parse = (id: unknown) => route.input.safeParse({ nodes: [{ id, type: "ext:a/b" }] });
+    expect(parse("tile0001").success).toBe(true);
+    expect(parse(undefined).success).toBe(true);
+    expect(parse(7).success).toBe(false);
+    expect(parse("x".repeat(65)).success).toBe(false);
   });
 
+  test("answers for the mode and child count it is asked about, each under its own key (#56, #57)", async () => {
+    const options = emvb({ extensions: [modeKit] }).options;
+    const route = createPlugin(options).routes["editor/extensions/render"] as Route;
+    const ask = async (mode: string | undefined, childCount?: number) => {
+      const body = await route.handler({
+        input: {
+          ...(mode ? { mode } : {}),
+          nodes: [{ type: "ext:emvb-ext-modes/dialog-box", ...(childCount ? { childCount } : {}) }],
+        },
+      } as never);
+      const [answer] = body.outputs;
+      const text = (answer?.nodes as { props: { text: string } }[] | null)?.[0]?.props.text;
+      return { key: answer?.key, text };
+    };
+    const editor = await ask("editor", 2);
+    const pub = await ask("public", 2);
+    const bare = await ask(undefined);
+    expect(editor.text).toBe("open with 2");
+    expect(pub.text).toBe("closed with 2");
+    expect(bare.text).toBe("closed with 0");
+    expect(editor.key).toBe("ext:emvb-ext-modes/dialog-box\n\neditor\n2\n{}");
+    expect(new Set([editor.key, pub.key, bare.key]).size).toBe(3);
+  });
+  test("refuses a mode that is neither public nor editor, and a negative child count", () => {
+    const options = emvb({ extensions: [modeKit] }).options;
+    const route = createPlugin(options).routes["editor/extensions/render"] as Route;
+    const parse = (input: unknown) => route.input.safeParse(input).success;
+    expect(parse({ mode: "editor", nodes: [{ type: "ext:a/b", childCount: 3 }] })).toBe(true);
+    expect(parse({ mode: "draft", nodes: [] })).toBe(false);
+    expect(parse({ nodes: [{ type: "ext:a/b", childCount: -1 }] })).toBe(false);
+  });
   test("refuses oversized batches", () => {
     const route = createPlugin().routes["editor/extensions/render"] as Route;
     const nodes = Array.from({ length: 101 }, () => ({ type: "ext:a/b" }));
@@ -120,7 +184,7 @@ describe("the editor canvas shows a site extension's output (W-1088, #35)", () =
     const answer = JSON.parse(
       JSON.stringify(
         await routes["editor/extensions/render"]?.handler({
-          input: { nodes: [{ type: node.type, props: node.props }] },
+          input: { mode: "editor", nodes: [{ id: node.id, type: node.type, props: node.props }] },
         } as never),
       ),
     ) as { outputs: { key: string; nodes: unknown }[] };

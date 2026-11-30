@@ -17,6 +17,10 @@
  * - An `emvb-` id on a node of this output is one EmVB generated for it (a form control or its
  *   label). It is kept as it is, with the references to it that sit in the same output, since it is
  *   unique on the page already. A reference to an `emvb-` id that is not in this output is dropped.
+ * - A radio group is scoped too: the `name` of an `input[type="radio"]` goes through the same
+ *   `uniqueId`, so the radios of one output stay a group and a second copy of the element (two
+ *   Tabs on a page) gets a group of its own instead of sharing the first one's. A `name` on any
+ *   other element is left as it is.
  * - The first element to use an id owns it; a later one with the same id loses its `id` attribute.
  * - An id that ends the way `uniqueId` ends a repeat (`-r2`) is dropped: `a-r2` in one copy and `a`
  *   in a second would both come out as `ext-a-r2`. (A theme part's `-t<hash>` ending cannot be
@@ -53,6 +57,11 @@ const URL_REF = /url\(\s*#([^)\s]+)\s*\)/g;
 /** The ending `uniqueId` adds to the second copy of an id. */
 const GENERATED_ENDING = /-r\d+$/;
 
+/** What a radio group name sits under, so it cannot match a group the page itself wrote. */
+const GROUP_BASE = "ext-group-";
+/** A radio input: its `name` groups it with the radios that carry the same name. */
+const isRadio = (node: VNode): boolean =>
+  node.tag === "input" && node.attrs.type?.toLowerCase() === "radio" && !!node.attrs.name;
 const usableId = (value: string): boolean =>
   ID_RULE.test(value) &&
   !isShadowingId(value) &&
@@ -80,6 +89,23 @@ function ownedIds(root: VNode, uniqueId: (base: string) => string): Map<string, 
   return owned;
 }
 
+/**
+ * Every radio group name the tree uses, in document order, mapped to its page-unique name. A name
+ * that is not a plain id (spaces, brackets) still gets one: its odd characters become `-`, and the
+ * map is keyed by the original name, so two different names never end up in one group.
+ */
+function radioGroups(root: VNode, uniqueId: (base: string) => string): Map<string, string> {
+  const groups = new Map<string, string>();
+  const visit = (node: VNode): void => {
+    const name = node.attrs.name;
+    if (isRadio(node) && name !== undefined && !groups.has(name)) {
+      groups.set(name, uniqueId(`${GROUP_BASE}${name.replace(/[^\w-]/g, "-").slice(0, 64)}`));
+    }
+    for (const child of node.children) if (typeof child !== "string") visit(child);
+  };
+  visit(root);
+  return groups;
+}
 /**
  * Where a reference to `id` points after scoping: an id this tree owns (renamed, or an `emvb-` id
  * EmVB generated inside it), or nothing: any other id is foreign and the reference is dropped.
@@ -148,17 +174,26 @@ function scopedFragment(value: string, owned: ReadonlyMap<string, string>): stri
   return mapped === undefined ? undefined : `#${mapped}`;
 }
 
-function rewrite(node: VNode, owned: ReadonlyMap<string, string>, seen: Set<string>): VNode {
+function rewrite(
+  node: VNode,
+  owned: ReadonlyMap<string, string>,
+  groups: ReadonlyMap<string, string>,
+  seen: Set<string>,
+): VNode {
   const attrs: Record<string, string> = {};
   for (const [name, value] of Object.entries(node.attrs)) {
     const scoped = scopedValue(name, value, owned, seen);
     if (scoped !== undefined) attrs[name] = scoped;
   }
+  if (isRadio(node)) {
+    const group = groups.get(node.attrs.name as string);
+    if (group !== undefined) attrs.name = group;
+  }
   const copy: VNode = {
     tag: node.tag,
     attrs,
     children: node.children.map((child) =>
-      typeof child === "string" ? child : rewrite(child, owned, seen),
+      typeof child === "string" ? child : rewrite(child, owned, groups, seen),
     ),
   };
   // A slot marker is tracked by identity, so the copy has to carry it (slots.ts).
@@ -172,5 +207,5 @@ function rewrite(node: VNode, owned: ReadonlyMap<string, string>, seen: Set<stri
  * `uniqueId` is the render context's.
  */
 export function scopeIds(root: VNode, uniqueId: (base: string) => string): VNode {
-  return rewrite(root, ownedIds(root, uniqueId), new Set());
+  return rewrite(root, ownedIds(root, uniqueId), radioGroups(root, uniqueId), new Set());
 }
