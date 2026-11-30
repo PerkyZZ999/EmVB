@@ -115,6 +115,136 @@ test("W-1102: Carbon starter elements render with native classes, focus and no a
   ).toEqual([]);
 });
 
+test("W-1143: Carbon catalog elements render with native markup, work by keyboard and pass axe", async ({
+  page,
+}) => {
+  const url = await publish("Carbon catalog", [
+    { id: "head0001", type: "heading", props: { text: "Carbon catalog", level: 1 } },
+    {
+      id: "crumb001",
+      type: `${KIT}/breadcrumb-trail`,
+      props: { items: "Home | /\nGuides | /guides\nThis page", label: "Breadcrumb" },
+    },
+    {
+      id: "acc00001",
+      type: `${KIT}/accordion-group`,
+      props: { align: "end" },
+      children: [
+        {
+          id: "pan00001",
+          type: `${KIT}/accordion-panel`,
+          props: { title: "Shipping", open: true },
+          children: [{ id: "text0001", type: "text", props: { text: "Ships in two days" } }],
+        },
+        {
+          id: "pan00002",
+          type: `${KIT}/accordion-panel`,
+          props: { title: "Returns", open: false },
+          children: [{ id: "text0002", type: "text", props: { text: "Thirty day returns" } }],
+        },
+      ],
+    },
+    {
+      id: "link0001",
+      type: `${KIT}/text-link`,
+      props: { text: "Read the docs", href: "/docs", size: "md", inline: false },
+    },
+    {
+      id: "prog0001",
+      type: `${KIT}/progress-bar`,
+      props: { label: "Upload", value: 40, helper: "Two of five files", size: "big" },
+    },
+    {
+      id: "list0001",
+      type: `${KIT}/structured-list`,
+      props: { rows: "Plan | Storage\nLite | 5 GB\nPlus | 50 GB", condensed: false },
+    },
+    {
+      id: "tabl0001",
+      type: `${KIT}/kit-data-table`,
+      props: {
+        title: "Servers",
+        level: "2",
+        description: "Load balancers by region",
+        rows: "Name | Status\nalpha | Active\nbeta | Disabled",
+        size: "lg",
+        zebra: true,
+      },
+    },
+    {
+      id: "code0001",
+      type: `${KIT}/code-snippet`,
+      props: { code: "npm i @perkyzz/emvb-kit-carbon", kind: "single", label: "Install command" },
+    },
+  ]);
+
+  const response = await page.goto(url);
+  const html = (await response?.text()) ?? "";
+  expect(html.split("/* emvb-ext-carbon */").length - 1).toBe(1);
+
+  const trail = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(trail.getByRole("link", { name: "Guides" })).toHaveClass(/\bcds--link\b/);
+  await expect(trail.locator('[aria-current="page"]')).toHaveText("This page");
+  await expect(trail.locator('[aria-current="page"]')).toHaveCSS("color", "rgb(22, 22, 22)");
+
+  // Accordion: native details, opened and closed with the keyboard, Carbon's look.
+  const shipping = page.locator("details", { hasText: "Shipping" });
+  const returns = page.locator("details", { hasText: "Returns" });
+  await expect(shipping.getByText("Ships in two days")).toBeVisible();
+  await expect(returns.getByText("Thirty day returns")).toBeHidden();
+  await trail.getByRole("link", { name: "Guides" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(shipping.locator("summary")).toBeFocused();
+  await page.keyboard.press("Tab");
+  const returnsHeading = returns.locator("summary");
+  await expect(returnsHeading).toBeFocused();
+  await expect(returnsHeading).toHaveCSS("outline-style", "solid");
+  await expect(returnsHeading).toHaveCSS("outline-width", "2px");
+  await page.keyboard.press("Enter");
+  await expect(returns).toHaveAttribute("open", "");
+  await expect(returns.getByText("Thirty day returns")).toBeVisible();
+  await expect(returns).toHaveCSS("border-top-color", "rgb(224, 224, 224)");
+
+  await expect(page.getByRole("link", { name: "Read the docs" })).toHaveCSS(
+    "color",
+    "rgb(15, 98, 254)",
+  );
+
+  const progress = page.getByRole("progressbar", { name: "Upload" });
+  await expect(progress).toHaveAttribute("aria-valuenow", "40");
+  await expect(page.getByText("40%")).toBeVisible();
+  await expect(progress.locator(".cds--progress-bar__bar")).toHaveCSS(
+    "transform",
+    "matrix(0.4, 0, 0, 1, 0, 0)",
+  );
+
+  const list = page.locator(".cds--structured-list");
+  await expect(list.getByRole("columnheader", { name: "Storage" })).toBeVisible();
+  await expect(list.getByRole("cell", { name: "50 GB" })).toBeVisible();
+
+  await expect(page.getByRole("heading", { name: "Servers", level: 2 })).toHaveClass(
+    /\bcds--data-table-header__title\b/,
+  );
+  const table = page.getByRole("region", { name: "Servers" }).getByRole("table");
+  await expect(table.getByRole("columnheader", { name: "Status" })).toHaveCSS(
+    "background-color",
+    "rgb(224, 224, 224)",
+  );
+  await expect(table.getByRole("cell", { name: "Disabled" })).toBeVisible();
+
+  const snippet = page.getByRole("region", { name: "Install command" });
+  await expect(snippet).toHaveText("npm i @perkyzz/emvb-kit-carbon");
+  await expect(snippet.locator("code")).toHaveCSS("font-family", /IBM Plex Mono/);
+  await expect(page.locator(".cds--snippet")).toHaveCSS("background-color", "rgb(244, 244, 244)");
+
+  const result = await new AxeBuilder({ page }).analyze();
+  expect(
+    result.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
+});
+
 test("W-1102: a built page without Carbon elements gets none of the kit's CSS", async ({
   request,
 }) => {

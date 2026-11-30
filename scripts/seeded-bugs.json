@@ -60087,6 +60087,59 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1143/carbon-accordion-open-ignored",
+      "requirement": "W-1143",
+      "description": "The Carbon accordion panel ignores Open at first, so every panel starts closed.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/index.ts",
+          "search": "props.open === true ? { open: \"\" } : undefined",
+          "replace": "undefined"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-carbon/src/index.test.ts"],
+      "expect": "\\(fail\\).*the accordion is native details panels"
+    },
+    {
+      "id": "W-1143/carbon-progress-value-hidden",
+      "requirement": "W-1143",
+      "description": "The Carbon progress bar drops aria-valuenow, so screen readers never hear how far it is.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/index.ts",
+          "search": "                  \"aria-valuenow\": String(value),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-carbon/src/index.test.ts"],
+      "expect": "\\(fail\\).*the progress bar is a progressbar"
+    },
+    {
+      "id": "W-1143/carbon-open-panel-hidden",
+      "requirement": "W-1143",
+      "description": "The built Carbon stylesheet loses the rule that shows an open accordion panel, so opening a panel shows nothing.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-carbon/src/carbon.css",
+          "search": ".cds--accordion__item[open] > .cds--accordion__wrapper {\n  display: block;",
+          "replace": ".cds--accordion__item[open] > .cds--accordion__wrapper {\n  display: none;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-carbon.prod.ts",
+        "--project=node-public",
+        "-g",
+        "W-1143: Carbon catalog"
+      ],
+      "expect": "✘.*\\[node-public\\].*W-1143: Carbon catalog",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }

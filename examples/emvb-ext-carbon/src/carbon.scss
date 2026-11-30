@@ -6,10 +6,18 @@
 @use "@carbon/styles/scss/components/notification/tokens" as notification-tokens;
 @use "@carbon/styles/scss/components/notification/inline-notification";
 @use "@carbon/styles/scss/utilities/visually-hidden";
+@use "@carbon/styles/scss/components/accordion";
+@use "@carbon/styles/scss/components/breadcrumb";
+@use "@carbon/styles/scss/components/link";
+@use "@carbon/styles/scss/components/progress-bar";
+@use "@carbon/styles/scss/components/structured-list";
+@use "@carbon/styles/scss/components/data-table/data-table";
+@use "@carbon/styles/scss/components/code-snippet";
 
 // The inline notification alone: the notification index also builds toasts and actionable ones.
 @include theme.add-component-tokens(notification-tokens.$notification-tokens);
 @include inline-notification.inline-notification;
+@include data-table.data-table;
 
 // Each element's root carries Carbon's White theme, so nothing is declared on the page root.
 .cds--emvb-theme {
@@ -25,4 +33,61 @@
   outline: 2px solid #111;
   outline-offset: 2px;
   box-shadow: 0 0 0 2px #fff;
+}
+
+// Accordion on native <details>: the browser opens and closes it, no script needed.
+.cds--accordion__heading {
+  list-style: none;
+}
+
+.cds--accordion__heading::-webkit-details-marker {
+  display: none;
+}
+
+.cds--accordion__heading:focus {
+  box-shadow: none;
+}
+
+.cds--accordion__heading:focus-visible {
+  outline: 2px solid theme.$focus;
+  outline-offset: -2px;
+}
+
+.cds--accordion__item[open] > .cds--accordion__wrapper {
+  display: block;
+  overflow: visible;
+  max-block-size: none;
+  opacity: 1;
+  padding-block: 0.5rem 1.5rem;
+}
+
+.cds--accordion__item[open] > .cds--accordion__heading > .cds--accordion__arrow {
+  transform: rotate(-90deg);
+}
+
+// Each panel sits in its own EmVB wrapper, so :last-child matches every panel: the group draws
+// the closing line once instead.
+.cds--accordion .cds--accordion__item:last-child {
+  border-block-end: 0;
+}
+
+.cds--accordion {
+  border-block-end: 1px solid theme.$border-subtle;
+}
+
+// The bar's fill comes from the element's --cds-emvb-value (0 to 1), set by extVars.
+.cds--progress-bar__bar.cds--emvb-progress {
+  transform: scaleX(var(--cds-emvb-value, 0));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cds--progress-bar__bar.cds--emvb-progress,
+  .cds--accordion__arrow {
+    transition: none;
+  }
+}
+
+// Without Carbon's "show more" button, a long multi-line snippet scrolls instead of being cut.
+.cds--snippet--multi.cds--emvb-snippet .cds--snippet-container {
+  max-block-size: 30rem;
 }
