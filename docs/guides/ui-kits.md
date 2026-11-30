@@ -13,7 +13,7 @@ package and is registered on its own.
 | Carbon (`@carbon/styles` 1.120.0) | `@perkyzz/emvb-kit-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification, Accordion with Accordion Panels (each holds your own elements), Breadcrumb, Link, Progress Bar, Structured List, Data Table, Code Snippet |
 | UIkit 3.25.31 | `@perkyzz/emvb-kit-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
 | Pure.css 3.1.0 | `@perkyzz/emvb-kit-pure` | Link Button, Table, Horizontal Menu, Grid with Grid Units |
-| Spectrum CSS (Button 14.2, Badge 6.2, Divider 5.2) | `@perkyzz/emvb-kit-spectrum` | Button, Badge, Divider |
+| Spectrum CSS (`@spectrum-css/*` with tokens 16.0) | `@perkyzz/emvb-kit-spectrum` | Button, Action Button, Link, Badge, Tag, Status Light, Avatar, Heading (pick its level), Body, Detail, Divider, Well and Card (both hold your own elements), Breadcrumbs, Progress Bar |
 
 The kits are on npm, listed in the [Extension Registry](https://emvb.dev/extensions/), versioned
 with EmVB (kit 1.6.x works with EmVB 1.6 and later 1.x). Their source is in the repository's

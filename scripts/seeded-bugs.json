@@ -60140,6 +60140,48 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1146/spectrum-breadcrumb-current-unmarked",
+      "requirement": "W-1146",
+      "description": "The Spectrum Breadcrumbs' last item loses aria-current, so screen readers don't hear which page is current.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/index.ts",
+          "search": "? markup(\"span\", [\"spectrum-Breadcrumbs-itemLink\"], label, { \"aria-current\": \"page\" })",
+          "replace": "? markup(\"span\", [\"spectrum-Breadcrumbs-itemLink\"], label)"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-spectrum/src/index.test.ts"],
+      "expect": "\\(fail\\).*the Breadcrumbs are a named nav list with the last item current"
+    },
+    {
+      "id": "W-1146/spectrum-progress-fill-width-dropped",
+      "requirement": "W-1146",
+      "description": "The Spectrum Progress Bar no longer sets its fill width, so every bar looks empty.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/index.ts",
+          "search": "extVars: { \"--spectrum-progressbar-value\": `${value}%` },",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-spectrum/src/index.test.ts"],
+      "expect": "\\(fail\\).*the Progress Bar has the progressbar role"
+    },
+    {
+      "id": "W-1146/spectrum-status-info-class-unlisted",
+      "requirement": "W-1146",
+      "description": "The Informative Status Light asks for spectrum-StatusLight--informative, which Spectrum doesn't have, so the class is dropped and the dot loses its colour.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/index.ts",
+          "search": "`spectrum-StatusLight--${variant === \"informative\" ? \"info\" : variant}`,",
+          "replace": "`spectrum-StatusLight--${variant}`,"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-spectrum/src/index.test.ts"],
+      "expect": "\\(fail\\).*the informative Status Light keeps its text label"
     }
   ]
 }

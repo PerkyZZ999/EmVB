@@ -1,7 +1,7 @@
 {
   "name": "@perkyzz/emvb-kit-spectrum",
   "version": "1.5.1",
-  "description": "Adobe Spectrum CSS elements for the EmVB page builder: Button, Badge and Divider.",
+  "description": "Adobe Spectrum CSS elements for the EmVB page builder: buttons, links, tags, status lights, avatars, typography, wells, cards, breadcrumbs and progress bars.",
   "keywords": [
     "emdash",
     "emvb",
@@ -34,10 +34,20 @@
     "build:css": "bun build-css.ts && oxfmt src/spectrum.css"
   },
   "devDependencies": {
+    "@spectrum-css/actionbutton": "7.2.0",
+    "@spectrum-css/avatar": "9.2.0",
     "@spectrum-css/badge": "6.2.0",
+    "@spectrum-css/breadcrumb": "11.2.0",
     "@spectrum-css/button": "14.2.0",
+    "@spectrum-css/card": "11.2.0",
     "@spectrum-css/divider": "5.2.0",
-    "@spectrum-css/tokens": "16.0.2"
+    "@spectrum-css/link": "7.2.0",
+    "@spectrum-css/progressbar": "6.2.0",
+    "@spectrum-css/statuslight": "9.2.0",
+    "@spectrum-css/tag": "10.2.0",
+    "@spectrum-css/tokens": "16.0.2",
+    "@spectrum-css/typography": "8.2.0",
+    "@spectrum-css/well": "7.2.0"
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.5"

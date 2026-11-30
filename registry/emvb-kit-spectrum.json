@@ -10,7 +10,7 @@
   },
   "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-spectrum",
   "license": "MIT AND Apache-2.0",
-  "description": "Adobe Spectrum CSS elements for the EmVB page builder: Button, Badge and Divider.",
+  "description": "Adobe Spectrum CSS elements for the EmVB page builder: buttons, links, tags, status lights, avatars, typography, wells, cards, breadcrumbs and progress bars.",
   "emvb": "^1.5",
-  "elements": 3
+  "elements": 15
 }

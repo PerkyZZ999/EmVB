@@ -95,6 +95,104 @@ test("W-1105: Spectrum Button, Badge and Divider render with Spectrum's classes 
   );
 });
 
+const ext = (id: string, name: string, props: Record<string, unknown>, children?: unknown[]) => ({
+  id,
+  type: `ext:emvb-ext-spectrum/${name}`,
+  props,
+  ...(children ? { children } : {}),
+});
+const text = (id: string, value: string) => ({ id, type: "text", props: { text: value } });
+
+test("W-1146: the Spectrum catalog renders on a built site, keyboard-reachable and accessible", async ({
+  page,
+}) => {
+  const slug = `kit-spectrum-catalog-${unique()}`;
+  await publishPage(
+    author,
+    await createPage(
+      author,
+      "Spectrum catalog",
+      layoutWith([
+        heading("Spectrum catalog"),
+        ext("spcr0001", "kit-breadcrumbs", {
+          items: "Home | /\nGuides | /guides\nCatalog",
+          label: "Breadcrumbs",
+        }),
+        ext("spab0001", "action-button", {
+          text: "Edit page",
+          href: "/edit",
+          size: "M",
+          quiet: false,
+        }),
+        ext("spln0001", "text-link", { text: "Read the docs", href: "/docs", variant: "primary" }),
+        ext("sptg0001", "tag", { text: "Design", size: "M" }),
+        ext("spsl0001", "status-light", { text: "Approved", variant: "positive", size: "M" }),
+        ext("spav0001", "avatar", { src: "/favicon.svg", alt: "Site logo", size: "300" }),
+        ext("sphd0001", "kit-heading", { text: "Plans and pricing", level: "2", size: "XL" }),
+        ext("spbd0001", "body-text", { text: "Pick the plan that fits.", size: "M" }),
+        ext("spdt0001", "detail", { text: "Updated today", size: "M" }),
+        ext("spwl0001", "well", {}, [text("text0001", "Inside the well")]),
+        ext("spcd0001", "card", { title: "Pro plan", level: "3" }, [
+          text("text0002", "Inside the card"),
+        ]),
+        ext("sppb0001", "progress-bar", { label: "Upload", value: 70, size: "M" }),
+      ]),
+      slug,
+    ),
+  );
+
+  await page.goto(`/${slug}`);
+  const nav = page.getByRole("navigation", { name: "Breadcrumbs" });
+  await expect(nav.getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
+  await expect(nav.locator('[aria-current="page"]')).toHaveText("Catalog");
+
+  // Tokens reach the new components from the wrapper.
+  const action = page.getByRole("link", { name: "Edit page" });
+  await expect(action).toHaveClass("spectrum-ActionButton spectrum-ActionButton--sizeM");
+  await expect(action).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.getByRole("link", { name: "Read the docs" })).toHaveCSS(
+    "color",
+    "rgb(59, 99, 251)",
+  );
+  await expect(page.locator(".spectrum-Tag")).toHaveCSS("border-top-style", "solid");
+  await expect(page.locator(".spectrum-StatusLight")).toHaveText("Approved");
+  await expect(page.getByRole("img", { name: "Site logo" })).toHaveCSS("border-radius", /\d+px/);
+  await expect(page.getByRole("heading", { level: 2, name: "Plans and pricing" })).toHaveClass(
+    "spectrum-Heading spectrum-Heading--sizeXL",
+  );
+  await expect(page.locator(".spectrum-Well")).toContainText("Inside the well");
+  await expect(page.locator(".spectrum-Well")).toHaveCSS("border-top-style", "solid");
+  const card = page.locator(".spectrum-Card");
+  await expect(card.getByRole("heading", { level: 3, name: "Pro plan" })).toBeVisible();
+  await expect(card.locator(".spectrum-Card-description")).toContainText("Inside the card");
+
+  const bar = page.getByRole("progressbar", { name: "Upload" });
+  await expect(bar).toHaveAttribute("aria-valuenow", "70");
+  // The fill width comes from extVars: 70% of the track.
+  const ratio = await bar
+    .locator(".spectrum-ProgressBar-fill")
+    .evaluate(
+      (el) =>
+        el.getBoundingClientRect().width /
+        (el.parentElement?.getBoundingClientRect().width ?? Number.NaN),
+    );
+  expect(ratio).toBeCloseTo(0.7, 2);
+
+  // Keyboard: Tab walks the breadcrumb links, then the Action Button and the Link, each with focus.
+  await nav.getByRole("link", { name: "Home" }).focus();
+  await page.keyboard.press("Tab");
+  await expect(nav.getByRole("link", { name: "Guides" })).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(action).toBeFocused();
+  await page.keyboard.press("Tab");
+  await expect(page.getByRole("link", { name: "Read the docs" })).toBeFocused();
+
+  const axe = await new AxeBuilder({ page }).include(".emvb-ext--emvb-ext-spectrum").analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual(
+    [],
+  );
+});
+
 test("W-1105: a built page without Spectrum elements gets no Spectrum CSS", async ({ request }) => {
   const slug = `kit-spectrum-plain-${unique()}`;
   await publishPage(

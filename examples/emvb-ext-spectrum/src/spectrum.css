@@ -3536,3 +3536,3843 @@ a.spectrum-Button {
   margin-block: var(--mod-divider-vertical-margin);
   align-self: var(--mod-divider-vertical-align);
 }
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-ActionButton.spectrum-ActionButton--staticWhite.spectrum-ActionButton--quiet {
+  --spectrum-actionbutton-background-color-default: transparent;
+  --spectrum-actionbutton-background-color-hover: var(--spectrum-transparent-white-200);
+  --spectrum-actionbutton-background-color-down: var(--spectrum-transparent-white-200);
+  --spectrum-actionbutton-background-color-focus: var(--spectrum-transparent-white-200);
+  --spectrum-actionbutton-background-color-disabled: transparent;
+}
+.spectrum-ActionButton.spectrum-ActionButton--staticWhite {
+  --spectrum-actionbutton-border-color-default: transparent;
+  --spectrum-actionbutton-border-color-hover: transparent;
+  --spectrum-actionbutton-border-color-down: transparent;
+  --spectrum-actionbutton-border-color-focus: transparent;
+  --spectrum-actionbutton-border-color-disabled: transparent;
+  --spectrum-actionbutton-background-color-disabled: var(
+    --spectrum-disabled-static-white-background-color
+  );
+  --spectrum-actionbutton-background-color-selected-disabled: var(
+    --spectrum-disabled-static-white-background-color
+  );
+  --spectrum-actionbutton-background-color-default: var(--spectrum-transparent-white-100);
+  --spectrum-actionbutton-background-color-hover: var(--spectrum-transparent-white-200);
+  --spectrum-actionbutton-background-color-down: var(--spectrum-transparent-white-200);
+  --spectrum-actionbutton-background-color-focus: var(--spectrum-transparent-white-200);
+}
+.spectrum-ActionButton.spectrum-ActionButton--staticBlack.spectrum-ActionButton--quiet {
+  --spectrum-actionbutton-background-color-default: transparent;
+  --spectrum-actionbutton-background-color-hover: var(--spectrum-transparent-black-200);
+  --spectrum-actionbutton-background-color-down: var(--spectrum-transparent-black-200);
+  --spectrum-actionbutton-background-color-focus: var(--spectrum-transparent-black-200);
+  --spectrum-actionbutton-background-color-disabled: transparent;
+}
+.spectrum-ActionButton.spectrum-ActionButton--staticBlack {
+  --spectrum-actionbutton-border-color-default: transparent;
+  --spectrum-actionbutton-border-color-hover: transparent;
+  --spectrum-actionbutton-border-color-down: transparent;
+  --spectrum-actionbutton-border-color-focus: transparent;
+  --spectrum-actionbutton-border-color-disabled: transparent;
+  --spectrum-actionbutton-background-color-disabled: var(
+    --spectrum-disabled-static-black-background-color
+  );
+  --spectrum-actionbutton-background-color-selected-disabled: var(
+    --spectrum-disabled-static-black-background-color
+  );
+  --spectrum-actionbutton-background-color-default: var(--spectrum-transparent-black-100);
+  --spectrum-actionbutton-background-color-hover: var(--spectrum-transparent-black-200);
+  --spectrum-actionbutton-background-color-down: var(--spectrum-transparent-black-200);
+  --spectrum-actionbutton-background-color-focus: var(--spectrum-transparent-black-200);
+}
+.spectrum-ActionButton.spectrum-ActionButton--quiet {
+  --spectrum-actionbutton-background-color-default: transparent;
+  --spectrum-actionbutton-background-color-hover: var(--spectrum-gray-200);
+  --spectrum-actionbutton-background-color-down: var(--spectrum-gray-200);
+  --spectrum-actionbutton-background-color-focus: var(--spectrum-gray-200);
+  --spectrum-actionbutton-background-color-disabled: transparent;
+  --spectrum-actionbutton-background-color-selected-disabled: var(
+    --spectrum-disabled-background-color
+  );
+}
+.spectrum-ActionButton.spectrum-ActionButton--sizeXL {
+  --spectrum-actionbutton-border-radius-default: var(
+    --spectrum-corner-radius-medium-size-extra-large
+  );
+}
+.spectrum-ActionButton.spectrum-ActionButton--sizeL {
+  --spectrum-actionbutton-border-radius-default: var(--spectrum-corner-radius-medium-size-large);
+}
+.spectrum-ActionButton.spectrum-ActionButton--sizeS {
+  --spectrum-actionbutton-border-radius-default: var(--spectrum-corner-radius-medium-size-small);
+}
+.spectrum-ActionButton.spectrum-ActionButton--sizeXS {
+  --spectrum-actionbutton-border-radius-default: var(
+    --spectrum-corner-radius-medium-size-extra-small
+  );
+}
+.spectrum-ActionButton.spectrum-ActionButton--sizeM {
+  --spectrum-actionbutton-border-radius-default: var(--spectrum-corner-radius-medium-size-medium);
+}
+.spectrum-ActionButton {
+  --spectrum-actionbutton-background-color-default: var(--spectrum-gray-100);
+  --spectrum-actionbutton-background-color-hover: var(--spectrum-gray-200);
+  --spectrum-actionbutton-background-color-down: var(--spectrum-gray-200);
+  --spectrum-actionbutton-background-color-focus: var(--spectrum-gray-200);
+  --spectrum-actionbutton-background-color-disabled: var(--spectrum-disabled-background-color);
+  --spectrum-actionbutton-background-color-selected: var(
+    --spectrum-neutral-background-color-selected-default
+  );
+  --spectrum-actionbutton-background-color-selected-hover: var(
+    --spectrum-neutral-background-color-selected-hover
+  );
+  --spectrum-actionbutton-background-color-selected-down: var(
+    --spectrum-neutral-background-color-selected-down
+  );
+  --spectrum-actionbutton-background-color-selected-focus: var(
+    --spectrum-neutral-background-color-selected-key-focus
+  );
+  --spectrum-actionbutton-border-color-default: transparent;
+  --spectrum-actionbutton-border-color-hover: transparent;
+  --spectrum-actionbutton-border-color-down: transparent;
+  --spectrum-actionbutton-border-color-focus: transparent;
+  --spectrum-actionbutton-border-color-disabled: transparent;
+  --spectrum-actionbutton-content-color-selected: var(--spectrum-gray-50);
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  margin: 0;
+  font-family: var(
+    --mod-button-font-family,
+    var(--mod-sans-font-family-stack, var(--spectrum-sans-font-family-stack))
+  );
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  line-height: var(
+    --mod-button-line-height,
+    var(--mod-line-height-100, var(--spectrum-line-height-100))
+  );
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  text-transform: none;
+  vertical-align: top;
+
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Correct the inability to style clickable types in iOS and Safari (normalize). */
+  -webkit-appearance: button;
+  border-style: solid;
+  transition:
+    background
+      var(
+        --mod-button-animation-duration,
+        var(--mod-animation-duration-100, var(--spectrum-animation-duration-100))
+      )
+      ease-out,
+    border-color
+      var(
+        --mod-button-animation-duration,
+        var(--mod-animation-duration-100, var(--spectrum-animation-duration-100))
+      )
+      ease-out,
+    color
+      var(
+        --mod-button-animation-duration,
+        var(--mod-animation-duration-100, var(--spectrum-animation-duration-100))
+      )
+      ease-out,
+    box-shadow
+      var(
+        --mod-button-animation-duration,
+        var(--mod-animation-duration-100, var(--spectrum-animation-duration-100))
+      )
+      ease-out;
+}
+.spectrum-ActionButton::-moz-focus-inner {
+  border-style: none;
+  padding: 0;
+}
+.spectrum-ActionButton:focus {
+  outline: none;
+}
+.spectrum-ActionButton:disabled {
+  cursor: default;
+}
+.spectrum-ActionButton-icon {
+  flex-shrink: 0;
+  max-block-size: 100%;
+}
+a.spectrum-ActionButton {
+  -webkit-user-select: none;
+  user-select: none;
+
+  /* stylelint-disable-next-line property-no-vendor-prefix -- Remove appearance for clickable types in iOS and Safari. */
+  -webkit-appearance: none;
+}
+.spectrum-ActionButton-label {
+  align-self: center;
+  justify-self: center;
+  text-align: center;
+}
+.spectrum-ActionButton-label:empty {
+  display: none;
+}
+@media (forced-colors: active) {
+  .spectrum-ActionButton {
+    --highcontrast-actionbutton-focus-indicator-color: ButtonText;
+    --highcontrast-actionbutton-content-color: ButtonText;
+  }
+  .spectrum-ActionButton:after {
+    forced-color-adjust: none;
+  }
+  .spectrum-ActionButton:disabled {
+    --highcontrast-actionbutton-content-color: GrayText;
+    --highcontrast-actionbutton-border-color: GrayText;
+    --highcontrast-actionbutton-background-color: ButtonFace;
+  }
+}
+.spectrum-ActionButton {
+  --spectrum-actionbutton-background-color: var(
+    --highcontrast-actionbutton-background-color,
+    var(
+      --mod-actionbutton-background-color-default,
+      var(--spectrum-actionbutton-background-color-default)
+    )
+  );
+  --spectrum-actionbutton-border-color: var(
+    --highcontrast-actionbutton-border-color,
+    var(--mod-actionbutton-border-color-default, var(--spectrum-actionbutton-border-color-default))
+  );
+  --spectrum-actionbutton-content-color: var(
+    --highcontrast-actionbutton-content-color,
+    var(--mod-actionbutton-content-color-default, var(--spectrum-neutral-content-color-default))
+  );
+  --spectrum-actionbutton-border-radius: var(
+    --mod-actionbutton-border-radius,
+    var(--spectrum-actionbutton-border-radius-default)
+  );
+  --spectrum-actionbutton-border-width: var(
+    --mod-actionbutton-border-width,
+    var(--spectrum-border-width-100)
+  );
+  --spectrum-actionbutton-focus-indicator-gap: var(
+    --mod-actionbutton-focus-indicator-gap,
+    var(--spectrum-focus-indicator-gap)
+  );
+  --spectrum-actionbutton-focus-indicator-thickness: var(
+    --mod-actionbutton-focus-indicator-thickness,
+    var(--spectrum-focus-indicator-thickness)
+  );
+  --spectrum-actionbutton-focus-indicator-color: var(
+    --highcontrast-actionbutton-focus-indicator-color,
+    var(--mod-actionbutton-focus-indicator-color, var(--spectrum-focus-indicator-color))
+  );
+}
+.spectrum-ActionButton:dir(rtl),
+[dir="rtl"] .spectrum-ActionButton {
+  --spectrum-logical-rotation: matrix(-1, 0, 0, 1, 0, 0);
+}
+.spectrum-ActionButton.spectrum-ActionButton--quiet {
+  --spectrum-actionbutton-border-color: transparent;
+}
+.spectrum-ActionButton.spectrum-ActionButton--emphasized:not(
+    .spectrum-ActionButton--staticBlack,
+    .spectrum-ActionButton--staticWhite
+  ) {
+  --mod-actionbutton-background-color-default-selected: var(
+    --mod-actionbutton-background-color-default-selected-emphasized,
+    var(--spectrum-accent-background-color-default)
+  );
+  --mod-actionbutton-background-color-hover-selected: var(
+    --mod-actionbutton-background-color-hover-selected-emphasized,
+    var(--spectrum-accent-background-color-hover)
+  );
+  --mod-actionbutton-background-color-down-selected: var(
+    --mod-actionbutton-background-color-down-selected-emphasized,
+    var(--spectrum-accent-background-color-down)
+  );
+  --mod-actionbutton-background-color-focus-selected: var(
+    --mod-actionbutton-background-color-focus-selected-emphasized,
+    var(--spectrum-accent-background-color-key-focus)
+  );
+  --mod-actionbutton-content-color-default-selected: var(
+    --mod-actionbutton-content-color-default-selected-emphasized,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-content-color-hover-selected: var(
+    --mod-actionbutton-content-color-hover-selected-emphasized,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-content-color-down-selected: var(
+    --mod-actionbutton-content-color-down-selected-emphasized,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-content-color-focus-selected: var(
+    --mod-actionbutton-content-color-focus-selected-emphasized,
+    var(--spectrum-white)
+  );
+}
+.spectrum-ActionButton.spectrum-ActionButton--staticBlack {
+  --mod-actionbutton-background-color-default-selected: var(--spectrum-transparent-black-800);
+  --mod-actionbutton-background-color-hover-selected: var(--spectrum-transparent-black-900);
+  --mod-actionbutton-background-color-down-selected: var(--spectrum-transparent-black-900);
+  --mod-actionbutton-background-color-focus-selected: var(--spectrum-transparent-black-900);
+  --mod-actionbutton-content-color-default: var(--spectrum-black);
+  --mod-actionbutton-content-color-hover: var(--spectrum-black);
+  --mod-actionbutton-content-color-down: var(--spectrum-black);
+  --mod-actionbutton-content-color-focus: var(--spectrum-black);
+  --mod-actionbutton-content-color-disabled: var(--spectrum-disabled-static-black-content-color);
+  --mod-actionbutton-content-color-default-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-content-color-hover-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-content-color-down-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-content-color-focus-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-white)
+  );
+  --mod-actionbutton-focus-indicator-color: var(--spectrum-static-black-focus-indicator-color);
+}
+.spectrum-ActionButton.spectrum-ActionButton--staticWhite {
+  --mod-actionbutton-background-color-default-selected: var(--spectrum-transparent-white-800);
+  --mod-actionbutton-background-color-hover-selected: var(--spectrum-transparent-white-900);
+  --mod-actionbutton-background-color-down-selected: var(--spectrum-transparent-white-900);
+  --mod-actionbutton-background-color-focus-selected: var(--spectrum-transparent-white-900);
+  --mod-actionbutton-content-color-default: var(--spectrum-white);
+  --mod-actionbutton-content-color-hover: var(--spectrum-white);
+  --mod-actionbutton-content-color-down: var(--spectrum-white);
+  --mod-actionbutton-content-color-focus: var(--spectrum-white);
+  --mod-actionbutton-content-color-disabled: var(--spectrum-disabled-static-white-content-color);
+  --mod-actionbutton-content-color-default-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-black)
+  );
+  --mod-actionbutton-content-color-hover-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-black)
+  );
+  --mod-actionbutton-content-color-down-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-black)
+  );
+  --mod-actionbutton-content-color-focus-selected: var(
+    --mod-actionbutton-static-content-color,
+    var(--spectrum-black)
+  );
+  --mod-actionbutton-focus-indicator-color: var(--spectrum-static-white-focus-indicator-color);
+}
+@media (hover: hover) {
+  .spectrum-ActionButton:hover {
+    --mod-actionbutton-background-color-default: var(
+      --mod-actionbutton-background-color-hover,
+      var(--spectrum-actionbutton-background-color-hover)
+    );
+    --mod-actionbutton-border-color-default: var(
+      --mod-actionbutton-border-color-hover,
+      var(--spectrum-actionbutton-border-color-hover)
+    );
+    --mod-actionbutton-content-color-default: var(
+      --mod-actionbutton-content-color-hover,
+      var(--spectrum-neutral-content-color-hover)
+    );
+  }
+}
+.spectrum-ActionButton:focus-visible {
+  --mod-actionbutton-background-color-default: var(
+    --mod-actionbutton-background-color-focus,
+    var(--spectrum-actionbutton-background-color-focus)
+  );
+  --mod-actionbutton-border-color-default: var(
+    --mod-actionbutton-border-color-focus,
+    var(--spectrum-actionbutton-border-color-focus)
+  );
+  --mod-actionbutton-content-color-default: var(
+    --mod-actionbutton-content-color-focus,
+    var(--spectrum-neutral-content-color-key-focus)
+  );
+}
+.spectrum-ActionButton:active {
+  --mod-actionbutton-background-color-default: var(
+    --mod-actionbutton-background-color-down,
+    var(--spectrum-actionbutton-background-color-down)
+  );
+  --mod-actionbutton-border-color-default: var(
+    --mod-actionbutton-border-color-down,
+    var(--spectrum-actionbutton-border-color-down)
+  );
+  --mod-actionbutton-content-color-default: var(
+    --mod-actionbutton-content-color-down,
+    var(--spectrum-neutral-content-color-down)
+  );
+}
+.spectrum-ActionButton:disabled {
+  --mod-actionbutton-background-color-default: var(
+    --mod-actionbutton-background-color-disabled,
+    var(--spectrum-actionbutton-background-color-disabled)
+  );
+  --mod-actionbutton-border-color-default: var(
+    --mod-actionbutton-border-color-disabled,
+    var(--spectrum-actionbutton-border-color-disabled)
+  );
+  --mod-actionbutton-content-color-default: var(
+    --mod-actionbutton-content-color-disabled,
+    var(--spectrum-disabled-content-color)
+  );
+}
+.spectrum-ActionButton,
+.spectrum-ActionButton--sizeM {
+  --spectrum-actionbutton-sized-height: var(--spectrum-component-height-100);
+  --spectrum-actionbutton-sized-icon-size: var(--spectrum-workflow-icon-size-100);
+  --spectrum-actionbutton-sized-font-size: var(--spectrum-font-size-100);
+  --spectrum-actionbutton-sized-text-to-visual: var(--spectrum-text-to-visual-100);
+  --spectrum-actionbutton-sized-edge-to-hold-icon: var(
+    --spectrum-action-button-edge-to-hold-icon-medium
+  );
+  --spectrum-actionbutton-sized-edge-to-visual: var(--spectrum-component-edge-to-visual-100);
+  --spectrum-actionbutton-sized-edge-to-text: var(--spectrum-component-edge-to-text-100);
+  --spectrum-actionbutton-sized-edge-to-visual-only: var(
+    --spectrum-component-edge-to-visual-only-100
+  );
+}
+.spectrum-ActionButton--sizeXS {
+  --spectrum-actionbutton-sized-height: var(--spectrum-component-height-50);
+  --spectrum-actionbutton-sized-icon-size: var(--spectrum-workflow-icon-size-50);
+  --spectrum-actionbutton-sized-font-size: var(--spectrum-font-size-50);
+  --spectrum-actionbutton-sized-text-to-visual: var(--spectrum-text-to-visual-50);
+  --spectrum-actionbutton-sized-edge-to-hold-icon: var(
+    --spectrum-action-button-edge-to-hold-icon-extra-small
+  );
+  --spectrum-actionbutton-sized-edge-to-visual: var(--spectrum-component-edge-to-visual-50);
+  --spectrum-actionbutton-sized-edge-to-text: var(--spectrum-component-edge-to-text-50);
+  --spectrum-actionbutton-sized-edge-to-visual-only: var(
+    --spectrum-component-edge-to-visual-only-50
+  );
+}
+.spectrum-ActionButton--sizeS {
+  --spectrum-actionbutton-sized-height: var(--spectrum-component-height-75);
+  --spectrum-actionbutton-sized-icon-size: var(--spectrum-workflow-icon-size-75);
+  --spectrum-actionbutton-sized-font-size: var(--spectrum-font-size-75);
+  --spectrum-actionbutton-sized-text-to-visual: var(--spectrum-text-to-visual-75);
+  --spectrum-actionbutton-sized-edge-to-hold-icon: var(
+    --spectrum-action-button-edge-to-hold-icon-small
+  );
+  --spectrum-actionbutton-sized-edge-to-visual: var(--spectrum-component-edge-to-visual-75);
+  --spectrum-actionbutton-sized-edge-to-text: var(--spectrum-component-edge-to-text-75);
+  --spectrum-actionbutton-sized-edge-to-visual-only: var(
+    --spectrum-component-edge-to-visual-only-75
+  );
+}
+.spectrum-ActionButton--sizeL {
+  --spectrum-actionbutton-sized-height: var(--spectrum-component-height-200);
+  --spectrum-actionbutton-sized-icon-size: var(--spectrum-workflow-icon-size-200);
+  --spectrum-actionbutton-sized-font-size: var(--spectrum-font-size-200);
+  --spectrum-actionbutton-sized-text-to-visual: var(--spectrum-text-to-visual-200);
+  --spectrum-actionbutton-sized-edge-to-hold-icon: var(
+    --spectrum-action-button-edge-to-hold-icon-large
+  );
+  --spectrum-actionbutton-sized-edge-to-visual: var(--spectrum-component-edge-to-visual-200);
+  --spectrum-actionbutton-sized-edge-to-text: var(--spectrum-component-edge-to-text-200);
+  --spectrum-actionbutton-sized-edge-to-visual-only: var(
+    --spectrum-component-edge-to-visual-only-200
+  );
+}
+.spectrum-ActionButton--sizeXL {
+  --spectrum-actionbutton-sized-height: var(--spectrum-component-height-300);
+  --spectrum-actionbutton-sized-icon-size: var(--spectrum-workflow-icon-size-300);
+  --spectrum-actionbutton-sized-font-size: var(--spectrum-font-size-300);
+  --spectrum-actionbutton-sized-text-to-visual: var(--spectrum-text-to-visual-300);
+  --spectrum-actionbutton-sized-edge-to-hold-icon: var(
+    --spectrum-action-button-edge-to-hold-icon-extra-large
+  );
+  --spectrum-actionbutton-sized-edge-to-visual: var(--spectrum-component-edge-to-visual-300);
+  --spectrum-actionbutton-sized-edge-to-text: var(--spectrum-component-edge-to-text-300);
+  --spectrum-actionbutton-sized-edge-to-visual-only: var(
+    --spectrum-component-edge-to-visual-only-300
+  );
+}
+.spectrum-ActionButton {
+  --spectrum-actionbutton-height: var(
+    --mod-actionbutton-height,
+    var(--spectrum-actionbutton-sized-height)
+  );
+  --spectrum-actionbutton-icon-size: var(
+    --mod-actionbutton-icon-size,
+    var(--spectrum-actionbutton-sized-icon-size)
+  );
+  --spectrum-actionbutton-font-size: var(
+    --mod-actionbutton-font-size,
+    var(--spectrum-actionbutton-sized-font-size)
+  );
+  --spectrum-actionbutton-text-to-visual: var(
+    --mod-actionbutton-text-to-visual,
+    var(--spectrum-actionbutton-sized-text-to-visual)
+  );
+  --spectrum-actionbutton-edge-to-hold-icon: var(
+    --mod-actionbutton-edge-to-hold-icon,
+    var(--spectrum-actionbutton-sized-edge-to-hold-icon)
+  );
+  --spectrum-actionbutton-edge-to-visual: var(
+    --mod-actionbutton-edge-to-visual,
+    calc(
+      var(--spectrum-actionbutton-sized-edge-to-visual) - var(--spectrum-actionbutton-border-width)
+    )
+  );
+  --spectrum-actionbutton-edge-to-text: var(
+    --mod-actionbutton-edge-to-text,
+    calc(
+      var(--spectrum-actionbutton-sized-edge-to-text) - var(--spectrum-actionbutton-border-width)
+    )
+  );
+  --spectrum-actionbutton-edge-to-visual-only: var(
+    --mod-actionbutton-edge-to-visual-only,
+    calc(
+      var(--spectrum-actionbutton-sized-edge-to-visual-only) -
+        var(--spectrum-actionbutton-border-width)
+    )
+  );
+  position: relative;
+  min-inline-size: var(
+    --mod-actionbutton-min-width,
+    calc(
+      var(
+          --mod-actionbutton-edge-to-visual-only,
+          var(--spectrum-actionbutton-sized-edge-to-visual-only)
+        )*2 +
+        var(--spectrum-actionbutton-icon-size)
+    )
+  );
+  block-size: var(--spectrum-actionbutton-height);
+  border-radius: var(--spectrum-actionbutton-border-radius);
+  border-width: var(--spectrum-actionbutton-border-width);
+  gap: calc(
+    var(--spectrum-actionbutton-text-to-visual) + var(--spectrum-actionbutton-edge-to-text) -
+      var(--spectrum-actionbutton-edge-to-visual-only)
+  );
+  padding-inline: var(--spectrum-actionbutton-edge-to-text);
+  background-color: var(--spectrum-actionbutton-background-color);
+  border-color: var(--spectrum-actionbutton-border-color);
+  color: var(--spectrum-actionbutton-content-color);
+  transition: border-color
+    var(--mod-actionbutton-animation-duration, var(--spectrum-animation-duration-100)) ease-in-out;
+}
+.spectrum-ActionButton:after {
+  position: absolute;
+  inset: 0;
+  margin: calc(
+    (
+      var(--spectrum-actionbutton-focus-indicator-gap) + var(--spectrum-actionbutton-border-width)
+    )*-1
+  );
+  border-radius: var(
+    --mod-actionbutton-focus-indicator-border-radius,
+    calc(
+      var(--spectrum-actionbutton-border-radius) + var(--spectrum-actionbutton-focus-indicator-gap)
+    )
+  );
+  transition: box-shadow
+    var(--mod-actionbutton-animation-duration, var(--spectrum-animation-duration-100)) ease-in-out;
+  pointer-events: none;
+  content: "";
+}
+.spectrum-ActionButton:focus-visible {
+  box-shadow: none;
+  outline: none;
+}
+.spectrum-ActionButton:focus-visible:after {
+  box-shadow: 0 0 0 var(--spectrum-actionbutton-focus-indicator-thickness)
+    var(--spectrum-actionbutton-focus-indicator-color);
+}
+.spectrum-ActionButton-icon {
+  inline-size: var(--spectrum-actionbutton-icon-size);
+  block-size: var(--spectrum-actionbutton-icon-size);
+  margin-inline-start: calc(
+    var(--spectrum-actionbutton-edge-to-visual) - var(--spectrum-actionbutton-edge-to-text)
+  );
+  margin-inline-end: calc(
+    var(--spectrum-actionbutton-edge-to-visual-only) - var(--spectrum-actionbutton-edge-to-text)
+  );
+  color: inherit;
+}
+.spectrum-ActionButton-hold + .spectrum-ActionButton-icon,
+.spectrum-ActionButton-icon:only-child {
+  margin-inline-start: calc(
+    var(--spectrum-actionbutton-edge-to-visual-only) - var(--spectrum-actionbutton-edge-to-text)
+  );
+}
+.spectrum-ActionButton-label {
+  pointer-events: none;
+  line-height: var(--spectrum-actionbutton-height);
+  font-size: var(--spectrum-actionbutton-font-size);
+  white-space: nowrap;
+  color: var(--mod-actionbutton-label-color, inherit);
+  text-overflow: ellipsis;
+  overflow: hidden;
+}
+.spectrum-ActionButton-hold {
+  position: absolute;
+  inset-inline-end: calc(
+    var(--spectrum-actionbutton-edge-to-hold-icon) - var(--spectrum-actionbutton-border-width)
+  );
+  inset-block-end: calc(
+    var(--spectrum-actionbutton-edge-to-hold-icon) - var(--spectrum-actionbutton-border-width)
+  );
+  color: inherit;
+  transform: var(--spectrum-logical-rotation,);
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+@media (forced-colors: active) {
+  .spectrum-Link {
+    --highcontrast-link-text-color: LinkText;
+  }
+}
+.spectrum-Link--secondary {
+  --mod-link-text-color: var(
+    --mod-link-text-color-secondary-default,
+    var(--spectrum-neutral-content-color-default)
+  );
+  --mod-link-text-color-hover: var(
+    --mod-link-text-color-secondary-hover,
+    var(--spectrum-neutral-content-color-hover)
+  );
+  --mod-link-text-color-active: var(
+    --mod-link-text-color-secondary-active,
+    var(--spectrum-neutral-content-color-down)
+  );
+  --mod-link-text-color-focus: var(
+    --mod-link-text-color-secondary-focus,
+    var(--spectrum-neutral-content-color-key-focus)
+  );
+}
+.spectrum-Link {
+  background-color: initial;
+  -webkit-text-decoration-skip: objects;
+  text-decoration-skip: objects;
+  -webkit-text-decoration: underline;
+  text-decoration: underline;
+  transition: color var(--mod-link-animation-duration, var(--spectrum-animation-duration-100))
+    ease-in-out;
+  outline: none;
+  cursor: pointer;
+  color: var(
+    --highcontrast-link-text-color,
+    var(
+      --mod-link-text-color,
+      var(--mod-link-text-color-primary-default, var(--spectrum-accent-content-color-default))
+    )
+  );
+}
+.spectrum-Link:active {
+  --mod-link-text-color: var(
+    --mod-link-text-color-active,
+    var(--mod-link-text-color-primary-active, var(--spectrum-accent-content-color-down))
+  );
+}
+.spectrum-Link:focus-visible {
+  --mod-link-text-color: var(
+    --mod-link-text-color-focus,
+    var(--mod-link-text-color-primary-focus, var(--spectrum-accent-content-color-key-focus))
+  );
+  -webkit-text-decoration: underline;
+  text-decoration: underline;
+  text-decoration-style: double;
+  text-decoration-color: inherit;
+}
+.spectrum-Link--quiet {
+  -webkit-text-decoration: none;
+  text-decoration: none;
+}
+@media (hover: hover) {
+  .spectrum-Link:hover {
+    --mod-link-text-color: var(
+      --mod-link-text-color-hover,
+      var(--mod-link-text-color-primary-hover, var(--spectrum-accent-content-color-hover))
+    );
+  }
+  .spectrum-Link--quiet:hover {
+    -webkit-text-decoration: underline;
+    text-decoration: underline;
+  }
+}
+.spectrum-Link--staticWhite {
+  --mod-link-text-color: var(--mod-link-text-color-white, var(--spectrum-white));
+  --mod-link-text-color-hover: var(--mod-link-text-color-white, var(--spectrum-white));
+  --mod-link-text-color-active: var(--mod-link-text-color-white, var(--spectrum-white));
+  --mod-link-text-color-focus: var(--mod-link-text-color-white, var(--spectrum-white));
+}
+.spectrum-Link--staticBlack {
+  --mod-link-text-color: var(--mod-link-text-color-black, var(--spectrum-black));
+  --mod-link-text-color-hover: var(--mod-link-text-color-black, var(--spectrum-black));
+  --mod-link-text-color-active: var(--mod-link-text-color-black, var(--spectrum-black));
+  --mod-link-text-color-focus: var(--mod-link-text-color-black, var(--spectrum-black));
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-Tag {
+  --spectrum-tag-background-color: var(--spectrum-gray-50);
+  --spectrum-tag-background-color-hover: var(--spectrum-gray-50);
+  --spectrum-tag-background-color-active: var(--spectrum-gray-100);
+  --spectrum-tag-background-color-focus: var(--spectrum-gray-50);
+  --spectrum-tag-size-small-corner-radius: var(--spectrum-corner-radius-100);
+  --spectrum-tag-size-medium-corner-radius: var(--spectrum-corner-radius-100);
+  --spectrum-tag-size-large-corner-radius: var(--spectrum-corner-radius-100);
+  --spectrum-tag-border-color: var(--spectrum-gray-700);
+  --spectrum-tag-border-color-hover: var(--spectrum-gray-800);
+  --spectrum-tag-border-color-active: var(--spectrum-gray-900);
+  --spectrum-tag-border-color-focus: var(--spectrum-gray-800);
+  --spectrum-tag-content-color: var(--spectrum-neutral-subdued-content-color-default);
+  --spectrum-tag-content-color-hover: var(--spectrum-neutral-subdued-content-color-hover);
+  --spectrum-tag-content-color-active: var(--spectrum-neutral-subdued-content-color-down);
+  --spectrum-tag-content-color-focus: var(--spectrum-neutral-subdued-content-color-key-focus);
+  --spectrum-tag-content-color-selected: var(--spectrum-gray-25);
+  --spectrum-tag-border-color-selected: var(--spectrum-neutral-subdued-background-color-default);
+  --spectrum-tag-border-color-selected-hover: var(
+    --spectrum-neutral-subdued-background-color-hover
+  );
+  --spectrum-tag-border-color-selected-active: var(
+    --spectrum-neutral-subdued-background-color-down
+  );
+  --spectrum-tag-border-color-selected-focus: var(
+    --spectrum-neutral-subdued-background-color-key-focus
+  );
+  --spectrum-tag-border-color-disabled: transparent;
+  --spectrum-tag-background-color-disabled: var(--spectrum-disabled-background-color);
+  --spectrum-tag-size-small-spacing-inline-start: var(--spectrum-component-edge-to-visual-75);
+  --spectrum-tag-size-small-label-spacing-inline-end: var(--spectrum-component-edge-to-text-75);
+  --spectrum-tag-size-small-clear-button-spacing-inline-end: var(
+    --spectrum-component-edge-to-visual-75
+  );
+  --spectrum-tag-size-medium-spacing-inline-start: var(--spectrum-component-edge-to-visual-100);
+  --spectrum-tag-size-medium-label-spacing-inline-end: var(--spectrum-component-edge-to-text-100);
+  --spectrum-tag-size-medium-clear-button-spacing-inline-end: var(
+    --spectrum-component-edge-to-visual-100
+  );
+  --spectrum-tag-size-large-spacing-inline-start: var(--spectrum-component-edge-to-visual-200);
+  --spectrum-tag-size-large-label-spacing-inline-end: var(--spectrum-component-edge-to-text-200);
+  --spectrum-tag-size-large-clear-button-spacing-inline-end: var(
+    --spectrum-component-edge-to-visual-200
+  );
+  --spectrum-avatar-opacity-disabled: 0.3;
+  --spectrum-tag-animation-duration: var(--spectrum-animation-duration-100);
+  --spectrum-tag-border-width: var(--spectrum-border-width-100);
+  --spectrum-tag-focus-ring-thickness: var(--spectrum-focus-indicator-thickness);
+  --spectrum-tag-focus-ring-gap: var(--spectrum-focus-indicator-gap);
+  --spectrum-tag-focus-ring-color: var(--spectrum-focus-indicator-color);
+  --spectrum-tag-label-line-height: var(--spectrum-line-height-100);
+  --spectrum-tag-label-font-weight: var(--spectrum-regular-font-weight);
+  --spectrum-tag-background-color-selected: var(
+    --spectrum-neutral-background-color-selected-default
+  );
+  --spectrum-tag-background-color-selected-hover: var(
+    --spectrum-neutral-background-color-selected-hover
+  );
+  --spectrum-tag-background-color-selected-active: var(
+    --spectrum-neutral-background-color-selected-down
+  );
+  --spectrum-tag-background-color-selected-focus: var(
+    --spectrum-neutral-background-color-selected-key-focus
+  );
+  --spectrum-tag-border-color-invalid: var(--spectrum-negative-color-900);
+  --spectrum-tag-border-color-invalid-hover: var(--spectrum-negative-color-1000);
+  --spectrum-tag-border-color-invalid-active: var(--spectrum-negative-color-1100);
+  --spectrum-tag-border-color-invalid-focus: var(--spectrum-negative-color-1000);
+  --spectrum-tag-content-color-invalid: var(--spectrum-negative-content-color-default);
+  --spectrum-tag-content-color-invalid-hover: var(--spectrum-negative-content-color-hover);
+  --spectrum-tag-content-color-invalid-active: var(--spectrum-negative-content-color-down);
+  --spectrum-tag-content-color-invalid-focus: var(--spectrum-negative-content-color-key-focus);
+  --spectrum-tag-border-color-invalid-selected: var(--spectrum-negative-background-color-default);
+  --spectrum-tag-border-color-invalid-selected-hover: var(
+    --spectrum-negative-background-color-hover
+  );
+  --spectrum-tag-border-color-invalid-selected-focus: var(
+    --spectrum-negative-background-color-down
+  );
+  --spectrum-tag-border-color-invalid-selected-active: var(
+    --spectrum-negative-background-color-key-focus
+  );
+  --spectrum-tag-background-color-invalid-selected: var(
+    --spectrum-negative-background-color-default
+  );
+  --spectrum-tag-background-color-invalid-selected-hover: var(
+    --spectrum-negative-background-color-hover
+  );
+  --spectrum-tag-background-color-invalid-selected-active: var(
+    --spectrum-negative-background-color-down
+  );
+  --spectrum-tag-background-color-invalid-selected-focus: var(
+    --spectrum-negative-background-color-key-focus
+  );
+  --spectrum-tag-content-color-invalid-selected: var(--spectrum-white);
+  --spectrum-tag-border-color-emphasized: var(--spectrum-accent-background-color-default);
+  --spectrum-tag-border-color-emphasized-hover: var(--spectrum-accent-background-color-hover);
+  --spectrum-tag-border-color-emphasized-active: var(--spectrum-accent-background-color-down);
+  --spectrum-tag-border-color-emphasized-focus: var(--spectrum-accent-background-color-key-focus);
+  --spectrum-tag-background-color-emphasized: var(--spectrum-accent-background-color-default);
+  --spectrum-tag-background-color-emphasized-hover: var(--spectrum-accent-background-color-hover);
+  --spectrum-tag-background-color-emphasized-active: var(--spectrum-accent-background-color-down);
+  --spectrum-tag-background-color-emphasized-focus: var(
+    --spectrum-accent-background-color-key-focus
+  );
+  --spectrum-tag-content-color-emphasized: var(--spectrum-white);
+  --spectrum-tag-content-color-disabled: var(--spectrum-disabled-content-color);
+}
+.spectrum-Tag,
+.spectrum-Tag--sizeM {
+  --spectrum-tag-height: var(--spectrum-component-height-100);
+  --spectrum-tag-font-size: var(--spectrum-font-size-100);
+  --spectrum-tag-icon-size: var(--spectrum-workflow-icon-size-100);
+  --spectrum-tag-clear-button-spacing-inline-start: var(--spectrum-text-to-visual-100);
+  --spectrum-tag-clear-button-spacing-block: var(--spectrum-tag-top-to-cross-icon-medium);
+  --spectrum-tag-icon-spacing-block-start: var(--spectrum-component-top-to-workflow-icon-100);
+  --spectrum-tag-icon-spacing-block-end: var(--spectrum-component-top-to-workflow-icon-100);
+  --spectrum-tag-icon-spacing-inline-end: var(--spectrum-text-to-visual-100);
+  --spectrum-tag-avatar-spacing-block-start: var(--spectrum-tag-top-to-avatar-medium);
+  --spectrum-tag-avatar-spacing-block-end: var(--spectrum-tag-top-to-avatar-medium);
+  --spectrum-tag-avatar-spacing-inline-end: var(--spectrum-text-to-visual-100);
+  --spectrum-tag-label-spacing-block: var(--spectrum-component-top-to-text-100);
+  --spectrum-tag-corner-radius: var(--spectrum-tag-size-medium-corner-radius);
+  --spectrum-tag-spacing-inline-start: var(--spectrum-tag-size-medium-spacing-inline-start);
+  --spectrum-tag-label-spacing-inline-end: var(--spectrum-tag-size-medium-label-spacing-inline-end);
+  --spectrum-tag-clear-button-spacing-inline-end: var(
+    --spectrum-tag-size-medium-clear-button-spacing-inline-end
+  );
+}
+.spectrum-Tag--sizeS {
+  --spectrum-tag-height: var(--spectrum-component-height-75);
+  --spectrum-tag-font-size: var(--spectrum-font-size-75);
+  --spectrum-tag-icon-size: var(--spectrum-workflow-icon-size-75);
+  --spectrum-tag-clear-button-spacing-inline-start: var(--spectrum-text-to-visual-75);
+  --spectrum-tag-clear-button-spacing-block: var(--spectrum-tag-top-to-cross-icon-small);
+  --spectrum-tag-icon-spacing-block-start: var(--spectrum-component-top-to-workflow-icon-75);
+  --spectrum-tag-icon-spacing-block-end: var(--spectrum-component-top-to-workflow-icon-75);
+  --spectrum-tag-icon-spacing-inline-end: var(--spectrum-text-to-visual-75);
+  --spectrum-tag-avatar-spacing-block-start: var(--spectrum-tag-top-to-avatar-small);
+  --spectrum-tag-avatar-spacing-block-end: var(--spectrum-tag-top-to-avatar-small);
+  --spectrum-tag-avatar-spacing-inline-end: var(--spectrum-text-to-visual-75);
+  --spectrum-tag-label-spacing-block: var(--spectrum-component-top-to-text-75);
+  --spectrum-tag-corner-radius: var(--spectrum-tag-size-small-corner-radius);
+  --spectrum-tag-spacing-inline-start: var(--spectrum-tag-size-small-spacing-inline-start);
+  --spectrum-tag-label-spacing-inline-end: var(--spectrum-tag-size-small-label-spacing-inline-end);
+  --spectrum-tag-clear-button-spacing-inline-end: var(
+    --spectrum-tag-size-small-clear-button-spacing-inline-end
+  );
+}
+.spectrum-Tag--sizeL {
+  --spectrum-tag-height: var(--spectrum-component-height-200);
+  --spectrum-tag-font-size: var(--spectrum-font-size-200);
+  --spectrum-tag-icon-size: var(--spectrum-workflow-icon-size-200);
+  --spectrum-tag-clear-button-spacing-inline-start: var(--spectrum-text-to-visual-200);
+  --spectrum-tag-clear-button-spacing-block: var(--spectrum-tag-top-to-cross-icon-large);
+  --spectrum-tag-icon-spacing-block-start: var(--spectrum-component-top-to-workflow-icon-200);
+  --spectrum-tag-icon-spacing-block-end: var(--spectrum-component-top-to-workflow-icon-200);
+  --spectrum-tag-icon-spacing-inline-end: var(--spectrum-text-to-visual-200);
+  --spectrum-tag-avatar-spacing-block-start: var(--spectrum-tag-top-to-avatar-large);
+  --spectrum-tag-avatar-spacing-block-end: var(--spectrum-tag-top-to-avatar-large);
+  --spectrum-tag-avatar-spacing-inline-end: var(--spectrum-text-to-visual-200);
+  --spectrum-tag-label-spacing-block: var(--spectrum-component-top-to-text-200);
+  --spectrum-tag-corner-radius: var(--spectrum-tag-size-large-corner-radius);
+  --spectrum-tag-spacing-inline-start: var(--spectrum-tag-size-large-spacing-inline-start);
+  --spectrum-tag-label-spacing-inline-end: var(--spectrum-tag-size-large-label-spacing-inline-end);
+  --spectrum-tag-clear-button-spacing-inline-end: var(
+    --spectrum-tag-size-large-clear-button-spacing-inline-end
+  );
+}
+.spectrum-Tag {
+  border-color: var(
+    --highcontrast-tag-border-color,
+    var(--mod-tag-border-color, var(--spectrum-tag-border-color))
+  );
+  background-color: var(
+    --highcontrast-tag-background-color,
+    var(--mod-tag-background-color, var(--spectrum-tag-background-color))
+  );
+  color: var(
+    --highcontrast-tag-content-color,
+    var(--mod-tag-content-color, var(--spectrum-tag-content-color))
+  );
+  border-radius: var(--mod-tag-corner-radius, var(--spectrum-tag-corner-radius));
+  border-width: var(--mod-tag-border-width, var(--spectrum-tag-border-width));
+  border-style: solid;
+  padding-inline-start: calc(
+    var(--mod-tag-spacing-inline-start, var(--spectrum-tag-spacing-inline-start)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  padding-inline-end: 0;
+  block-size: var(--mod-tag-height, var(--spectrum-tag-height));
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  box-sizing: border-box;
+  vertical-align: bottom;
+  max-inline-size: 100%;
+  outline: none;
+  -webkit-user-select: none;
+  user-select: none;
+  transition:
+    border-color var(--mod-tag-animation-duration, var(--spectrum-tag-animation-duration))
+      ease-in-out,
+    color var(--mod-tag-animation-duration, var(--spectrum-tag-animation-duration)) ease-in-out,
+    box-shadow var(--mod-tag-animation-duration, var(--spectrum-tag-animation-duration)) ease-in-out,
+    background-color var(--mod-tag-animation-duration, var(--spectrum-tag-animation-duration))
+      ease-in-out;
+}
+.spectrum-Tag .spectrum-Tag-itemIcon {
+  block-size: var(--mod-tag-icon-size, var(--spectrum-tag-icon-size));
+  inline-size: var(--mod-tag-icon-size, var(--spectrum-tag-icon-size));
+  margin-block-start: calc(
+    var(--mod-tag-icon-spacing-block-start, var(--spectrum-tag-icon-spacing-block-start)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  margin-block-end: calc(
+    var(--mod-tag-icon-spacing-block-end, var(--spectrum-tag-icon-spacing-block-end)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  margin-inline-end: var(
+    --mod-tag-icon-spacing-inline-end,
+    var(--spectrum-tag-icon-spacing-inline-end)
+  );
+  flex-shrink: 0;
+}
+.spectrum-Tag .spectrum-Avatar {
+  margin-block-start: calc(
+    var(--mod-tag-avatar-spacing-block-start, var(--spectrum-tag-avatar-spacing-block-start)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  margin-block-end: calc(
+    var(--mod-tag-avatar-spacing-block-end, var(--spectrum-tag-avatar-spacing-block-end)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  margin-inline-end: var(
+    --mod-tag-avatar-spacing-inline-end,
+    var(--spectrum-tag-avatar-spacing-inline-end)
+  );
+}
+.spectrum-Tag .spectrum-Tag-clearButton {
+  --mod-clear-button-width: fit-content;
+  --spectrum-clearbutton-fill-size: fit-content;
+  --spectrum-clearbutton-fill-background-color: transparent;
+  box-sizing: border-box;
+  padding-block-start: calc(
+    var(--mod-tag-clear-button-spacing-block, var(--spectrum-tag-clear-button-spacing-block)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  padding-block-end: calc(
+    var(--mod-tag-clear-button-spacing-block, var(--spectrum-tag-clear-button-spacing-block)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  margin-inline-start: calc(
+    var(
+        --mod-tag-clear-button-spacing-inline-start,
+        var(--spectrum-tag-clear-button-spacing-inline-start)
+      ) +
+      var(--mod-tag-label-spacing-inline-end, var(--spectrum-tag-label-spacing-inline-end))*-1
+  );
+  margin-inline-end: calc(
+    var(
+        --mod-tag-clear-button-spacing-inline-end,
+        var(--spectrum-tag-clear-button-spacing-inline-end)
+      ) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  color: currentColor;
+}
+.spectrum-Tag .spectrum-Tag-clearButton .spectrum-ClearButton-fill {
+  background-color: var(
+    --mod-clearbutton-fill-background-color,
+    var(--spectrum-clearbutton-fill-background-color)
+  );
+  inline-size: var(--mod-clearbutton-fill-size, var(--spectrum-clearbutton-fill-size));
+  block-size: var(--mod-clearbutton-fill-size, var(--spectrum-clearbutton-fill-size));
+}
+.spectrum-Tag .spectrum-Tag-itemLabel {
+  block-size: 100%;
+  box-sizing: border-box;
+  line-height: var(--mod-tag-label-line-height, var(--spectrum-tag-label-line-height));
+  font-weight: var(--mod-tag-label-font-weight, var(--spectrum-tag-label-font-weight));
+  flex: 1 1 auto;
+  font-size: var(--mod-tag-font-size, var(--spectrum-tag-font-size));
+  cursor: default;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  padding-block-start: calc(
+    var(--mod-tag-label-spacing-block, var(--spectrum-tag-label-spacing-block)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  margin-inline-end: calc(
+    var(--mod-tag-label-spacing-inline-end, var(--spectrum-tag-label-spacing-inline-end)) -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+}
+.spectrum-Tag:active {
+  border-color: var(
+    --highcontrast-tag-border-color-active,
+    var(--mod-tag-border-color-active, var(--spectrum-tag-border-color-active))
+  );
+  background-color: var(
+    --highcontrast-tag-background-color-active,
+    var(--mod-tag-background-color-active, var(--spectrum-tag-background-color-active))
+  );
+  color: var(
+    --highcontrast-tag-content-color-active,
+    var(--mod-tag-content-color-active, var(--spectrum-tag-content-color-active))
+  );
+}
+.spectrum-Tag:focus-visible {
+  border-color: var(
+    --highcontrast-tag-border-color-focus,
+    var(--mod-tag-border-color-focus, var(--spectrum-tag-border-color-focus))
+  );
+  background-color: var(
+    --highcontrast-tag-background-color-focus,
+    var(--mod-tag-background-color-focus, var(--spectrum-tag-background-color-focus))
+  );
+  color: var(
+    --highcontrast-tag-content-color-focus,
+    var(--mod-tag-content-color-focus, var(--spectrum-tag-content-color-focus))
+  );
+}
+.spectrum-Tag:focus-visible:after {
+  content: "";
+  display: inline-block;
+  position: absolute;
+  inset-block-start: calc(
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
+      var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
+  );
+  inset-block-end: calc(
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
+      var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
+  );
+  inset-inline-start: calc(
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
+      var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
+  );
+  inset-inline-end: calc(
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
+      var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
+  );
+  border-color: var(
+    --highcontrast-tag-focus-ring-color,
+    var(--mod-tag-focus-ring-color, var(--spectrum-tag-focus-ring-color))
+  );
+  border-radius: calc(
+    var(--mod-tag-corner-radius, var(--spectrum-tag-corner-radius)) +
+      var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap)) +
+      var(--mod-tag-border-width, var(--spectrum-tag-border-width))
+  );
+  border-width: var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness));
+  border-style: solid;
+  pointer-events: none;
+}
+@media (hover: hover) {
+  .spectrum-Tag:hover {
+    border-color: var(
+      --highcontrast-tag-border-color-hover,
+      var(--mod-tag-border-color-hover, var(--spectrum-tag-border-color-hover))
+    );
+    background-color: var(
+      --highcontrast-tag-background-color-hover,
+      var(--mod-tag-background-color-hover, var(--spectrum-tag-background-color-hover))
+    );
+    color: var(
+      --highcontrast-tag-content-color-hover,
+      var(--mod-tag-content-color-hover, var(--spectrum-tag-content-color-hover))
+    );
+  }
+}
+@media (forced-colors: active) {
+  .spectrum-Tag {
+    --highcontrast-tag-border-color: ButtonText;
+    --highcontrast-tag-border-color-hover: ButtonText;
+    --highcontrast-tag-border-color-active: ButtonText;
+    --highcontrast-tag-border-color-focus: Highlight;
+    --highcontrast-tag-background-color: ButtonFace;
+    --highcontrast-tag-background-color-hover: ButtonFace;
+    --highcontrast-tag-background-color-active: ButtonFace;
+    --highcontrast-tag-background-color-focus: ButtonFace;
+    --highcontrast-tag-content-color: ButtonText;
+    --highcontrast-tag-content-color-hover: ButtonText;
+    --highcontrast-tag-content-color-active: ButtonText;
+    --highcontrast-tag-content-color-focus: ButtonText;
+    --highcontrast-tag-focus-ring-color: Highlight;
+    forced-color-adjust: none;
+  }
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-StatusLight,
+.spectrum-StatusLight--sizeM {
+  --spectrum-statuslight-height: var(--spectrum-component-height-100);
+  --spectrum-statuslight-dot-size: var(--spectrum-status-light-dot-size-medium);
+  --spectrum-statuslight-font-size: var(--spectrum-font-size-100);
+  --spectrum-statuslight-spacing-dot-to-label: var(--spectrum-text-to-visual-100);
+  --spectrum-statuslight-spacing-top-to-dot: var(--spectrum-status-light-top-to-dot-medium);
+  --spectrum-statuslight-spacing-top-to-label: var(--spectrum-component-top-to-text-100);
+  --spectrum-statuslight-spacing-bottom-to-label: var(--spectrum-component-bottom-to-text-100);
+}
+.spectrum-StatusLight--sizeS {
+  --spectrum-statuslight-height: var(--spectrum-component-height-75);
+  --spectrum-statuslight-dot-size: var(--spectrum-status-light-dot-size-small);
+  --spectrum-statuslight-font-size: var(--spectrum-font-size-75);
+  --spectrum-statuslight-spacing-dot-to-label: var(--spectrum-text-to-visual-75);
+  --spectrum-statuslight-spacing-top-to-dot: var(--spectrum-status-light-top-to-dot-small);
+  --spectrum-statuslight-spacing-top-to-label: var(--spectrum-component-top-to-text-75);
+  --spectrum-statuslight-spacing-bottom-to-label: var(--spectrum-component-bottom-to-text-75);
+}
+.spectrum-StatusLight--sizeL {
+  --spectrum-statuslight-height: var(--spectrum-component-height-200);
+  --spectrum-statuslight-dot-size: var(--spectrum-status-light-dot-size-large);
+  --spectrum-statuslight-font-size: var(--spectrum-font-size-200);
+  --spectrum-statuslight-spacing-dot-to-label: var(--spectrum-text-to-visual-200);
+  --spectrum-statuslight-spacing-top-to-dot: var(--spectrum-status-light-top-to-dot-large);
+  --spectrum-statuslight-spacing-top-to-label: var(--spectrum-component-top-to-text-200);
+  --spectrum-statuslight-spacing-bottom-to-label: var(--spectrum-component-bottom-to-text-200);
+}
+.spectrum-StatusLight--sizeXL {
+  --spectrum-statuslight-height: var(--spectrum-component-height-300);
+  --spectrum-statuslight-dot-size: var(--spectrum-status-light-dot-size-extra-large);
+  --spectrum-statuslight-font-size: var(--spectrum-font-size-300);
+  --spectrum-statuslight-spacing-dot-to-label: var(--spectrum-text-to-visual-300);
+  --spectrum-statuslight-spacing-top-to-dot: var(--spectrum-status-light-top-to-dot-extra-large);
+  --spectrum-statuslight-spacing-top-to-label: var(--spectrum-component-top-to-text-300);
+  --spectrum-statuslight-spacing-bottom-to-label: var(--spectrum-component-bottom-to-text-300);
+}
+.spectrum-StatusLight {
+  --spectrum-statuslight-corner-radius: 50%;
+  --spectrum-statuslight-font-weight: 400;
+  --spectrum-statuslight-border-width: var(--spectrum-border-width-100);
+  --spectrum-statuslight-line-height: var(--spectrum-line-height-100);
+  --spectrum-statuslight-line-height-cjk: var(--spectrum-cjk-line-height-100);
+  --spectrum-statuslight-content-color-default: var(--spectrum-neutral-content-color-default);
+  --spectrum-statuslight-subdued-content-color-default: var(
+    --spectrum-neutral-subdued-content-color-default
+  );
+  --spectrum-statuslight-semantic-neutral-color: var(--spectrum-neutral-visual-color);
+  --spectrum-statuslight-semantic-accent-color: var(--spectrum-accent-visual-color);
+  --spectrum-statuslight-semantic-negative-color: var(--spectrum-negative-visual-color);
+  --spectrum-statuslight-semantic-info-color: var(--spectrum-informative-visual-color);
+  --spectrum-statuslight-semantic-notice-color: var(--spectrum-notice-visual-color);
+  --spectrum-statuslight-semantic-positive-color: var(--spectrum-positive-visual-color);
+  --spectrum-statuslight-nonsemantic-gray-color: var(--spectrum-gray-visual-color);
+  --spectrum-statuslight-nonsemantic-red-color: var(--spectrum-red-visual-color);
+  --spectrum-statuslight-nonsemantic-orange-color: var(--spectrum-orange-visual-color);
+  --spectrum-statuslight-nonsemantic-yellow-color: var(--spectrum-yellow-visual-color);
+  --spectrum-statuslight-nonsemantic-chartreuse-color: var(--spectrum-chartreuse-visual-color);
+  --spectrum-statuslight-nonsemantic-celery-color: var(--spectrum-celery-visual-color);
+  --spectrum-statuslight-nonsemantic-green-color: var(--spectrum-green-visual-color);
+  --spectrum-statuslight-nonsemantic-seafoam-color: var(--spectrum-seafoam-visual-color);
+  --spectrum-statuslight-nonsemantic-cyan-color: var(--spectrum-cyan-visual-color);
+  --spectrum-statuslight-nonsemantic-blue-color: var(--spectrum-blue-visual-color);
+  --spectrum-statuslight-nonsemantic-indigo-color: var(--spectrum-indigo-visual-color);
+  --spectrum-statuslight-nonsemantic-purple-color: var(--spectrum-purple-visual-color);
+  --spectrum-statuslight-nonsemantic-fuchsia-color: var(--spectrum-fuchsia-visual-color);
+  --spectrum-statuslight-nonsemantic-magenta-color: var(--spectrum-magenta-visual-color);
+  display: flex;
+  flex-direction: row;
+  align-items: flex-start;
+  min-block-size: var(--mod-statuslight-height, var(--spectrum-statuslight-height));
+  padding-block-start: var(
+    --mod-statuslight-spacing-top-to-label,
+    var(--spectrum-statuslight-spacing-top-to-label)
+  );
+  padding-block-end: var(
+    --mod-statuslight-spacing-bottom-to-label,
+    var(--spectrum-statuslight-spacing-bottom-to-label)
+  );
+  padding-inline: 0;
+  box-sizing: border-box;
+  font-size: var(--mod-statuslight-font-size, var(--spectrum-statuslight-font-size));
+  font-weight: var(--mod-statuslight-font-weight, var(--spectrum-statuslight-font-weight));
+  line-height: var(--mod-statuslight-line-height, var(--spectrum-statuslight-line-height));
+  color: var(
+    --highcontrast-statuslight-content-color-default,
+    var(--mod-statuslight-content-color-default, var(--spectrum-statuslight-content-color-default))
+  );
+}
+.spectrum-StatusLight:lang(ja),
+.spectrum-StatusLight:lang(ko),
+.spectrum-StatusLight:lang(zh) {
+  line-height: var(--mod-statuslight-line-height-cjk, var(--spectrum-statuslight-line-height-cjk));
+}
+.spectrum-StatusLight:before {
+  --spectrum-statuslight-spacing-computed-top-to-dot: calc(
+    var(--mod-statuslight-spacing-top-to-dot, var(--spectrum-statuslight-spacing-top-to-dot)) -
+      var(--mod-statuslight-spacing-top-to-label, var(--spectrum-statuslight-spacing-top-to-label))
+  );
+  content: "";
+  flex-grow: 0;
+  flex-shrink: 0;
+  display: inline-block;
+  inline-size: var(--mod-statuslight-dot-size, var(--spectrum-statuslight-dot-size));
+  block-size: var(--mod-statuslight-dot-size, var(--spectrum-statuslight-dot-size));
+  border-radius: var(--mod-statuslight-corner-radius, var(--spectrum-statuslight-corner-radius));
+  margin-block-start: var(--spectrum-statuslight-spacing-computed-top-to-dot);
+  margin-inline-end: var(
+    --mod-statuslight-spacing-dot-to-label,
+    var(--spectrum-statuslight-spacing-dot-to-label)
+  );
+}
+.spectrum-StatusLight--neutral {
+  font-style: italic;
+  color: var(
+    --highcontrast-statuslight-subdued-content-color-default,
+    var(
+      --mod-statuslight-subdued-content-color-default,
+      var(--spectrum-statuslight-subdued-content-color-default)
+    )
+  );
+}
+.spectrum-StatusLight--neutral:before {
+  background-color: var(
+    --mod-statuslight-semantic-neutral-color,
+    var(--spectrum-statuslight-semantic-neutral-color)
+  );
+}
+.spectrum-StatusLight--accent:before {
+  background-color: var(
+    --mod-statuslight-semantic-accent-color,
+    var(--spectrum-statuslight-semantic-accent-color)
+  );
+}
+.spectrum-StatusLight--info:before {
+  background-color: var(
+    --mod-statuslight-semantic-info-color,
+    var(--spectrum-statuslight-semantic-info-color)
+  );
+}
+.spectrum-StatusLight--negative:before {
+  background-color: var(
+    --mod-statuslight-semantic-negative-color,
+    var(--spectrum-statuslight-semantic-negative-color)
+  );
+}
+.spectrum-StatusLight--notice:before {
+  background-color: var(
+    --mod-statuslight-semantic-notice-color,
+    var(--spectrum-statuslight-semantic-notice-color)
+  );
+}
+.spectrum-StatusLight--positive:before {
+  background-color: var(
+    --mod-statuslight-semantic-positive-color,
+    var(--spectrum-statuslight-semantic-positive-color)
+  );
+}
+.spectrum-StatusLight--gray:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-gray-color,
+    var(--spectrum-statuslight-nonsemantic-gray-color)
+  );
+}
+.spectrum-StatusLight--red:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-red-color,
+    var(--spectrum-statuslight-nonsemantic-red-color)
+  );
+}
+.spectrum-StatusLight--orange:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-orange-color,
+    var(--spectrum-statuslight-nonsemantic-orange-color)
+  );
+}
+.spectrum-StatusLight--yellow:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-yellow-color,
+    var(--spectrum-statuslight-nonsemantic-yellow-color)
+  );
+}
+.spectrum-StatusLight--chartreuse:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-chartreuse-color,
+    var(--spectrum-statuslight-nonsemantic-chartreuse-color)
+  );
+}
+.spectrum-StatusLight--celery:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-celery-color,
+    var(--spectrum-statuslight-nonsemantic-celery-color)
+  );
+}
+.spectrum-StatusLight--green:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-green-color,
+    var(--spectrum-statuslight-nonsemantic-green-color)
+  );
+}
+.spectrum-StatusLight--seafoam:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-seafoam-color,
+    var(--spectrum-statuslight-nonsemantic-seafoam-color)
+  );
+}
+.spectrum-StatusLight--cyan:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-cyan-color,
+    var(--spectrum-statuslight-nonsemantic-cyan-color)
+  );
+}
+.spectrum-StatusLight--blue:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-blue-color,
+    var(--spectrum-statuslight-nonsemantic-blue-color)
+  );
+}
+.spectrum-StatusLight--indigo:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-indigo-color,
+    var(--spectrum-statuslight-nonsemantic-indigo-color)
+  );
+}
+.spectrum-StatusLight--purple:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-purple-color,
+    var(--spectrum-statuslight-nonsemantic-purple-color)
+  );
+}
+.spectrum-StatusLight--fuchsia:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-fuchsia-color,
+    var(--spectrum-statuslight-nonsemantic-fuchsia-color)
+  );
+}
+.spectrum-StatusLight--magenta:before {
+  background-color: var(
+    --mod-statuslight-nonsemantic-magenta-color,
+    var(--spectrum-statuslight-nonsemantic-magenta-color)
+  );
+}
+@media (forced-colors: active) {
+  .spectrum-StatusLight {
+    --highcontrast-statuslight-content-color-default: CanvasText;
+    --highcontrast-statuslight-subdued-content-color-default: CanvasText;
+    forced-color-adjust: none;
+  }
+  .spectrum-StatusLight:before {
+    forced-color-adjust: none;
+    border: var(--mod-statuslight-border-width, var(--spectrum-statuslight-border-width)) solid
+      ButtonText;
+  }
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-Avatar {
+  --spectrum-avatar-color-opacity: 1;
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-100);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-100);
+  --spectrum-avatar-border-radius: var(--spectrum-avatar-block-size);
+  --spectrum-avatar-focus-indicator-thickness: var(--spectrum-focus-indicator-thickness);
+  --spectrum-avatar-focus-indicator-gap: var(--spectrum-focus-indicator-gap);
+  --spectrum-avatar-focus-indicator-color: var(--spectrum-focus-indicator-color);
+  --spectrum-avatar-color-opacity-disabled: var(--spectrum-avatar-opacity-disabled);
+}
+.spectrum-Avatar--size50 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-50);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-50);
+}
+.spectrum-Avatar--size75 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-75);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-75);
+}
+.spectrum-Avatar--size100 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-100);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-100);
+}
+.spectrum-Avatar--size200 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-200);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-200);
+}
+.spectrum-Avatar--size300 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-300);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-300);
+}
+.spectrum-Avatar--size400 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-400);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-400);
+}
+.spectrum-Avatar--size500 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-500);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-500);
+}
+.spectrum-Avatar--size600 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-600);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-600);
+}
+.spectrum-Avatar--size700 {
+  --spectrum-avatar-inline-size: var(--spectrum-avatar-size-700);
+  --spectrum-avatar-block-size: var(--spectrum-avatar-size-700);
+}
+@media (forced-colors: active) {
+  .spectrum-Avatar {
+    --highcontrast-avatar-focus-indicator-color: CanvasText;
+  }
+}
+.spectrum-Avatar {
+  display: inline-block;
+  position: relative;
+  inline-size: var(--mod-avatar-inline-size, var(--spectrum-avatar-inline-size));
+  block-size: var(--mod-avatar-block-size, var(--spectrum-avatar-block-size));
+  border-radius: var(--mod-avatar-border-radius, var(--spectrum-avatar-border-radius));
+  border-width: 0;
+  outline: none;
+  -webkit-user-drag: none;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: visible;
+  opacity: var(--mod-avatar-color-opacity, var(--spectrum-avatar-color-opacity));
+}
+.spectrum-Avatar-link {
+  outline: 0;
+}
+.spectrum-Avatar-image {
+  inline-size: var(--mod-avatar-inline-size, var(--spectrum-avatar-inline-size));
+  block-size: var(--mod-avatar-block-size, var(--spectrum-avatar-block-size));
+  border-radius: var(--mod-avatar-border-radius, var(--spectrum-avatar-border-radius));
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-Typography {
+  font-family: var(--spectrum-font-family);
+  font-style: var(--spectrum-font-style);
+  font-size: var(--spectrum-font-size);
+}
+.spectrum-Typography:lang(ar) {
+  font-family: var(--spectrum-font-family-ar);
+}
+.spectrum-Typography:lang(he) {
+  font-family: var(--spectrum-font-family-he);
+}
+.spectrum-Typography .spectrum-Heading {
+  --spectrum-heading-margin-start: calc(
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
+      --spectrum-heading-margin-top-multiplier
+    )
+  );
+  --spectrum-heading-margin-end: calc(
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
+      --spectrum-heading-margin-bottom-multiplier
+    )
+  );
+}
+.spectrum-Typography .spectrum-Body {
+  --spectrum-body-margin-end: calc(
+    var(--mod-body-font-size, var(--spectrum-body-font-size))*var(--spectrum-body-margin-multiplier)
+  );
+}
+.spectrum-Typography .spectrum-Detail {
+  --spectrum-detail-margin-start: calc(
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
+      --spectrum-detail-margin-top-multiplier
+    )
+  );
+  --spectrum-detail-margin-end: calc(
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
+      --spectrum-detail-margin-bottom-multiplier
+    )
+  );
+}
+@media (forced-colors: active) {
+  .spectrum-Heading {
+    --highcontrast-heading-font-color: Text;
+  }
+  .spectrum-Body {
+    --highcontrast-body-font-color: Text;
+  }
+  .spectrum-Detail {
+    --highcontrast-detail-font-color: Text;
+  }
+  .spectrum-Code {
+    --highcontrast-code-font-color: Text;
+  }
+}
+.spectrum-Heading,
+.spectrum-Heading--sizeM {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-m);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-m);
+}
+.spectrum-Heading--sizeXXS {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-xxs);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-xxs);
+}
+.spectrum-Heading--sizeXS {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-xs);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-xs);
+}
+.spectrum-Heading--sizeS {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-s);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-s);
+}
+.spectrum-Heading--sizeL {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-l);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-l);
+}
+.spectrum-Heading--sizeXL {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-xl);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-xl);
+}
+.spectrum-Heading--sizeXXL {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-xxl);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-xxl);
+}
+.spectrum-Heading--sizeXXXL {
+  --spectrum-heading-font-size: var(--spectrum-heading-size-xxxl);
+  --spectrum-heading-cjk-font-size: var(--spectrum-heading-cjk-size-xxxl);
+}
+.spectrum-Heading {
+  --spectrum-heading-sans-serif-font-family: var(--spectrum-sans-font-family-stack);
+  --spectrum-heading-serif-font-family: var(--spectrum-serif-font-family-stack);
+  --spectrum-heading-cjk-font-family: var(--spectrum-cjk-font-family-stack);
+  --spectrum-heading-cjk-letter-spacing: var(--spectrum-cjk-letter-spacing);
+  --spectrum-heading-font-color: var(--spectrum-heading-color);
+  --spectrum-heading-margin-start: calc(
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
+      --spectrum-heading-margin-top-multiplier
+    )
+  );
+  --spectrum-heading-margin-end: calc(
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
+      --spectrum-heading-margin-bottom-multiplier
+    )
+  );
+  font-family: var(
+    --mod-heading-sans-serif-font-family,
+    var(--spectrum-heading-sans-serif-font-family)
+  );
+  font-style: var(
+    --mod-heading-sans-serif-font-style,
+    var(--spectrum-heading-sans-serif-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-font-weight,
+    var(--spectrum-heading-sans-serif-font-weight)
+  );
+  font-size: var(--mod-heading-font-size, var(--spectrum-heading-font-size));
+  color: var(
+    --highcontrast-heading-font-color,
+    var(--mod-heading-font-color, var(--spectrum-heading-font-color))
+  );
+  line-height: var(--mod-heading-line-height, var(--spectrum-heading-line-height));
+  margin-block-start: var(--mod-heading-margin-start, var(--spectrum-heading-margin-start, 0));
+  margin-block-end: var(--mod-heading-margin-end, var(--spectrum-heading-margin-end, 0));
+}
+.spectrum-Heading .spectrum-Heading-strong,
+.spectrum-Heading strong {
+  font-style: var(
+    --mod-heading-sans-serif-strong-font-style,
+    var(--spectrum-heading-sans-serif-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-strong-font-weight,
+    var(--spectrum-heading-sans-serif-strong-font-weight)
+  );
+}
+.spectrum-Heading .spectrum-Heading-emphasized,
+.spectrum-Heading em {
+  font-style: var(
+    --mod-heading-sans-serif-emphasized-font-style,
+    var(--spectrum-heading-sans-serif-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-emphasized-font-weight,
+    var(--spectrum-heading-sans-serif-emphasized-font-weight)
+  );
+}
+.spectrum-Heading .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading em strong,
+.spectrum-Heading strong em {
+  font-style: var(
+    --mod-heading-sans-serif-strong-emphasized-font-style,
+    var(--spectrum-heading-sans-serif-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-strong-emphasized-font-weight,
+    var(--spectrum-heading-sans-serif-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading:lang(ja),
+.spectrum-Heading:lang(ko),
+.spectrum-Heading:lang(zh) {
+  font-family: var(--mod-heading-cjk-font-family, var(--spectrum-heading-cjk-font-family));
+  font-style: var(--mod-heading-cjk-font-style, var(--spectrum-heading-cjk-font-style));
+  font-weight: var(--mod-heading-cjk-font-weight, var(--spectrum-heading-cjk-font-weight));
+  font-size: var(--mod-heading-cjk-font-size, var(--spectrum-heading-cjk-font-size));
+  line-height: var(--mod-heading-cjk-line-height, var(--spectrum-heading-cjk-line-height));
+  letter-spacing: var(--mod-heading-cjk-letter-spacing, var(--spectrum-heading-cjk-letter-spacing));
+}
+.spectrum-Heading:lang(ja) .spectrum-Heading-emphasized,
+.spectrum-Heading:lang(ja) em,
+.spectrum-Heading:lang(ko) .spectrum-Heading-emphasized,
+.spectrum-Heading:lang(ko) em,
+.spectrum-Heading:lang(zh) .spectrum-Heading-emphasized,
+.spectrum-Heading:lang(zh) em {
+  font-style: var(
+    --mod-heading-cjk-emphasized-font-style,
+    var(--spectrum-heading-cjk-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-emphasized-font-weight,
+    var(--spectrum-heading-cjk-emphasized-font-weight)
+  );
+}
+.spectrum-Heading:lang(ja) .spectrum-Heading-strong,
+.spectrum-Heading:lang(ja) strong,
+.spectrum-Heading:lang(ko) .spectrum-Heading-strong,
+.spectrum-Heading:lang(ko) strong,
+.spectrum-Heading:lang(zh) .spectrum-Heading-strong,
+.spectrum-Heading:lang(zh) strong {
+  font-style: var(
+    --mod-heading-cjk-strong-font-style,
+    var(--spectrum-heading-cjk-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-strong-font-weight,
+    var(--spectrum-heading-cjk-strong-font-weight)
+  );
+}
+.spectrum-Heading:lang(ja) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading:lang(ja) em strong,
+.spectrum-Heading:lang(ja) strong em,
+.spectrum-Heading:lang(ko) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading:lang(ko) em strong,
+.spectrum-Heading:lang(ko) strong em,
+.spectrum-Heading:lang(zh) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading:lang(zh) em strong,
+.spectrum-Heading:lang(zh) strong em {
+  font-style: var(
+    --mod-heading-cjk-strong-emphasized-font-style,
+    var(--spectrum-heading-cjk-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-strong-emphasized-font-weight,
+    var(--spectrum-heading-cjk-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--heavy {
+  font-style: var(
+    --mod-heading-sans-serif-heavy-font-style,
+    var(--spectrum-heading-sans-serif-heavy-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-heavy-font-weight,
+    var(--spectrum-heading-sans-serif-heavy-font-weight)
+  );
+}
+.spectrum-Heading--heavy .spectrum-Heading-strong,
+.spectrum-Heading--heavy strong {
+  font-style: var(
+    --mod-heading-sans-serif-heavy-strong-font-style,
+    var(--spectrum-heading-sans-serif-heavy-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-heavy-strong-font-weight,
+    var(--spectrum-heading-sans-serif-heavy-strong-font-weight)
+  );
+}
+.spectrum-Heading--heavy .spectrum-Heading-emphasized,
+.spectrum-Heading--heavy em {
+  font-style: var(
+    --mod-heading-sans-serif-heavy-emphasized-font-style,
+    var(--spectrum-heading-sans-serif-heavy-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-heavy-emphasized-font-weight,
+    var(--spectrum-heading-sans-serif-heavy-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--heavy .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--heavy em strong,
+.spectrum-Heading--heavy strong em {
+  font-style: var(
+    --mod-heading-sans-serif-heavy-strong-emphasized-font-style,
+    var(--spectrum-heading-sans-serif-heavy-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-heavy-strong-emphasized-font-weight,
+    var(--spectrum-heading-sans-serif-heavy-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--heavy:lang(ja),
+.spectrum-Heading--heavy:lang(ko),
+.spectrum-Heading--heavy:lang(zh) {
+  font-style: var(--mod-heading-cjk-heavy-font-style, var(--spectrum-heading-cjk-heavy-font-style));
+  font-weight: var(
+    --mod-heading-cjk-heavy-font-weight,
+    var(--spectrum-heading-cjk-heavy-font-weight)
+  );
+}
+.spectrum-Heading--heavy:lang(ja) .spectrum-Heading-emphasized,
+.spectrum-Heading--heavy:lang(ja) em,
+.spectrum-Heading--heavy:lang(ko) .spectrum-Heading-emphasized,
+.spectrum-Heading--heavy:lang(ko) em,
+.spectrum-Heading--heavy:lang(zh) .spectrum-Heading-emphasized,
+.spectrum-Heading--heavy:lang(zh) em {
+  font-style: var(
+    --mod-heading-cjk-heavy-emphasized-font-style,
+    var(--spectrum-heading-cjk-heavy-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-heavy-emphasized-font-weight,
+    var(--spectrum-heading-cjk-heavy-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--heavy:lang(ja) .spectrum-Heading-strong,
+.spectrum-Heading--heavy:lang(ja) strong,
+.spectrum-Heading--heavy:lang(ko) .spectrum-Heading-strong,
+.spectrum-Heading--heavy:lang(ko) strong,
+.spectrum-Heading--heavy:lang(zh) .spectrum-Heading-strong,
+.spectrum-Heading--heavy:lang(zh) strong {
+  font-style: var(
+    --mod-heading-cjk-heavy-strong-font-style,
+    var(--spectrum-heading-cjk-heavy-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-heavy-strong-font-weight,
+    var(--spectrum-heading-cjk-heavy-strong-font-weight)
+  );
+}
+.spectrum-Heading--heavy:lang(ja) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--heavy:lang(ja) em strong,
+.spectrum-Heading--heavy:lang(ja) strong em,
+.spectrum-Heading--heavy:lang(ko) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--heavy:lang(ko) em strong,
+.spectrum-Heading--heavy:lang(ko) strong em,
+.spectrum-Heading--heavy:lang(zh) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--heavy:lang(zh) em strong,
+.spectrum-Heading--heavy:lang(zh) strong em {
+  font-style: var(
+    --mod-heading-cjk-heavy-strong-emphasized-font-style,
+    var(--spectrum-heading-cjk-heavy-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-heavy-strong-emphasized-font-weight,
+    var(--spectrum-heading-cjk-heavy-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--light {
+  font-style: var(
+    --mod-heading-sans-serif-light-font-style,
+    var(--spectrum-heading-sans-serif-light-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-light-font-weight,
+    var(--spectrum-heading-sans-serif-light-font-weight)
+  );
+}
+.spectrum-Heading--light .spectrum-Heading-emphasized,
+.spectrum-Heading--light em {
+  font-style: var(
+    --mod-heading-sans-serif-light-emphasized-font-style,
+    var(--spectrum-heading-sans-serif-light-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-light-emphasized-font-weight,
+    var(--spectrum-heading-sans-serif-light-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--light .spectrum-Heading-strong,
+.spectrum-Heading--light strong {
+  font-style: var(
+    --mod-heading-sans-serif-light-strong-font-style,
+    var(--spectrum-heading-sans-serif-light-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-light-strong-font-weight,
+    var(--spectrum-heading-sans-serif-light-strong-font-weight)
+  );
+}
+.spectrum-Heading--light .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--light em strong,
+.spectrum-Heading--light strong em {
+  font-style: var(
+    --mod-heading-sans-serif-light-strong-emphasized-font-style,
+    var(--spectrum-heading-sans-serif-light-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-sans-serif-light-strong-emphasized-font-weight,
+    var(--spectrum-heading-sans-serif-light-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--light:lang(ja),
+.spectrum-Heading--light:lang(ko),
+.spectrum-Heading--light:lang(zh) {
+  font-style: var(--mod-heading-cjk-light-font-style, var(--spectrum-heading-cjk-light-font-style));
+  font-weight: var(
+    --mod-heading-cjk-light-font-weight,
+    var(--spectrum-heading-cjk-light-font-weight)
+  );
+}
+.spectrum-Heading--light:lang(ja) .spectrum-Heading-strong,
+.spectrum-Heading--light:lang(ja) strong,
+.spectrum-Heading--light:lang(ko) .spectrum-Heading-strong,
+.spectrum-Heading--light:lang(ko) strong,
+.spectrum-Heading--light:lang(zh) .spectrum-Heading-strong,
+.spectrum-Heading--light:lang(zh) strong {
+  font-style: var(
+    --mod-heading-cjk-light-strong-font-style,
+    var(--spectrum-heading-cjk-light-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-light-strong-font-weight,
+    var(--spectrum-heading-cjk-light-strong-font-weight)
+  );
+}
+.spectrum-Heading--light:lang(ja) .spectrum-Heading-emphasized,
+.spectrum-Heading--light:lang(ja) em,
+.spectrum-Heading--light:lang(ko) .spectrum-Heading-emphasized,
+.spectrum-Heading--light:lang(ko) em,
+.spectrum-Heading--light:lang(zh) .spectrum-Heading-emphasized,
+.spectrum-Heading--light:lang(zh) em {
+  font-style: var(
+    --mod-heading-cjk-light-emphasized-font-style,
+    var(--spectrum-heading-cjk-light-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-light-emphasized-font-weight,
+    var(--spectrum-heading-cjk-light-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--light:lang(ja) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--light:lang(ja) em strong,
+.spectrum-Heading--light:lang(ja) strong em,
+.spectrum-Heading--light:lang(ko) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--light:lang(ko) em strong,
+.spectrum-Heading--light:lang(ko) strong em,
+.spectrum-Heading--light:lang(zh) .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--light:lang(zh) em strong,
+.spectrum-Heading--light:lang(zh) strong em {
+  font-style: var(
+    --mod-heading-cjk-light-strong-emphasized-font-style,
+    var(--spectrum-heading-cjk-light-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-cjk-light-strong-emphasized-font-weight,
+    var(--spectrum-heading-cjk-light-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--serif {
+  font-family: var(--mod-heading-serif-font-family, var(--spectrum-heading-serif-font-family));
+  font-style: var(--mod-heading-serif-font-style, var(--spectrum-heading-serif-font-style));
+  font-weight: var(--mod-heading-serif-font-weight, var(--spectrum-heading-serif-font-weight));
+}
+.spectrum-Heading--serif .spectrum-Heading-emphasized,
+.spectrum-Heading--serif em {
+  font-style: var(
+    --mod-heading-serif-emphasized-font-style,
+    var(--spectrum-heading-serif-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-emphasized-font-weight,
+    var(--spectrum-heading-serif-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--serif .spectrum-Heading-strong,
+.spectrum-Heading--serif strong {
+  font-style: var(
+    --mod-heading-serif-strong-font-style,
+    var(--spectrum-heading-serif-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-strong-font-weight,
+    var(--spectrum-heading-serif-strong-font-weight)
+  );
+}
+.spectrum-Heading--serif .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--serif em strong,
+.spectrum-Heading--serif strong em {
+  font-style: var(
+    --mod-heading-serif-strong-emphasized-font-style,
+    var(--spectrum-heading-serif-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-strong-emphasized-font-weight,
+    var(--spectrum-heading-serif-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--heavy {
+  font-style: var(
+    --mod-heading-serif-heavy-font-style,
+    var(--spectrum-heading-serif-heavy-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-heavy-font-weight,
+    var(--spectrum-heading-serif-heavy-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--heavy .spectrum-Heading-strong,
+.spectrum-Heading--serif.spectrum-Heading--heavy strong {
+  font-style: var(
+    --mod-heading-serif-heavy-strong-font-style,
+    var(--spectrum-heading-serif-heavy-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-heavy-strong-font-weight,
+    var(--spectrum-heading-serif-heavy-strong-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--heavy .spectrum-Heading-emphasized,
+.spectrum-Heading--serif.spectrum-Heading--heavy em {
+  font-style: var(
+    --mod-heading-serif-heavy-emphasized-font-style,
+    var(--spectrum-heading-serif-heavy-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-heavy-emphasized-font-weight,
+    var(--spectrum-heading-serif-heavy-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--heavy
+  .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--serif.spectrum-Heading--heavy em strong,
+.spectrum-Heading--serif.spectrum-Heading--heavy strong em {
+  font-style: var(
+    --mod-heading-serif-heavy-strong-emphasized-font-style,
+    var(--spectrum-heading-serif-heavy-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-heavy-strong-emphasized-font-weight,
+    var(--spectrum-heading-serif-heavy-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--light {
+  font-style: var(
+    --mod-heading-serif-light-font-style,
+    var(--spectrum-heading-serif-light-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-light-font-weight,
+    var(--spectrum-heading-serif-light-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--light .spectrum-Heading-emphasized,
+.spectrum-Heading--serif.spectrum-Heading--light em {
+  font-style: var(
+    --mod-heading-serif-light-emphasized-font-style,
+    var(--spectrum-heading-serif-light-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-light-emphasized-font-weight,
+    var(--spectrum-heading-serif-light-emphasized-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--light .spectrum-Heading-strong,
+.spectrum-Heading--serif.spectrum-Heading--light strong {
+  font-style: var(
+    --mod-heading-serif-light-strong-font-style,
+    var(--spectrum-heading-serif-light-strong-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-light-strong-font-weight,
+    var(--spectrum-heading-serif-light-strong-font-weight)
+  );
+}
+.spectrum-Heading--serif.spectrum-Heading--light
+  .spectrum-Heading-strong.spectrum-Heading-emphasized,
+.spectrum-Heading--serif.spectrum-Heading--light em strong,
+.spectrum-Heading--serif.spectrum-Heading--light strong em {
+  font-style: var(
+    --mod-heading-serif-light-strong-emphasized-font-style,
+    var(--spectrum-heading-serif-light-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-heading-serif-light-strong-emphasized-font-weight,
+    var(--spectrum-heading-serif-light-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Body,
+.spectrum-Body--sizeM {
+  --spectrum-body-font-size: var(--spectrum-body-size-m);
+}
+.spectrum-Body--sizeXS {
+  --spectrum-body-font-size: var(--spectrum-body-size-xs);
+}
+.spectrum-Body--sizeS {
+  --spectrum-body-font-size: var(--spectrum-body-size-s);
+}
+.spectrum-Body--sizeL {
+  --spectrum-body-font-size: var(--spectrum-body-size-l);
+}
+.spectrum-Body--sizeXL {
+  --spectrum-body-font-size: var(--spectrum-body-size-xl);
+}
+.spectrum-Body--sizeXXL {
+  --spectrum-body-font-size: var(--spectrum-body-size-xxl);
+}
+.spectrum-Body--sizeXXXL {
+  --spectrum-body-font-size: var(--spectrum-body-size-xxxl);
+}
+.spectrum-Body {
+  --spectrum-body-sans-serif-font-family: var(--spectrum-sans-font-family-stack);
+  --spectrum-body-serif-font-family: var(--spectrum-serif-font-family-stack);
+  --spectrum-body-cjk-font-family: var(--spectrum-cjk-font-family-stack);
+  --spectrum-body-cjk-letter-spacing: var(--spectrum-cjk-letter-spacing);
+  --spectrum-body-font-color: var(--spectrum-body-color);
+  font-family: var(--mod-body-sans-serif-font-family, var(--spectrum-body-sans-serif-font-family));
+  font-style: var(--mod-body-sans-serif-font-style, var(--spectrum-body-sans-serif-font-style));
+  font-weight: var(--mod-body-sans-serif-font-weight, var(--spectrum-body-sans-serif-font-weight));
+  font-size: var(--mod-body-font-size, var(--spectrum-body-font-size));
+  color: var(
+    --highcontrast-body-font-color,
+    var(--mod-body-font-color, var(--spectrum-body-font-color))
+  );
+  margin-block-start: var(--mod-body-margin-start, var(--mod-body-margin, 0));
+  margin-block-end: var(
+    --mod-body-margin-end,
+    var(--mod-body-margin, var(--spectrum-body-margin-end, 0))
+  );
+  line-height: var(--mod-body-line-height, var(--spectrum-body-line-height));
+}
+.spectrum-Body .spectrum-Body-strong,
+.spectrum-Body strong {
+  font-style: var(
+    --mod-body-sans-serif-strong-font-style,
+    var(--spectrum-body-sans-serif-strong-font-style)
+  );
+  font-weight: var(
+    --mod-body-sans-serif-strong-font-weight,
+    var(--spectrum-body-sans-serif-strong-font-weight)
+  );
+}
+.spectrum-Body .spectrum-Body-emphasized,
+.spectrum-Body em {
+  font-style: var(
+    --mod-body-sans-serif-emphasized-font-style,
+    var(--spectrum-body-sans-serif-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-body-sans-serif-emphasized-font-weight,
+    var(--spectrum-body-sans-serif-emphasized-font-weight)
+  );
+}
+.spectrum-Body .spectrum-Body-strong.spectrum-Body-emphasized,
+.spectrum-Body em strong,
+.spectrum-Body strong em {
+  font-style: var(
+    --mod-body-sans-serif-strong-emphasized-font-style,
+    var(--spectrum-body-sans-serif-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-body-sans-serif-strong-emphasized-font-weight,
+    var(--spectrum-body-sans-serif-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Body:lang(ja),
+.spectrum-Body:lang(ko),
+.spectrum-Body:lang(zh) {
+  font-family: var(--mod-body-cjk-font-family, var(--spectrum-body-cjk-font-family));
+  font-style: var(--mod-body-cjk-font-style, var(--spectrum-body-cjk-font-style));
+  font-weight: var(--mod-body-cjk-font-weight, var(--spectrum-body-cjk-font-weight));
+  line-height: var(--mod-body-cjk-line-height, var(--spectrum-body-cjk-line-height));
+  letter-spacing: var(--mod-body-cjk-letter-spacing, var(--spectrum-body-cjk-letter-spacing));
+}
+.spectrum-Body:lang(ja) .spectrum-Body-strong,
+.spectrum-Body:lang(ja) strong,
+.spectrum-Body:lang(ko) .spectrum-Body-strong,
+.spectrum-Body:lang(ko) strong,
+.spectrum-Body:lang(zh) .spectrum-Body-strong,
+.spectrum-Body:lang(zh) strong {
+  font-style: var(--mod-body-cjk-strong-font-style, var(--spectrum-body-cjk-strong-font-style));
+  font-weight: var(--mod-body-cjk-strong-font-weight, var(--spectrum-body-cjk-strong-font-weight));
+}
+.spectrum-Body:lang(ja) .spectrum-Body-emphasized,
+.spectrum-Body:lang(ja) em,
+.spectrum-Body:lang(ko) .spectrum-Body-emphasized,
+.spectrum-Body:lang(ko) em,
+.spectrum-Body:lang(zh) .spectrum-Body-emphasized,
+.spectrum-Body:lang(zh) em {
+  font-style: var(
+    --mod-body-cjk-emphasized-font-style,
+    var(--spectrum-body-cjk-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-body-cjk-emphasized-font-weight,
+    var(--spectrum-body-cjk-emphasized-font-weight)
+  );
+}
+.spectrum-Body:lang(ja) .spectrum-Body-strong.spectrum-Body-emphasized,
+.spectrum-Body:lang(ja) em strong,
+.spectrum-Body:lang(ja) strong em,
+.spectrum-Body:lang(ko) .spectrum-Body-strong.spectrum-Body-emphasized,
+.spectrum-Body:lang(ko) em strong,
+.spectrum-Body:lang(ko) strong em,
+.spectrum-Body:lang(zh) .spectrum-Body-strong.spectrum-Body-emphasized,
+.spectrum-Body:lang(zh) em strong,
+.spectrum-Body:lang(zh) strong em {
+  font-style: var(
+    --mod-body-cjk-strong-emphasized-font-style,
+    var(--spectrum-body-cjk-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-body-cjk-strong-emphasized-font-weight,
+    var(--spectrum-body-cjk-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Body--serif {
+  font-family: var(--mod-body-serif-font-family, var(--spectrum-body-serif-font-family));
+  font-weight: var(--mod-body-serif-font-weight, var(--spectrum-body-serif-font-weight));
+  font-style: var(--mod-body-serif-font-style, var(--spectrum-body-serif-font-style));
+}
+.spectrum-Body--serif .spectrum-Body-strong,
+.spectrum-Body--serif strong {
+  font-style: var(--mod-body-serif-strong-font-style, var(--spectrum-body-serif-strong-font-style));
+  font-weight: var(
+    --mod-body-serif-strong-font-weight,
+    var(--spectrum-body-serif-strong-font-weight)
+  );
+}
+.spectrum-Body--serif .spectrum-Body-emphasized,
+.spectrum-Body--serif em {
+  font-style: var(
+    --mod-body-serif-emphasized-font-style,
+    var(--spectrum-body-serif-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-body-serif-emphasized-font-weight,
+    var(--spectrum-body-serif-emphasized-font-weight)
+  );
+}
+.spectrum-Body--serif .spectrum-Body-strong.spectrum-Body-emphasized,
+.spectrum-Body--serif em strong,
+.spectrum-Body--serif strong em {
+  font-style: var(
+    --mod-body-serif-strong-emphasized-font-style,
+    var(--spectrum-body-serif-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-body-serif-strong-emphasized-font-weight,
+    var(--spectrum-body-serif-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Detail,
+.spectrum-Detail--sizeM {
+  --spectrum-detail-font-size: var(--spectrum-detail-size-m);
+}
+.spectrum-Detail--sizeS {
+  --spectrum-detail-font-size: var(--spectrum-detail-size-s);
+}
+.spectrum-Detail--sizeL {
+  --spectrum-detail-font-size: var(--spectrum-detail-size-l);
+}
+.spectrum-Detail--sizeXL {
+  --spectrum-detail-font-size: var(--spectrum-detail-size-xl);
+}
+.spectrum-Detail {
+  --spectrum-detail-sans-serif-font-family: var(--spectrum-sans-font-family-stack);
+  --spectrum-detail-serif-font-family: var(--spectrum-serif-font-family-stack);
+  --spectrum-detail-cjk-font-family: var(--spectrum-cjk-font-family-stack);
+  --spectrum-detail-margin-start: calc(
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
+      --spectrum-detail-margin-top-multiplier
+    )
+  );
+  --spectrum-detail-margin-end: calc(
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
+      --spectrum-detail-margin-bottom-multiplier
+    )
+  );
+  --spectrum-detail-font-color: var(--spectrum-detail-color);
+  font-family: var(
+    --mod-detail-sans-serif-font-family,
+    var(--spectrum-detail-sans-serif-font-family)
+  );
+  font-style: var(--mod-detail-sans-serif-font-style, var(--spectrum-detail-sans-serif-font-style));
+  font-weight: var(
+    --mod-detail-sans-serif-font-weight,
+    var(--spectrum-detail-sans-serif-font-weight)
+  );
+  font-size: var(--mod-detail-font-size, var(--spectrum-detail-font-size));
+  margin-block-start: var(--mod-detail-margin-start, var(--spectrum-detail-margin-start, 0));
+  margin-block-end: var(--mod-detail-margin-end, var(--spectrum-detail-margin-end, 0));
+  color: var(
+    --highcontrast-detail-font-color,
+    var(--mod-detail-font-color, var(--spectrum-detail-font-color))
+  );
+  line-height: var(--mod-detail-line-height, var(--spectrum-detail-line-height));
+  letter-spacing: var(--mod-detail-letter-spacing, var(--spectrum-detail-letter-spacing));
+  text-transform: uppercase;
+}
+.spectrum-Detail .spectrum-Detail-strong,
+.spectrum-Detail strong {
+  font-style: var(
+    --mod-detail-sans-serif-strong-font-style,
+    var(--spectrum-detail-sans-serif-strong-font-style)
+  );
+  font-weight: var(
+    --mod-detail-sans-serif-strong-font-weight,
+    var(--spectrum-detail-sans-serif-strong-font-weight)
+  );
+}
+.spectrum-Detail .spectrum-Detail-emphasized,
+.spectrum-Detail em {
+  font-style: var(
+    --mod-detail-sans-serif-emphasized-font-style,
+    var(--spectrum-detail-sans-serif-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-sans-serif-emphasized-font-weight,
+    var(--spectrum-detail-sans-serif-emphasized-font-weight)
+  );
+}
+.spectrum-Detail .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail em strong,
+.spectrum-Detail strong em {
+  font-style: var(
+    --mod-detail-sans-serif-strong-emphasized-font-style,
+    var(--spectrum-detail-sans-serif-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-sans-serif-strong-emphasized-font-weight,
+    var(--spectrum-detail-sans-serif-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Detail:lang(ja),
+.spectrum-Detail:lang(ko),
+.spectrum-Detail:lang(zh) {
+  font-family: var(--mod-detail-cjk-font-family, var(--spectrum-detail-cjk-font-family));
+  font-style: var(--mod-detail-cjk-font-style, var(--spectrum-detail-cjk-font-style));
+  font-weight: var(--mod-detail-cjk-font-weight, var(--spectrum-detail-cjk-font-weight));
+  line-height: var(--mod-detail-cjk-line-height, var(--spectrum-detail-cjk-line-height));
+}
+.spectrum-Detail:lang(ja) .spectrum-Detail-strong,
+.spectrum-Detail:lang(ja) strong,
+.spectrum-Detail:lang(ko) .spectrum-Detail-strong,
+.spectrum-Detail:lang(ko) strong,
+.spectrum-Detail:lang(zh) .spectrum-Detail-strong,
+.spectrum-Detail:lang(zh) strong {
+  font-style: var(--mod-detail-cjk-strong-font-style, var(--spectrum-detail-cjk-strong-font-style));
+  font-weight: var(
+    --mod-detail-cjk-strong-font-weight,
+    var(--spectrum-detail-cjk-strong-font-weight)
+  );
+}
+.spectrum-Detail:lang(ja) .spectrum-Detail-emphasized,
+.spectrum-Detail:lang(ja) em,
+.spectrum-Detail:lang(ko) .spectrum-Detail-emphasized,
+.spectrum-Detail:lang(ko) em,
+.spectrum-Detail:lang(zh) .spectrum-Detail-emphasized,
+.spectrum-Detail:lang(zh) em {
+  font-style: var(
+    --mod-detail-cjk-emphasized-font-style,
+    var(--spectrum-detail-cjk-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-cjk-emphasized-font-weight,
+    var(--spectrum-detail-cjk-emphasized-font-weight)
+  );
+}
+.spectrum-Detail:lang(ja) .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail:lang(ja) em strong,
+.spectrum-Detail:lang(ja) strong em,
+.spectrum-Detail:lang(ko) .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail:lang(ko) em strong,
+.spectrum-Detail:lang(ko) strong em,
+.spectrum-Detail:lang(zh) .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail:lang(zh) em strong,
+.spectrum-Detail:lang(zh) strong em {
+  font-style: var(
+    --mod-detail-cjk-strong-emphasized-font-style,
+    var(--spectrum-detail-cjk-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-cjk-strong-emphasized-font-weight,
+    var(--spectrum-detail-cjk-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--serif {
+  font-family: var(--mod-detail-serif-font-family, var(--spectrum-detail-serif-font-family));
+  font-style: var(--mod-detail-serif-font-style, var(--spectrum-detail-serif-font-style));
+  font-weight: var(--mod-detail-serif-font-weight, var(--spectrum-detail-serif-font-weight));
+}
+.spectrum-Detail--serif .spectrum-Detail-strong,
+.spectrum-Detail--serif strong {
+  font-style: var(
+    --mod-detail-serif-strong-font-style,
+    var(--spectrum-detail-serif-strong-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-strong-font-weight,
+    var(--spectrum-detail-serif-strong-font-weight)
+  );
+}
+.spectrum-Detail--serif .spectrum-Detail-emphasized,
+.spectrum-Detail--serif em {
+  font-style: var(
+    --mod-detail-serif-emphasized-font-style,
+    var(--spectrum-detail-serif-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-emphasized-font-weight,
+    var(--spectrum-detail-serif-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--serif .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail--serif em strong,
+.spectrum-Detail--serif strong em {
+  font-style: var(
+    --mod-detail-serif-strong-emphasized-font-style,
+    var(--spectrum-detail-serif-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-strong-emphasized-font-weight,
+    var(--spectrum-detail-serif-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--light {
+  font-style: var(
+    --mod-detail-sans-serif-light-font-style,
+    var(--spectrum-detail-sans-serif-light-font-style)
+  );
+  font-weight: var(
+    --spectrum-detail-sans-serif-light-font-weight,
+    var(--spectrum-detail-sans-serif-light-font-weight)
+  );
+}
+.spectrum-Detail--light .spectrum-Detail-strong,
+.spectrum-Detail--light strong {
+  font-style: var(
+    --mod-detail-sans-serif-light-strong-font-style,
+    var(--spectrum-detail-sans-serif-light-strong-font-style)
+  );
+  font-weight: var(
+    --mod-detail-sans-serif-light-strong-font-weight,
+    var(--spectrum-detail-sans-serif-light-strong-font-weight)
+  );
+}
+.spectrum-Detail--light .spectrum-Detail-emphasized,
+.spectrum-Detail--light em {
+  font-style: var(
+    --mod-detail-sans-serif-light-emphasized-font-style,
+    var(--spectrum-detail-sans-serif-light-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-sans-serif-light-emphasized-font-weight,
+    var(--spectrum-detail-sans-serif-light-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--light .spectrum-Detail-strong.spectrum-Body-emphasized,
+.spectrum-Detail--light em strong,
+.spectrum-Detail--light strong em {
+  font-style: var(
+    --mod-detail-sans-serif-light-strong-emphasized-font-style,
+    var(--spectrum-detail-sans-serif-light-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-sans-serif-light-strong-emphasized-font-weight,
+    var(--spectrum-detail-sans-serif-light-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--light:lang(ja),
+.spectrum-Detail--light:lang(ko),
+.spectrum-Detail--light:lang(zh) {
+  font-style: var(--mod-detail-cjk-light-font-style, var(--spectrum-detail-cjk-light-font-style));
+  font-weight: var(
+    --mod-detail-cjk-light-font-weight,
+    var(--spectrum-detail-cjk-light-font-weight)
+  );
+}
+.spectrum-Detail--light:lang(ja) .spectrum-Detail-strong,
+.spectrum-Detail--light:lang(ja) strong,
+.spectrum-Detail--light:lang(ko) .spectrum-Detail-strong,
+.spectrum-Detail--light:lang(ko) strong,
+.spectrum-Detail--light:lang(zh) .spectrum-Detail-strong,
+.spectrum-Detail--light:lang(zh) strong {
+  font-style: var(
+    --mod-detail-cjk-light-strong-font-style,
+    var(--spectrum-detail-cjk-light-strong-font-style)
+  );
+  font-weight: var(
+    --mod-detail-cjk-light-strong-font-weight,
+    var(--spectrum-detail-cjk-light-strong-font-weight)
+  );
+}
+.spectrum-Detail--light:lang(ja) .spectrum-Detail-emphasized,
+.spectrum-Detail--light:lang(ja) em,
+.spectrum-Detail--light:lang(ko) .spectrum-Detail-emphasized,
+.spectrum-Detail--light:lang(ko) em,
+.spectrum-Detail--light:lang(zh) .spectrum-Detail-emphasized,
+.spectrum-Detail--light:lang(zh) em {
+  font-style: var(
+    --mod-detail-cjk-light-emphasized-font-style,
+    var(--spectrum-detail-cjk-light-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-cjk-light-emphasized-font-weight,
+    var(--spectrum-detail-cjk-light-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--light:lang(ja) .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail--light:lang(ko) .spectrum-Detail-strong.spectrum-Detail-emphasized,
+.spectrum-Detail--light:lang(zh) .spectrum-Detail-strong.spectrum-Detail-emphasized {
+  font-style: var(
+    --mod-detail-cjk-light-strong-emphasized-font-style,
+    var(--spectrum-detail-cjk-light-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-cjk-light-strong-emphasized-font-weight,
+    var(--spectrum-detail-cjk-light-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--serif.spectrum-Detail--light {
+  font-style: var(
+    --mod-detail-serif-light-font-style,
+    var(--spectrum-detail-serif-light-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-light-font-weight,
+    var(--spectrum-detail-serif-light-font-weight)
+  );
+}
+.spectrum-Detail--serif.spectrum-Detail--light .spectrum-Detail-strong,
+.spectrum-Detail--serif.spectrum-Detail--light strong {
+  font-style: var(
+    --mod-detail-serif-light-strong-font-style,
+    var(--spectrum-detail-serif-light-strong-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-light-strong-font-weight,
+    var(--spectrum-detail-serif-light-strong-font-weight)
+  );
+}
+.spectrum-Detail--serif.spectrum-Detail--light .spectrum-Detail-emphasized,
+.spectrum-Detail--serif.spectrum-Detail--light em {
+  font-style: var(
+    --mod-detail-serif-light-emphasized-font-style,
+    var(--spectrum-detail-serif-light-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-light-emphasized-font-weight,
+    var(--spectrum-detail-serif-light-emphasized-font-weight)
+  );
+}
+.spectrum-Detail--serif.spectrum-Detail--light .spectrum-Detail-strong.spectrum-Body-emphasized,
+.spectrum-Detail--serif.spectrum-Detail--light em strong,
+.spectrum-Detail--serif.spectrum-Detail--light strong em {
+  font-style: var(
+    --mod-detail-serif-light-strong-emphasized-font-style,
+    var(--spectrum-detail-serif-light-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-detail-serif-light-strong-emphasized-font-weight,
+    var(--spectrum-detail-serif-light-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Code,
+.spectrum-Code--sizeM {
+  --spectrum-code-font-size: var(--spectrum-code-size-m);
+}
+.spectrum-Code--sizeXS {
+  --spectrum-code-font-size: var(--spectrum-code-size-xs);
+}
+.spectrum-Code--sizeS {
+  --spectrum-code-font-size: var(--spectrum-code-size-s);
+}
+.spectrum-Code--sizeL {
+  --spectrum-code-font-size: var(--spectrum-code-size-l);
+}
+.spectrum-Code--sizeXL {
+  --spectrum-code-font-size: var(--spectrum-code-size-xl);
+}
+.spectrum-Code {
+  --spectrum-code-font-family: var(--spectrum-code-font-family-stack);
+  --spectrum-code-cjk-letter-spacing: var(--spectrum-cjk-letter-spacing);
+  --spectrum-code-font-color: var(--spectrum-code-color);
+  font-family: var(--mod-code-font-family, var(--spectrum-code-font-family));
+  font-style: var(--mod-code-font-style, var(--spectrum-code-font-style));
+  font-weight: var(--mod-code-font-weight, var(--spectrum-code-font-weight));
+  font-size: var(--mod-code-font-size, var(--spectrum-code-font-size));
+  margin-block-start: var(--mod-code-margin-start, 0);
+  margin-block-end: var(--mod-code-margin-end, 0);
+  line-height: var(--mod-code-line-height, var(--spectrum-code-line-height));
+  color: var(
+    --highcontrast-code-font-color,
+    var(--mod-code-font-color, var(--spectrum-code-font-color))
+  );
+}
+.spectrum-Code .spectrum-Code-strong,
+.spectrum-Code strong {
+  font-style: var(--mod-code-strong-font-style, var(--spectrum-code-strong-font-style));
+  font-weight: var(--mod-code-strong-font-weight, var(--spectrum-code-strong-font-weight));
+}
+.spectrum-Code .spectrum-Code-emphasized,
+.spectrum-Code em {
+  font-style: var(--mod-code-emphasized-font-style, var(--spectrum-code-emphasized-font-style));
+  font-weight: var(--mod-code-emphasized-font-weight, var(--spectrum-code-emphasized-font-weight));
+}
+.spectrum-Code .spectrum-Code-strong.spectrum-Code-emphasized,
+.spectrum-Code em strong,
+.spectrum-Code strong em {
+  font-style: var(
+    --mod-code-strong-emphasized-font-style,
+    var(--spectrum-code-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-code-strong-emphasized-font-weight,
+    var(--spectrum-code-strong-emphasized-font-weight)
+  );
+}
+.spectrum-Code:lang(ja),
+.spectrum-Code:lang(ko),
+.spectrum-Code:lang(zh) {
+  font-family: var(--mod-code-cjk-font-family, var(--spectrum-code-cjk-font-family));
+  font-style: var(--mod-code-cjk-font-style, var(--spectrum-code-cjk-font-style));
+  font-weight: var(--mod-code-cjk-font-weight, var(--spectrum-code-cjk-font-weight));
+  line-height: var(--mod-code-cjk-line-height, var(--spectrum-code-cjk-line-height));
+  letter-spacing: var(--mod-code-cjk-letter-spacing, var(--spectrum-code-cjk-letter-spacing));
+}
+.spectrum-Code:lang(ja) .spectrum-Code-strong,
+.spectrum-Code:lang(ja) strong,
+.spectrum-Code:lang(ko) .spectrum-Code-strong,
+.spectrum-Code:lang(ko) strong,
+.spectrum-Code:lang(zh) .spectrum-Code-strong,
+.spectrum-Code:lang(zh) strong {
+  font-style: var(--mod-code-cjk-strong-font-style, var(--spectrum-code-cjk-strong-font-style));
+  font-weight: var(--mod-code-cjk-strong-font-weight, var(--spectrum-code-cjk-strong-font-weight));
+}
+.spectrum-Code:lang(ja) .spectrum-Code-emphasized,
+.spectrum-Code:lang(ja) em,
+.spectrum-Code:lang(ko) .spectrum-Code-emphasized,
+.spectrum-Code:lang(ko) em,
+.spectrum-Code:lang(zh) .spectrum-Code-emphasized,
+.spectrum-Code:lang(zh) em {
+  font-style: var(
+    --mod-code-cjk-emphasized-font-style,
+    var(--spectrum-code-cjk-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-code-cjk-emphasized-font-weight,
+    var(--spectrum-code-cjk-emphasized-font-weight)
+  );
+}
+.spectrum-Code:lang(ja) .spectrum-Code-strong.spectrum-Code-emphasized,
+.spectrum-Code:lang(ja) em strong,
+.spectrum-Code:lang(ja) strong em,
+.spectrum-Code:lang(ko) .spectrum-Code-strong.spectrum-Code-emphasized,
+.spectrum-Code:lang(ko) em strong,
+.spectrum-Code:lang(ko) strong em,
+.spectrum-Code:lang(zh) .spectrum-Code-strong.spectrum-Code-emphasized,
+.spectrum-Code:lang(zh) em strong,
+.spectrum-Code:lang(zh) strong em {
+  font-style: var(
+    --mod-code-cjk-strong-emphasized-font-style,
+    var(--spectrum-code-cjk-strong-emphasized-font-style)
+  );
+  font-weight: var(
+    --mod-code-cjk-strong-emphasized-font-weight,
+    var(--spectrum-code-cjk-strong-emphasized-font-weight)
+  );
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-Well {
+  --spectrum-well-border-color: rgb(var(--spectrum-gray-1000-rgb), 0.05);
+  --spectrum-well-border-width: var(--spectrum-border-width-100);
+  --spectrum-well-content-color: var(--spectrum-body-color);
+  --spectrum-well-background-color: rgb(var(--spectrum-gray-800-rgb), 0.02);
+  text-align: start;
+  display: block;
+  min-inline-size: var(--mod-well-min-width, var(--spectrum-well-min-width));
+  padding: var(--mod-well-padding, var(--spectrum-well-padding));
+  margin-block-start: var(--mod-well-margin-top, var(--spectrum-well-margin-top));
+  border-width: var(--mod-well-border-width, var(--spectrum-well-border-width));
+  border-style: solid;
+  border-radius: var(--mod-well-border-radius, var(--spectrum-well-border-radius));
+  background-color: var(--mod-well-background-color, var(--spectrum-well-background-color));
+  border-color: var(--mod-well-border-color, var(--spectrum-well-border-color));
+  color: var(--mod-well-content-color, var(--spectrum-well-content-color));
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-Card {
+  --spectrum-card-border-color: var(--spectrum-gray-100);
+  --spectrum-card-border-color-hover: var(--spectrum-gray-200);
+  --spectrum-card-divider-color: var(--spectrum-gray-200);
+  --spectrum-card-preview-background-color: var(--spectrum-gray-100);
+  --spectrum-card-preview-background-color-hover: var(--spectrum-gray-200);
+  --spectrum-card-background-color: var(
+    --mod-card-background-color,
+    var(--spectrum-background-layer-2-color)
+  );
+  --spectrum-card-body-spacing: var(--mod-card-body-spacing, var(--spectrum-spacing-400));
+  --spectrum-card-body-padding-block-start: var(
+    --mod-card-body-padding-block-start,
+    var(--spectrum-spacing-300)
+  );
+  --spectrum-card-title-padding-right: var(
+    --mod-card-title-padding-right,
+    var(--spectrum-spacing-400)
+  );
+  --spectrum-card-content-margin-top: var(
+    --mod-card-content-margin-top,
+    var(--spectrum-spacing-100)
+  );
+  --spectrum-card-content-margin-bottom: var(
+    --mod-card-content-margin-bottom,
+    var(--spectrum-spacing-300)
+  );
+  --spectrum-card-footer-padding-top: var(
+    --mod-card-footer-padding-block-start,
+    var(--spectrum-spacing-100)
+  );
+  --spectrum-card-subtitle-padding-right: var(
+    --mod-card-subtitle-padding-right,
+    var(--spectrum-spacing-100)
+  );
+  --spectrum-card-border-width: var(--mod-card-border-width, var(--spectrum-border-width-100));
+  --spectrum-card-corner-radius: var(--mod-card-corner-radius, var(--spectrum-corner-radius-100));
+  --spectrum-card-title-font-family: var(
+    --mod-card-title-font-family,
+    var(--spectrum-sans-font-family-stack)
+  );
+  --spectrum-card-title-font-size: var(
+    --mod-card-title-font-size,
+    var(--spectrum-heading-size-xxs)
+  );
+  --spectrum-card-title-font-weight: var(
+    --mod-card-title-font-weight,
+    var(--spectrum-heading-sans-serif-font-weight)
+  );
+  --spectrum-card-title-font-style: var(
+    --mod-card-title-font-style,
+    var(--spectrum-heading-sans-serif-font-style)
+  );
+  --spectrum-card-title-line-height: var(
+    --mod-card-title-line-height,
+    var(--spectrum-heading-line-height)
+  );
+  --spectrum-card-title-font-color: var(--mod-card-title-font-color, var(--spectrum-heading-color));
+  --spectrum-card-body-font-family: var(
+    --mod-card-body-font-family,
+    var(--spectrum-sans-font-family-stack)
+  );
+  --spectrum-card-body-font-size: var(--mod-card-body-font-size, var(--spectrum-body-size-s));
+  --spectrum-card-body-font-weight: var(
+    --mod-card-body-font-weight,
+    var(--spectrum-body-sans-serif-font-weight)
+  );
+  --spectrum-card-body-font-style: var(
+    --mod-card-body-font-style,
+    var(--spectrum-body-sans-serif-font-style)
+  );
+  --spectrum-card-body-line-height: var(
+    --mod-card-body-line-height,
+    var(--spectrum-body-line-height)
+  );
+  --spectrum-card-body-font-color: var(--mod-card-body-font-color, var(--spectrum-body-color));
+  --spectrum-card-actions-spacing: var(--mod-card-actions-spacing, var(--spectrum-spacing-300));
+  --spectrum-card-actions-size: var(
+    --mod-card-actions-size,
+    var(--spectrum-card-selection-background-size)
+  );
+  --spectrum-card-actions-border-radius: var(
+    --mod-card-actions-border-radius,
+    var(--spectrum-corner-radius-100)
+  );
+  --spectrum-card-actions-background-color-rgb: var(
+    --mod-card-actions-background-color-rgb,
+    var(--spectrum-gray-100-rgb)
+  );
+  --spectrum-card-actions-background-color-opacity: var(
+    --mod-card-actions-background-color-opacity,
+    var(--spectrum-card-selection-background-color-opacity)
+  );
+  --spectrum-card-actions-drop-shadow-color: var(
+    --mod-card-actions-drop-shadow-color,
+    var(--spectrum-drop-shadow-color)
+  );
+  --spectrum-card-actions-drop-shadow-x: var(
+    --mod-card-actions-drop-shadow-x,
+    var(--spectrum-drop-shadow-x)
+  );
+  --spectrum-card-actions-drop-shadow-y: var(
+    --mod-card-actions-drop-shadow-y,
+    var(--spectrum-drop-shadow-y)
+  );
+  --spectrum-card-actions-drop-shadow-blur: var(
+    --mod-card-actions-drop-shadow-blur,
+    var(--spectrum-drop-shadow-blur)
+  );
+  --spectrum-card-focus-indicator-color: var(
+    --mod-card-focus-indicator-color,
+    var(--spectrum-focus-indicator-color)
+  );
+  --spectrum-card-focus-indicator-width: var(
+    --mod-card-focus-indicator-width,
+    var(--spectrum-focus-indicator-thickness)
+  );
+  --spectrum-card-selected-background-opacity: var(--mod-card-selected-background-opacity, 0.1);
+  --spectrum-card-preview-border-width-selected: var(
+    --mod-card-preview-border-width-selected,
+    var(--spectrum-border-width-100)
+  );
+  --spectrum-card-horizontal-body-padding: var(
+    --mod-card-horizontal-body-padding,
+    var(--spectrum-spacing-300)
+  );
+  --spectrum-card-horizontal-preview-padding: var(
+    --mod-card-horizontal-preview-padding,
+    var(--spectrum-spacing-200)
+  );
+}
+.spectrum-Card.spectrum-Card--quiet {
+  --mod-card-minimum-width: var(--mod-card-minimum-width-quiet);
+  --mod-card-content-margin-top: var(
+    --mod-card-content-margin-top-quiet,
+    var(--spectrum-spacing-100)
+  );
+}
+.spectrum-Card.spectrum-Card--gallery {
+  --spectrum-card-content-margin-top: var(--spectrum-spacing-100);
+}
+.spectrum-Card {
+  position: relative;
+  display: inline-flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  min-inline-size: var(--mod-card-minimum-width, var(--spectrum-card-minimum-width));
+  border: var(--spectrum-card-border-width) solid transparent;
+  border-radius: var(--spectrum-card-corner-radius);
+  border-color: var(--mod-card-border-color, var(--spectrum-card-border-color));
+  background-color: var(--spectrum-card-background-color);
+}
+.spectrum-Card:after,
+.spectrum-Card:before {
+  content: "";
+  block-size: 100%;
+  inline-size: 100%;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+}
+.spectrum-Card:after {
+  inset-inline-end: 0;
+  border: 0 solid transparent;
+  border-radius: var(--spectrum-card-corner-radius);
+  margin-block-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
+  margin-inline-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
+}
+.spectrum-Card:focus-visible {
+  outline: none;
+}
+.spectrum-Card:focus-visible:after {
+  border-width: var(--spectrum-card-focus-indicator-width);
+  border-color: var(--spectrum-card-focus-indicator-color);
+}
+.spectrum-Card:focus-visible .spectrum-Card-coverPhoto,
+.spectrum-Card:focus-visible .spectrum-Card-preview {
+  border-start-start-radius: calc(
+    var(--spectrum-card-corner-radius) - var(--spectrum-card-focus-indicator-width)
+  );
+  border-start-end-radius: calc(
+    var(--spectrum-card-corner-radius) - var(--spectrum-card-focus-indicator-width)
+  );
+}
+.spectrum-Card:focus .spectrum-Card-actions,
+.spectrum-Card:focus .spectrum-Card-quickActions {
+  visibility: visible;
+  opacity: 1;
+  pointer-events: all;
+}
+.spectrum-Card-quickActions {
+  position: absolute;
+  visibility: hidden;
+  box-shadow: var(--spectrum-card-actions-drop-shadow-x) var(--spectrum-card-actions-drop-shadow-y)
+    var(--spectrum-card-actions-drop-shadow-blur) var(--spectrum-card-actions-drop-shadow-color);
+  inline-size: var(--spectrum-card-actions-size);
+  block-size: var(--spectrum-card-actions-size);
+  border-radius: var(--spectrum-card-actions-border-radius);
+  background-color: rgb(
+    var(--spectrum-card-actions-background-color-rgb),
+    var(--spectrum-card-actions-background-color-opacity)
+  );
+  inset-inline-start: calc(
+    var(--spectrum-card-actions-spacing) - var(--spectrum-card-border-width)
+  );
+  inset-block-start: calc(var(--spectrum-card-actions-spacing) - var(--spectrum-card-border-width));
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  transition:
+    transform var(--mod-overlay-animation-duration, var(--spectrum-animation-duration-100, 0.13s))
+      ease-in-out,
+    opacity var(--mod-overlay-animation-duration, var(--spectrum-animation-duration-100, 0.13s))
+      ease-in-out,
+    visibility 0s linear
+      var(--mod-overlay-animation-duration, var(--spectrum-animation-duration-100, 0.13s));
+}
+.spectrum-Card-actions {
+  inset-block-start: var(--spectrum-card-actions-spacing);
+  inset-inline-end: var(--spectrum-card-actions-spacing);
+}
+.spectrum-Card-coverPhoto {
+  position: relative;
+  block-size: var(--mod-card-preview-minimum-height, var(--spectrum-card-preview-minimum-height));
+  box-sizing: border-box;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-start-start-radius: calc(
+    var(--spectrum-card-corner-radius) - var(--spectrum-card-border-width)
+  );
+  border-start-end-radius: calc(
+    var(--spectrum-card-corner-radius) - var(--spectrum-card-border-width)
+  );
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+  background-size: cover;
+  background-position: 50%;
+  background-color: var(
+    --mod-card-preview-background-color,
+    var(--spectrum-card-preview-background-color)
+  );
+  border-block-end-color: var(--mod-card-border-color, var(--spectrum-card-border-color));
+}
+.spectrum-Card .spectrum-Divider {
+  margin: 0;
+}
+.spectrum-Card-content {
+  display: flex;
+  align-items: center;
+  margin-block-start: var(--spectrum-card-content-margin-top);
+}
+.spectrum-Card-body {
+  padding-block-start: var(--spectrum-card-body-padding-block-start);
+  padding-inline-end: var(
+    --mod-card-body-padding-inline-end,
+    calc(var(--spectrum-card-body-spacing) - var(--spectrum-card-border-width))
+  );
+  padding-inline-start: var(
+    --mod-card-body-padding-inline-start,
+    calc(var(--spectrum-card-body-spacing) - var(--spectrum-card-border-width))
+  );
+  padding-block-end: var(
+    --mod-card-body-padding-block-end,
+    calc(var(--spectrum-card-body-spacing) - var(--spectrum-card-border-width))
+  );
+}
+.spectrum-Card-preview {
+  overflow: hidden;
+  border-start-start-radius: var(--spectrum-card-corner-radius);
+  border-start-end-radius: var(--spectrum-card-corner-radius);
+  border-end-end-radius: 0;
+  border-end-start-radius: 0;
+  display: flex;
+  align-items: center;
+  color: var(--spectrum-card-body-font-color);
+}
+.spectrum-Card-title {
+  padding-inline-end: var(--spectrum-card-title-padding-right);
+  font-family: var(--spectrum-card-title-font-family);
+  font-size: var(--spectrum-card-title-font-size);
+  font-weight: var(--spectrum-card-title-font-weight);
+  font-style: var(--spectrum-card-title-font-style);
+  line-height: var(--spectrum-card-title-line-height);
+  color: var(--spectrum-card-title-font-color);
+}
+.spectrum-Card-subtitle {
+  padding-inline-end: var(--spectrum-card-subtitle-padding-right);
+  color: var(--spectrum-card-title-font-color);
+  text-transform: none;
+}
+.spectrum-Card-subtitle + .spectrum-Card-description:before {
+  content: "•";
+  padding-inline-end: var(--spectrum-card-subtitle-padding-right);
+}
+.spectrum-Card-description {
+  font-family: var(--spectrum-card-body-font-family);
+  font-size: var(--spectrum-card-body-font-size);
+  font-weight: var(--spectrum-card-body-font-weight);
+  font-style: var(--spectrum-card-body-font-style);
+}
+.spectrum-Card-description,
+.spectrum-Card-footer {
+  line-height: var(--spectrum-card-body-line-height);
+  color: var(--spectrum-card-body-font-color);
+}
+.spectrum-Card-footer {
+  margin-block-start: var(
+    --mod-card-footer-margin-block-start,
+    calc((var(--spectrum-card-body-spacing) - var(--spectrum-card-content-margin-bottom))*-1)
+  );
+  margin-inline-start: var(
+    --mod-card-footer-margin-inline-start,
+    var(--spectrum-card-body-spacing)
+  );
+  margin-inline-end: var(--mod-card-footer-margin-inline-end, var(--spectrum-card-body-spacing));
+  padding-block-end: var(
+    --mod-card-footer-padding-block-end,
+    calc(var(--spectrum-card-body-spacing) - var(--spectrum-card-border-width))
+  );
+  padding-block-start: var(--spectrum-card-footer-padding-top);
+  border-block-start: var(--spectrum-card-border-width) solid
+    var(--mod-card-divider-color, var(--spectrum-card-divider-color));
+}
+.spectrum-Card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.spectrum-Card-actionButton {
+  z-index: 1;
+}
+.spectrum-Card--quiet .spectrum-Card-preview {
+  border: var(--spectrum-card-focus-indicator-width) solid transparent;
+}
+.spectrum-Card--quiet:focus:after {
+  border-width: 0;
+}
+.spectrum-Card--quiet:focus .spectrum-Card-preview:after {
+  border-color: var(--spectrum-card-focus-indicator-color);
+}
+.spectrum-Card--gallery,
+.spectrum-Card--quiet {
+  --mod-card-border-color-hover: transparent;
+  border-width: 0;
+  border-radius: 0;
+  overflow: visible;
+  border-color: transparent;
+  background-color: initial;
+  block-size: 100%;
+}
+.spectrum-Card--gallery:before,
+.spectrum-Card--quiet:before {
+  display: none;
+}
+.spectrum-Card--gallery .spectrum-Card-preview,
+.spectrum-Card--quiet .spectrum-Card-preview {
+  border-radius: var(--spectrum-card-corner-radius);
+  background-color: var(
+    --mod-card-preview-background-color,
+    var(--mod-card-background-color, var(--spectrum-card-preview-background-color))
+  );
+  min-block-size: var(
+    --mod-card-preview-minimum-height,
+    var(--spectrum-card-preview-minimum-height)
+  );
+  inline-size: 100%;
+  flex: 1;
+  margin: 0 auto;
+  box-sizing: border-box;
+  position: relative;
+  transition: background-color
+    var(
+      --mod-card-animation-duration,
+      var(--mod-animation-duration-100, var(--spectrum-animation-duration-100))
+    );
+  overflow: visible;
+}
+.spectrum-Card--gallery .spectrum-Card-preview:before,
+.spectrum-Card--quiet .spectrum-Card-preview:before {
+  content: "";
+  block-size: 100%;
+  inline-size: 100%;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-block-start: 0;
+}
+.spectrum-Card--gallery .spectrum-Card-preview:after,
+.spectrum-Card--quiet .spectrum-Card-preview:after {
+  content: "";
+  block-size: 100%;
+  inline-size: 100%;
+  position: absolute;
+  inset-inline-start: 0;
+  inset-inline-end: 0;
+  inset-block-start: 0;
+  border: 0 solid transparent;
+  border-radius: calc(
+    var(--spectrum-card-corner-radius) + var(--spectrum-card-focus-indicator-width)
+  );
+  margin-block-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
+  margin-inline-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
+}
+.spectrum-Card--gallery .spectrum-Card-body,
+.spectrum-Card--quiet .spectrum-Card-body {
+  margin-block-start: var(--spectrum-card-content-margin-top);
+  padding: 0;
+}
+.spectrum-Card--gallery .spectrum-Card-footer,
+.spectrum-Card--quiet .spectrum-Card-footer {
+  margin-inline-end: 0;
+  margin-inline-start: 0;
+}
+.spectrum-Card--horizontal {
+  flex-direction: row;
+}
+@media (hover: hover) {
+  .spectrum-Card:hover {
+    --mod-card-border-color: var(
+      --mod-card-border-color-hover,
+      var(--spectrum-card-border-color-hover)
+    );
+  }
+  .spectrum-Card:hover .spectrum-Card-actions,
+  .spectrum-Card:hover .spectrum-Card-quickActions {
+    visibility: visible;
+    opacity: 1;
+    pointer-events: all;
+  }
+  .spectrum-Card--gallery:hover .spectrum-Card-preview,
+  .spectrum-Card--quiet:hover .spectrum-Card-preview {
+    background-color: var(
+      --mod-card-preview-background-color-hover,
+      var(--mod-card-background-color-hover, var(--spectrum-card-preview-background-color-hover))
+    );
+  }
+  .spectrum-Card--horizontal:hover .spectrum-Card-preview {
+    border-color: var(--mod-card-border-color-hover, var(--spectrum-card-border-color-hover));
+  }
+}
+.spectrum-Card--horizontal .spectrum-Card-preview {
+  flex-shrink: 0;
+  min-block-size: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-start-start-radius: calc(
+    var(--spectrum-card-corner-radius) - var(--spectrum-card-border-width)
+  );
+  border-start-end-radius: 0;
+  border-end-start-radius: calc(
+    var(--spectrum-card-corner-radius) - var(--spectrum-card-border-width)
+  );
+  border-end-end-radius: 0;
+  padding: var(--spectrum-card-horizontal-preview-padding);
+  background-color: var(
+    --mod-card-preview-background-color,
+    var(--spectrum-card-preview-background-color)
+  );
+  border-color: var(--mod-card-border-color, var(--spectrum-card-border-color));
+}
+.spectrum-Card--horizontal .spectrum-Card-content,
+.spectrum-Card--horizontal .spectrum-Card-header {
+  margin-block-start: 0;
+  block-size: auto;
+}
+.spectrum-Card--horizontal .spectrum-Card-content {
+  margin-block-end: 0;
+}
+.spectrum-Card--horizontal .spectrum-Card-title {
+  padding-inline-end: 0;
+}
+.spectrum-Card--horizontal .spectrum-Card-body {
+  flex-shrink: 0;
+  display: flex;
+  justify-content: center;
+  flex-direction: column;
+  padding-block: 0;
+  padding-inline: var(--spectrum-card-horizontal-body-padding);
+}
+.spectrum-Card--gallery {
+  min-inline-size: 0;
+}
+.spectrum-Card--gallery .spectrum-Card-preview {
+  padding: 0;
+  border-radius: 0;
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-Breadcrumbs {
+  --spectrum-breadcrumbs-block-size: var(--spectrum-breadcrumbs-height);
+  --spectrum-breadcrumbs-block-size-compact: var(--spectrum-breadcrumbs-height-compact);
+  --spectrum-breadcrumbs-block-size-multiline: var(--spectrum-breadcrumbs-height-multiline);
+  --spectrum-breadcrumbs-line-height: var(--spectrum-line-height-100);
+  --spectrum-breadcrumbs-font-size: var(--spectrum-font-size-200);
+  --spectrum-breadcrumbs-font-family: var(--spectrum-sans-font-family-stack);
+  --spectrum-breadcrumbs-font-weight: var(--spectrum-regular-font-weight);
+  --spectrum-breadcrumbs-font-size-current: var(--spectrum-font-size-200);
+  --spectrum-breadcrumbs-font-family-current: var(--spectrum-sans-font-family-stack);
+  --spectrum-breadcrumbs-font-weight-current: var(--spectrum-bold-font-weight);
+  --spectrum-breadcrumbs-font-size-compact: var(--spectrum-font-size-100);
+  --spectrum-breadcrumbs-font-family-compact: var(--spectrum-sans-font-family-stack);
+  --spectrum-breadcrumbs-font-weight-compact: var(--spectrum-regular-font-weight);
+  --spectrum-breadcrumbs-font-size-compact-current: var(--spectrum-font-size-100);
+  --spectrum-breadcrumbs-font-family-compact-current: var(--spectrum-sans-font-family-stack);
+  --spectrum-breadcrumbs-font-weight-compact-current: var(--spectrum-bold-font-weight);
+  --spectrum-breadcrumbs-font-size-multiline: var(--spectrum-font-size-75);
+  --spectrum-breadcrumbs-font-family-multiline: var(--spectrum-sans-font-family-stack);
+  --spectrum-breadcrumbs-font-weight-multiline: var(--spectrum-regular-font-weight);
+  --spectrum-breadcrumbs-font-size-multiline-current: var(--spectrum-font-size-300);
+  --spectrum-breadcrumbs-font-family-multiline-current: var(--spectrum-sans-font-family-stack);
+  --spectrum-breadcrumbs-font-weight-multiline-current: var(--spectrum-bold-font-weight);
+  --spectrum-breadcrumbs-text-decoration-thickness: var(--spectrum-text-underline-thickness);
+  --spectrum-breadcrumbs-text-decoration-gap: var(--spectrum-text-underline-gap);
+  --spectrum-breadcrumbs-separator-spacing-inline: var(--spectrum-text-to-visual-100);
+  --spectrum-breadcrumbs-text-spacing-block-start: var(--spectrum-breadcrumbs-top-to-text);
+  --spectrum-breadcrumbs-text-spacing-block-end: var(--spectrum-breadcrumbs-bottom-to-text);
+  --spectrum-breadcrumbs-icon-spacing-block: var(--spectrum-breadcrumbs-top-to-separator-icon);
+  --spectrum-breadcrumbs-text-spacing-block-start-compact: var(
+    --spectrum-breadcrumbs-top-to-text-compact
+  );
+  --spectrum-breadcrumbs-text-spacing-block-end-compact: var(
+    --spectrum-breadcrumbs-bottom-to-text-compact
+  );
+  --spectrum-breadcrumbs-icon-spacing-block-compact: var(
+    --spectrum-breadcrumbs-top-to-separator-icon-compact
+  );
+  --spectrum-breadcrumbs-text-spacing-block-start-multiline: var(
+    --spectrum-breadcrumbs-top-to-text-multiline
+  );
+  --spectrum-breadcrumbs-text-spacing-block-end-multiline: var(
+    --spectrum-breadcrumbs-bottom-to-text-multiline
+  );
+  --spectrum-breadcrumbs-text-spacing-block-between-multiline: var(
+    --spectrum-breadcrumbs-top-text-to-bottom-text
+  );
+  --spectrum-breadcrumbs-icon-spacing-block-start-multiline: var(
+    --spectrum-breadcrumbs-top-to-separator-icon-multiline
+  );
+  --spectrum-breadcrumbs-icon-spacing-block-between-multiline: var(
+    --spectrum-breadcrumbs-separator-icon-to-bottom-text-multiline
+  );
+  --spectrum-breadcrumbs-inline-start: var(--spectrum-breadcrumbs-start-edge-to-text);
+  --spectrum-breadcrumbs-inline-end: var(--spectrum-breadcrumbs-end-edge-to-text);
+  --spectrum-breadcrumbs-action-button-spacing-inline: var(
+    --spectrum-breadcrumbs-truncated-menu-to-separator-icon
+  );
+  --spectrum-breadcrumbs-action-button-spacing-block: var(
+    --spectrum-breadcrumbs-top-to-truncated-menu
+  );
+  --spectrum-breadcrumbs-action-button-spacing-block-compact: var(
+    --spectrum-breadcrumbs-top-to-truncated-menu-compact
+  );
+  --spectrum-breadcrumbs-action-button-spacing-inline-start: var(
+    --spectrum-breadcrumbs-start-edge-to-truncated-menu
+  );
+  --spectrum-breadcrumbs-action-button-spacing-block-multiline: var(
+    --spectrum-breadcrumbs-top-to-truncated-menu-compact
+  );
+  --spectrum-breadcrumbs-action-button-spacing-block-between-multiline: var(
+    --spectrum-breadcrumbs-truncated-menu-to-bottom-text
+  );
+  --spectrum-breadcrumbs-focus-indicator-thickness: var(--spectrum-focus-indicator-thickness);
+  --spectrum-breadcrumbs-focus-indicator-gap: var(--spectrum-focus-indicator-gap);
+  --spectrum-breadcrumbs-item-link-border-radius: var(--spectrum-corner-radius-100);
+  --spectrum-breadcrumbs-text-color: var(--spectrum-neutral-subdued-content-color-default);
+  --spectrum-breadcrumbs-text-color-current: var(--spectrum-neutral-content-color-default);
+  --spectrum-breadcrumbs-text-color-disabled: var(--spectrum-disabled-content-color);
+  --spectrum-breadcrumbs-separator-color: var(--spectrum-neutral-content-color-default);
+  --spectrum-breadcrumbs-action-button-color: var(--spectrum-neutral-subdued-content-color-default);
+  --spectrum-breadcrumbs-action-button-color-disabled: var(--spectrum-disabled-content-color);
+  --spectrum-breadcrumbs-focus-indicator-color: var(--spectrum-focus-indicator-color);
+}
+@media (forced-colors: active) {
+  .spectrum-Breadcrumbs {
+    --highcontrast-breadcrumbs-text-color: LinkText;
+    --highcontrast-breadcrumbs-text-color-current: CanvasText;
+    --highcontrast-breadcrumbs-text-color-disabled: GrayText;
+    --highcontrast-breadcrumbs-separator-color: CanvasText;
+    --highcontrast-breadcrumbs-action-button-color: LinkText;
+    --highcontrast-breadcrumbs-action-button-color-disabled: GrayText;
+    --highcontrast-breadcrumbs-focus-indicator-color: CanvasText;
+  }
+}
+.spectrum-Breadcrumbs {
+  list-style-type: none;
+  margin: 0;
+  padding-inline-start: var(
+    --mod-breadcrumbs-inline-start,
+    var(--spectrum-breadcrumbs-inline-start)
+  );
+  padding-inline-end: var(--mod-breadcrumbs-inline-end, var(--spectrum-breadcrumbs-inline-end));
+  display: flex;
+  flex-flow: row nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1 0 0%;
+  block-size: var(--mod-breadcrumbs-block-size, var(--spectrum-breadcrumbs-block-size));
+}
+.spectrum-Breadcrumbs--compact {
+  block-size: var(
+    --mod-breadcrumbs-block-size-compact,
+    var(--spectrum-breadcrumbs-block-size-compact)
+  );
+}
+.spectrum-Breadcrumbs--multiline {
+  block-size: var(
+    --mod-breadcrumbs-block-size-multiline,
+    var(--spectrum-breadcrumbs-block-size-multiline)
+  );
+  flex-wrap: wrap;
+  align-content: center;
+}
+.spectrum-Breadcrumbs-itemSeparator {
+  position: relative;
+  margin-block: var(
+    --mod-breadcrumbs-icon-spacing-block,
+    var(--spectrum-breadcrumbs-icon-spacing-block)
+  );
+  margin-inline: var(
+    --mod-breadcrumbs-separator-spacing-inline,
+    var(--spectrum-breadcrumbs-separator-spacing-inline)
+  );
+  opacity: 1;
+  color: var(
+    --highcontrast-breadcrumbs-separator-color,
+    var(--mod-breadcrumbs-separator-color, var(--spectrum-breadcrumbs-separator-color))
+  );
+}
+.spectrum-Breadcrumbs-itemSeparator:dir(rtl),
+[dir="rtl"] .spectrum-Breadcrumbs-itemSeparator {
+  transform: scaleX(-1);
+}
+.spectrum-Breadcrumbs--compact .spectrum-Breadcrumbs-itemSeparator {
+  margin-block: var(
+    --mod-breadcrumbs-icon-spacing-block-compact,
+    var(--spectrum-breadcrumbs-icon-spacing-block-compact)
+  );
+}
+.spectrum-Breadcrumbs--multiline .spectrum-Breadcrumbs-itemSeparator {
+  margin-block-start: var(
+    --mod-breadcrumbs-icon-spacing-block-start-multiline,
+    var(--spectrum-breadcrumbs-icon-spacing-block-start-multiline)
+  );
+  margin-block-end: var(
+    --mod-breadcrumbs-icon-spacing-block-between-multiline,
+    var(--spectrum-breadcrumbs-icon-spacing-block-between-multiline)
+  );
+}
+.spectrum-Breadcrumbs-item {
+  box-sizing: border-box;
+  position: relative;
+  display: inline-flex;
+  white-space: nowrap;
+  align-items: center;
+  font-family: var(--mod-breadcrumbs-font-family, var(--spectrum-breadcrumbs-font-family));
+  font-size: var(--mod-breadcrumbs-font-size, var(--spectrum-breadcrumbs-font-size));
+  font-weight: var(--mod-breadcrumbs-font-weight, var(--spectrum-breadcrumbs-font-weight));
+  line-height: var(--mod-breadcrumbs-line-height, var(--spectrum-breadcrumbs-line-height));
+}
+.spectrum-Breadcrumbs--compact .spectrum-Breadcrumbs-item {
+  font-family: var(
+    --mod-breadcrumbs-font-family-compact,
+    var(--spectrum-breadcrumbs-font-family-compact)
+  );
+  font-size: var(
+    --mod-breadcrumbs-font-size-compact,
+    var(--spectrum-breadcrumbs-font-size-compact)
+  );
+  font-weight: var(
+    --mod-breadcrumbs-font-weight-compact,
+    var(--spectrum-breadcrumbs-font-weight-compact)
+  );
+}
+.spectrum-Breadcrumbs--compact .spectrum-Breadcrumbs-item > .spectrum-ActionButton {
+  margin-block: var(
+    --mod-breadcrumbs-action-button-spacing-block-compact,
+    var(--spectrum-breadcrumbs-action-button-spacing-block-compact)
+  );
+}
+.spectrum-Breadcrumbs--multiline .spectrum-Breadcrumbs-item {
+  font-family: var(
+    --mod-breadcrumbs-font-family-multiline,
+    var(--spectrum-breadcrumbs-font-family-multiline)
+  );
+  font-size: var(
+    --mod-breadcrumbs-font-size-multiline,
+    var(--spectrum-breadcrumbs-font-size-multiline)
+  );
+  font-weight: var(
+    --mod-breadcrumbs-font-weight-multiline,
+    var(--spectrum-breadcrumbs-font-weight-multiline)
+  );
+}
+.spectrum-Breadcrumbs--multiline .spectrum-Breadcrumbs-item:last-of-type {
+  block-size: auto;
+  inline-size: 100%;
+}
+.spectrum-Breadcrumbs--multiline .spectrum-Breadcrumbs-item > .spectrum-ActionButton {
+  margin-block-start: var(
+    --mod-breadcrumbs-action-button-spacing-block-multiline,
+    var(--spectrum-breadcrumbs-action-button-spacing-block-multiline)
+  );
+  margin-block-end: var(
+    --mod-breadcrumbs-action-button-spacing-block-between-multiline,
+    var(--spectrum-breadcrumbs-action-button-spacing-block-between-multiline)
+  );
+}
+.spectrum-Breadcrumbs-item:last-of-type {
+  font-family: var(
+    --mod-breadcrumbs-font-family-current,
+    var(--spectrum-breadcrumbs-font-family-current)
+  );
+  font-size: var(
+    --mod-breadcrumbs-font-size-current,
+    var(--spectrum-breadcrumbs-font-size-current)
+  );
+  font-weight: var(
+    --mod-breadcrumbs-font-weight-current,
+    var(--spectrum-breadcrumbs-font-weight-current)
+  );
+}
+.spectrum-Breadcrumbs-item:last-of-type .spectrum-Breadcrumbs-itemSeparator {
+  display: none;
+}
+.spectrum-Breadcrumbs--compact .spectrum-Breadcrumbs-item:last-of-type {
+  font-family: var(
+    --mod-breadcrumbs-font-family-compact-current,
+    var(--spectrum-breadcrumbs-font-family-compact-current)
+  );
+  font-size: var(
+    --mod-breadcrumbs-font-size-compact-current,
+    var(--spectrum-breadcrumbs-font-size-compact-current)
+  );
+  font-weight: var(
+    --mod-breadcrumbs-font-weight-compact-current,
+    var(--spectrum-breadcrumbs-font-weight-compact-current)
+  );
+}
+.spectrum-Breadcrumbs--multiline .spectrum-Breadcrumbs-item:last-of-type {
+  font-family: var(
+    --mod-breadcrumbs-font-family-multiline-current,
+    var(--spectrum-breadcrumbs-font-family-multiline-current)
+  );
+  font-size: var(
+    --mod-breadcrumbs-font-size-multiline-current,
+    var(--spectrum-breadcrumbs-font-size-multiline-current)
+  );
+  font-weight: var(
+    --mod-breadcrumbs-font-weight-multiline-current,
+    var(--spectrum-breadcrumbs-font-weight-multiline-current)
+  );
+}
+.spectrum-Breadcrumbs--multiline
+  .spectrum-Breadcrumbs-item:last-of-type
+  .spectrum-Breadcrumbs-itemLink {
+  margin-block-start: 0;
+  margin-block-end: var(
+    --mod-breadcrumbs-text-spacing-block-end-multiline,
+    var(--spectrum-breadcrumbs-text-spacing-block-end-multiline)
+  );
+}
+.spectrum-Breadcrumbs-item > .spectrum-ActionButton {
+  margin-inline: var(
+    --mod-breadcrumbs-action-button-spacing-inline,
+    var(--spectrum-breadcrumbs-action-button-spacing-inline)
+  );
+  margin-block: var(
+    --mod-breadcrumbs-action-button-spacing-block,
+    var(--spectrum-breadcrumbs-action-button-spacing-block)
+  );
+  color: var(
+    --highcontrast-breadcrumbs-action-button-color,
+    var(--mod-breadcrumbs-action-button-color, var(--spectrum-breadcrumbs-action-button-color))
+  );
+}
+.spectrum-Breadcrumbs-item > .spectrum-ActionButton:disabled {
+  color: var(
+    --highcontrast-breadcrumbs-action-button-color-disabled,
+    var(
+      --mod-breadcrumbs-action-button-color-disabled,
+      var(--spectrum-breadcrumbs-action-button-color-disabled)
+    )
+  );
+}
+.spectrum-Breadcrumbs-item:first-of-type > .spectrum-ActionButton {
+  margin-inline-start: var(
+    --mod-breadcrumbs-action-button-spacing-inline-start,
+    var(--spectrum-breadcrumbs-action-button-spacing-inline-start)
+  );
+}
+.spectrum-Breadcrumbs-itemLink {
+  cursor: default;
+  position: relative;
+  box-sizing: border-box;
+  display: block;
+  border-radius: var(
+    --mod-breadcrumbs-item-link-border-radius,
+    var(--spectrum-breadcrumbs-item-link-border-radius)
+  );
+  outline: none;
+  -webkit-text-decoration: none;
+  text-decoration: none;
+  color: var(
+    --highcontrast-breadcrumbs-text-color,
+    var(--mod-breadcrumbs-text-color, var(--spectrum-breadcrumbs-text-color))
+  );
+  margin-block-start: var(
+    --mod-breadcrumbs-text-spacing-block-start,
+    var(--spectrum-breadcrumbs-text-spacing-block-start)
+  );
+  margin-block-end: var(
+    --mod-breadcrumbs-text-spacing-block-end,
+    var(--spectrum-breadcrumbs-text-spacing-block-end)
+  );
+}
+.spectrum-Breadcrumbs-itemLink[aria-disabled="true"] {
+  color: var(
+    --highcontrast-breadcrumbs-text-color-disabled,
+    var(--mod-breadcrumbs-text-color-disabled, var(--spectrum-breadcrumbs-text-color-disabled))
+  );
+}
+.spectrum-Breadcrumbs-item:last-of-type .spectrum-Breadcrumbs-itemLink {
+  color: var(
+    --highcontrast-breadcrumbs-text-color-current,
+    var(--mod-breadcrumbs-text-color-current, var(--spectrum-breadcrumbs-text-color-current))
+  );
+}
+.spectrum-Breadcrumbs--compact .spectrum-Breadcrumbs-itemLink {
+  margin-block-start: var(
+    --mod-breadcrumbs-text-spacing-block-start-compact,
+    var(--spectrum-breadcrumbs-text-spacing-block-start-compact)
+  );
+  margin-block-end: var(
+    --mod-breadcrumbs-text-spacing-block-end-compact,
+    var(--spectrum-breadcrumbs-text-spacing-block-end-compact)
+  );
+}
+.spectrum-Breadcrumbs--multiline .spectrum-Breadcrumbs-itemLink {
+  margin-block-start: var(
+    --mod-breadcrumbs-text-spacing-block-start-multiline,
+    var(--spectrum-breadcrumbs-text-spacing-block-start-multiline)
+  );
+  margin-block-end: var(
+    --mod-breadcrumbs-text-spacing-block-between-multiline,
+    var(--spectrum-breadcrumbs-text-spacing-block-between-multiline)
+  );
+}
+.spectrum-Breadcrumbs-itemLink[href],
+.spectrum-Breadcrumbs-itemLink[tabindex="0"] {
+  cursor: pointer;
+}
+.spectrum-Breadcrumbs-itemLink[href]:focus-visible,
+.spectrum-Breadcrumbs-itemLink[tabindex="0"]:focus-visible {
+  -webkit-text-decoration: underline;
+  text-decoration: underline;
+  text-decoration-thickness: var(
+    --mod-breadcrumbs-text-decoration-thickness,
+    var(--spectrum-breadcrumbs-text-decoration-thickness)
+  );
+  text-underline-offset: var(
+    --mod-breadcrumbs-text-decoration-gap,
+    var(--spectrum-breadcrumbs-text-decoration-gap)
+  );
+}
+@media (hover: hover) {
+  .spectrum-Breadcrumbs-itemLink[href]:hover,
+  .spectrum-Breadcrumbs-itemLink[tabindex="0"]:hover {
+    -webkit-text-decoration: underline;
+    text-decoration: underline;
+    text-decoration-thickness: var(
+      --mod-breadcrumbs-text-decoration-thickness,
+      var(--spectrum-breadcrumbs-text-decoration-thickness)
+    );
+    text-underline-offset: var(
+      --mod-breadcrumbs-text-decoration-gap,
+      var(--spectrum-breadcrumbs-text-decoration-gap)
+    );
+  }
+}
+.spectrum-Breadcrumbs-itemLink:focus-visible:before {
+  position: absolute;
+  margin-inline-start: calc(
+    (
+      var(--mod-breadcrumbs-focus-indicator-gap, var(--spectrum-breadcrumbs-focus-indicator-gap)) +
+        var(
+          --mod-breadcrumbs-focus-indicator-thickness,
+          var(--spectrum-breadcrumbs-focus-indicator-thickness)
+        )
+    )*-1
+  );
+  margin-block-start: calc(
+    (
+      var(--mod-breadcrumbs-focus-indicator-gap, var(--spectrum-breadcrumbs-focus-indicator-gap)) +
+        var(
+          --mod-breadcrumbs-focus-indicator-thickness,
+          var(--spectrum-breadcrumbs-focus-indicator-thickness)
+        )
+    )*-1
+  );
+  box-sizing: border-box;
+  display: block;
+  inline-size: calc(
+    100% +
+      var(
+        --mod-breadcrumbs-focus-indicator-gap,
+        var(--spectrum-breadcrumbs-focus-indicator-gap)
+      )*2 +
+      var(
+        --mod-breadcrumbs-focus-indicator-thickness,
+        var(--spectrum-breadcrumbs-focus-indicator-thickness)
+      )*2
+  );
+  block-size: calc(
+    100% +
+      var(
+        --mod-breadcrumbs-focus-indicator-gap,
+        var(--spectrum-breadcrumbs-focus-indicator-gap)
+      )*2 +
+      var(
+        --mod-breadcrumbs-focus-indicator-thickness,
+        var(--spectrum-breadcrumbs-focus-indicator-thickness)
+      )*2
+  );
+  border-width: var(
+    --mod-breadcrumbs-focus-indicator-thickness,
+    var(--spectrum-breadcrumbs-focus-indicator-thickness)
+  );
+  border-style: solid;
+  border-radius: var(
+    --mod-breadcrumbs-item-link-border-radius,
+    var(--spectrum-breadcrumbs-item-link-border-radius)
+  );
+  content: "";
+  pointer-events: none;
+  border-color: var(
+    --highcontrast-breadcrumbs-focus-indicator-color,
+    var(--mod-breadcrumbs-focus-indicator-color, var(--spectrum-breadcrumbs-focus-indicator-color))
+  );
+}
+/*!
+ * Copyright 2024 Adobe. All rights reserved.
+ *
+ * This file is licensed to you under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License. You may obtain a copy
+ * of the License at <http://www.apache.org/licenses/LICENSE-2.0>
+ *
+ * Unless required by applicable law or agreed to in writing, software distributed under
+ * the License is distributed on an "AS IS" BASIS, WITHOUT WARRANTIES OR REPRESENTATIONS
+ * OF ANY KIND, either express or implied. See the License for the specific language
+ * governing permissions and limitations under the License.
+ */
+
+.spectrum-ProgressBar {
+  --spectrum-progressbar-track-color: var(--spectrum-gray-200);
+  --spectrum-progressbar-track-color-white: var(--spectrum-transparent-white-400);
+}
+.spectrum-ProgressBar,
+.spectrum-ProgressBar--sizeM {
+  --spectrum-progressbar-sized-size-default: var(--spectrum-progressbar-size-2400);
+  --spectrum-progressbar-sized-font-size: var(--spectrum-font-size-75);
+  --spectrum-progressbar-sized-thickness: var(--spectrum-progress-bar-thickness-large);
+  --spectrum-progressbar-sized-spacing-top-to-text: var(--spectrum-component-top-to-text-100);
+}
+.spectrum-ProgressBar--sizeS {
+  --spectrum-progressbar-sized-size-default: var(--spectrum-progressbar-size-2400);
+  --spectrum-progressbar-sized-font-size: var(--spectrum-font-size-75);
+  --spectrum-progressbar-sized-thickness: var(--spectrum-progress-bar-thickness-small);
+  --spectrum-progressbar-sized-spacing-top-to-text: var(--spectrum-component-top-to-text-75);
+}
+.spectrum-ProgressBar--sizeL {
+  --spectrum-progressbar-sized-size-default: var(--spectrum-progressbar-size-2500);
+  --spectrum-progressbar-sized-font-size: var(--spectrum-font-size-100);
+  --spectrum-progressbar-sized-thickness: var(--spectrum-progress-bar-thickness-large);
+  --spectrum-progressbar-sized-spacing-top-to-text: var(--spectrum-component-top-to-text-200);
+}
+.spectrum-ProgressBar--sizeXL {
+  --spectrum-progressbar-sized-size-default: var(--spectrum-progressbar-size-2800);
+  --spectrum-progressbar-sized-font-size: var(--spectrum-font-size-200);
+  --spectrum-progressbar-sized-thickness: var(--spectrum-progress-bar-thickness-extra-large);
+  --spectrum-progressbar-sized-spacing-top-to-text: var(--spectrum-component-top-to-text-300);
+}
+.spectrum-ProgressBar {
+  --spectrum-progressbar-size-default: var(
+    --mod-progressbar-size-default,
+    var(--spectrum-progressbar-sized-size-default)
+  );
+  --spectrum-progressbar-font-size: var(
+    --mod-progressbar-font-size,
+    var(--spectrum-progressbar-sized-font-size)
+  );
+  --spectrum-progressbar-thickness: var(
+    --mod-progressbar-thickness,
+    var(--spectrum-progressbar-sized-thickness)
+  );
+  --spectrum-progressbar-spacing-top-to-text: var(
+    --mod-progressbar-spacing-top-to-text,
+    var(--spectrum-progressbar-sized-spacing-top-to-text)
+  );
+  --spectrum-progressbar-animation-ease-in-out-indeterminate: var(
+    --mod-progressbar-animation-ease-in-out-indeterminate,
+    var(--spectrum-animation-ease-in-out)
+  );
+  --spectrum-progressbar-animation-duration-indeterminate: var(
+    --mod-progressbar-animation-duration-indeterminate,
+    var(--spectrum-animation-duration-2000)
+  );
+  --spectrum-progressbar-corner-radius: var(--spectrum-corner-radius-100);
+  --spectrum-progressbar-fill-size-indeterminate: var(
+    --mod-progressbar-fill-size-indeterminate,
+    70%
+  );
+  --spectrum-progressbar-dir-indeterminate-multiplier: 1;
+  --spectrum-progressbar-size-2400: 192px;
+  --spectrum-progressbar-size-2500: 200px;
+  --spectrum-progressbar-size-2800: 224px;
+  --spectrum-progressbar-line-height-cjk: var(
+    --mod-progressbar-line-height-cjk,
+    var(--spectrum-cjk-line-height-100)
+  );
+  --spectrum-progressbar-min-size: var(
+    --mod-progressbar-min-size,
+    var(--spectrum-progress-bar-minimum-width)
+  );
+  --spectrum-progressbar-max-size: var(
+    --mod-progressbar-max-size,
+    var(--spectrum-progress-bar-maximum-width)
+  );
+  --spectrum-progressbar-line-height: var(
+    --mod-progressbar-line-height,
+    var(--spectrum-line-height-100)
+  );
+  --spectrum-progressbar-spacing-label-to-progressbar: var(
+    --mod-progressbar-spacing-label-to-progressbar,
+    var(--spectrum-spacing-75)
+  );
+  --spectrum-progressbar-spacing-label-to-text: var(
+    --mod-progressbar-spacing-label-to-text,
+    var(--spectrum-spacing-200)
+  );
+  --spectrum-progressbar-fill-color: var(
+    --highcontrast-progressbar-fill-color,
+    var(--mod-progressbar-fill-color, var(--spectrum-accent-color-900))
+  );
+  --spectrum-progressbar-track-color-default: var(
+    --highcontrast-progressbar-track-color,
+    var(--mod-progressbar-track-color, var(--spectrum-progressbar-track-color))
+  );
+  --spectrum-progressbar-text-color: var(
+    --mod-progressbar-text-color,
+    var(--spectrum-neutral-content-color-default)
+  );
+  --spectrum-progressbar-label-and-value-white: var(
+    --mod-progressbar-label-and-value-white,
+    var(--spectrum-white)
+  );
+  --spectrum-progressbar-fill-color-white: var(
+    --mod-progressbar-fill-color-white,
+    var(--spectrum-white)
+  );
+  --spectrum-progressbar-static-white-track-color: var(--spectrum-progressbar-track-color-white);
+  --mod-fieldlabel-font-size: var(--spectrum-progressbar-font-size);
+}
+.spectrum-ProgressBar:dir(rtl),
+[dir="rtl"] .spectrum-ProgressBar {
+  --spectrum-progressbar-dir-indeterminate-multiplier: -1;
+}
+.spectrum-ProgressBar:lang(ja),
+.spectrum-ProgressBar:lang(ko),
+.spectrum-ProgressBar:lang(zh) {
+  --mod-progressbar-line-height: var(--spectrum-progressbar-line-height-cjk);
+}
+@media (forced-colors: active) {
+  .spectrum-ProgressBar {
+    --highcontrast-progressbar-fill-color: ButtonText;
+    --highcontrast-progressbar-track-color: ButtonFace;
+  }
+  .spectrum-ProgressBar-track {
+    forced-color-adjust: none;
+    border: 1px solid ButtonText;
+  }
+}
+.spectrum-ProgressBar {
+  position: relative;
+  display: inline-flex;
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: center;
+  vertical-align: top;
+  inline-size: var(--spectrum-progressbar-size-default);
+  max-inline-size: var(--spectrum-progressbar-max-size);
+  min-inline-size: var(--spectrum-progressbar-min-size);
+}
+.spectrum-ProgressBar.spectrum-ProgressBar--sideLabel {
+  flex-flow: row;
+  justify-content: space-between;
+}
+.spectrum-ProgressBar.spectrum-ProgressBar--staticWhite {
+  --mod-progressbar-fill-color: var(--spectrum-progressbar-fill-color-white);
+  --mod-progressbar-text-color: var(--spectrum-progressbar-label-and-value-white);
+  --mod-progressbar-track-color: var(--spectrum-progressbar-static-white-track-color);
+}
+.spectrum-ProgressBar-label,
+.spectrum-ProgressBar-percentage {
+  text-align: start;
+  margin-block-start: var(--spectrum-progressbar-spacing-top-to-text);
+  margin-block-end: var(--spectrum-progressbar-spacing-label-to-progressbar);
+  line-height: var(--spectrum-progressbar-line-height);
+  color: var(--spectrum-progressbar-text-color);
+}
+.spectrum-ProgressBar-label {
+  flex: 1 1 0%;
+}
+.spectrum-ProgressBar--sideLabel .spectrum-ProgressBar-label {
+  flex-grow: 0;
+  margin-inline-end: var(--spectrum-progressbar-spacing-label-to-text);
+  margin-block-end: 0;
+}
+.spectrum-ProgressBar-percentage {
+  align-self: flex-start;
+  margin-inline-start: var(--spectrum-progressbar-spacing-label-to-text);
+}
+.spectrum-ProgressBar--sideLabel .spectrum-ProgressBar-percentage {
+  order: 3;
+  text-align: end;
+  margin-block-end: 0;
+}
+.spectrum-ProgressBar-track {
+  overflow: hidden;
+  inline-size: 100%;
+  block-size: var(--spectrum-progressbar-thickness);
+  border-radius: var(--spectrum-progressbar-corner-radius);
+  background: var(--spectrum-progressbar-track-color-default);
+}
+.spectrum-ProgressBar--sideLabel .spectrum-ProgressBar-track {
+  flex: 1 1 var(--spectrum-progressbar-size-default);
+}
+.spectrum-ProgressBar-fill {
+  block-size: var(--spectrum-progressbar-thickness);
+  border: none;
+  background: var(--spectrum-progressbar-fill-color);
+  transition: width 1s;
+}
+.spectrum-ProgressBar--indeterminate .spectrum-ProgressBar-fill {
+  position: relative;
+  inline-size: var(--spectrum-progressbar-fill-size-indeterminate);
+  will-change: transform;
+  animation-name: indeterminate-loop;
+  animation-timing-function: var(--spectrum-progressbar-animation-ease-in-out-indeterminate);
+  animation-duration: var(--spectrum-progressbar-animation-duration-indeterminate);
+  animation-iteration-count: infinite;
+}
+@keyframes indeterminate-loop {
+  0% {
+    transform: translate(
+      calc(
+        var(--spectrum-progressbar-dir-indeterminate-multiplier)*-1*var(
+          --spectrum-progressbar-fill-size-indeterminate
+        )
+      )
+    );
+  }
+  to {
+    transform: translate(
+      calc(
+        var(--spectrum-progressbar-dir-indeterminate-multiplier)*var(
+          --spectrum-progressbar-size-default
+        )
+      )
+    );
+  }
+}
+.spectrum-ProgressBar-fill {
+  inline-size: var(--spectrum-progressbar-value, 0%);
+}
