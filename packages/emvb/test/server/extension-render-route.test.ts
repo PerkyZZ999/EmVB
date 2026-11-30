@@ -46,16 +46,20 @@ describe("editor/extensions/render (W-1086)", () => {
     const body = await route.handler({
       input: {
         nodes: [
-          { type: "ext:emvb-ext-kit/promo-tile", props: { text: "Hi" } },
+          { id: "tile0001", type: "ext:emvb-ext-kit/promo-tile", props: { text: "Hi" } },
+          { id: "tile0002", type: "ext:emvb-ext-kit/promo-tile", props: { text: "Hi" } },
+          // An older admin sends no id: the key is type and props alone.
           { type: "ext:emvb-ext-gone/x", props: {} },
-          { type: "heading", props: { text: "not an extension" } },
+          { id: "head0001", type: "heading", props: { text: "not an extension" } },
         ],
       },
     } as never);
+    // #59: the node id is in the key, so two elements with the same props are two outputs.
     expect(body.outputs.map((o) => o.key)).toEqual([
-      'ext:emvb-ext-kit/promo-tile\n{"text":"Hi"}',
-      "ext:emvb-ext-gone/x\n{}",
-      'heading\n{"text":"not an extension"}',
+      'ext:emvb-ext-kit/promo-tile\ntile0001\n{"text":"Hi"}',
+      'ext:emvb-ext-kit/promo-tile\ntile0002\n{"text":"Hi"}',
+      "ext:emvb-ext-gone/x\n\n{}",
+      'heading\nhead0001\n{"text":"not an extension"}',
     ]);
     expect(body.outputs[0]?.nodes).toEqual([
       {
@@ -65,8 +69,18 @@ describe("editor/extensions/render (W-1086)", () => {
         extClasses: ["kit-card"],
       },
     ]);
-    expect(body.outputs[1]?.nodes).toBeNull();
+    expect(body.outputs[1]?.nodes).toEqual(body.outputs[0]?.nodes);
     expect(body.outputs[2]?.nodes).toBeNull();
+    expect(body.outputs[3]?.nodes).toBeNull();
+  });
+  test("accepts the node id and refuses one that is not a short string", () => {
+    const options = emvb({ extensions: [kit] }).options;
+    const route = createPlugin(options).routes["editor/extensions/render"] as Route;
+    const parse = (id: unknown) => route.input.safeParse({ nodes: [{ id, type: "ext:a/b" }] });
+    expect(parse("tile0001").success).toBe(true);
+    expect(parse(undefined).success).toBe(true);
+    expect(parse(7).success).toBe(false);
+    expect(parse("x".repeat(65)).success).toBe(false);
   });
 
   test("refuses oversized batches", () => {
@@ -120,7 +134,7 @@ describe("the editor canvas shows a site extension's output (W-1088, #35)", () =
     const answer = JSON.parse(
       JSON.stringify(
         await routes["editor/extensions/render"]?.handler({
-          input: { nodes: [{ type: node.type, props: node.props }] },
+          input: { nodes: [{ id: node.id, type: node.type, props: node.props }] },
         } as never),
       ),
     ) as { outputs: { key: string; nodes: unknown }[] };
