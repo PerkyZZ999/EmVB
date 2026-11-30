@@ -71,6 +71,8 @@ export {
   PaginationNode,
   BIND_SOURCES,
   Binding,
+  LOOP_FILTER,
+  LOOP_PERMALINK,
   type BindSource,
   type NodeExtras,
 } from "./schema/layout.ts";

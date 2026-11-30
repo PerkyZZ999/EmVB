@@ -12,10 +12,13 @@ import { RequiredFieldsNotice } from "./RequiredFieldsNotice.tsx";
 import { LoopItemBindControl } from "./LoopItemBindControl.tsx";
 import { IconPicker } from "./IconPicker.tsx";
 import { ImageFieldControl } from "./ImageFieldControl.tsx";
+import { ExcerptFieldControl, LoopFilterControl, PermalinkControl } from "./LoopFieldPickers.tsx";
 import { ImageSourcesField } from "./ImageSourcesField.tsx";
 import { MediaPicker } from "./MediaPicker.tsx";
 import { propsOf, withProp } from "./node-props.ts";
 import { TextMarksControl } from "./TextMarksControl.tsx";
+
+const LOOP_PICKERS = new Set(["excerptField", "permalink", "filter"]);
 
 /** Content-tab control driven by a FieldDescriptor (W-021 / W-024). */
 export function FieldControl({
@@ -84,6 +87,20 @@ export function FieldControl({
         onChange={onChange}
       />
     );
+  }
+
+  if (node.type === "loop" && fetcher && LOOP_PICKERS.has(field.key)) {
+    // W-1148: picked from the collection's schema, or typed.
+    const picker = {
+      field,
+      node,
+      collection: typeof props["collection"] === "string" ? props["collection"] : undefined,
+      fetcher,
+      onChange,
+    };
+    if (field.key === "filter") return <LoopFilterControl key={field.key} {...picker} />;
+    if (field.key === "permalink") return <PermalinkControl key={field.key} {...picker} />;
+    return <ExcerptFieldControl key={field.key} {...picker} />;
   }
 
   if (field.key === "partId" && node.type === "loop" && fetcher) {

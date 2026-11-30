@@ -1,14 +1,8 @@
-import { Select } from "@cloudflare/kumo";
 import * as React from "react";
 import type { FieldDescriptor, LayoutNode } from "../../../../core/index.ts";
 import { PLUGIN_ID } from "../../../../constants.ts";
 import { requestJson, type Fetcher } from "../../../api.ts";
-import { FIELD } from "../../../ui.ts";
-import { DraftTextField } from "./DraftTextField.tsx";
-import { propsOf, withProp } from "./node-props.ts";
-
-const NONE = "__none__";
-const CURRENT = "__current__";
+import { PickOrType } from "./PickOrType.tsx";
 
 type Collection = { slug: string; label: string };
 
@@ -64,49 +58,16 @@ export function CollectionControl({
     };
   }, [fetcher]);
 
-  const listed = collections !== null && collections.length > 0;
-  const raw = propsOf(node)[field.key];
-  const value = typeof raw === "string" ? raw : "";
-  const known = listed && collections.some((c) => c.slug === value);
-  const labelOf = (current: string) => {
-    if (current === NONE) return "No collection";
-    if (current === CURRENT) return `${value} (not in the list)`;
-    return collections?.find((c) => c.slug === current)?.label ?? current;
-  };
-  // One tree in both states, so the slug box stays the same element when the list arrives (W-1094).
   return (
-    <div className="emvb-field-group" data-emvb-collection-picker={listed ? "list" : "manual"}>
-      {listed && (
-        <Select
-          label={field.label}
-          className={FIELD}
-          value={value === "" ? NONE : known ? value : CURRENT}
-          renderValue={(current: unknown) => labelOf(String(current))}
-          onValueChange={(next) => {
-            if (!next || next === CURRENT) return;
-            onChange(withProp(node, field.key, next === NONE ? undefined : String(next)));
-          }}
-        >
-          <Select.Option value={NONE}>
-            <span data-emvb-option={NONE}>{labelOf(NONE)}</span>
-          </Select.Option>
-          {!known && value ? (
-            <Select.Option value={CURRENT}>
-              <span data-emvb-option={CURRENT}>{labelOf(CURRENT)}</span>
-            </Select.Option>
-          ) : null}
-          {collections?.map((c) => (
-            <Select.Option key={c.slug} value={c.slug}>
-              <span data-emvb-option={c.slug}>{c.label}</span>
-            </Select.Option>
-          ))}
-        </Select>
-      )}
-      <DraftTextField
-        field={listed ? { ...field, label: `${field.label} slug` } : field}
-        node={node}
-        onChange={onChange}
-      />
-    </div>
+    <PickOrType
+      field={field}
+      node={node}
+      options={collections?.map((c) => ({ value: c.slug, label: c.label })) ?? null}
+      emptyLabel="No collection"
+      notListed={(value) => `${value} (not in the list)`}
+      typedLabel={`${field.label} slug`}
+      marker="collection-picker"
+      onChange={onChange}
+    />
   );
 }

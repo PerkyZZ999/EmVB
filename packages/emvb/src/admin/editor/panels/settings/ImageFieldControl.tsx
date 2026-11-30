@@ -1,31 +1,13 @@
 import { Select } from "@cloudflare/kumo";
-import * as React from "react";
 import { imageFieldsOf, type FieldDescriptor, type LayoutNode } from "../../../../core/index.ts";
-import { requestJson, type Fetcher } from "../../../api.ts";
+import type { Fetcher } from "../../../api.ts";
 import { FIELD } from "../../../ui.ts";
+import { useCollectionSchema } from "./collection-schema.ts";
 import { DraftTextField } from "./DraftTextField.tsx";
 import { propsOf, withProp } from "./node-props.ts";
 
 const AUTO = "__auto__";
 const CURRENT = "__current__";
-
-type SchemaField = { slug: string; type: string; label?: string | null };
-
-/** The collection's image fields from EmDash's schema API; null when it can't be read. */
-async function loadImageFields(
-  fetcher: Fetcher,
-  collection: string,
-): Promise<{ slug: string; label: string }[] | null> {
-  try {
-    const data = await requestJson<{ item?: { fields?: SchemaField[] } }>(
-      fetcher,
-      `/_emdash/api/schema/collections/${encodeURIComponent(collection)}?includeFields=true`,
-    );
-    return imageFieldsOf(data.item?.fields ?? []);
-  } catch {
-    return null;
-  }
-}
 
 /**
  * W-1090 (#32): a collection Loop's Image field, picked from the collection's image fields.
@@ -46,24 +28,8 @@ export function ImageFieldControl({
   fetcher: Fetcher;
   onChange: (node: LayoutNode) => void;
 }) {
-  // Keyed by collection, so a changed Collection never shows the previous one's fields.
-  const [loaded, setLoaded] = React.useState<{
-    collection: string;
-    fields: { slug: string; label: string }[] | null;
-  } | null>(null);
-
-  React.useEffect(() => {
-    if (!collection) return;
-    let cancelled = false;
-    void loadImageFields(fetcher, collection).then((next) => {
-      if (!cancelled) setLoaded({ collection, fields: next });
-    });
-    return () => {
-      cancelled = true;
-    };
-  }, [fetcher, collection]);
-
-  const fields = loaded && loaded.collection === collection ? loaded.fields : null;
+  const schema = useCollectionSchema(fetcher, collection);
+  const fields = schema ? imageFieldsOf(schema.fields) : null;
   if (!collection || !fields || fields.length === 0) {
     return <DraftTextField field={field} node={node} onChange={onChange} />;
   }

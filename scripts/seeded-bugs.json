@@ -59634,6 +59634,70 @@
       ],
       "command": ["bun", "test", "./test/site/extensions.test.ts"],
       "expect": "\\(fail\\).*a community page says the code runs with full access"
+    },
+    {
+      "id": "W-1147/history-route-public",
+      "requirement": "W-1147",
+      "description": "The Site styles history list is open to anyone, not only editors.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "export const designHistoryRoute: PluginRoute = {\n  permission: \"content:edit_any\",",
+          "replace": "export const designHistoryRoute: PluginRoute = {\n  public: true,"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/design-history.test.ts"],
+      "expect": "\\(fail\\) W-1147"
+    },
+    {
+      "id": "W-1147/restore-keeps-current",
+      "requirement": "W-1147",
+      "description": "Restore as draft saves the current draft again instead of the picked version.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/StyleHistoryDialog.tsx",
+          "search": "await onRestore(design);",
+          "replace": "await onRestore(current);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/style-history.test.tsx"],
+      "expect": "\\(fail\\) W-1147"
+    },
+    {
+      "id": "W-1148/filter-pair-replaces",
+      "requirement": "W-1148",
+      "description": "Adding a Loop filter condition replaces the typed filter instead of adding to it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/LoopFieldPickers.tsx",
+          "search": "[filter.trim(), `${field}=${value}`]",
+          "replace": "[`${field}=${value}`]"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/settings/loop-field-pickers.test.tsx"
+      ],
+      "expect": "\\(fail\\) W-1148"
+    },
+    {
+      "id": "W-1148/excerpt-any-field",
+      "requirement": "W-1148",
+      "description": "The Excerpt field list offers every field, images and rich text included.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/LoopFieldPickers.tsx",
+          "search": ".filter((f) => f.type === \"string\" || f.type === \"text\")",
+          "replace": ".filter(() => true)"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/settings/loop-field-pickers.test.tsx"
+      ],
+      "expect": "\\(fail\\) W-1148"
     }
   ]
 }

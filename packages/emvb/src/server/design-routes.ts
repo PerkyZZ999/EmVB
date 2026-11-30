@@ -105,6 +105,7 @@ export const designSaveRoute: PluginRoute<z.infer<typeof SaveInput>> = {
 const DESIGN_HISTORY_LIMIT = 50;
 
 type HistoryStore = {
+  get(id: string): Promise<unknown>;
   put(id: string, data: unknown): Promise<void>;
   query(o: { orderBy: Record<string, "asc" | "desc">; limit: number; cursor?: string }): Promise<{
     items: { id: string; data: unknown }[];
@@ -133,6 +134,63 @@ async function recordDesign(
   const extra = old.items.slice(DESIGN_HISTORY_LIMIT).map((item) => item.id);
   if (extra.length > 0) await history.deleteMany(extra);
 }
+
+type HistoryRecord = {
+  at: string;
+  kind: "draft" | "publish";
+  by: "editor" | "agent";
+  userId: string | null;
+  design: unknown;
+};
+
+/** W-1147: editors and above. The recorded style drafts and publishes, newest first, without designs. */
+export const designHistoryRoute: PluginRoute = {
+  permission: "content:edit_any",
+  handler: async (ctx) => {
+    const history = ctx.storage["designhistory"] as unknown as HistoryStore | undefined;
+    if (!history) return { items: [] };
+    const { items } = await history.query({ orderBy: { at: "desc" }, limit: DESIGN_HISTORY_LIMIT });
+    const records = items.map(({ id, data }) => Object.assign({ id }, data as HistoryRecord));
+    const names = new Map<string, string | null>();
+    await Promise.all(
+      [...new Set(records.map((r) => r.userId).filter((id): id is string => Boolean(id)))].map(
+        async (id) => {
+          const user = await ctx.users?.get(id).catch(() => null);
+          names.set(id, user?.name || user?.email || null);
+        },
+      ),
+    );
+    return {
+      items: records.map(({ id, at, kind, by, userId }) => ({
+        id,
+        at,
+        kind,
+        by,
+        userName: userId ? (names.get(userId) ?? null) : null,
+      })),
+    };
+  },
+};
+
+const HistoryGetInput = z.object({ id: z.string().min(1).max(200) });
+
+/** W-1147: editors and above. One recorded design, validated like a stored one. */
+export const designHistoryGetRoute: PluginRoute<z.infer<typeof HistoryGetInput>> = {
+  permission: "content:edit_any",
+  input: HistoryGetInput,
+  handler: async (ctx) => {
+    const history = ctx.storage["designhistory"] as unknown as HistoryStore | undefined;
+    const record = (await history?.get(ctx.input.id)) as HistoryRecord | null | undefined;
+    if (!record) {
+      throw new PluginRouteError("NOT_FOUND", "That Site styles version is no longer kept.", 404);
+    }
+    const result = validateDesign(record.design);
+    if (!result.ok) {
+      throw new PluginRouteError("INVALID_DESIGN", "That Site styles version can't be read.", 422);
+    }
+    return { design: result.design };
+  },
+};
 
 /** Compare-and-set of the style draft, recorded in the history. The new revision, or null on conflict. */
 export async function writeDesignDraft(

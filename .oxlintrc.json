@@ -84,6 +84,7 @@
     },
     {
       "files": [
+        "packages/emvb/src/admin/editor/StyleHistoryDialog.tsx",
         "packages/emvb/src/admin/editor/panels/settings/BindingsEditor.tsx",
         "packages/emvb/src/admin/editor/panels/settings/class-chip-input.test.tsx"
       ],
@@ -179,6 +180,7 @@
         "packages/emvb/src/admin/editor/PerfMeter.tsx",
         "packages/emvb/src/admin/editor/SavedSectionDialogs.tsx",
         "packages/emvb/src/admin/editor/ShareLink.tsx",
+        "packages/emvb/src/admin/editor/StyleHistoryDialog.tsx",
         "packages/emvb/src/admin/editor/Timeline.tsx",
         "packages/emvb/src/admin/editor/TopBar.tsx",
         "packages/emvb/src/admin/editor/editor-chrome.test.tsx",

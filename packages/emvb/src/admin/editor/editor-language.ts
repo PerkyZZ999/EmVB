@@ -259,6 +259,24 @@ const FRENCH: Record<string, string> = {
   "Close site styles": "Fermer les styles du site",
   "Site styles actions": "Actions des styles du site",
   "Compare styles": "Comparer les styles",
+  History: "Historique",
+  "Site styles history": "Historique des styles du site",
+  "The last 50 style drafts and publishes. Previews use the layout open in the editor.":
+    "Les 50 derniers brouillons et publications de styles. Les aperçus utilisent la mise en page ouverte dans l’éditeur.",
+  "Back to editing": "Retour à l’édition",
+  "Loading history…": "Chargement de l’historique…",
+  "No Site styles saved yet. Each style save and publish adds one.":
+    "Aucun style du site enregistré pour l’instant. Chaque enregistrement ou publication de styles en ajoute un.",
+  "Recorded Site styles": "Styles du site enregistrés",
+  "AI agent": "Agent IA",
+  "Unknown user": "Utilisateur inconnu",
+  "Current draft styles": "Styles du brouillon actuel",
+  "Same as the current draft.": "Identique au brouillon actuel.",
+  "Restoring replaces the style draft; the published styles don't change until you publish them. The current draft stays in this history.":
+    "La restauration remplace le brouillon de styles ; les styles publiés ne changent pas tant que vous ne les publiez pas. Le brouillon actuel reste dans cet historique.",
+  "Restore as draft": "Restaurer comme brouillon",
+  "Restored as the style draft. Publish styles when you're ready.":
+    "Restauré comme brouillon de styles. Publiez les styles quand vous êtes prêt.",
   "Publish styles": "Publier les styles",
   "Site styles status": "État des styles du site",
   Export: "Exporter",

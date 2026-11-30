@@ -3,7 +3,7 @@
 Each save of a page or theme part keeps a version. The version timeline shows them, compares any
 two, restores a whole version or one section, and gives a version a name. Since 1.5, recent undo
 steps also survive closing the editor, and you can compare draft Site styles with the published
-ones before you publish them.
+ones before you publish them. Since 1.6, earlier Site styles can be previewed and restored too.
 
 ## Open the timeline
 
@@ -60,3 +60,16 @@ unpublished changes, the Site styles drawer shows **Compare styles**. It opens t
 editing twice, side by side: **Published styles** and **Draft styles**. Use it to check how a new
 colour, font or class looks on a real page before it reaches every page on the site. Comparing
 changes nothing.
+
+## Restore earlier Site styles
+
+EmVB keeps the last 50 Site styles drafts and publishes. In the Site styles drawer, press
+**History**. The list shows each one with its time, whether it was a draft or a publish, and who
+saved it (an AI agent's saves name the person whose token it used). Choose one to preview it on
+the page you are editing, beside the **Current draft styles**, with what restoring would change
+listed below.
+
+**Restore as draft** makes it the Site styles draft. Nothing is published: the drawer then shows
+**Publish styles**, and you publish as usual. The draft it replaced stays in the history, so you
+can restore that one again. Anyone who can edit Site styles (editors and admins) can use the
+history.

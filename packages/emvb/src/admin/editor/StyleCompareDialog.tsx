@@ -15,19 +15,6 @@ export function StyleCompareDialog({
   published: string | null;
   draft: string | null;
 }) {
-  const pane = React.useRef<HTMLDivElement>(null);
-  const [paneWidth, setPaneWidth] = React.useState(0);
-  React.useLayoutEffect(() => {
-    const element = pane.current;
-    if (!element) return;
-    const measure = () => setPaneWidth(element.clientWidth);
-    measure();
-    if (typeof ResizeObserver === "undefined") return;
-    const observer = new ResizeObserver(measure);
-    observer.observe(element);
-    return () => observer.disconnect();
-  }, []);
-  const { width, scale } = canvasScale(device, paneWidth, "fit");
   return (
     <Dialog.Root open onOpenChange={(open) => !open && onClose()}>
       <Dialog size="xl" className="emvb-style-compare p-4">
@@ -44,32 +31,61 @@ export function StyleCompareDialog({
             Back to editing
           </Button>
         </div>
-        <div className="emvb-style-compare-grid">
-          {[
+        <StylePreviews
+          device={device}
+          panes={[
             { label: "Published styles", doc: published },
             { label: "Draft styles", doc: draft },
-          ].map(({ label, doc }, index) => (
-            <div key={label}>
-              <h2>{label}</h2>
-              <div className="emvb-style-compare-pane" ref={index === 0 ? pane : undefined}>
-                {doc !== null && (
-                  <iframe
-                    title={label}
-                    sandbox=""
-                    srcDoc={doc}
-                    style={{ width, height: `${100 / scale}%`, transform: `scale(${scale})` }}
-                  />
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
+          ]}
+        />
       </Dialog>
     </Dialog.Root>
   );
 }
 
-const COMPARE_CSS = `
+/** Side-by-side, script-free previews of the open layout, scaled to the pane (W-1120, W-1147). */
+export function StylePreviews({
+  device,
+  panes,
+}: {
+  device: EditorDevice;
+  panes: { label: string; doc: string | null }[];
+}) {
+  const pane = React.useRef<HTMLDivElement>(null);
+  const [paneWidth, setPaneWidth] = React.useState(0);
+  React.useLayoutEffect(() => {
+    const element = pane.current;
+    if (!element) return;
+    const measure = () => setPaneWidth(element.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, []);
+  const { width, scale } = canvasScale(device, paneWidth, "fit");
+  return (
+    <div className="emvb-style-compare-grid">
+      {panes.map(({ label, doc }, index) => (
+        <div key={label}>
+          <h2>{label}</h2>
+          <div className="emvb-style-compare-pane" ref={index === 0 ? pane : undefined}>
+            {doc !== null && (
+              <iframe
+                title={label}
+                sandbox=""
+                srcDoc={doc}
+                style={{ width, height: `${100 / scale}%`, transform: `scale(${scale})` }}
+              />
+            )}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+export const COMPARE_CSS = `
 .emvb-style-compare { width: min(1360px, 96vw); max-width: 96vw; }
 .emvb-style-compare-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; }
 .emvb-style-compare-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 16px; }

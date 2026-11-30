@@ -83,6 +83,7 @@ import { useSavedSections } from "./useSavedSections.ts";
 import { SaveSectionDialog } from "./SavedSectionDialogs.tsx";
 import { FieldPreview, previewDocument, useInlinedStyles } from "./FieldPreview.tsx";
 import { StyleCompareDialog } from "./StyleCompareDialog.tsx";
+import { StyleHistoryDialog } from "./StyleHistoryDialog.tsx";
 import { inertLinks } from "./inert-links.ts";
 import { type PasteRefusal, useClipboardActions } from "./useClipboardActions.ts";
 import { ListError, LoadingStatus } from "../pages/list-kit.tsx";
@@ -373,6 +374,7 @@ function EditorApp({
   // W-911: field mode previews the unsaved layout with the public renderer, in a sandboxed frame.
   const [fieldPreview, setFieldPreview] = React.useState(false);
   const [compareStyles, setCompareStyles] = React.useState(false);
+  const [styleHistory, setStyleHistory] = React.useState(false);
   const renderPreview = (
     previewDevice: EditorDevice,
     previewDesign: DesignSystem = state.design,
@@ -737,6 +739,7 @@ function EditorApp({
                   onDesignChange={changeDesign}
                   onPublishStyles={publishStyles}
                   onCompareStyles={canCompareStyles ? () => setCompareStyles(true) : undefined}
+                  onStyleHistory={() => setStyleHistory(true)}
                   onDesignItemDeleted={(deletion) => {
                     deletions.current = [...deletions.current.slice(-19), deletion];
                   }}
@@ -796,6 +799,16 @@ function EditorApp({
               onClose={() => setCompareStyles(false)}
               published={renderPreview(device, state.publishedDesign, true)}
               draft={renderPreview(device, state.design, true)}
+            />
+          )}
+          {styleHistory && (
+            <StyleHistoryDialog
+              fetcher={fetcher}
+              device={device}
+              current={state.design}
+              render={(recorded) => renderPreview(device, recorded, true)}
+              onRestore={changeDesign}
+              onClose={() => setStyleHistory(false)}
             />
           )}
           <SaveSectionDialog

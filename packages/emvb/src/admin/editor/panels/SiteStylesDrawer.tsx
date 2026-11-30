@@ -51,6 +51,8 @@ type Props = {
   published?: DesignSystem;
   onPublishStyles?: () => Promise<void>;
   onCompareStyles?: (() => void) | undefined;
+  /** W-1147: opens the recorded Site styles. */
+  onStyleHistory?: (() => void) | undefined;
   onLayoutChange: (layout: Layout) => void;
   /** W-252: called with what a delete removes, before the page loses its uses. */
   onDeleted?: (deletion: Deletion) => void;
@@ -81,6 +83,7 @@ export function SiteStylesDrawer({
   published,
   onPublishStyles,
   onCompareStyles,
+  onStyleHistory,
   onLayoutChange,
   onDeleted,
   onClose,
@@ -250,6 +253,17 @@ export function SiteStylesDrawer({
             onClick={() => void publish()}
           >
             {editorText("Publish styles")}
+          </Button>
+        )}
+        {onStyleHistory && (
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
+            data-emvb-style-history-open=""
+            onClick={onStyleHistory}
+          >
+            {editorText("History")}
           </Button>
         )}
         <Button

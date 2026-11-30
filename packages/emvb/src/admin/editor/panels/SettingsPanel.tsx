@@ -25,6 +25,7 @@ export function SettingsPanel({
   onDesignChange,
   onPublishStyles,
   onCompareStyles,
+  onStyleHistory,
   onDesignItemDeleted,
   fetcher,
   formsAvailable,
@@ -46,6 +47,7 @@ export function SettingsPanel({
   onDesignChange: (design: DesignSystem) => Promise<void>;
   onPublishStyles: () => Promise<void>;
   onCompareStyles?: (() => void) | undefined;
+  onStyleHistory?: (() => void) | undefined;
   /** W-252: a variable or class deleted from Site styles, so undo can put it back. */
   onDesignItemDeleted?: (deletion: Deletion) => void;
   fetcher: Fetcher;
@@ -80,6 +82,7 @@ export function SettingsPanel({
           published={state.publishedDesign}
           onPublishStyles={onPublishStyles}
           onCompareStyles={onCompareStyles}
+          onStyleHistory={onStyleHistory}
           {...(onDesignItemDeleted ? { onDeleted: onDesignItemDeleted } : {})}
           onLayoutChange={(layout) =>
             dispatch({

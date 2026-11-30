@@ -7201,26 +7201,29 @@ exports[`element panel markup (W-021, W-086 M16) loop renders the same content a
           "Shared category"
           span aria-hidden="true"
             svg
-    label for="(generated)"
-      "Link pattern"
-    input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="permalink" value=""
-    p
-      "Where each entry links, such as /team/{slug}; {slug} and {id} are filled in. Leave it empty for /collection/{slug}."
+    div.emvb-field-group data-emvb-permalink-picker="manual"
+      label for="(generated)"
+        "Link pattern"
+      input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="permalink" value=""
+      p
+        "Where each entry links, such as /team/{slug}; {slug} and {id} are filled in. Leave it empty for /collection/{slug}."
     label for="(generated)"
       "Image field"
     input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="imageField" value=""
     p
       "The field Post image shows, such as photo. Leave it empty for the featured image, or else the collection's first image field."
-    label for="(generated)"
-      "Excerpt field"
-    input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="excerptField" value=""
-    p
-      "The field Post excerpt shows, such as role. Leave it empty for the excerpt."
-    label for="(generated)"
-      "Only entries where"
-    input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="filter" value=""
-    p
-      "field=value pairs separated by semicolons, such as category=news; team=design. A taxonomy works too. The same field twice matches either value."
+    div.emvb-field-group data-emvb-excerpt-picker="manual"
+      label for="(generated)"
+        "Excerpt field"
+      input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="excerptField" value=""
+      p
+        "The field Post excerpt shows, such as role. Leave it empty for the excerpt."
+    div.emvb-field-group data-emvb-filter-picker="manual"
+      label for="(generated)"
+        "Only entries where"
+      input.emvb-field aria-describedby="(generated)" aria-labelledby="(generated)" data-emvb-field="filter" value=""
+      p
+        "field=value pairs separated by semicolons, such as category=news; team=design. A taxonomy works too. The same field twice matches either value."
     div data-emvb-loop-item-bind="manual"
       label for="(generated)"
         "Loop item part id"

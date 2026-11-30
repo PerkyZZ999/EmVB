@@ -32,6 +32,21 @@ A Loop that follows an archive (no **Collection**) has no
 filter controls; the archive's own category and tag pages do that job. The HTML export shows the
 exported items without the controls.
 
+## Pick a Loop's fields from lists
+
+When a Loop has a **Collection**, three settings list what that collection holds. The text box
+under each list still takes any value.
+
+- **Only entries where**: under **Add a condition**, choose a **Filter field** from the
+  collection's fields and a **Filter value**, then **Add condition** (or press Enter in the value
+  box). A choice field offers its choices, a yes/no field offers **Yes** and **No**, and a
+  reference field offers the first 50 entries it can point to; other fields take a typed value.
+  Each condition is added to the filter as `field=value`.
+- **Excerpt field**: the collection's text fields, or **Excerpt (default)**.
+- **Link pattern**: the collection's own URL pattern (as set in EmDash), or the default
+  `/collection/{slug}`. Only patterns with `{slug}` or `{id}` are offered, since those are the
+  ones a Loop fills in.
+
 ## Related posts
 
 In a **Single Post** template, a Loop can list other posts like the one being read:

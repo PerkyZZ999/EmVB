@@ -14,6 +14,8 @@ import { definePlugin } from "emdash";
 import { ADMIN_ENTRY, PLUGIN_ID, PLUGIN_VERSION } from "../constants.ts";
 import {
   designDraftRoute,
+  designHistoryGetRoute,
+  designHistoryRoute,
   designPublishRoute,
   designRoute,
   designSaveRoute,
@@ -168,6 +170,9 @@ export function createPlugin(
       "design/draft": designDraftRoute,
       "design/save": designSaveRoute,
       "design/publish": designPublishRoute,
+      // W-1147: the Site styles history; restoring saves through design/save as a draft.
+      "design/history": designHistoryRoute,
+      "design/history/get": designHistoryGetRoute,
       icons: iconsRoute,
       "saved-sections": savedSectionsRoute,
       proposals: proposalsRoute,
