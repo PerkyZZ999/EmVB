@@ -18,7 +18,9 @@ export function useSelection(ids: readonly string[]) {
   const [selected, setSelected] = React.useState<ReadonlySet<string>>(new Set());
   const key = ids.join(" ");
   React.useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- keeps the same set when no row went.
     setSelected((current) => {
+      // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `key` stands for `ids`.
       const kept = new Set([...current].filter((id) => ids.includes(id)));
       return kept.size === current.size ? current : kept;
     });

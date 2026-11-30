@@ -62,6 +62,7 @@ export function useInlinedStyles(
   const key = hrefs.join("\n");
   React.useEffect(() => {
     let live = true;
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- keyed on the list's contents.
     void Promise.all(hrefs.map(async (href) => [href, await load(href)] as const)).then((pairs) => {
       if (!live) return;
       const next: Record<string, string> = {};

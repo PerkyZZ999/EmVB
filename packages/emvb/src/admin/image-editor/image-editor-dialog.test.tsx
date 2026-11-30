@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, mock, test } from "bun:test";
 import * as React from "react";
 import { act } from "react";
-import { cleanup, mount, settle } from "../../../test/dom/mount.ts";
+import { cleanup, mount, rerender, settle } from "../../../test/dom/mount.ts";
 
 /**
  * photocn's hook needs WebGL, which happy-dom lacks, so engine.ts is swapped for a fake editor API
@@ -532,6 +532,31 @@ describe("image editor in photocn's layout (W-483)", () => {
     await settle();
     expect(openChanges).not.toContain(false);
     expect(calls).toContainEqual(["setEditingCorners", false]);
+  });
+
+  test("W-1149: Esc closes a reloading editor that was left editing corners", async () => {
+    serveImage();
+    await open({ src: "/a.jpg", alt: "A" });
+    change({ tool: "compose", editingCorners: true });
+    await settle();
+    // Another picture: the editor goes back to loading, which never finishes here.
+    globalThis.fetch = (() => new Promise(() => undefined)) as unknown as typeof fetch;
+    await rerender(
+      <ImageEditorDialog
+        open
+        onOpenChange={(next) => openChanges.push(next)}
+        imageProps={{ src: "/b.jpg", alt: "B" }}
+      />,
+    );
+    await settle();
+    expect(q("[data-emvb-image-editor]")?.dataset.emvbImageEditor).toBe("loading");
+    await act(async () => {
+      (document.activeElement ?? document.body).dispatchEvent(
+        new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+      );
+    });
+    await settle();
+    expect(openChanges).toContain(false);
   });
 
   test("a narrow editor uses the compact layout: tools at the bottom, the panel in a sheet", async () => {

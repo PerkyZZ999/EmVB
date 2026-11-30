@@ -402,7 +402,6 @@
         "packages/emvb/src/admin/editor/useSave.ts",
         "packages/emvb/src/admin/image-editor/Canvas.tsx",
         "packages/emvb/src/admin/image-editor/CropOverlay.tsx",
-        "packages/emvb/src/admin/image-editor/parts.tsx",
         "packages/emvb/src/admin/pages/CreateDialog.tsx"
       ],
       "rules": {

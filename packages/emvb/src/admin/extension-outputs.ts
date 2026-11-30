@@ -136,11 +136,13 @@ export function useExtensionOutputs(
     };
   }, []);
   React.useEffect(() => {
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- `key` stands for `nodes`; `retry` asks again.
     const current = new Set(nodes.map(extensionOutputKey));
     onPage.current = current;
     const seen = asked.current;
     // Outputs of elements no longer on the page are dropped (and asked again if they come back).
     for (const seenKey of seen) if (!current.has(seenKey)) seen.delete(seenKey);
+    // oxlint-disable-next-line react/set-state-in-effect -- pruning keeps the same map when nothing left.
     setOutputs((previous) => {
       if ([...previous.keys()].every((k) => current.has(k))) return previous;
       return new Map([...previous].filter(([k]) => current.has(k)));

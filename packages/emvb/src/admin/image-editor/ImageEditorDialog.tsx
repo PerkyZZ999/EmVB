@@ -656,6 +656,7 @@ function EditorView({
   const fitKey = fitValue ? `${fitValue.value}|${fitValue.label}` : "";
   // A stable list: a new one each render would look like new options to the hook.
   const options = React.useMemo(
+    // oxlint-disable-next-line react/memo-dependencies -- fitKey stands for fitValue.
     () => (fitValue ? withElementOption(fitValue) : undefined),
     // eslint-disable-next-line react-hooks/exhaustive-deps -- fitKey stands for fitValue.
     [fitKey],
@@ -670,7 +671,13 @@ function EditorView({
   });
   // Esc leaves corner editing before it closes the editor.
   const { editingCorners, setEditingCorners } = editor.geometry;
-  escapeRef.current = editingCorners ? () => setEditingCorners(false) : null;
+  // W-1149: set after commit and cleared on unmount, so a closed or reloading editor can't keep it.
+  React.useEffect(() => {
+    escapeRef.current = editingCorners ? () => setEditingCorners(false) : null;
+    return () => {
+      escapeRef.current = null;
+    };
+  }, [escapeRef, editingCorners, setEditingCorners]);
   const mainThread = ready.renderMode === "main";
   // Re-opening an edited picture: the original is loaded, then the saved recipe goes back on.
   const applied = React.useRef(false);

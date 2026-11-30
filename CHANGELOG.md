@@ -8,7 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Changed
 
-- **For contributors (W-1141, #55).** Dev tools are on their latest compatible versions (axe-core Playwright 4.14.1, Vitest 5.1.2, Wrangler 4.168.0, Cloudflare Workers types, React types); Lucide 1.81 and Tabler 3.53 bring the Icon library to 15,070 icons. Oxlint stays at 1.94: 1.95's new React rules flag 11 places to review first. Nothing changes on sites.
+- **For contributors (W-1141, #55).** Dev tools are on their latest compatible versions (axe-core Playwright 4.14.1, Vitest 5.1.2, Wrangler 4.168.0, Cloudflare Workers types, React types); Lucide 1.81 and Tabler 3.53 bring the Icon library to 15,070 icons. Oxlint is on 1.95; each place its new React rules flagged was reviewed (W-1149). Nothing changes on sites.
+
+### Fixed
+
+- **Esc in the image editor after a reload (W-1149).** Closing the editor or switching pictures while its corner handles were out left Esc doing nothing until the next picture loaded. Esc now closes it.
 
 ## [1.5.1] - 2026-11-29
 

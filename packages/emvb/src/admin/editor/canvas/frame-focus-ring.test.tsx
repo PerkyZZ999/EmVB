@@ -12,7 +12,7 @@ function Probe() {
   const { watch } = ring;
   useEffect(() => {
     if (el.current) watch({ currentTarget: el.current } as SyntheticEvent<HTMLIFrameElement>);
-    // oxlint-disable-next-line react-hooks/exhaustive-deps -- watch once, as the frame loads once
+    // oxlint-disable-next-line react-hooks/exhaustive-deps, react/exhaustive-effect-dependencies -- watch once, as the frame loads once
   }, []);
   return <iframe ref={el} title="Page canvas" data-ring={ring.ring ? "on" : "off"} />;
 }

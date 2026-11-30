@@ -85,7 +85,9 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
   }, [node]);
 
   React.useEffect(() => {
+    // oxlint-disable-next-line react/set-state-in-effect -- the draft resets to the saved picture.
     setUrlDraft(src);
+    // oxlint-disable-next-line react/exhaustive-effect-dependencies -- another element starts a fresh draft.
   }, [src, node.id]);
 
   const loadLibrary = React.useCallback(async () => {
@@ -129,7 +131,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
   /** The props the element would have with this library picture (stable while editing). */
   const editingProps = React.useMemo(
     () => (editing ? propsFromMedia(props, editing) : null),
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- only a new card opens a new edit.
+    // eslint-disable-next-line react-hooks/exhaustive-deps, react/memo-dependencies -- only a new card opens a new edit.
     [editing],
   );
 
