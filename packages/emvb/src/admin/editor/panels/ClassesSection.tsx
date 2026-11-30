@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Empty, Input } from "@cloudflare/kumo";
 import {
   ArrowDownIcon,
@@ -99,9 +100,15 @@ function ClassStyleEditor({
   const keys = classKeys(section, style, position, state);
   return (
     <div className="emvb-site-item-body emvb-site-class-styles">
-      <p className="emvb-helper">These styles apply everywhere this class is used.</p>
+      <p className="emvb-helper">
+        {editorText("These styles apply everywhere this class is used.")}
+      </p>
       <StateSwitcher value={state} states={cls.states} className={cls.name} onChange={setState} />
-      <div className="emvb-site-class-sections" role="tablist" aria-label="Class style sections">
+      <div
+        className="emvb-site-class-sections"
+        role="tablist"
+        aria-label={editorText("Class style sections")}
+      >
         {CLASS_SECTIONS.map((id) => (
           <button
             key={id}
@@ -112,7 +119,7 @@ function ClassStyleEditor({
             className="emvb-site-class-section"
             onClick={() => setSection(id)}
           >
-            {SECTION_LABELS[id]}
+            {editorText(SECTION_LABELS[id])}
           </button>
         ))}
       </div>
@@ -137,7 +144,7 @@ function ClassStyleEditor({
 }
 
 /** "2 on page": class usage is counted on the open page only. */
-const usageText = (count: number) => `${count} on page`;
+const usageText = (count: number) => editorText("{count} on page", { count });
 
 export function ClassesSection({
   design,
@@ -207,37 +214,39 @@ export function ClassesSection({
   return (
     <section ref={section} className="emvb-site-section" data-emvb-classes="">
       <p className="emvb-helper emvb-site-cascade" data-emvb-cascade-help="">
-        When two classes set the same property, the one lower in this list wins. Local styles on an
-        element still win. Editing a class updates every element that uses it. Tablet and mobile
-        overrides stay on the Style tab.
+        {editorText(
+          "When two classes set the same property, the one lower in this list wins. Local styles on an element still win. Editing a class updates every element that uses it. Tablet and mobile overrides stay on the Style tab.",
+        )}
       </p>
       <SectionHead
-        title="Classes"
+        title={editorText("Classes")}
         count={classes.length}
         onNew={() => setCreating(true)}
         newDisabled={classes.length >= MAX_CLASSES}
       />
       {classes.length >= MAX_CLASSES ? (
         <p className="emvb-helper" data-emvb-class-cap="">
-          This site has 100 classes, the most allowed. Delete one to add another.
+          {editorText("This site has 100 classes, the most allowed. Delete one to add another.")}
         </p>
       ) : null}
       {(classes.length > 3 || filter.length > 0) && (
-        <SiteSearch label="Search classes" value={filter} onChange={setFilter} />
+        <SiteSearch label={editorText("Search classes")} value={filter} onChange={setFilter} />
       )}
       {classes.length === 0 && !creating && (
         <div className="emvb-site-empty-card" data-emvb-classes-empty="">
           <Empty
             size="sm"
             icon={<TagSimpleIcon size={24} aria-hidden="true" />}
-            title="No classes yet"
-            description="Select an element, open its Style tab and type a name in the Classes box. Or use New here."
+            title={editorText("No classes yet")}
+            description={editorText(
+              "Select an element, open its Style tab and type a name in the Classes box. Or use New here.",
+            )}
           />
         </div>
       )}
       {classes.length > 0 && visible.length === 0 && (
         <p className="emvb-helper" data-emvb-classes-nomatch="">
-          No classes match "{filter.trim()}".
+          {editorText('No classes match "{query}".', { query: filter.trim() })}
         </p>
       )}
       <ul className="emvb-site-items">
@@ -260,7 +269,7 @@ export function ClassesSection({
                     <TagSimpleIcon size={14} aria-hidden="true" className="emvb-site-item-icon" />
                     <RenameInput
                       name={cls.name}
-                      label={`Rename ${cls.name}`}
+                      label={editorText("Rename {name}", { name: cls.name })}
                       onDone={(next) => rename(cls.id, next)}
                     />
                   </span>
@@ -304,27 +313,32 @@ export function ClassesSection({
                 )}
                 <span
                   className="emvb-site-usage"
-                  title={`Used by ${count} ${count === 1 ? "element" : "elements"} on this ${noun}`}
+                  title={editorText(
+                    count === 1
+                      ? "Used by {count} element on this {noun}"
+                      : "Used by {count} elements on this {noun}",
+                    { count, noun: editorText(noun) },
+                  )}
                   data-emvb-usage=""
                 >
                   {usageText(count)}
                 </span>
                 <RowMenu
-                  label={`Actions for ${cls.name}`}
+                  label={`${editorText("Actions for")} ${cls.name}`}
                   actions={[
                     {
-                      label: open ? "Hide styles" : "Edit styles",
+                      label: editorText(open ? "Hide styles" : "Edit styles"),
                       icon: PaintBrushIcon,
                       onSelect: toggle,
                     },
                     {
-                      label: "Rename",
+                      label: editorText("Rename"),
                       icon: PencilSimpleLineIcon,
                       afterClose: true,
                       onSelect: () => setRenaming(cls.id),
                     },
                     {
-                      label: "Move up",
+                      label: editorText("Move up"),
                       icon: ArrowUpIcon,
                       onSelect: () => {
                         const next = moveDesignClass(design, cls.id, -1);
@@ -332,7 +346,7 @@ export function ClassesSection({
                       },
                     },
                     {
-                      label: "Move down",
+                      label: editorText("Move down"),
                       icon: ArrowDownIcon,
                       onSelect: () => {
                         const next = moveDesignClass(design, cls.id, 1);
@@ -340,7 +354,7 @@ export function ClassesSection({
                       },
                     },
                     {
-                      label: "Duplicate",
+                      label: editorText("Duplicate"),
                       icon: CopySimpleIcon,
                       onSelect: () => {
                         const next = duplicateClass(design, cls.id);
@@ -348,7 +362,7 @@ export function ClassesSection({
                       },
                     },
                     {
-                      label: "Delete",
+                      label: editorText("Delete"),
                       icon: TrashIcon,
                       danger: true,
                       onSelect: () => onAskDelete(cls.id, cls.name),
@@ -363,13 +377,13 @@ export function ClassesSection({
       </ul>
       {nameError && (
         <p className="emvb-inline-error" role="alert" data-emvb-class-name-error="">
-          {nameError}
+          {editorMessage(nameError)}
         </p>
       )}
       {creating && (
         <CreateRow
           rowProps={{ "data-emvb-class-create": "" }}
-          submitLabel="Create class"
+          submitLabel={editorText("Create class")}
           onCancel={() => {
             setCreating(false);
             setNameError(null);
@@ -378,7 +392,7 @@ export function ClassesSection({
           onCreate={() => void create()}
         >
           <Input
-            label="Name"
+            label={editorText("Name")}
             className={FIELD}
             value={name}
             onChange={(e) => setName(e.target.value)}

@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 import { Empty, Table } from "@cloudflare/kumo";
 import { FileIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -15,6 +16,7 @@ import {
   NewButton,
   NoMatches,
   StatusBadge,
+  slotted,
   useList,
 } from "./list-kit.tsx";
 import { ImportElementorDialog } from "./ImportElementorDialog.tsx";
@@ -36,7 +38,7 @@ export function FoundIn({
   const snippet = contentSnippet(query, text, ...fields);
   return snippet ? (
     <div className="emvb-row-found" data-emvb-found-in="">
-      Found in content: {snippet}
+      {slotted(editorText("Found in content: {snippet}"), { snippet })}
     </div>
   ) : null;
 }
@@ -68,7 +70,7 @@ export function PageList({ fetcher }: { fetcher: Fetcher }) {
       )}
       <ImportButton source="html" onClick={() => setImportingHtml(true)} />
       <ImportButton onClick={() => setImporting(true)} />
-      <NewButton label="New page" onClick={() => setCreating(true)} />
+      <NewButton label={editorText("New page")} onClick={() => setCreating(true)} />
     </div>
   );
 
@@ -78,22 +80,31 @@ export function PageList({ fetcher }: { fetcher: Fetcher }) {
         <h1 className="emvb-page-title">Pages VisualBuilder</h1>
         {list.state === "ready" && list.items.length > 0 && newPage}
       </div>
-      {list.state === "loading" && <ListLoading label="Loading pages…" />}
+      {list.state === "loading" && <ListLoading label={editorText("Loading pages…")} />}
       {list.state === "error" && (
-        <ListError title="Couldn't load your pages" message={list.message} onRetry={list.retry} />
+        <ListError
+          title={editorText("Couldn't load your pages")}
+          message={editorMessage(list.message)}
+          onRetry={list.retry}
+        />
       )}
       {list.state === "ready" && list.items.length === 0 && (
         <div className="emvb-surface-card emvb-empty-shell">
           <Empty
             icon={<FileIcon size={32} aria-hidden="true" />}
-            title="No visual pages yet"
-            description="Create a page to start building."
+            title={editorText("No visual pages yet")}
+            description={editorText("Create a page to start building.")}
             contents={newPage}
           />
         </div>
       )}
       {list.state === "ready" && list.items.length > 0 && (
-        <ListSearch value={query} onChange={setQuery} label="Search pages" inputRef={searchRef} />
+        <ListSearch
+          value={query}
+          onChange={setQuery}
+          label={editorText("Search pages")}
+          inputRef={searchRef}
+        />
       )}
       <BulkBar
         fetcher={fetcher}
@@ -125,9 +136,9 @@ export function PageList({ fetcher }: { fetcher: Fetcher }) {
                 <Table.Head className="emvb-row-select">
                   <SelectAll shown={shown.map((p) => p.id)} selection={selection} noun="pages" />
                 </Table.Head>
-                <Table.Head>Title</Table.Head>
-                <Table.Head>Status</Table.Head>
-                <Table.Head>Last edited</Table.Head>
+                <Table.Head>{editorText("Title")}</Table.Head>
+                <Table.Head>{editorText("Status")}</Table.Head>
+                <Table.Head>{editorText("Last edited")}</Table.Head>
               </Table.Row>
             </Table.Header>
             <Table.Body>

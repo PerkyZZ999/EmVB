@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { Button, Dialog, Loader } from "@cloudflare/kumo";
 import { useMediaQuery } from "./useMediaQuery.ts";
 import { useEditedNoun } from "./edited-noun.ts";
@@ -19,14 +20,18 @@ export function ConflictDialog({
       <Dialog size="base" className="p-6">
         <style>{UI_CSS}</style>
         <div data-emvb-dialog="conflict" className="emvb-dialog">
-          <Dialog.Title>This {noun} was changed somewhere else</Dialog.Title>
+          <Dialog.Title>
+            {editorText("This {noun} was changed somewhere else", { noun: editorText(noun) })}
+          </Dialog.Title>
           <Dialog.Description>
-            Someone saved this {noun} after you opened it. Reload to get their version and lose your
-            unsaved changes, or overwrite their version with yours.
+            {editorText(
+              "Someone saved this {noun} after you opened it. Reload to get their version and lose your unsaved changes, or overwrite their version with yours.",
+              { noun: editorText(noun) },
+            )}
           </Dialog.Description>
           <div className="emvb-dialog-actions">
             <Button variant="secondary" className={BUTTON} onClick={onReload}>
-              Reload page
+              {editorText("Reload page")}
             </Button>
             <Button
               variant="destructive"
@@ -34,7 +39,7 @@ export function ConflictDialog({
               style={SOLID_DESTRUCTIVE}
               onClick={onOverwrite}
             >
-              Overwrite their version
+              {editorText("Overwrite their version")}
             </Button>
           </div>
         </div>
@@ -54,20 +59,21 @@ export function RevertDialog({
       <Dialog size="base" className="p-6">
         <style>{UI_CSS}</style>
         <div data-emvb-dialog="revert" className="emvb-dialog">
-          <Dialog.Title>Revert to the published version?</Dialog.Title>
+          <Dialog.Title>{editorText("Revert to the published version?")}</Dialog.Title>
           <Dialog.Description>
-            Your saved draft and any unsaved changes are discarded, and the editor shows what is
-            live now. This can't be undone.
+            {editorText(
+              "Your saved draft and any unsaved changes are discarded, and the editor shows what is live now. This can't be undone.",
+            )}
           </Dialog.Description>
           <div className="emvb-dialog-actions">
-            <DialogCloseButton>Cancel</DialogCloseButton>
+            <DialogCloseButton>{editorText("Cancel")}</DialogCloseButton>
             <Button
               variant="destructive"
               className={BUTTON}
               style={SOLID_DESTRUCTIVE}
               onClick={onRevert}
             >
-              Revert to published
+              {editorText("Revert to published")}
             </Button>
           </div>
         </div>
@@ -105,13 +111,15 @@ export function LeaveDialog({
       <Dialog size="base" className="p-6">
         <style>{UI_CSS}</style>
         <div data-emvb-dialog="leave" className="emvb-dialog">
-          <Dialog.Title>Leave without saving?</Dialog.Title>
-          <Dialog.Description>You have unsaved changes on this {noun}.</Dialog.Description>
+          <Dialog.Title>{editorText("Leave without saving?")}</Dialog.Title>
+          <Dialog.Description>
+            {editorText("You have unsaved changes on this {noun}.", { noun: editorText(noun) })}
+          </Dialog.Description>
           <div className="emvb-dialog-actions">
             <Dialog.Close
               render={(props) => (
                 <Button {...props} variant="secondary" className={BUTTON} aria-disabled={saving}>
-                  Keep editing
+                  {editorText("Keep editing")}
                 </Button>
               )}
             />
@@ -121,7 +129,7 @@ export function LeaveDialog({
               aria-disabled={saving}
               onClick={unlessSaving(onDiscard)}
             >
-              Discard changes
+              {editorText("Discard changes")}
             </Button>
             <Button
               variant="primary"
@@ -132,7 +140,7 @@ export function LeaveDialog({
               aria-busy={saving}
               onClick={unlessSaving(onSaveAndLeave)}
             >
-              {saving ? "Saving…" : "Save and leave"}
+              {editorText(saving ? "Saving…" : "Save and leave")}
             </Button>
           </div>
         </div>
@@ -156,18 +164,25 @@ export function DeleteSubtreeDialog({
         <style>{UI_CSS}</style>
         <div data-emvb-dialog="delete-subtree" className="emvb-dialog">
           <Dialog.Title>
-            Delete {label} and the {inside} element{inside === 1 ? "" : "s"} inside it?
+            {editorText(
+              inside === 1
+                ? "Delete {label} and the {inside} element inside it?"
+                : "Delete {label} and the {inside} elements inside it?",
+              { label, inside },
+            )}
           </Dialog.Title>
-          <Dialog.Description>You can undo this with Restore right after.</Dialog.Description>
+          <Dialog.Description>
+            {editorText("You can undo this with Restore right after.")}
+          </Dialog.Description>
           <div className="emvb-dialog-actions">
-            <DialogCloseButton>Cancel</DialogCloseButton>
+            <DialogCloseButton>{editorText("Cancel")}</DialogCloseButton>
             <Button
               variant="destructive"
               className={BUTTON}
               style={SOLID_DESTRUCTIVE}
               onClick={onConfirm}
             >
-              Delete {count} elements
+              {editorText("Delete {count} elements", { count })}
             </Button>
           </div>
         </div>

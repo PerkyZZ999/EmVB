@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import * as React from "react";
 import {
   canDrop,
@@ -188,8 +189,8 @@ export function useCanvasDnD({
               // The root is the page itself, so say so rather than "Container" (W-128).
               label:
                 next.parentId === current.root.id
-                  ? "Inside Page"
-                  : `Inside ${handlers.current.labelFor(next.parentId)}`,
+                  ? editorText("Inside Page")
+                  : editorText("Inside {name}", { name: handlers.current.labelFor(next.parentId) }),
             }
           : null,
       );

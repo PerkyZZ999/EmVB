@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Button, DropdownMenu, Input } from "@cloudflare/kumo";
 import { DotsThreeIcon, PlusIcon, type Icon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -49,7 +50,7 @@ export function SectionHead({
         onClick={onNew}
         disabled={newDisabled}
       >
-        New
+        {editorText("New")}
       </Button>
     </div>
   );
@@ -84,7 +85,7 @@ export function CreateRow({
       {children}
       <div className="emvb-dialog-actions">
         <Button type="button" variant="secondary" className={BUTTON} onClick={onCancel}>
-          Cancel
+          {editorText("Cancel")}
         </Button>
         <Button
           type="button"

@@ -1,5 +1,6 @@
 import { Button } from "@cloudflare/kumo";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import {
   ArrowDownIcon,
   ArrowUpIcon,
@@ -49,40 +50,45 @@ type Kind = {
 const KINDS: Record<string, Kind> = {
   accordion: {
     noun: "item",
-    field: (n) => ({ key: "summary", kind: "text", label: `Item ${n} title` }),
+    field: (n) => ({ key: "summary", kind: "text", label: editorText("Item {n} title", { n }) }),
     make: (n) => newAccordionItem(n),
   },
   tabs: {
     noun: "tab",
-    field: (n) => ({ key: "label", kind: "text", label: `Tab ${n} label` }),
+    field: (n) => ({ key: "label", kind: "text", label: editorText("Tab {n} label", { n }) }),
     make: (n) => newTabPanel(n),
     max: MAX_TABS,
   },
   // W-1024: each row edits the link's address; its network and name are in its own panel.
   "social-icons": {
     noun: "link",
-    field: (n) => ({ key: "href", kind: "href", label: `Link ${n} address` }),
+    field: (n) => ({ key: "href", kind: "href", label: editorText("Link {n} address", { n }) }),
     make: (n) => newSocialLink(n),
     max: MAX_SOCIAL_LINKS,
   },
   // W-1019: each row edits the picture's alt text; the picture itself is chosen in its panel.
   gallery: {
     noun: "picture",
-    field: (n) => ({ key: "alt", kind: "text", label: `Picture ${n} alt text` }),
+    field: (n) => ({ key: "alt", kind: "text", label: editorText("Picture {n} alt text", { n }) }),
     make: () => newGalleryImage(),
     max: MAX_GALLERY_IMAGES,
   },
   // W-1018: each row names a slide; its content is edited on the canvas.
   carousel: {
     noun: "slide",
-    field: (n) => ({ key: "label", kind: "text", label: `Slide ${n} name`, optional: true }),
+    field: (n) => ({
+      key: "label",
+      kind: "text",
+      label: editorText("Slide {n} name", { n }),
+      optional: true,
+    }),
     make: (n) => newCarouselSlide(n),
     max: MAX_CAROUSEL_SLIDES,
   },
   // W-1043: each row edits the item's title; its price and the rest are in its own panel.
   "price-list": {
     noun: "item",
-    field: (n) => ({ key: "title", kind: "text", label: `Item ${n} title` }),
+    field: (n) => ({ key: "title", kind: "text", label: editorText("Item {n} title", { n }) }),
     make: (n) => newPriceListItem(n),
     max: MAX_PRICE_ITEMS,
   },
@@ -92,7 +98,7 @@ const KINDS: Record<string, Kind> = {
     field: (n) => ({
       key: "label",
       kind: "text",
-      label: `Link ${n} name`,
+      label: editorText("Link {n} name", { n }),
       optional: true,
       message: "Leave it empty for Share on and the service's name.",
     }),
@@ -102,7 +108,7 @@ const KINDS: Record<string, Kind> = {
   // W-1048: each row edits the marker's title; its place and note are in its own panel.
   hotspots: {
     noun: "marker",
-    field: (n) => ({ key: "title", kind: "text", label: `Marker ${n} title` }),
+    field: (n) => ({ key: "title", kind: "text", label: editorText("Marker {n} title", { n }) }),
     make: (n) => newHotspot(n),
     max: MAX_HOTSPOTS,
   },
@@ -188,12 +194,14 @@ export function ItemList({
   const full = kind.max !== undefined && kids.length >= kind.max;
   return (
     <div className="emvb-item-list" data-emvb-item-list={node.type} ref={listRef}>
-      <h3 className="emvb-section-label">{kind.noun === "tab" ? "Tabs" : "Items"}</h3>
+      <h3 className="emvb-section-label">{editorText(kind.noun === "tab" ? "Tabs" : "Items")}</h3>
       {kids.length === 0 ? (
         <p className="emvb-helper" data-emvb-item-empty="">
-          {kind.noun === "tab"
-            ? "No tabs yet. Add a tab, then put elements in its panel on the canvas."
-            : "No items yet. Add an item, then put elements in its body on the canvas."}
+          {editorText(
+            kind.noun === "tab"
+              ? "No tabs yet. Add a tab, then put elements in its panel on the canvas."
+              : "No items yet. Add an item, then put elements in its body on the canvas.",
+          )}
         </p>
       ) : (
         <ol className="emvb-trigger-list">
@@ -245,8 +253,10 @@ export function ItemList({
                     variant="ghost"
                     shape="square"
                     className={BUTTON}
-                    aria-label={`Edit ${kind.noun} ${n}`}
-                    title={`Select ${kind.noun} ${n} to edit its settings and content`}
+                    aria-label={editorText(`Edit ${kind.noun} {n}`, { n })}
+                    title={editorText(`Select ${kind.noun} {n} to edit its settings and content`, {
+                      n,
+                    })}
                     icon={<PencilSimpleIcon aria-hidden="true" />}
                     onClick={() => onSelect(child.id)}
                   />
@@ -255,8 +265,8 @@ export function ItemList({
                     variant="ghost"
                     shape="square"
                     className={BUTTON}
-                    aria-label={`Move ${kind.noun} ${n} up`}
-                    title={`Move ${kind.noun} ${n} up`}
+                    aria-label={editorText(`Move ${kind.noun} {n} up`, { n })}
+                    title={editorText(`Move ${kind.noun} {n} up`, { n })}
                     disabled={index === 0}
                     icon={<ArrowUpIcon aria-hidden="true" />}
                     onClick={() => run.move(child.id, "up")}
@@ -266,8 +276,8 @@ export function ItemList({
                     variant="ghost"
                     shape="square"
                     className={BUTTON}
-                    aria-label={`Move ${kind.noun} ${n} down`}
-                    title={`Move ${kind.noun} ${n} down`}
+                    aria-label={editorText(`Move ${kind.noun} {n} down`, { n })}
+                    title={editorText(`Move ${kind.noun} {n} down`, { n })}
                     disabled={index === kids.length - 1}
                     icon={<ArrowDownIcon aria-hidden="true" />}
                     onClick={() => run.move(child.id, "down")}
@@ -277,8 +287,8 @@ export function ItemList({
                     variant="ghost"
                     shape="square"
                     className={BUTTON}
-                    aria-label={`Delete ${kind.noun} ${n}`}
-                    title={`Delete ${kind.noun} ${n}`}
+                    aria-label={editorText(`Delete ${kind.noun} {n}`, { n })}
+                    title={editorText(`Delete ${kind.noun} {n}`, { n })}
                     icon={<TrashIcon aria-hidden="true" />}
                     onClick={() => run.remove(child.id)}
                   />
@@ -300,11 +310,11 @@ export function ItemList({
           run.add(node.id, fresh);
         }}
       >
-        {`Add ${kind.noun}`}
+        {editorText(`Add ${kind.noun}`)}
       </Button>
       {full && (
         <p className="emvb-helper">
-          {Noun}s can show up to {kind.max} {kind.noun}s.
+          {editorText(`${Noun}s can show up to {max} ${kind.noun}s.`, { max: kind.max ?? 0 })}
         </p>
       )}
     </div>

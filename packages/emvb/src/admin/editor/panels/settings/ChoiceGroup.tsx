@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import {
   AlignBottomIcon,
   AlignCenterHorizontalIcon,
@@ -86,7 +87,7 @@ export function radioGroupKeys(
 
 /** One property as a row of icon buttons. Nothing is pressed until the author sets a value. */
 export function ChoiceGroup({
-  label,
+  label: englishLabel,
   value,
   options,
   onChange,
@@ -96,7 +97,8 @@ export function ChoiceGroup({
   options: Choice[];
   onChange: (value: string) => void;
 }) {
-  const labelId = `emvb-choice-${label.replace(/\s+/g, "-").toLowerCase()}`;
+  const label = editorText(englishLabel);
+  const labelId = `emvb-choice-${englishLabel.replace(/\s+/g, "-").toLowerCase()}`;
   const keys = radioGroupKeys(
     options.map((option) => option.value),
     value,
@@ -122,8 +124,8 @@ export function ChoiceGroup({
               type="button"
               role="radio"
               aria-checked={checked}
-              aria-label={option.label}
-              title={option.label}
+              aria-label={editorText(option.label)}
+              title={editorText(option.label)}
               data-emvb-choice={option.value}
               tabIndex={keys.tabIndexOf(option.value)}
               onClick={() => onChange(option.value)}

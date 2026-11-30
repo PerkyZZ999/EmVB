@@ -25,6 +25,7 @@ import {
   type StageView,
 } from "./crop-geometry.ts";
 import { useImageEditor } from "./engine.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 type UserView = { scale: number; x: number; y: number };
 const IDENTITY_VIEW: UserView = { scale: 1, x: 0, y: 0 };
@@ -215,7 +216,7 @@ export function EditorCanvas({ alt, padding = 24 }: { alt: string; padding?: num
         {!editor.isReady && editor.status !== "error" ? (
           <div className="emvb-ie-loading" aria-busy="true">
             <CircleNotchIcon aria-hidden="true" />
-            <span className="emvb-ie-sr">Opening the picture…</span>
+            <span className="emvb-ie-sr">{editorText("Opening the picture…")}</span>
           </div>
         ) : null}
         {view && stage && isCropView && !isCorners ? (
@@ -261,12 +262,12 @@ export function EditorCanvas({ alt, padding = 24 }: { alt: string; padding?: num
           <div
             className="emvb-ie-zoom"
             role="group"
-            aria-label="Zoom"
+            aria-label={editorText("Zoom")}
             data-emvb-image-zoom={Math.round(userView.scale * 100)}
             onPointerDown={(event) => event.stopPropagation()}
           >
             <IconButton
-              label="Zoom out"
+              label={editorText("Zoom out")}
               variant="outline"
               icon={<MagnifyingGlassMinusIcon aria-hidden="true" />}
               disabled={editor.disabled || userView.scale <= 1}
@@ -278,7 +279,7 @@ export function EditorCanvas({ alt, padding = 24 }: { alt: string; padding?: num
               data-emvb-image-zoom-out=""
             />
             <IconButton
-              label="Zoom in"
+              label={editorText("Zoom in")}
               variant="outline"
               icon={<MagnifyingGlassPlusIcon aria-hidden="true" />}
               disabled={editor.disabled || !editor.isReady || userView.scale >= MAX_ZOOM}
@@ -291,7 +292,7 @@ export function EditorCanvas({ alt, padding = 24 }: { alt: string; padding?: num
             />
             {userView !== IDENTITY_VIEW ? (
               <IconButton
-                label="Fit to screen"
+                label={editorText("Fit to screen")}
                 variant="outline"
                 icon={<CornersOutIcon aria-hidden="true" />}
                 onClick={() => setUserView(IDENTITY_VIEW)}

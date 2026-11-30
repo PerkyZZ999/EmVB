@@ -18,6 +18,7 @@ import {
   type Icon,
 } from "@phosphor-icons/react";
 import * as React from "react";
+import { editorTextIn } from "../editor/editor-language.ts";
 import { SOLID_PRIMARY } from "../ui.ts";
 import { useImageEditor, type AdjustSection, type AdjustValue, type BlurValue } from "./engine.ts";
 import { IconButton, PanelHeader, SectionTabs, ValueSlider } from "./parts.tsx";
@@ -83,7 +84,7 @@ function formatAdjust(value: number): string {
 const tabLabel = (IconC: Icon, text: string) => (
   <span className="emvb-ie-tab-label">
     <IconC aria-hidden="true" />
-    {text}
+    {editorTextIn("image editor", text)}
   </span>
 );
 
@@ -105,17 +106,21 @@ export function AdjustPanel({ defaultSection = "lights" }: { defaultSection?: Ad
   };
   const sectionDirty = Object.values(values).some((v) => v !== 0);
   return (
-    <section aria-label="Adjustments" className="emvb-ie-panel" data-emvb-image-panel={editor.tool}>
+    <section
+      aria-label={editorTextIn("image editor", "Adjustments")}
+      className="emvb-ie-panel"
+      data-emvb-image-panel={editor.tool}
+    >
       <PanelHeader
-        title="Adjustments"
-        description="Light, color, and effects"
+        title={editorTextIn("image editor", "Adjustments")}
+        description={editorTextIn("image editor", "Light, color, and effects")}
         onReset={() => editor.adjust.reset()}
         resetDisabled={disabled}
       />
       <div className="emvb-ie-tabs-wrap">
         <SectionTabs
           name="adjust"
-          label="Adjustment sections"
+          label={editorTextIn("image editor", "Adjustment sections")}
           value={section}
           items={ADJUST_SECTIONS.map((s) => ({ value: s.value, label: tabLabel(s.icon, s.label) }))}
           onChange={setSection}
@@ -123,14 +128,18 @@ export function AdjustPanel({ defaultSection = "lights" }: { defaultSection?: Ad
       </div>
       <hr className="emvb-ie-sep" />
       <fieldset className="emvb-ie-group emvb-ie-group-sliders" data-emvb-image-section={section}>
-        <legend className="emvb-ie-sr">{config.label}</legend>
+        <legend className="emvb-ie-sr">{editorTextIn("image editor", config.label)}</legend>
         <div className="emvb-ie-row emvb-ie-row-between emvb-ie-section-head">
           <div className="emvb-ie-section-titles">
-            <span className="emvb-ie-section-title">{config.label}</span>
-            <span className="emvb-ie-section-desc">{config.description}</span>
+            <span className="emvb-ie-section-title">
+              {editorTextIn("image editor", config.label)}
+            </span>
+            <span className="emvb-ie-section-desc">
+              {editorTextIn("image editor", config.description)}
+            </span>
           </div>
           <IconButton
-            label={`Reset ${config.label.toLowerCase()}`}
+            label={editorTextIn("image editor", `Reset ${config.label.toLowerCase()}`)}
             icon={<ArrowCounterClockwiseIcon aria-hidden="true" />}
             disabled={disabled || !sectionDirty}
             onClick={() => editor.adjust.resetSection(section)}
@@ -141,7 +150,7 @@ export function AdjustPanel({ defaultSection = "lights" }: { defaultSection?: Ad
           <ValueSlider
             key={`${section}-${control.key}`}
             name={control.key}
-            label={control.label}
+            label={editorTextIn("image editor", control.label)}
             min={-1}
             max={1}
             step={0.01}
@@ -196,23 +205,35 @@ export function FiltersPanel() {
       {isLoading ? (
         <>
           <CircleNotchIcon aria-hidden="true" className="emvb-ie-spin" />
-          <span className="emvb-ie-sr">Loading {title(label)}</span>
+          <span className="emvb-ie-sr">
+            {editorTextIn("image editor", "Loading {name}", {
+              name: editorTextIn("image editor", title(label)),
+            })}
+          </span>
         </>
       ) : (
-        title(label)
+        editorTextIn("image editor", title(label))
       )}
     </Button>
   );
   return (
-    <section aria-label="Filters" className="emvb-ie-panel" data-emvb-image-panel="filters">
+    <section
+      aria-label={editorTextIn("image editor", "Filters")}
+      className="emvb-ie-panel"
+      data-emvb-image-panel="filters"
+    >
       <PanelHeader
-        title="Filters"
-        description="Film-style looks"
+        title={editorTextIn("image editor", "Filters")}
+        description={editorTextIn("image editor", "Film-style looks")}
         onReset={() => editor.filters.reset()}
         resetDisabled={disabled}
       />
       <div className="emvb-ie-group emvb-ie-group-sliders">
-        <div className="emvb-ie-chips" role="group" aria-label="Looks">
+        <div
+          className="emvb-ie-chips"
+          role="group"
+          aria-label={editorTextIn("image editor", "Looks")}
+        >
           {chip("None", active === null, () => {
             if (!disabled && !busy) void editor.filters.select(null);
           })}
@@ -228,7 +249,7 @@ export function FiltersPanel() {
         {active !== null ? (
           <ValueSlider
             name="filter-strength"
-            label="Strength"
+            label={editorTextIn("image editor", "Strength")}
             min={0}
             max={100}
             step={1}
@@ -294,7 +315,7 @@ export function BlurPanel() {
     <ValueSlider
       key={name}
       name={name}
-      label={label}
+      label={editorTextIn("image editor", label)}
       min={0}
       max={100}
       step={1}
@@ -306,17 +327,21 @@ export function BlurPanel() {
     />
   );
   return (
-    <section aria-label="Blur" className="emvb-ie-panel" data-emvb-image-panel="blur">
+    <section
+      aria-label={editorTextIn("image editor", "Blur")}
+      className="emvb-ie-panel"
+      data-emvb-image-panel="blur"
+    >
       <PanelHeader
-        title="Blur"
-        description="Bokeh and gaussian blur"
+        title={editorTextIn("image editor", "Blur")}
+        description={editorTextIn("image editor", "Bokeh and gaussian blur")}
         onReset={() => editor.blur.reset()}
         resetDisabled={disabled || isBlurDefault(value)}
       />
       <div className="emvb-ie-tabs-wrap">
         <SectionTabs
           name="blur"
-          label="Blur kind"
+          label={editorTextIn("image editor", "Blur kind")}
           value={kind}
           items={BLUR_KINDS.map((k) => ({ value: k.value, label: tabLabel(k.icon, k.label) }))}
           onChange={setKind}
@@ -328,7 +353,7 @@ export function BlurPanel() {
         {slider(`${kind}-radius`, "Radius", config.radius)}
         <hr className="emvb-ie-sep" />
         <fieldset className="emvb-ie-subgroup">
-          <legend className="emvb-ie-caps">Center</legend>
+          <legend className="emvb-ie-caps">{editorTextIn("image editor", "Center")}</legend>
           {slider("center-x", "X", "centerX")}
           {slider("center-y", "Y", "centerY")}
         </fieldset>

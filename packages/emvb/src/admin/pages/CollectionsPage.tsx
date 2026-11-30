@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 import { Badge, Banner, Button, Empty, Loader, Table } from "@cloudflare/kumo";
 import {
   CodeIcon,
@@ -18,7 +19,7 @@ import {
 } from "../setup/host-collections.ts";
 import { BUTTON, UI_CSS } from "../ui.ts";
 import { CopySnippet, SCROLLABLE, SectionHead } from "./AgentsPage.tsx";
-import { ListError, ListLoading } from "./list-kit.tsx";
+import { ListError, ListLoading, slotted } from "./list-kit.tsx";
 
 const ADMIN_ROLE = 50;
 
@@ -34,9 +35,11 @@ function shell(body: ReactNode, status = "ready") {
       <style>{PAGE_CSS}</style>
       <div className="emvb-agents-header">
         <div>
-          <h1 className="emvb-page-title">Host collections</h1>
+          <h1 className="emvb-page-title">{editorText("Host collections")}</h1>
           <p>
-            Let entries in your own collections hold an EmVB layout, edited with Edit with EmVB.
+            {editorText(
+              "Let entries in your own collections hold an EmVB layout, edited with Edit with EmVB.",
+            )}
           </p>
         </div>
       </div>
@@ -46,9 +49,13 @@ function shell(body: ReactNode, status = "ready") {
 }
 
 function FieldBadge({ row }: { row: HostCollectionRow }) {
-  if (row.field === "ready") return <Badge variant="blue">Has {row.fieldSlug}</Badge>;
-  if (row.field === "taken") return <Badge variant="neutral">"canvas" is another field</Badge>;
-  return <Badge variant="neutral">No canvas field</Badge>;
+  if (row.field === "ready")
+    return (
+      <Badge variant="blue">{editorText("Has {field}", { field: row.fieldSlug ?? "" })}</Badge>
+    );
+  if (row.field === "taken")
+    return <Badge variant="neutral">{editorText('"canvas" is another field')}</Badge>;
+  return <Badge variant="neutral">{editorText("No canvas field")}</Badge>;
 }
 
 /**
@@ -77,14 +84,14 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
   }, [fetcher, isAdmin, attempt]);
 
   if (role.state === "loading")
-    return shell(<ListLoading label="Loading collections…" />, "loading");
+    return shell(<ListLoading label={editorText("Loading collections…")} />, "loading");
   if (!isAdmin) {
     return (
       <section data-emvb-access="denied">
         <Empty
           icon={<LockKeyIcon aria-hidden="true" />}
-          title="Only administrators can set up host collections"
-          description="Ask an administrator to add the canvas field."
+          title={editorText("Only administrators can set up host collections")}
+          description={editorText("Ask an administrator to add the canvas field.")}
         />
       </section>
     );
@@ -92,8 +99,8 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
   if (error) {
     return shell(
       <ListError
-        title="Couldn't load the collections"
-        message={error}
+        title={editorText("Couldn't load the collections")}
+        message={editorMessage(error)}
         onRetry={() => {
           setError(null);
           setAttempt((n) => n + 1);
@@ -102,7 +109,7 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
       "error",
     );
   }
-  if (!state) return shell(<ListLoading label="Loading collections…" />, "loading");
+  if (!state) return shell(<ListLoading label={editorText("Loading collections…")} />, "loading");
 
   const add = async (slug: string) => {
     setAdding(slug);
@@ -123,27 +130,28 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
     <>
       {addError && (
         <Banner variant="error" icon={<WarningCircleIcon aria-hidden="true" />}>
-          The field wasn't added: {addError}
+          {editorText("The field wasn't added: {reason}", { reason: editorMessage(addError) })}
         </Banner>
       )}
       <section className="emvb-surface-card emvb-agents-section" aria-labelledby="emvb-hc-list">
-        <SectionHead id="emvb-hc-list" icon={DatabaseIcon} title="Collections">
-          Adding the field changes the collection's schema; existing entries keep their content and
-          show it until a layout is added.
+        <SectionHead id="emvb-hc-list" icon={DatabaseIcon} title={editorText("Collections")}>
+          {editorText(
+            "Adding the field changes the collection's schema; existing entries keep their content and show it until a layout is added.",
+          )}
         </SectionHead>
         {state.rows.length === 0 ? (
-          <p>This site has no collections of its own yet.</p>
+          <p>{editorText("This site has no collections of its own yet.")}</p>
         ) : (
           // W-921: on phones the table scrolls inside the card, not the whole admin page.
-          <div className="emvb-agents-table" {...SCROLLABLE} aria-label="Collections">
+          <div className="emvb-agents-table" {...SCROLLABLE} aria-label={editorText("Collections")}>
             <Table className="emvb-collections-table">
               <Table.Header>
                 <Table.Row>
-                  <Table.Head>Collection</Table.Head>
-                  <Table.Head>Field</Table.Head>
-                  <Table.Head>In canvasCollections</Table.Head>
+                  <Table.Head>{editorText("Collection")}</Table.Head>
+                  <Table.Head>{editorText("Field")}</Table.Head>
+                  <Table.Head>{editorText("In canvasCollections")}</Table.Head>
                   <Table.Head>
-                    <span className="sr-only">Action</span>
+                    <span className="sr-only">{editorText("Action")}</span>
                   </Table.Head>
                 </Table.Row>
               </Table.Header>
@@ -157,7 +165,7 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
                     <Table.Cell>
                       <FieldBadge row={row} />
                     </Table.Cell>
-                    <Table.Cell>{row.listed ? "Yes" : "Not yet"}</Table.Cell>
+                    <Table.Cell>{editorText(row.listed ? "Yes" : "Not yet")}</Table.Cell>
                     <Table.Cell>
                       {row.field === "missing" && (
                         <Button
@@ -172,10 +180,12 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
                             )
                           }
                           disabled={adding !== null}
-                          aria-label={`Add canvas field to ${row.label}`}
+                          aria-label={editorText("Add canvas field to {collection}", {
+                            collection: row.label,
+                          })}
                           onClick={() => void add(row.slug)}
                         >
-                          Add canvas field
+                          {editorText("Add canvas field")}
                         </Button>
                       )}
                     </Table.Cell>
@@ -187,25 +197,34 @@ export function CollectionsPage({ fetcher = defaultFetcher }: { fetcher?: Fetche
         )}
       </section>
       <section className="emvb-surface-card emvb-agents-section" aria-labelledby="emvb-hc-config">
-        <SectionHead id="emvb-hc-config" icon={CodeIcon} title="Site config">
-          <code>canvasCollections</code> is an option of <code>emvb()</code> in astro.config, read
-          when the site starts, so EmVB can't set it from here. Paste this, then restart or redeploy
-          the site.
+        <SectionHead id="emvb-hc-config" icon={CodeIcon} title={editorText("Site config")}>
+          {slotted(
+            editorText(
+              "{option} is an option of {fn} in astro.config, read when the site starts, so EmVB can't set it from here. Paste this, then restart or redeploy the site.",
+            ),
+            { option: <code>canvasCollections</code>, fn: <code>emvb()</code> },
+          )}
         </SectionHead>
         {unlisted.length > 0 && (
           <Banner variant="default" data-emvb-unlisted="">
-            {unlisted.map((r) => r.label).join(", ")} {unlisted.length === 1 ? "has" : "have"} the
-            field but {unlisted.length === 1 ? "isn't" : "aren't"} listed yet: layouts there aren't
-            checked on save or rendered until the site config lists{" "}
-            {unlisted.length === 1 ? "it" : "them"}.
+            {editorText(
+              unlisted.length === 1
+                ? "{names} has the field but isn't listed yet: layouts there aren't checked on save or rendered until the site config lists it."
+                : "{names} have the field but aren't listed yet: layouts there aren't checked on save or rendered until the site config lists them.",
+              { names: unlisted.map((r) => r.label).join(", ") },
+            )}
           </Banner>
         )}
         <div className="emvb-agents-snippet">
           <div className="emvb-agents-snippet-head">
             <h3>astro.config.mjs</h3>
-            <CopySnippet text={snippet} name="canvasCollections config" />
+            <CopySnippet text={snippet} name={editorText("canvasCollections config")} />
           </div>
-          <pre data-emvb-snippet="canvas-collections" {...SCROLLABLE} aria-label="Site config">
+          <pre
+            data-emvb-snippet="canvas-collections"
+            {...SCROLLABLE}
+            aria-label={editorText("Site config")}
+          >
             {snippet}
           </pre>
         </div>

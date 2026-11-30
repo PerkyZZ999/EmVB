@@ -1,4 +1,5 @@
 import { DropdownMenu } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import { CaretDownIcon, LinkSimpleBreakIcon, LinkSimpleIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
@@ -63,7 +64,8 @@ export function BoxControl({
   const [fallbackUnit, setFallbackUnit] = React.useState<LengthUnit>(units[0] ?? "px");
   const unit = sharedUnit(values, fallbackUnit);
   // What a box takes, as a tooltip (W-151): Margin also takes auto.
-  const hint = `A number in ${unit}, or with its own unit (2rem, 50%)${takesAuto ? ", or auto" : ""}`;
+  const hint = `${editorText("A number in {unit}, or with its own unit (2rem, 50%)", { unit })}${takesAuto ? editorText(", or auto") : ""}`;
+  const label = editorText(group.label);
   const [error, setError] = React.useState<{ index: number; message: string } | null>(null);
   const labelId = React.useId();
   const set = groupSet(group, style);
@@ -96,7 +98,7 @@ export function BoxControl({
     if (!same) onPatch(linkPatch(group, style));
   };
 
-  const linkLabel = `Link ${group.label.toLowerCase()} ${group.noun}`;
+  const linkLabel = editorText(`Link ${group.label.toLowerCase()} ${group.noun}`);
   return (
     <div
       className="emvb-style-row emvb-box"
@@ -108,14 +110,14 @@ export function BoxControl({
       <div className="emvb-box-body">
         <div className="emvb-box-head">
           <span className="emvb-box-label" id={labelId}>
-            {group.label}
+            {label}
           </span>
           <DropdownMenu>
             <DropdownMenu.Trigger>
               <button
                 type="button"
                 className="emvb-unit-btn"
-                aria-label={`${group.label} unit (${unit})`}
+                aria-label={editorText("{label} unit ({unit})", { label, unit })}
                 data-emvb-unit={unit}
               >
                 {unit}
@@ -124,7 +126,7 @@ export function BoxControl({
             </DropdownMenu.Trigger>
             <DropdownMenu.Content data-emvb-unit-menu={group.id}>
               <DropdownMenu.RadioGroup
-                aria-label={`${group.label} unit`}
+                aria-label={editorText("{label} unit", { label })}
                 value={unit}
                 onValueChange={(next: LengthUnit) => {
                   setFallbackUnit(next);
@@ -155,7 +157,9 @@ export function BoxControl({
                     }}
                   >
                     <span className="emvb-mono">auto</span>
-                    <span className="emvb-unit-note">left and right, to centre</span>
+                    <span className="emvb-unit-note">
+                      {editorText("left and right, to centre")}
+                    </span>
                   </DropdownMenu.Item>
                 </>
               )}
@@ -163,7 +167,7 @@ export function BoxControl({
           </DropdownMenu>
           {kind && (
             <VariableButton
-              label={group.label}
+              label={label}
               kind={kind}
               design={design}
               current={boundAll}
@@ -178,7 +182,9 @@ export function BoxControl({
             className="emvb-link-btn"
             aria-label={linkLabel}
             aria-pressed={linked}
-            title={linked ? `Linked: one value for all ${group.noun}` : `Link the ${group.noun}`}
+            title={editorText(
+              linked ? `Linked: one value for all ${group.noun}` : `Link the ${group.noun}`,
+            )}
             data-emvb-box-link={group.id}
             onClick={toggleLink}
           >
@@ -193,8 +199,8 @@ export function BoxControl({
           {group.sides.map((key, index) => (
             <SideBox
               key={key}
-              label={STYLE_LABELS[key]}
-              name={group.names[index] ?? ""}
+              label={editorText(STYLE_LABELS[key])}
+              name={editorText(group.names[index] ?? "")}
               styleKey={key}
               text={sideDraft(values[index], unit, placeholderOf(values[index], design))}
               placeholder={placeholderOf(normal[index], design)}
@@ -212,7 +218,7 @@ export function BoxControl({
         )}
       </div>
       <ResetButton
-        label={group.label}
+        label={label}
         set={set}
         onReset={() => {
           setError(null);

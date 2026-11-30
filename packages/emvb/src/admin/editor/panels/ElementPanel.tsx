@@ -1,4 +1,4 @@
-import { editorField, editorText } from "../editor-language.ts";
+import { editorField, editorMessage, editorText, tabScrollLabels } from "../editor-language.ts";
 import { Collapsible, Tabs } from "@cloudflare/kumo";
 import type { Fetcher } from "../../api.ts";
 import {
@@ -382,22 +382,19 @@ export function ElementPanel(props: Props) {
         data-emvb-element={props.node.type}
       >
         <h2 className="emvb-panel-title">
-          {props.node.type.startsWith("ext:") ? "Missing extension" : "Unknown element"}
+          {editorText(props.node.type.startsWith("ext:") ? "Missing extension" : "Unknown element")}
         </h2>
         <p className="emvb-helper">
-          {props.node.type.startsWith("ext:") ? (
-            <>
-              This block needs the extension for &quot;{props.node.type}&quot;. It can be moved or
-              deleted; install the extension to edit it.
-            </>
-          ) : (
-            <>
-              Unknown element &quot;{props.node.type}&quot;. It can be moved or deleted, but not
-              edited.
-            </>
-          )}
+          {/* The type stays its own text node, as the English sentence always rendered. */}
+          {editorText(
+            props.node.type.startsWith("ext:")
+              ? 'This block needs the extension for "{type}". It can be moved or deleted; install the extension to edit it.'
+              : 'Unknown element "{type}". It can be moved or deleted, but not edited.',
+          )
+            .split("{type}")
+            .flatMap((part, i) => (i === 0 ? [part] : [props.node.type, part]))}
         </p>
-        {props.rejection && <Alert>{props.rejection}</Alert>}
+        {props.rejection && <Alert>{editorMessage(props.rejection)}</Alert>}
       </div>
     );
   }
@@ -530,7 +527,9 @@ function KnownElementPanel({
     setDesignError(null);
     onDesignChange(written.design).catch((error: unknown) =>
       setDesignError(
-        error instanceof Error ? error.message : "Couldn't save the class. Try again.",
+        error instanceof Error
+          ? editorMessage(error.message)
+          : editorText("Couldn't save the class. Try again."),
       ),
     );
   };
@@ -594,7 +593,7 @@ function KnownElementPanel({
           ))}
         </nav>
       )}
-      {rejection && <Alert>{rejection}</Alert>}
+      {rejection && <Alert>{editorMessage(rejection)}</Alert>}
       {!formsAvailable && FORM_TYPES.has(node.type) && (
         <Alert data-emvb-forms-missing="">
           {editorText(
@@ -603,6 +602,7 @@ function KnownElementPanel({
         </Alert>
       )}
       <Tabs
+        labels={tabScrollLabels()}
         variant="underline"
         className="emvb-tabs"
         tabs={elementTabs()}
@@ -660,41 +660,44 @@ function KnownElementPanel({
             onChange={onChange}
             onArrange={onArrange}
           />
-          {ITEM_NOTES[node.type] && <p className="emvb-helper">{ITEM_NOTES[node.type]}</p>}
+          {ITEM_NOTES[node.type] && (
+            <p className="emvb-helper">{editorText(ITEM_NOTES[node.type] ?? "")}</p>
+          )}
           {svgImagesLeftOut(node) > 0 && (
             <p className="emvb-helper" data-emvb-svg-images>
-              {svgImagesNotice(svgImagesLeftOut(node))}
+              {editorMessage(svgImagesNotice(svgImagesLeftOut(node)))}
             </p>
           )}
           {sharedPartH1(node, partType) && (
             <p className="emvb-helper" data-emvb-shared-h1>
-              This part shows on pages that already have their own H1, so they would get two. Use H2
-              or lower here unless this part is the page's only main heading.
+              {editorText(
+                "This part shows on pages that already have their own H1, so they would get two. Use H2 or lower here unless this part is the page's only main heading.",
+              )}
             </p>
           )}
           {buttonUrlNote(node) && (
             <p className="emvb-helper" data-emvb-button-url>
-              {buttonUrlNote(node)}
+              {editorMessage(buttonUrlNote(node) ?? "")}
             </p>
           )}
           {loopContextNote(node, partType, layout) && (
             <p className="emvb-helper" data-emvb-loop-note>
-              {loopContextNote(node, partType, layout)}
+              {editorMessage(loopContextNote(node, partType, layout) ?? "")}
             </p>
           )}
           {imageAltNote(node) && (
             <p className="emvb-helper" data-emvb-alt-note>
-              {imageAltNote(node)}
+              {editorMessage(imageAltNote(node) ?? "")}
             </p>
           )}
           {boxLinkHeldBack(node) && (
             <p className="emvb-helper" data-emvb-held-back-link>
-              {HELD_BACK_BOX_LINK_NOTE}
+              {editorText(HELD_BACK_BOX_LINK_NOTE)}
             </p>
           )}
           {unnamedBoxLink(node) && (
             <p className="emvb-helper" data-emvb-unnamed-link>
-              {UNNAMED_BOX_LINK_NOTE}
+              {editorText(UNNAMED_BOX_LINK_NOTE)}
             </p>
           )}
         </div>
@@ -731,14 +734,19 @@ function KnownElementPanel({
           ) : (
             // UX-063: say which device is being edited, as states say "Editing Hover".
             <p className="emvb-helper" data-emvb-device-note={device}>
-              {DEVICE_NOTE[device]} Hover, Focus and Active are set on Desktop and apply on every
-              device.
+              {editorText(DEVICE_NOTE[device])}{" "}
+              {editorText("Hover, Focus and Active are set on Desktop and apply on every device.")}
             </p>
           )}
           {!cls && <StyleSources node={node} design={design} device={device} state={styleState} />}
-          {designError && <Alert>{designError}</Alert>}
+          {designError && <Alert>{editorMessage(designError)}</Alert>}
           {!cls && styleState === "normal" && node.type === "spacer" && (
-            <FieldControl field={SPACER_HEIGHT} node={node} onChange={onChange} fetcher={fetcher} />
+            <FieldControl
+              field={editorField(SPACER_HEIGHT)}
+              node={node}
+              onChange={onChange}
+              fetcher={fetcher}
+            />
           )}
           {sectionsFor(ui.sections, style, node.type).map((id) => {
             if (id === "advanced") {
@@ -777,7 +785,7 @@ function KnownElementPanel({
               <>
                 {styleState !== "normal" && JUMPY.has(id) && (
                   <p className="emvb-helper" data-emvb-jump-help="">
-                    {JUMP_HELP[styleState]}
+                    {editorText(JUMP_HELP[styleState])}
                   </p>
                 )}
                 {keys.map((key) => {
@@ -833,8 +841,9 @@ function KnownElementPanel({
                       )}
                       {colorIgnoredHere && (
                         <p className="emvb-helper" data-emvb-icon-color-ignored="">
-                          This SVG keeps its own colors, so this color shows only once Force single
-                          color is on (Normal state, Desktop).
+                          {editorText(
+                            "This SVG keeps its own colors, so this color shows only once Force single color is on (Normal state, Desktop).",
+                          )}
                         </p>
                       )}
                       {styleState === "normal" && (
@@ -845,7 +854,9 @@ function KnownElementPanel({
                 })}
                 {id === "position" && !offsetsApply(position) && (
                   <p className="emvb-helper" data-emvb-offsets-help="">
-                    Offsets apply once Position is Relative, Absolute, Fixed or Sticky.
+                    {editorText(
+                      "Offsets apply once Position is Relative, Absolute, Fixed or Sticky.",
+                    )}
                   </p>
                 )}
               </>,

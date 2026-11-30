@@ -6,9 +6,13 @@ guide's [Languages section](install-in-a-host-site.md#languages-optional) for th
 
 ## Editor language
 
-The editor follows EmDash admin's language. When the admin is in French, the toolbar, device picker,
-element library, Layers and common settings use French labels. Controls without a French
-translation display English. The language of the page content comes from the entry you open.
+The editor follows EmDash admin's language. When the admin is in French, all of EmVB's admin is in
+French: the editor's panels, settings, dialogs, messages and screen-reader announcements, Site
+styles, the image editor, and the Visual pages, Theme Builder, AI agents and Collections pages with
+their import and export dialogs. Three things keep their own words: what you typed (page titles,
+class and variable names), the names and settings of elements that come from an extension, and
+the default text a new element starts with. The language of the page content comes from the entry
+you open.
 
 ## Translate a page
 

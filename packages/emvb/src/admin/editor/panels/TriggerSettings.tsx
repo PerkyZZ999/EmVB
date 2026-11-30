@@ -1,3 +1,4 @@
+import { editorLocale, editorText } from "../editor-language.ts";
 import { Input } from "@cloudflare/kumo";
 import * as React from "react";
 import {
@@ -63,14 +64,16 @@ function NumberField({
  * of failing the popup's save.
  */
 function selectorError(selector: string): string | null {
-  if (!selector.trim()) return "Enter a CSS selector, such as .open-popup.";
+  if (!selector.trim()) return editorText("Enter a CSS selector, such as .open-popup.");
   if (!isSafeClickSelector(selector)) {
-    return "Use a simple CSS selector: letters, numbers, spaces and . # [ ] = : ( ) > + ~ * , \" ' | / - _";
+    return editorText(
+      "Use a simple CSS selector: letters, numbers, spaces and . # [ ] = : ( ) > + ~ * , \" ' | / - _",
+    );
   }
   try {
     document.createDocumentFragment().querySelector(selector);
   } catch {
-    return "This isn't a valid CSS selector, so no click would open the popup.";
+    return editorText("This isn't a valid CSS selector, so no click would open the popup.");
   }
   return null;
 }
@@ -79,7 +82,7 @@ function selectorError(selector: string): string | null {
 const seconds = (ms: number) =>
   ms > 0 && ms < 1000
     ? `${ms} ms`
-    : `${(ms / 1000).toLocaleString("en", { maximumFractionDigits: 1 })} s`;
+    : `${(ms / 1000).toLocaleString(editorLocale() ?? "en", { maximumFractionDigits: 1 })} s`;
 
 /** The per-type settings row inside a popup trigger (S7b / W-081). */
 export function TriggerSettings({
@@ -93,11 +96,13 @@ export function TriggerSettings({
     return (
       <NumberField
         key={trigger.ms}
-        label="Delay (ms)"
+        label={editorText("Delay (ms)")}
         value={trigger.ms}
         min={0}
         max={TRIGGER_LIMITS.maxDelayMs}
-        description={`${seconds(trigger.ms)} after the page loads. Up to 120 000 ms.`}
+        description={editorText("{time} after the page loads. Up to 120 000 ms.", {
+          time: seconds(trigger.ms),
+        })}
         normalize={(raw) => clamp(Number(raw) || 0, 0, TRIGGER_LIMITS.maxDelayMs)}
         onCommit={(ms) => onChange({ type: "delay", ms })}
       />
@@ -107,11 +112,11 @@ export function TriggerSettings({
     return (
       <NumberField
         key={trigger.percent}
-        label="Scroll percent"
+        label={editorText("Scroll percent")}
         value={trigger.percent}
         min={0}
         max={TRIGGER_LIMITS.maxScrollPercent}
-        description="How far down the page, from 0 to 100."
+        description={editorText("How far down the page, from 0 to 100.")}
         normalize={clampScrollPercent}
         onCommit={(percent) => onChange({ type: "scroll", percent })}
       />
@@ -122,13 +127,13 @@ export function TriggerSettings({
     return (
       <>
         <Input
-          label="CSS selector"
+          label={editorText("CSS selector")}
           className={`${FIELD} emvb-mono`}
           value={trigger.selector}
           placeholder=".open-popup"
           maxLength={TRIGGER_LIMITS.maxClickSelectorLength}
           aria-invalid={error ? true : undefined}
-          description="Clicking any element that matches opens the popup."
+          description={editorText("Clicking any element that matches opens the popup.")}
           onChange={(event) => onChange({ type: "click", selector: event.target.value })}
         />
         {error && (
@@ -142,7 +147,7 @@ export function TriggerSettings({
   if (trigger.type === "exit_intent") {
     return (
       <p className="emvb-helper">
-        Opens when the pointer leaves toward the top of the viewport (desktop).
+        {editorText("Opens when the pointer leaves toward the top of the viewport (desktop).")}
       </p>
     );
   }
@@ -150,11 +155,14 @@ export function TriggerSettings({
     return (
       <NumberField
         key={trigger.ms}
-        label="Idle time (ms)"
+        label={editorText("Idle time (ms)")}
         value={trigger.ms}
         min={TRIGGER_LIMITS.minIdleMs}
         max={TRIGGER_LIMITS.maxDelayMs}
-        description={`${seconds(trigger.ms)} without scrolling, typing, clicking or moving the pointer.`}
+        description={editorText(
+          "{time} without scrolling, typing, clicking or moving the pointer.",
+          { time: seconds(trigger.ms) },
+        )}
         normalize={(raw) =>
           clamp(
             Number(raw) || TRIGGER_LIMITS.minIdleMs,

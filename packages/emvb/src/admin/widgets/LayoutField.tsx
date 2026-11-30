@@ -2,6 +2,7 @@ import { LinkButton, Text } from "@cloudflare/kumo";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
 import { summarizeLayout } from "../../core/index.ts";
 import { PAGES_COLLECTION, PLUGIN_ID } from "../../constants.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 export type FieldWidgetProps = {
   value: unknown;
@@ -40,8 +41,8 @@ export function LayoutField({ value, label, id }: FieldWidgetProps) {
     ? `/_emdash/admin/plugins/${PLUGIN_ID}/editor?entry=${encodeURIComponent(entryId)}`
     : `/_emdash/admin/plugins/${PLUGIN_ID}/pages`;
   const description = !summary
-    ? "This page has no content yet."
-    : `${summary.nodes} ${summary.nodes === 1 ? "element" : "elements"} · schema ${summary.schemaVersion ?? "unknown"}`;
+    ? editorText("This page has no content yet.")
+    : `${editorText(summary.nodes === 1 ? "{n} element" : "{n} elements", { n: summary.nodes })} · ${editorText("schema {version}", { version: summary.schemaVersion ?? editorText("unknown") })}`;
   return (
     <div
       id={id}
@@ -52,14 +53,14 @@ export function LayoutField({ value, label, id }: FieldWidgetProps) {
     >
       <Text variant="secondary">{label}</Text>
       <Text>{description}</Text>
-      <Text variant="secondary">This page is edited in EmVB.</Text>
+      <Text variant="secondary">{editorText("This page is edited in EmVB.")}</Text>
       <div>
         <LinkButton
           href={href}
           variant="secondary"
           icon={<ArrowSquareOutIcon aria-hidden="true" />}
         >
-          {entryId ? "Open in EmVB" : "Go to Visual pages"}
+          {editorText(entryId ? "Open in EmVB" : "Go to Visual pages")}
         </LinkButton>
       </div>
     </div>

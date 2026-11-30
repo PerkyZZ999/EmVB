@@ -1,3 +1,4 @@
+import { editorLocale, editorText } from "./editor-language.ts";
 import { Button, Dialog, Loader } from "@cloudflare/kumo";
 import * as React from "react";
 import { BUTTON, FIELD, SOLID_PRIMARY, UI_CSS } from "../ui.ts";
@@ -7,7 +8,7 @@ import { useMediaQuery } from "./useMediaQuery.ts";
 
 /** W-1027: a date and time as people read it here: "14 Nov 2026, 09:00". */
 export const scheduleLabel = (iso: string) =>
-  new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(
+  new Intl.DateTimeFormat(editorLocale(), { dateStyle: "medium", timeStyle: "short" }).format(
     new Date(iso),
   );
 
@@ -74,11 +75,11 @@ export function ScheduleDialog({
     if (kind === "schedule") {
       at = value ? new Date(value) : null;
       if (!at || Number.isNaN(at.getTime())) {
-        setError("Choose a date and a time.");
+        setError(editorText("Choose a date and a time."));
         return;
       }
       if (at.getTime() <= now().getTime() + 60_000) {
-        setError("Choose a time at least a minute from now.");
+        setError(editorText("Choose a time at least a minute from now."));
         return;
       }
     }
@@ -108,14 +109,20 @@ export function ScheduleDialog({
             void run("schedule");
           }}
         >
-          <Dialog.Title>Schedule publishing</Dialog.Title>
+          <Dialog.Title>{editorText("Schedule publishing")}</Dialog.Title>
           <Dialog.Description>
             {scheduledAt
-              ? `This ${noun} publishes on ${scheduleLabel(scheduledAt)}. Change the time or cancel it.`
-              : `Choose when this ${noun} goes live. Your saved changes publish then; until then visitors see what is live now.`}
+              ? editorText("This {noun} publishes on {when}. Change the time or cancel it.", {
+                  noun: editorText(noun),
+                  when: scheduleLabel(scheduledAt),
+                })
+              : editorText(
+                  "Choose when this {noun} goes live. Your saved changes publish then; until then visitors see what is live now.",
+                  { noun: editorText(noun) },
+                )}
           </Dialog.Description>
           <label className="emvb-field-label" htmlFor={id}>
-            Publish on
+            {editorText("Publish on")}
           </label>
           <input
             id={id}
@@ -128,7 +135,7 @@ export function ScheduleDialog({
             onChange={(event) => setValue(event.currentTarget.value)}
           />
           <p className="emvb-helper" id={`${id}-zone`}>
-            Time zone: {zone}.
+            {editorText("Time zone: {zone}.", { zone })}
           </p>
           {error && (
             <p className="emvb-inline-error" role="alert" id={`${id}-error`}>
@@ -136,7 +143,7 @@ export function ScheduleDialog({
             </p>
           )}
           <div className="emvb-dialog-actions">
-            <DialogCloseButton>Close</DialogCloseButton>
+            <DialogCloseButton>{editorText("Close")}</DialogCloseButton>
             {scheduledAt && (
               <Button
                 variant="secondary"
@@ -145,7 +152,7 @@ export function ScheduleDialog({
                 aria-busy={busy === "cancel"}
                 onClick={() => void run("cancel")}
               >
-                Cancel schedule
+                {editorText("Cancel schedule")}
               </Button>
             )}
             <Button
@@ -157,7 +164,7 @@ export function ScheduleDialog({
               aria-busy={busy === "schedule"}
               icon={busy === "schedule" && !reducedMotion ? <Loader size={14} /> : undefined}
             >
-              {scheduledAt ? "Change schedule" : "Schedule"}
+              {editorText(scheduledAt ? "Change schedule" : "Schedule")}
             </Button>
           </div>
         </form>

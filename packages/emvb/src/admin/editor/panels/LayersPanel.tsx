@@ -17,7 +17,7 @@ import { clipText } from "../../../core/limits.ts";
 import { canParent, indexLayout, nodeChildren } from "../../../core/tree-ops.ts";
 import { EXISTING_ELEMENT_MIME } from "../dnd/drop-target.ts";
 import { ELEMENT_NAMES, elementIcon } from "../element-chrome.ts";
-import { editorText } from "../editor-language.ts";
+import { editorMessage, editorText } from "../editor-language.ts";
 import { editorCommands } from "../editor-commands.ts";
 import { dragStash } from "../dnd/drag-stash.ts";
 import { StateDot } from "./settings/StateSwitcher.tsx";
@@ -78,7 +78,7 @@ function JsBadge({ script }: { script: PageScript | undefined }) {
   return (
     <span
       className="emvb-js-badge"
-      title={`Adds a script: ${SCRIPT_LABELS[script]}`}
+      title={editorText("Adds a script: {script}", { script: editorText(SCRIPT_LABELS[script]) })}
       aria-hidden="true"
     >
       JS
@@ -328,7 +328,7 @@ export function LayersPanel({
     }
   }, [selectedVisible, selectedId]);
 
-  if (!layout) return <p className="emvb-helper">This page is empty.</p>;
+  if (!layout) return <p className="emvb-helper">{editorText("This page is empty.")}</p>;
   const shown = drag.shown;
 
   const tabStop = selectedVisible && selectedId ? selectedId : layout.root.id;
@@ -642,7 +642,7 @@ const LayerRow = React.memo(function LayerRow({
             {node.audience && (
               <span
                 className="emvb-js-badge emvb-ab-badge"
-                title={audienceSummary(node.audience)}
+                title={editorMessage(audienceSummary(node.audience))}
                 aria-hidden="true"
               >
                 ◎
@@ -651,7 +651,10 @@ const LayerRow = React.memo(function LayerRow({
             {node.variant && (
               <span
                 className="emvb-js-badge emvb-ab-badge"
-                title={`A/B test ${node.variant.test}, variant ${node.variant.arm.toUpperCase()}`}
+                title={editorText("A/B test {test}, variant {arm}", {
+                  test: node.variant.test,
+                  arm: node.variant.arm.toUpperCase(),
+                })}
                 aria-hidden="true"
               >
                 {node.variant.arm.toUpperCase()}
@@ -704,7 +707,7 @@ const LayerRow = React.memo(function LayerRow({
                 )}
                 {pasteHint(clip) && (
                   <p className="emvb-layer-menu-hint" data-emvb-paste-hint="">
-                    {pasteHint(clip)}
+                    {editorMessage(pasteHint(clip) ?? "")}
                   </p>
                 )}
               </div>

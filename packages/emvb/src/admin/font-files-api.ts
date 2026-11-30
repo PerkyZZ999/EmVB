@@ -1,6 +1,7 @@
 import { PLUGIN_ID } from "../constants.ts";
 import { bytesToBase64, fontFileProblem, type FontFace, type FontFileUse } from "../core/index.ts";
 import { requestJson, type Fetcher } from "./api.ts";
+import { editorMessage, editorText } from "./editor/editor-language.ts";
 
 const BASE = `/_emdash/api/plugins/${PLUGIN_ID}`;
 
@@ -9,10 +10,10 @@ const BASE = `/_emdash/api/plugins/${PLUGIN_ID}`;
  * the server checks it again. Answers the URL the font is served from.
  */
 export async function uploadFontFile(fetcher: Fetcher, file: File): Promise<{ url: string }> {
-  if (!/\.woff2$/i.test(file.name)) throw new Error("Choose a .woff2 font file.");
+  if (!/\.woff2$/i.test(file.name)) throw new Error(editorText("Choose a .woff2 font file."));
   const bytes = new Uint8Array(await file.arrayBuffer());
   const problem = fontFileProblem(bytes);
-  if (problem) throw new Error(problem);
+  if (problem) throw new Error(editorMessage(problem));
   const data = await requestJson<{ file: { url: string } }>(fetcher, `${BASE}/fonts/upload`, {
     method: "POST",
     body: { name: file.name, data: bytesToBase64(bytes) },

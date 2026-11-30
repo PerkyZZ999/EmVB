@@ -1,3 +1,4 @@
+import { editorLocale, editorMessage, editorText } from "../editor-language.ts";
 import { Badge, Button, Checkbox } from "@cloudflare/kumo";
 import { TranslateIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -16,7 +17,7 @@ import { editorUrl } from "../exit.ts";
 
 const nameOf = (locale: string) => {
   try {
-    return new Intl.DisplayNames(undefined, { type: "language" }).of(locale) ?? locale;
+    return new Intl.DisplayNames(editorLocale(), { type: "language" }).of(locale) ?? locale;
   } catch {
     return locale;
   }
@@ -90,14 +91,22 @@ export function LanguagesSection({
       }
       navigate(editorUrl(id, collection));
     } catch (e) {
-      setError(e instanceof ApiError ? e.message : "Couldn't create the translation. Try again.");
+      setError(
+        e instanceof ApiError
+          ? editorMessage(e.message)
+          : editorText("Couldn't create the translation. Try again."),
+      );
       setBusy(null);
     }
   };
 
   return (
-    <section className="emvb-field-group" aria-label="Languages" data-emvb-languages="">
-      <span className="emvb-field-label">Languages</span>
+    <section
+      className="emvb-field-group"
+      aria-label={editorText("Languages")}
+      data-emvb-languages=""
+    >
+      <span className="emvb-field-label">{editorText("Languages")}</span>
       <ul className="emvb-codesign-ops">
         {site.locales.map((locale) => {
           const found = translations.find((t) => t.locale === locale);
@@ -108,7 +117,7 @@ export function LanguagesSection({
               </span>
               <span className="emvb-codesign-op-actions">
                 {locale === current ? (
-                  <Badge variant="blue">This page</Badge>
+                  <Badge variant="blue">{editorText("This page")}</Badge>
                 ) : found ? (
                   <Button
                     size="sm"
@@ -116,7 +125,7 @@ export function LanguagesSection({
                     data-emvb-language-open=""
                     onClick={() => navigate(editorUrl(found.id, collection))}
                   >
-                    Open
+                    {editorText("Open")}
                   </Button>
                 ) : (
                   <Button
@@ -128,7 +137,7 @@ export function LanguagesSection({
                     data-emvb-language-translate=""
                     onClick={() => void translate(locale)}
                   >
-                    Translate
+                    {editorText("Translate")}
                   </Button>
                 )}
               </span>
@@ -138,14 +147,17 @@ export function LanguagesSection({
       </ul>
       {site.locales.some((l) => l !== current && !translations.some((t) => t.locale === l)) && (
         <Checkbox
-          label="Ask my agent to translate the new page"
+          label={editorText("Ask my agent to translate the new page")}
           checked={askAgent}
           onCheckedChange={(checked: boolean) => setAskAgent(checked)}
         />
       )}
       <p className="emvb-helper" role={error ? "alert" : undefined}>
         {error ??
-          `Translate copies this page's layout into a draft in that language (${texts} texts to translate), then opens it.`}
+          editorText(
+            "Translate copies this page's layout into a draft in that language ({texts} texts to translate), then opens it.",
+            { texts },
+          )}
       </p>
     </section>
   );

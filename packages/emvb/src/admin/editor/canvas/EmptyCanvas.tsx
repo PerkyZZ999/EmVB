@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { PlusIcon } from "@phosphor-icons/react";
 import type * as React from "react";
 import { NEW_ELEMENT_MIME } from "../dnd/drop-target.ts";
@@ -51,7 +52,7 @@ export function EmptyCanvas({
         onClick={() => dispatch({ type: "add-root-container" })}
       >
         <PlusIcon size={16} aria-hidden="true" />
-        Add a container to start
+        {editorText("Add a container to start")}
       </button>
     </div>
   );

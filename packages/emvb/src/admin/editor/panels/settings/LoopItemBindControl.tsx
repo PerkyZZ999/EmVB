@@ -1,5 +1,6 @@
 import { Input, Select } from "@cloudflare/kumo";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import type { ThemePartType } from "../../../../core/index.ts";
 import type { Fetcher } from "../../../api.ts";
 import { listThemeParts, type ThemePartSummary } from "../../../theme-api.ts";
@@ -18,11 +19,11 @@ export function LoopItemBindControl({
   fetcher,
   onChange,
   partType = "loop_item",
-  label = "Loop item",
-  emptyLabel = "Use nested elements",
+  label: labelSource = "Loop item",
+  emptyLabel: emptySource = "Use nested elements",
   marker = "loop-item",
   helper,
-  partName = label,
+  partName: partSource = labelSource,
 }: {
   value: string;
   fetcher: Fetcher;
@@ -37,6 +38,9 @@ export function LoopItemBindControl({
   /** The part type as the empty and failed notes name it; unset is `label`. */
   partName?: string;
 }) {
+  const label = editorText(labelSource);
+  const emptyLabel = editorText(emptySource);
+  const partName = editorText(partSource);
   const [parts, setParts] = React.useState<ThemePartSummary[] | null>(null);
   const [failed, setFailed] = React.useState(false);
   const adminLinks = useAdminLinks();
@@ -80,14 +84,14 @@ export function LoopItemBindControl({
           }}
           renderValue={(current: unknown) => {
             if (current === NONE || current === "") return emptyLabel;
-            if (current === MANUAL) return "Current id (not in list)";
+            if (current === MANUAL) return editorText("Current id (not in list)");
             const match = parts.find((part) => part.id === String(current));
             return match ? labelFor(match) : String(current);
           }}
         >
           <Select.Option value={NONE}>{emptyLabel}</Select.Option>
           {!known && value ? (
-            <Select.Option value={MANUAL}>Current id (not in list)</Select.Option>
+            <Select.Option value={MANUAL}>{editorText("Current id (not in list)")}</Select.Option>
           ) : null}
           {parts.map((part) => (
             <Select.Option key={part.id} value={part.id}>
@@ -96,14 +100,20 @@ export function LoopItemBindControl({
           ))}
         </Select>
         <Input
-          label={`${label} part id`}
+          label={editorText("{label} part id", { label })}
           className={`${FIELD} emvb-mono`}
           value={value}
           onChange={(event) => onChange(event.target.value.trim())}
         />
         <p className="emvb-helper">
-          {helper ?? `Optional published ${label} theme part. Leave blank to use nested elements.`}
-          {adminLinks && <a href="/_emdash/admin/plugins/emvb/theme"> Open Theme Builder</a>}
+          {helper ??
+            editorText(
+              "Optional published {label} theme part. Leave blank to use nested elements.",
+              { label },
+            )}
+          {adminLinks && (
+            <a href="/_emdash/admin/plugins/emvb/theme"> {editorText("Open Theme Builder")}</a>
+          )}
         </p>
         {chosen && chosen.status !== "published" && (
           <p className="emvb-helper" role="note" data-emvb-part-draft={chosen.status}>
@@ -117,18 +127,31 @@ export function LoopItemBindControl({
   return (
     <div {...{ [`data-emvb-${marker}-bind`]: "manual" }}>
       <Input
-        label={`${label} part id`}
+        label={editorText("{label} part id", { label })}
         className={`${FIELD} emvb-mono`}
         value={value}
         onChange={(event) => onChange(event.target.value.trim())}
       />
       <p className="emvb-helper">
         {failed
-          ? `Could not load ${partName} parts. Paste a theme-part id${adminLinks ? ", or " : "."}`
-          : `No ${partName} theme parts yet. Paste an id${adminLinks ? ", or " : "."}`}
+          ? editorText(
+              adminLinks
+                ? "Could not load {name} parts. Paste a theme-part id, or "
+                : "Could not load {name} parts. Paste a theme-part id.",
+              { name: partName },
+            )
+          : editorText(
+              adminLinks
+                ? "No {name} theme parts yet. Paste an id, or "
+                : "No {name} theme parts yet. Paste an id.",
+              { name: partName },
+            )}
         {adminLinks && (
           <>
-            <a href="/_emdash/admin/plugins/emvb/theme">create one in Theme Builder</a>.
+            <a href="/_emdash/admin/plugins/emvb/theme">
+              {editorText("create one in Theme Builder")}
+            </a>
+            .
           </>
         )}
       </p>
@@ -137,7 +160,7 @@ export function LoopItemBindControl({
 }
 
 function labelFor(part: ThemePartSummary): string {
-  const status = part.status === "published" ? "" : ` (${part.status})`;
+  const status = part.status === "published" ? "" : ` (${editorText(part.status)})`;
   return `${part.title}${status}`;
 }
 
@@ -147,8 +170,14 @@ function labelFor(part: ThemePartSummary): string {
  */
 function draftNote(status: string): string {
   if (status === "changed")
-    return "The canvas shows this part's unpublished changes. Visitors see the published version until you publish it in Theme Builder.";
+    return editorText(
+      "The canvas shows this part's unpublished changes. Visitors see the published version until you publish it in Theme Builder.",
+    );
   if (status === "scheduled")
-    return "The canvas shows this part as scheduled. Visitors see it once it goes live.";
-  return "This part isn't published yet. The canvas shows its draft, but visitors see nothing here until you publish it in Theme Builder.";
+    return editorText(
+      "The canvas shows this part as scheduled. Visitors see it once it goes live.",
+    );
+  return editorText(
+    "This part isn't published yet. The canvas shows its draft, but visitors see nothing here until you publish it in Theme Builder.",
+  );
 }

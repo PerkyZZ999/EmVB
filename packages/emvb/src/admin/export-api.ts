@@ -18,6 +18,7 @@ import { loadDesign } from "./editor/useEditorData.ts";
 import { loadHostCollections } from "./setup/host-collections.ts";
 import { readCollection } from "./setup/run.ts";
 import { readFieldLayout } from "./widgets/field-fetcher.ts";
+import { editorText } from "./editor/editor-language.ts";
 
 /** Only what visitors see: published entries (a saved draft on top stays out). */
 const isLive = (item: ContentItem) => item.status === "published";
@@ -50,7 +51,7 @@ export async function exportableEntries(
   );
   return items
     .filter((item) => isLive(item) && hasLayout(item.data?.[source.field]))
-    .map((item) => ({ id: item.id, title: titleOf(item, "Untitled entry") }))
+    .map((item) => ({ id: item.id, title: titleOf(item, editorText("Untitled entry")) }))
     .toSorted((a, b) => a.title.localeCompare(b.title));
 }
 
@@ -110,7 +111,7 @@ export async function loadExportData(
       const slug = item.slug ?? "";
       const page: ExportPageInput = {
         id: item.id,
-        title: titleOf(item, source ? "Untitled entry" : "Untitled page"),
+        title: titleOf(item, editorText(source ? "Untitled entry" : "Untitled page")),
         slug,
         layout: source ? readFieldLayout(item.data?.[source.field]) : item.data?.["layout"],
       };

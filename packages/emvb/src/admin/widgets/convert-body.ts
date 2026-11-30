@@ -9,6 +9,7 @@ import { THEME_PARTS_COLLECTION } from "../../constants.ts";
 import { listAllItems, requestJson, type Fetcher } from "../api.ts";
 import type { ContentItem } from "../content-item.ts";
 import { readCollection } from "../setup/run.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 const SLUG = /^[a-z][a-z0-9_-]{0,63}$/;
 
@@ -39,7 +40,8 @@ export async function convertEntryBody(
   const schema = await readCollection(fetcher, entry.collection);
   const rich = (schema?.fields ?? []).filter((f) => f.type === "portableText");
   const field = rich.find((f) => f.slug === "content") ?? rich[0];
-  if (!field) return { ok: false, message: "This collection has no rich-text field to convert." };
+  if (!field)
+    return { ok: false, message: editorText("This collection has no rich-text field to convert.") };
   const data = await requestJson<{ item: { data?: Record<string, unknown> } }>(
     fetcher,
     `/_emdash/api/content/${encodeURIComponent(entry.collection)}/${encodeURIComponent(entry.id)}`,
@@ -53,11 +55,14 @@ export async function convertEntryBody(
     }
   }
   if (!Array.isArray(body) || body.length === 0)
-    return { ok: false, message: `The saved ${field.slug} field is empty.` };
+    return {
+      ok: false,
+      message: editorText("The saved {field} field is empty.", { field: field.slug }),
+    };
   const title = data.item.data?.["title"];
   const result = portableTextToLayout(body, typeof title === "string" ? title : "");
   if (!result || result.converted === 0)
-    return { ok: false, message: "Nothing in the saved body could be converted." };
+    return { ok: false, message: editorText("Nothing in the saved body could be converted.") };
   return { ok: true, ...result, field: field.slug };
 }
 
@@ -86,7 +91,10 @@ export async function planRichText(
   const rich = (schema?.fields ?? []).filter((f) => f.type === "portableText");
   const field = rich.find((f) => f.slug === "content") ?? rich[0];
   if (!field)
-    return { ok: false, message: "This collection has no rich-text field to convert into." };
+    return {
+      ok: false,
+      message: editorText("This collection has no rich-text field to convert into."),
+    };
   const [data, parts] = await Promise.all([
     requestJson<{ item: { data?: Record<string, unknown> } }>(fetcher, entryPath(entry)),
     collectSectionPartIds(layout).length > 0
@@ -101,7 +109,7 @@ export async function planRichText(
   }
   const result = layoutToPortableText(layout, { sectionTemplates });
   if (result.body.length === 0)
-    return { ok: false, message: "This layout has no words or images to convert." };
+    return { ok: false, message: editorText("This layout has no words or images to convert.") };
   const current = data.item.data?.[field.slug];
   const replaces =
     (Array.isArray(current) && current.length > 0) ||

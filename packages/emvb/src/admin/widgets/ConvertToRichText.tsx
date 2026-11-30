@@ -7,15 +7,21 @@ import type { Fetcher } from "../api.ts";
 import { DialogCloseButton } from "../editor/DialogCloseButton.tsx";
 import { BUTTON, SOLID_DESTRUCTIVE, UI_CSS } from "../ui.ts";
 import { planRichText, writeRichText, type RichTextPlan } from "./convert-body.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
+import { ELEMENT_NAMES } from "../editor/element-chrome.ts";
 
 type Plan = Extract<RichTextPlan, { ok: true }>;
-
-const plural = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 /** "form, 12 icon boxes", for what a conversion leaves out (W-1091: names, real plurals). */
 export function leftOutText(skipped: Record<string, number>): string {
   return Object.entries(skipped)
-    .map(([type, n]) => elementCount(type, n))
+    .map(([type, n]) => {
+      // The French admin names the element as the Add panel does, with its count.
+      const name = ELEMENT_NAMES[type];
+      return name && editorText(name) !== name
+        ? `${editorText(name)} (${n})`
+        : elementCount(type, n);
+    })
     .join(", ");
 }
 
@@ -46,9 +52,13 @@ export function ConvertToRichText({
     setState({ kind: "planning" });
     try {
       const plan = await planRichText(fetcher, entry, layout);
-      setState(plan.ok ? { kind: "confirm", plan } : { kind: "error", message: plan.message });
+      setState(
+        plan.ok
+          ? { kind: "confirm", plan }
+          : { kind: "error", message: editorMessage(plan.message) },
+      );
     } catch {
-      setState({ kind: "error", message: "The entry couldn't be read. Try again." });
+      setState({ kind: "error", message: editorText("The entry couldn't be read. Try again.") });
     }
   };
   const write = async (plan: Plan) => {
@@ -59,7 +69,10 @@ export function ConvertToRichText({
     } catch (error) {
       setState({
         kind: "error",
-        message: `The ${plan.field} field wasn't changed: ${error instanceof Error ? error.message : String(error)}`,
+        message: editorText("The {field} field wasn't changed: {reason}", {
+          field: plan.field,
+          reason: editorMessage(error instanceof Error ? error.message : String(error)),
+        }),
       });
     }
   };
@@ -83,7 +96,7 @@ export function ConvertToRichText({
         onClick={() => void start()}
         data-emvb-convert-rich-text=""
       >
-        Convert to rich text
+        {editorText("Convert to rich text")}
       </Button>
       {state.kind === "error" && (
         <p className="emvb-canvas-convert-note" role="alert" data-emvb-convert="error">
@@ -99,22 +112,35 @@ export function ConvertToRichText({
         <Dialog size="base" className="p-6">
           <style>{UI_CSS}</style>
           <div data-emvb-dialog="convert-rich-text" className="emvb-dialog">
-            <Dialog.Title>Copy this layout into {plan?.field}?</Dialog.Title>
+            <Dialog.Title>
+              {editorText("Copy this layout into {field}?", { field: plan?.field ?? "" })}
+            </Dialog.Title>
             <Dialog.Description>
               {plan &&
-                `${plural(plan.body.length, "block")} of words, headings, lists, links and images go into the entry's ${plan.field} field${plan.replaces ? ", replacing what it holds now" : ""}. The design (colours, columns, spacing) doesn't come across.`}
+                editorText(
+                  plan.replaces
+                    ? "{blocks} of words, headings, lists, links and images go into the entry's {field} field, replacing what it holds now. The design (colours, columns, spacing) doesn't come across."
+                    : "{blocks} of words, headings, lists, links and images go into the entry's {field} field. The design (colours, columns, spacing) doesn't come across.",
+                  {
+                    blocks: editorText(plan.body.length === 1 ? "{n} block" : "{n} blocks", {
+                      n: plan.body.length,
+                    }),
+                    field: plan.field,
+                  },
+                )}
             </Dialog.Description>
             {plan && leftOut && (
               <p className="emvb-helper" data-emvb-left-out="">
-                Left out: {leftOut}.
+                {editorText("Left out: {list}.", { list: leftOut })}
               </p>
             )}
             <p className="emvb-helper">
-              The layout stays as it is. Save your other changes to this entry first: it reloads
-              afterwards. To show the rich text on your site, clear the layout and save the entry.
+              {editorText(
+                "The layout stays as it is. Save your other changes to this entry first: it reloads afterwards. To show the rich text on your site, clear the layout and save the entry.",
+              )}
             </p>
             <div className="emvb-dialog-actions">
-              <DialogCloseButton>Cancel</DialogCloseButton>
+              <DialogCloseButton>{editorText("Cancel")}</DialogCloseButton>
               <Button
                 variant={plan?.replaces ? "destructive" : "primary"}
                 className={BUTTON}
@@ -126,7 +152,9 @@ export function ConvertToRichText({
                   if (plan && !writing) void write(plan);
                 }}
               >
-                {plan?.replaces ? `Replace ${plan.field}` : `Copy into ${plan?.field ?? "field"}`}
+                {plan?.replaces
+                  ? editorText("Replace {field}", { field: plan.field })
+                  : editorText("Copy into {field}", { field: plan?.field ?? editorText("field") })}
               </Button>
             </div>
           </div>

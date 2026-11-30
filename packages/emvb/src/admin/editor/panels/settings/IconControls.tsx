@@ -6,6 +6,7 @@ import {
   ProhibitIcon,
 } from "@phosphor-icons/react";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
 import { BUTTON, FIELD } from "../../../ui.ts";
 import { ColorControl } from "../ColorControl.tsx";
@@ -58,7 +59,7 @@ export function IconRotateRow({
       <div className="emvb-length-stack">
         <NumberField
           fieldKey="iconRotate"
-          label="Rotate"
+          label={editorText("Rotate")}
           value={value}
           spec={ICON_ROTATE}
           inherited={inherited}
@@ -70,12 +71,12 @@ export function IconRotateRow({
           min={-360}
           max={360}
           step={1}
-          aria-label="Rotate slider"
+          aria-label={editorText("Rotate slider")}
           value={value ?? inherited ?? 0}
           onChange={(event) => onChange(Number(event.target.value))}
         />
       </div>
-      <ResetButton label="Rotate" set={set} onReset={() => onChange(undefined)} />
+      <ResetButton label={editorText("Rotate")} set={set} onReset={() => onChange(undefined)} />
     </div>
   );
 }
@@ -107,13 +108,13 @@ export function IconFlipRow({
       data-inherited={!set && inherited !== undefined ? "true" : undefined}
     >
       <div className="emvb-choice">
-        <span className="emvb-choice-label">Flip</span>
-        <div className="emvb-choice-group" role="group" aria-label="Flip">
+        <span className="emvb-choice-label">{editorText("Flip")}</span>
+        <div className="emvb-choice-group" role="group" aria-label={editorText("Flip")}>
           <button
             type="button"
             aria-pressed={h}
-            aria-label="Flip horizontal"
-            title="Flip horizontal"
+            aria-label={editorText("Flip horizontal")}
+            title={editorText("Flip horizontal")}
             data-emvb-flip="horizontal"
             onClick={() => pick(!h, v)}
           >
@@ -122,8 +123,8 @@ export function IconFlipRow({
           <button
             type="button"
             aria-pressed={v}
-            aria-label="Flip vertical"
-            title="Flip vertical"
+            aria-label={editorText("Flip vertical")}
+            title={editorText("Flip vertical")}
             data-emvb-flip="vertical"
             onClick={() => pick(h, !v)}
           >
@@ -131,7 +132,7 @@ export function IconFlipRow({
           </button>
         </div>
       </div>
-      <ResetButton label="Flip" set={set} onReset={() => onChange(undefined)} />
+      <ResetButton label={editorText("Flip")} set={set} onReset={() => onChange(undefined)} />
     </div>
   );
 }
@@ -173,11 +174,11 @@ export function IconShadowControl({
       data-inherited={!value && inherited ? "true" : undefined}
     >
       <div className="emvb-field-group emvb-shadow">
-        <span className="emvb-var-field-label">Drop shadow</span>
+        <span className="emvb-var-field-label">{editorText("Drop shadow")}</span>
         {value ? (
           <>
             <ColorControl
-              label="Drop shadow color"
+              label={editorText("Drop shadow color")}
               value={value.color}
               design={design}
               onChange={(color) => patch({ color })}
@@ -188,7 +189,7 @@ export function IconShadowControl({
                 <NumberField
                   key={key}
                   fieldKey={`iconShadow.${key}`}
-                  label={label}
+                  label={editorText(label)}
                   value={value[key]}
                   spec={spec}
                   onCommit={(n) => patch({ [key]: n ?? 0 })}
@@ -199,7 +200,7 @@ export function IconShadowControl({
         ) : inherited ? (
           <InheritedStart
             summary={shadowSummary(inherited)}
-            label="drop shadow"
+            label={editorText("drop shadow")}
             onEdit={() => onChange({ ...inherited })}
           />
         ) : (
@@ -210,12 +211,12 @@ export function IconShadowControl({
             icon={<PlusIcon aria-hidden="true" />}
             onClick={() => onChange(NEW_ICON_SHADOW)}
           >
-            Add drop shadow
+            {editorText("Add drop shadow")}
           </Button>
         )}
       </div>
       <ResetButton
-        label="Drop shadow"
+        label={editorText("Drop shadow")}
         set={value !== undefined}
         onReset={() => onChange(undefined)}
       />
@@ -266,10 +267,10 @@ export function IconAnimationControl({
     >
       <div className="emvb-field-group">
         <Select
-          label="Animation"
+          label={editorText("Animation")}
           className={FIELD}
           value={type}
-          renderValue={(v: unknown) => ANIMATION_LABELS[String(v)] ?? "None"}
+          renderValue={(v: unknown) => editorText(ANIMATION_LABELS[String(v)] ?? "None")}
           onValueChange={(next) => {
             const picked = String(next);
             setType(picked);
@@ -280,14 +281,14 @@ export function IconAnimationControl({
             } else onChange(from ? { type: "none" } : undefined);
           }}
         >
-          <Select.Option value="none">None</Select.Option>
-          <Select.Option value="spin">Spin</Select.Option>
-          <Select.Option value="pulse">Pulse</Select.Option>
+          <Select.Option value="none">{editorText("None")}</Select.Option>
+          <Select.Option value="spin">{editorText("Spin")}</Select.Option>
+          <Select.Option value="pulse">{editorText("Pulse")}</Select.Option>
         </Select>
         {own && (
           <NumberField
             fieldKey="iconAnimation.duration"
-            label="Duration"
+            label={editorText("Duration")}
             value={own.duration}
             spec={DURATION}
             onCommit={(n) => onChange({ ...own, duration: n ?? DEFAULT_DURATION[own.type] })}
@@ -295,32 +296,41 @@ export function IconAnimationControl({
         )}
         {own && (
           <HintedSwitch
-            label="Loop forever"
+            label={editorText("Loop forever")}
             checked={own.loop === true}
             onCheckedChange={(loop) => {
               const { loop: _old, ...rest } = own;
               onChange(loop ? { ...rest, loop: true } : rest);
             }}
             data={{ "data-emvb-icon-loop": "" }}
-            hint={
+            hint={editorText(
               own.loop
                 ? "Keeps going, for a loading spinner. Off for visitors who prefer reduced motion."
-                : "Stops on its own after about 5 seconds. Off for visitors who prefer reduced motion."
-            }
+                : "Stops on its own after about 5 seconds. Off for visitors who prefer reduced motion.",
+            )}
           />
         )}
         {!value && from && (
           <p className="emvb-helper">
-            Inherited from a wider device ({ANIMATION_LABELS[from.type]}, {from.duration} ms
-            {from.loop ? ", loops forever" : ""}). Pick None to stop it on this one.
+            {editorText(
+              from.loop
+                ? "Inherited from a wider device ({animation}, {duration} ms, loops forever). Pick None to stop it on this one."
+                : "Inherited from a wider device ({animation}, {duration} ms). Pick None to stop it on this one.",
+              {
+                animation: editorText(ANIMATION_LABELS[from.type] ?? from.type),
+                duration: from.duration,
+              },
+            )}
           </p>
         )}
         {value?.type === "none" && from && (
-          <p className="emvb-helper">Stopped on this device. Reset to inherit it again.</p>
+          <p className="emvb-helper">
+            {editorText("Stopped on this device. Reset to inherit it again.")}
+          </p>
         )}
       </div>
       <ResetButton
-        label="Animation"
+        label={editorText("Animation")}
         set={value !== undefined}
         onReset={() => onChange(undefined)}
       />
@@ -338,15 +348,15 @@ export function IconSingleColorRow({
 }) {
   return (
     <HintedSwitch
-      label="Force single color"
+      label={editorText("Force single color")}
       checked={checked}
       onCheckedChange={onChange}
       data={{ "data-emvb-icon-single-color": "" }}
-      hint={
+      hint={editorText(
         checked
           ? "Every part of this SVG uses the icon color, so details drawn over filled shapes can disappear."
-          : "This SVG keeps its own colors. Turn on to paint it in the icon color."
-      }
+          : "This SVG keeps its own colors. Turn on to paint it in the icon color.",
+      )}
     />
   );
 }
@@ -435,7 +445,7 @@ export function IconShapeRow({
     <div className="emvb-style-row" data-emvb-icon-shape={current}>
       <div className="emvb-choice">
         <span className="emvb-choice-label" id="emvb-icon-shape-label">
-          Shape
+          {editorText("Shape")}
         </span>
         <div
           className="emvb-choice-group"
@@ -449,8 +459,8 @@ export function IconShapeRow({
               type="button"
               role="radio"
               aria-checked={current === shape.value}
-              aria-label={shape.label}
-              title={shape.label}
+              aria-label={editorText(shape.label)}
+              title={editorText(shape.label)}
               data-emvb-choice={shape.value}
               tabIndex={keys.tabIndexOf(shape.value)}
               onClick={() => onPatch(iconShapePatch(shape.value, effective))}
@@ -464,7 +474,7 @@ export function IconShapeRow({
           ))}
         </div>
         <p className="emvb-helper">
-          Color, padding and border: Background, Spacing and Border below.
+          {editorText("Color, padding and border: Background, Spacing and Border below.")}
         </p>
       </div>
     </div>

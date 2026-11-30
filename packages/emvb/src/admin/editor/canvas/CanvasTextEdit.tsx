@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import * as React from "react";
 import { commitPlainText } from "../../../core/index.ts";
 import type { Box } from "./SelectionOverlay.tsx";
@@ -65,7 +66,7 @@ export function CanvasTextEdit({
     <textarea
       ref={ref}
       className="emvb-canvas-text"
-      aria-label="Edit text"
+      aria-label={editorText("Edit text")}
       rows={1}
       spellCheck
       value={draft}

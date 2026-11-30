@@ -16,6 +16,7 @@ import {
 } from "@phosphor-icons/react";
 import * as React from "react";
 import { ImageEditOutput } from "../../core/index.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 import { SOLID_PRIMARY } from "../ui.ts";
 import { withDataUrlFetch } from "./data-url-fetch.ts";
 import { downloadBlob, flattenToJpeg, needsFlatten } from "./flatten.ts";
@@ -205,9 +206,9 @@ function ExportForm({
       data-emvb-image-export=""
     >
       <div className="emvb-ie-export-head">
-        <Dialog.Title className="emvb-ie-export-title">Export image</Dialog.Title>
+        <Dialog.Title className="emvb-ie-export-title">{editorText("Export image")}</Dialog.Title>
         <Dialog.Description className="emvb-ie-export-desc">
-          Pick a format and size. Rendering always starts from the original.
+          {editorText("Pick a format and size. Rendering always starts from the original.")}
         </Dialog.Description>
         {/* W-830: Close stays focusable while saving (onOpenChange already refuses to close). */}
         <Dialog.Close
@@ -220,7 +221,7 @@ function ExportForm({
               size="sm"
               shape="square"
               className="emvb-ie-btn emvb-ie-btn-icon emvb-ie-export-close"
-              aria-label="Close"
+              aria-label={editorText("Close")}
               icon={<XIcon aria-hidden="true" />}
             />
           )}
@@ -229,13 +230,13 @@ function ExportForm({
       <div className="emvb-ie-export-fields">
         <div className="emvb-ie-export-row">
           <span id={`${id}-format`} className="emvb-ie-label">
-            Format
+            {editorText("Format")}
           </span>
           <Select
             aria-labelledby={`${id}-format`}
             className="emvb-ie-select emvb-ie-export-format"
             value={format}
-            items={Object.fromEntries(EXPORT_FORMATS.map((o) => [o.value, o.label]))}
+            items={Object.fromEntries(EXPORT_FORMATS.map((o) => [o.value, editorText(o.label)]))}
             onValueChange={(value) => {
               const next = EXPORT_FORMATS.find((o) => o.value === value);
               if (!next) return;
@@ -245,7 +246,7 @@ function ExportForm({
           >
             {EXPORT_FORMATS.map((o) => (
               <Select.Option key={o.value} value={o.value}>
-                {o.label}
+                {editorText(o.label)}
               </Select.Option>
             ))}
           </Select>
@@ -253,7 +254,7 @@ function ExportForm({
 
         {lossy ? (
           <ValueSlider
-            label="Quality"
+            label={editorText("Quality")}
             name="export-quality"
             value={Math.round(quality * 100)}
             min={10}
@@ -268,7 +269,7 @@ function ExportForm({
           <div className="emvb-ie-export-size">
             <div className="emvb-ie-export-row">
               <label htmlFor={`${id}-width`} className="emvb-ie-label">
-                Size
+                {editorText("Size")}
               </label>
               {width ? (
                 <button
@@ -277,7 +278,7 @@ function ExportForm({
                   onClick={() => setWidth(null)}
                   data-emvb-image-export-full=""
                 >
-                  Full size
+                  {editorText("Full size")}
                 </button>
               ) : null}
             </div>
@@ -285,7 +286,7 @@ function ExportForm({
               <input
                 id={`${id}-width`}
                 className="emvb-ie-number emvb-ie-export-px"
-                aria-label="Width in pixels"
+                aria-label={editorText("Width in pixels")}
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -297,7 +298,7 @@ function ExportForm({
               <span aria-hidden="true">×</span>
               <input
                 className="emvb-ie-number emvb-ie-export-px"
-                aria-label="Height in pixels"
+                aria-label={editorText("Height in pixels")}
                 type="number"
                 inputMode="numeric"
                 min={1}
@@ -310,12 +311,14 @@ function ExportForm({
             </div>
             <p className="emvb-ie-subtle" data-emvb-image-export-note="">
               {width
-                ? `${Math.round((output.width / full.width) * 100)}% of the crop`
-                : "Full resolution"}
+                ? editorText("{percent}% of the crop", {
+                    percent: Math.round((output.width / full.width) * 100),
+                  })
+                : editorText("Full resolution")}
               {format === "jpeg"
                 ? jpegGps && stripGps
-                  ? " · EXIF kept, location removed"
-                  : " · EXIF preserved"
+                  ? ` · ${editorText("EXIF kept, location removed")}`
+                  : ` · ${editorText("EXIF preserved")}`
                 : null}
             </p>
           </div>
@@ -323,7 +326,7 @@ function ExportForm({
 
         {jpegGps ? (
           <Switch
-            label="Remove location (GPS)"
+            label={editorText("Remove location (GPS)")}
             checked={stripGps}
             onCheckedChange={(checked) => setStripGps(checked === true)}
             data-emvb-image-export-gps=""
@@ -333,7 +336,7 @@ function ExportForm({
         {error ? (
           <div className="emvb-ie-alert" role="alert" data-emvb-image-export-error="">
             <WarningCircleIcon aria-hidden="true" />
-            <span>{error}</span>
+            <span>{editorMessage(error)}</span>
           </div>
         ) : null}
       </div>
@@ -355,7 +358,7 @@ function ExportForm({
           onClick={() => void run("download")}
           data-emvb-image-download=""
         >
-          Download
+          {editorText("Download")}
         </Button>
         <Button
           type="button"
@@ -376,7 +379,7 @@ function ExportForm({
           onClick={() => void run("save")}
           data-emvb-image-export-save=""
         >
-          {pending === "save" ? "Saving…" : failedSave ? "Retry" : "Save copy"}
+          {editorText(pending === "save" ? "Saving…" : failedSave ? "Retry" : "Save copy")}
         </Button>
       </div>
     </div>

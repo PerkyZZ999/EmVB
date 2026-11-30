@@ -1,6 +1,7 @@
 import { PLUGIN_ID } from "../constants.ts";
 import { prepareUploadedSvg, UPLOAD_SVG_MAX_BYTES, type UploadedIconItem } from "../core/index.ts";
 import { requestJson, type Fetcher } from "./api.ts";
+import { editorMessage, editorText } from "./editor/editor-language.ts";
 
 export type { UploadedIconItem };
 
@@ -26,14 +27,17 @@ export async function uploadIconFile(
   existing?: (svg: string) => string | undefined,
 ): Promise<IconUpload> {
   if (!/\.svg$/i.test(file.name) && file.type !== "image/svg+xml")
-    throw new Error("Choose an .svg file.");
+    throw new Error(editorText("Choose an .svg file."));
   if (file.size > UPLOAD_SVG_MAX_BYTES)
     throw new Error(
-      `This file is ${Math.ceil(file.size / 1024)} KB. Upload an SVG up to ${UPLOAD_SVG_MAX_BYTES / 1024} KB.`,
+      editorText("This file is {size} KB. Upload an SVG up to {max} KB.", {
+        size: Math.ceil(file.size / 1024),
+        max: UPLOAD_SVG_MAX_BYTES / 1024,
+      }),
     );
   const svg = await file.text();
   const local = prepareUploadedSvg(svg);
-  if (!local.ok) throw new Error(local.message);
+  if (!local.ok) throw new Error(editorMessage(local.message));
   const existingId = existing?.(local.svg);
   if (existingId) return { existingId };
   return requestJson<{ item: UploadedIconItem; imagesLeftOut: number }>(

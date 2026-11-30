@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "./editor-language.ts";
 import type { createKumoToastManager } from "@cloudflare/kumo";
 import { focusWhenLost } from "./focus-when-lost.ts";
 import type { SavedSectionActions } from "./useSavedSections.ts";
@@ -158,10 +159,10 @@ async function revertToPublished({
       await discardDraft(fetcher, collection, latest.current.id, latest.current.rev);
     }
     await reloadEntry({ fetcher, collection, state: latest.current, dispatch, saver });
-    toasts.add({ title: "Reverted to the published version" });
+    toasts.add({ title: editorText("Reverted to the published version") });
   } catch (error) {
     toasts.add({
-      title: "Couldn't revert",
+      title: editorText("Couldn't revert"),
       description: error instanceof Error ? error.message : String(error),
     });
   }
@@ -250,7 +251,7 @@ export function EditorDialogs({
       <DeleteSubtreeDialog
         open={!!deleteAsk}
         onOpenChange={(open) => !open && setDeleteAsk(null)}
-        label={deleteAsk?.label ?? "Element"}
+        label={deleteAsk?.label ?? editorText("Element")}
         count={deleteAsk?.count ?? 0}
         onConfirm={() => {
           if (!deleteAsk) return;
@@ -320,8 +321,11 @@ export function EditorDialogs({
             layout,
             selected: latest.current.selectedId ?? layout.root.id,
           });
-          setAnnouncement(note);
-          toasts.add({ title: note, description: "Undo takes it back." });
+          setAnnouncement(editorMessage(note));
+          toasts.add({
+            title: editorMessage(note),
+            description: editorText("Undo takes it back."),
+          });
         }}
       />
       <TimelineDialog
@@ -340,7 +344,10 @@ export function EditorDialogs({
             selected: latest.current.selectedId ?? layout.root.id,
           });
           setAnnouncement(note);
-          toasts.add({ title: note, description: "Undo takes it back. Save to keep it." });
+          toasts.add({
+            title: note,
+            description: editorText("Undo takes it back. Save to keep it."),
+          });
         }}
       />
       <ShareLinkDialog
@@ -348,7 +355,7 @@ export function EditorDialogs({
         onOpenChange={chrome.setOpen("share")}
         layout={state.page.layout}
         design={state.design}
-        title={state.page.title || "Shared page"}
+        title={state.page.title || editorText("Shared page")}
         {...(playgroundUrl ? { base: playgroundUrl } : {})}
       />
       <PerfMeterDialog

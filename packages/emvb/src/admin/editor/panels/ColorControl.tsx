@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Button, Input, Loader, Select } from "@cloudflare/kumo";
 import { PlusIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -39,7 +40,9 @@ const SWATCH_LIMIT = 16;
 const BAD_HEX = "Enter a hex color such as #1a2b3c.";
 
 const errorText = (error: unknown) =>
-  error instanceof Error ? error.message : "Couldn't save site styles. Try again.";
+  error instanceof Error
+    ? editorMessage(error.message)
+    : editorText("Couldn't save site styles. Try again.");
 
 function Swatch({ color }: { color: string }) {
   return <span className="emvb-swatch" style={{ background: color }} aria-hidden="true" />;
@@ -113,7 +116,7 @@ export function ColorControl({
         value={selectValue}
         onValueChange={pick}
         renderValue={(current: unknown) => {
-          if (current === NONE) return placeholder ?? "Default";
+          if (current === NONE) return placeholder ?? editorText("Default");
           if (current === CUSTOM)
             return custom ? (
               <>
@@ -121,7 +124,7 @@ export function ColorControl({
                 {custom}
               </>
             ) : (
-              "Custom color"
+              editorText("Custom color")
             );
           const color = colors.find((c) => c.id === current);
           return color ? (
@@ -134,20 +137,20 @@ export function ColorControl({
           );
         }}
       >
-        <Select.Option value={NONE}>Default</Select.Option>
+        <Select.Option value={NONE}>{editorText("Default")}</Select.Option>
         {colors.map((color) => (
           <Select.Option key={color.id} value={color.id}>
             <Swatch color={color.value} />
             {color.name}
           </Select.Option>
         ))}
-        <Select.Option value={CUSTOM}>Custom color</Select.Option>
+        <Select.Option value={CUSTOM}>{editorText("Custom color")}</Select.Option>
       </Select>
       {colors.length > 0 && (
         <div
           className="emvb-swatches"
           role="group"
-          aria-label={`${label}: colour variables`}
+          aria-label={editorText("{label}: colour variables", { label })}
           data-emvb-swatches=""
         >
           {colors.slice(0, SWATCH_LIMIT).map((color) => (
@@ -164,7 +167,9 @@ export function ColorControl({
             </button>
           ))}
           {colors.length > SWATCH_LIMIT && (
-            <span className="emvb-helper">+{colors.length - SWATCH_LIMIT} more in the list</span>
+            <span className="emvb-helper">
+              {editorText("+{count} more in the list", { count: colors.length - SWATCH_LIMIT })}
+            </span>
           )}
         </div>
       )}
@@ -219,7 +224,7 @@ export function ColorControl({
           onClick={() => setCreating(true)}
           disabled={variableListFull(design, "color")}
         >
-          New variable
+          {editorText("New variable")}
         </Button>
       )}
     </div>
@@ -252,7 +257,7 @@ function CustomColor({
     }
     const hex = hexInput(typed);
     if (!hex) {
-      setError({ field: "hex", message: BAD_HEX });
+      setError({ field: "hex", message: editorText(BAD_HEX) });
       return;
     }
     if (hex === value) {
@@ -280,7 +285,7 @@ function CustomColor({
     <div className="emvb-custom-color" data-emvb-custom-color="">
       <div className="emvb-custom-color-row">
         <Input
-          label="Custom color"
+          label={editorText("Custom color")}
           className={`${FIELD} emvb-mono${error?.field === "hex" ? INVALID : ""}`}
           placeholder="#1a2b3c"
           value={draft}
@@ -294,7 +299,7 @@ function CustomColor({
         <input
           type="color"
           className="emvb-color-picker"
-          aria-label={`Pick ${label.toLowerCase()}`}
+          aria-label={editorText("Pick {label}", { label: label.toLowerCase() })}
           ref={picker}
           value={pickerHex(HEX.test(draft) ? draft : value || "#000000")}
           onChange={(event) => setDraft(withPreviousAlpha(event.target.value, value))}
@@ -309,7 +314,7 @@ function CustomColor({
         onCommit={(text) => {
           const next = parseRgb(text);
           if (!next) {
-            setError({ field: "rgb", message: RGB_RANGE });
+            setError({ field: "rgb", message: editorText(RGB_RANGE) });
             return;
           }
           setError(null);
@@ -326,7 +331,7 @@ function CustomColor({
         onCommit={(text) => {
           const next = parseOklch(text);
           if (!next) {
-            setError({ field: "oklch", message: OKLCH_RANGE });
+            setError({ field: "oklch", message: editorText(OKLCH_RANGE) });
             return;
           }
           setError(null);
@@ -338,8 +343,10 @@ function CustomColor({
       />
       {clipped !== null && clipped === draft && !error && (
         <p className="emvb-helper" role="status" data-emvb-clipped="">
-          Mapped to {clipped}: that OKLCH colour is outside sRGB, so it keeps its lightness and hue
-          with less chroma.
+          {editorText(
+            "Mapped to {hex}: that OKLCH colour is outside sRGB, so it keeps its lightness and hue with less chroma.",
+            { hex: clipped },
+          )}
         </p>
       )}
     </div>
@@ -411,7 +418,7 @@ function VariableValue({
     const hex = hexInput(draft);
     if (hex === value) return;
     if (!hex) {
-      setError(BAD_HEX);
+      setError(editorText(BAD_HEX));
       return;
     }
     setError(null);
@@ -431,7 +438,7 @@ function VariableValue({
   return (
     <>
       <Input
-        label={`${name} value`}
+        label={editorText("{name} value", { name })}
         className={`${FIELD} emvb-mono${error ? INVALID : ""}`}
         value={draft}
         readOnly={phase === "saving"}
@@ -450,16 +457,18 @@ function VariableValue({
         <p
           className="emvb-helper"
           role="status"
-          aria-label="Color variable status"
+          aria-label={editorText("Color variable status")}
           aria-live="polite"
         >
           {error
             ? ""
-            : phase === "saving"
-              ? "Saving color variable…"
-              : phase === "saved"
-                ? "Color variable saved. Publish styles to make it live."
-                : "Style changes stay unpublished until you publish styles."}
+            : editorText(
+                phase === "saving"
+                  ? "Saving color variable…"
+                  : phase === "saved"
+                    ? "Color variable saved. Publish styles to make it live."
+                    : "Style changes stay unpublished until you publish styles.",
+              )}
         </p>
         {error && <InlineError>{error}</InlineError>}
       </div>
@@ -491,9 +500,9 @@ function NewVariable({
   };
   const create = async () => {
     if (pending.current) return;
-    if (!name.trim()) return refuse("name", "Enter a name for the variable.");
+    if (!name.trim()) return refuse("name", editorText("Enter a name for the variable."));
     const typed = hexInput(hex);
-    if (!typed) return refuse("value", BAD_HEX);
+    if (!typed) return refuse("value", editorText(BAD_HEX));
     setError(null);
     setInvalid(null);
     pending.current = true;
@@ -521,7 +530,7 @@ function NewVariable({
       }}
     >
       <Input
-        label="Variable name"
+        label={editorText("Variable name")}
         ref={nameRef}
         aria-invalid={invalid === "name" || undefined}
         readOnly={busy}
@@ -532,7 +541,7 @@ function NewVariable({
         onChange={(event) => setName(event.target.value)}
       />
       <Input
-        label="Value"
+        label={editorText("Value")}
         ref={valueRef}
         aria-invalid={invalid === "value" || undefined}
         readOnly={busy}
@@ -549,10 +558,10 @@ function NewVariable({
       <p
         className="emvb-helper emvb-new-variable-status"
         role="status"
-        aria-label="Color variable status"
+        aria-label={editorText("Color variable status")}
         aria-live="polite"
       >
-        {busy ? "Creating color variable…" : ""}
+        {busy ? editorText("Creating color variable…") : ""}
       </p>
       <div className="emvb-row-actions">
         {/* W-822: locked, not disabled, while creating, so keyboard focus stays in the form. */}
@@ -564,7 +573,7 @@ function NewVariable({
             if (!pending.current) onCancel();
           }}
         >
-          Cancel
+          {editorText("Cancel")}
         </Button>
         <Button
           variant="secondary"
@@ -580,7 +589,7 @@ function NewVariable({
           aria-busy={busy}
           onClick={() => void create()}
         >
-          Create variable
+          {editorText("Create variable")}
         </Button>
       </div>
     </div>

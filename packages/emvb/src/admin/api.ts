@@ -1,4 +1,5 @@
 import { apiFetch } from "emdash/plugin-utils";
+import { editorText } from "./editor/editor-language.ts";
 
 export type Fetcher = (path: string, init?: RequestInit) => Promise<Response>;
 
@@ -46,7 +47,7 @@ export async function requestJson<T>(
   const payload = await readEnvelope<T>(response);
   if (!response.ok) throw envelopeError(response, payload);
   if (payload.data === undefined) {
-    throw new ApiError(response.status, "MISSING_DATA", "The response had no data.");
+    throw new ApiError(response.status, "MISSING_DATA", editorText("The response had no data."));
   }
   return payload.data;
 }

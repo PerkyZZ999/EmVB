@@ -6,6 +6,7 @@ import { ApiError } from "../api.ts";
 import { slugTakenMessage } from "../editor/useSave.ts";
 import { useMediaQuery } from "../editor/useMediaQuery.ts";
 import { BUTTON, FIELD, SOLID_PRIMARY, UI_CSS } from "../ui.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 type FieldError = { field: "title" | "slug" | "form"; message: string };
 
@@ -18,8 +19,13 @@ function createFailure(failure: unknown, noun: string, slug: string): FieldError
     field: "form",
     message:
       failure instanceof ApiError
-        ? `Couldn't create the ${noun}. ${failure.message}`
-        : `Couldn't create the ${noun}. Check your connection and try again.`,
+        ? editorText("Couldn't create the {noun}. {reason}", {
+            noun: editorText(noun),
+            reason: editorMessage(failure.message),
+          })
+        : editorText("Couldn't create the {noun}. Check your connection and try again.", {
+            noun: editorText(noun),
+          }),
   };
 }
 
@@ -102,9 +108,12 @@ export function CreateDialog({
     const cleanTitle = title.trim();
     const cleanSlug = pageSlug(slug);
     setErrorTurn((turn) => turn + 1);
-    if (!cleanTitle) return setError({ field: "title", message: emptyTitle });
+    if (!cleanTitle) return setError({ field: "title", message: editorText(emptyTitle) });
     if (!cleanSlug) {
-      return setError({ field: "slug", message: "Enter a slug using letters, digits or -." });
+      return setError({
+        field: "slug",
+        message: editorText("Enter a slug using letters, digits or -."),
+      });
     }
     setError(undefined);
     pending.current = true;
@@ -142,13 +151,13 @@ export function CreateDialog({
             void submit();
           }}
         >
-          <Dialog.Title>{heading}</Dialog.Title>
+          <Dialog.Title>{editorText(heading)}</Dialog.Title>
           {/* W-826: locked, not disabled, while creating: a disabled field or button dropped
               keyboard focus to the page body for the whole request and after a failure. */}
           <fieldset className="emvb-create-fields" aria-disabled={busy}>
             {children}
             <Input
-              label="Title"
+              label={editorText("Title")}
               readOnly={busy}
               ref={titleInput}
               aria-invalid={error?.field === "title" || undefined}
@@ -172,13 +181,13 @@ export function CreateDialog({
               }}
             />
             <Input
-              label="Slug"
+              label={editorText("Slug")}
               readOnly={busy}
               ref={slugInput}
               aria-invalid={error?.field === "slug" || undefined}
               className={`${FIELD} emvb-mono`}
               value={slug}
-              description={slugHint}
+              description={editorText(slugHint)}
               error={error?.field === "slug" ? error.message : undefined}
               onChange={(event) => {
                 setSlugEdited(true);
@@ -194,16 +203,16 @@ export function CreateDialog({
           <p
             className="emvb-create-status"
             role="status"
-            aria-label="Creation status"
+            aria-label={editorText("Creation status")}
             aria-live="polite"
           >
-            {busy ? `Creating ${noun}…` : ""}
+            {busy ? editorText("Creating {noun}…", { noun: editorText(noun) }) : ""}
           </p>
           <div className="emvb-dialog-actions">
             <Dialog.Close
               render={(props) => (
                 <Button {...props} variant="secondary" className={BUTTON} aria-disabled={busy}>
-                  Cancel
+                  {editorText("Cancel")}
                 </Button>
               )}
             />
@@ -222,7 +231,7 @@ export function CreateDialog({
               aria-disabled={busy}
               aria-busy={busy}
             >
-              {submitLabel}
+              {editorText(submitLabel)}
             </Button>
           </div>
         </form>

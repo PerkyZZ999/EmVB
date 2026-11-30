@@ -107,15 +107,6 @@
     },
     {
       "files": [
-        "packages/emvb/src/admin/editor/panels/TokenScales.tsx",
-        "packages/emvb/src/admin/editor/panels/settings/AudienceEditor.tsx"
-      ],
-      "rules": {
-        "jsx-a11y/label-has-associated-control": "off"
-      }
-    },
-    {
-      "files": [
         "packages/emvb/src/admin/editor/CommandPalette.tsx",
         "packages/emvb/src/admin/editor/SavedSectionDialogs.tsx",
         "packages/emvb/src/admin/editor/icons/IconLibraryDialog.tsx",

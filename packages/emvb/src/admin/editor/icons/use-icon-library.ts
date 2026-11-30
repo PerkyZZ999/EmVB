@@ -1,3 +1,4 @@
+import { editorLocale, editorText } from "../editor-language.ts";
 import * as React from "react";
 import type { Fetcher } from "../../api.ts";
 import {
@@ -22,7 +23,7 @@ import {
   type LibraryIcon,
 } from "./library.ts";
 
-export const fmt = (count: number) => count.toLocaleString("en-US");
+export const fmt = (count: number) => count.toLocaleString(editorLocale() ?? "en-US");
 
 function initialCategory(currentId: string | undefined, uploads: boolean): string {
   const at = currentId ? locateIcon(currentId) : undefined;
@@ -86,7 +87,9 @@ export function useIconLibrary({
       },
       (caught: unknown) => {
         if (live)
-          setUploadsFailed(caught instanceof Error ? caught.message : "Couldn't load uploads.");
+          setUploadsFailed(
+            caught instanceof Error ? caught.message : editorText("Couldn't load uploads."),
+          );
       },
     );
     return () => {
@@ -186,27 +189,39 @@ export function useIconLibrary({
         setSelectedId(result.existingId);
         setUploadNote({
           error: false,
-          text: `You already uploaded this SVG as ${known?.label ?? "an icon"}, so it's selected. Insert adds it to the page.`,
+          text: editorText(
+            "You already uploaded this SVG as {name}, so it's selected. Insert adds it to the page.",
+            { name: known?.label ?? editorText("an icon") },
+          ),
         });
         return;
       }
       const { item, imagesLeftOut } = result;
       const [icon] = uploadedIcons([item]);
-      if (!icon) throw new Error("The uploaded SVG couldn't be shown. Try another file.");
+      if (!icon)
+        throw new Error(editorText("The uploaded SVG couldn't be shown. Try another file."));
       setUploads((prev) => [icon, ...(prev ?? []).filter((other) => other.id !== icon.id)]);
       setSelectedId(icon.id);
       setUploadNote({
         error: false,
-        text: `Uploaded ${icon.label}. Insert adds it to the page.${
-          imagesLeftOut > 0
-            ? ` ${imagesLeftOut} outside image${imagesLeftOut === 1 ? " was" : "s were"} left out.`
-            : ""
-        }`,
+        text: editorText("Uploaded {name}. Insert adds it to the page.{left}", {
+          name: icon.label,
+          left:
+            imagesLeftOut > 0
+              ? editorText(
+                  imagesLeftOut === 1
+                    ? " {n} outside image was left out."
+                    : " {n} outside images were left out.",
+                  { n: imagesLeftOut },
+                )
+              : "",
+        }),
       });
     } catch (caught) {
       setUploadNote({
         error: true,
-        text: caught instanceof Error ? caught.message : "The upload failed. Try again.",
+        text:
+          caught instanceof Error ? caught.message : editorText("The upload failed. Try again."),
       });
     } finally {
       setUploading(false);
@@ -225,7 +240,7 @@ export function useIconLibrary({
     : undefined;
   const renameUpload = () => {
     if (!fetcher || !uploadId || !selected) return;
-    const name = window.prompt("Rename this upload", selected.label);
+    const name = window.prompt(editorText("Rename this upload"), selected.label);
     if (!name || !name.trim() || name.trim() === selected.label) return;
     void renameUploadedIcon(fetcher, uploadId, name.trim())
       .then((item) => {
@@ -234,13 +249,16 @@ export function useIconLibrary({
         setUploads((current) => current?.map((entry) => (entry.id === icon.id ? icon : entry)));
         setUploadNote({
           error: false,
-          text: `Renamed to ${icon.label}. Pages that already use it are unchanged.`,
+          text: editorText("Renamed to {name}. Pages that already use it are unchanged.", {
+            name: icon.label,
+          }),
         });
       })
       .catch((caught: unknown) => {
         setUploadNote({
           error: true,
-          text: caught instanceof Error ? caught.message : "Couldn't rename that upload.",
+          text:
+            caught instanceof Error ? caught.message : editorText("Couldn't rename that upload."),
         });
       });
   };
@@ -248,7 +266,9 @@ export function useIconLibrary({
     if (!fetcher || !uploadId || !selected) return;
     if (
       !window.confirm(
-        `Remove “${selected.label}” from My uploads? Icons already on a page stay as they are.`,
+        editorText("Remove “{name}” from My uploads? Icons already on a page stay as they are.", {
+          name: selected.label,
+        }),
       )
     ) {
       return;
@@ -259,30 +279,34 @@ export function useIconLibrary({
         setSelectedId(undefined);
         setUploadNote({
           error: false,
-          text: "Removed from My uploads. Icons already placed on a page still show.",
+          text: editorText("Removed from My uploads. Icons already placed on a page still show."),
         });
       })
       .catch((caught: unknown) => {
         setUploadNote({
           error: true,
-          text: caught instanceof Error ? caught.message : "Couldn't remove that upload.",
+          text:
+            caught instanceof Error ? caught.message : editorText("Couldn't remove that upload."),
         });
       });
   };
 
   const status = failed
-    ? `${failed} didn't load.`
+    ? editorText("{name} didn't load.", { name: failed })
     : inUploads && uploadsFailed
-      ? "Uploads didn't load."
+      ? editorText("Uploads didn't load.")
       : !ready
-        ? "Loading icons…"
+        ? editorText("Loading icons…")
         : filtered.length === 0
           ? query.trim()
-            ? `No icons match "${query.trim()}" in ${category.label}.`
-            : inUploads
-              ? "No uploads yet."
-              : "No icons here."
-          : `${fmt(filtered.length)} icon${filtered.length === 1 ? "" : "s"}`;
+            ? editorText('No icons match "{query}" in {category}.', {
+                query: query.trim(),
+                category: editorText(category.label),
+              })
+            : editorText(inUploads ? "No uploads yet." : "No icons here.")
+          : editorText(filtered.length === 1 ? "{n} icon" : "{n} icons", {
+              n: fmt(filtered.length),
+            });
 
   return {
     categories,

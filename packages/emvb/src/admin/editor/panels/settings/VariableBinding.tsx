@@ -1,4 +1,5 @@
 import { DropdownMenu } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import { BracketsCurlyIcon, RulerIcon, TextAaIcon, TextTIcon, XIcon } from "@phosphor-icons/react";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
 import type { StyleKey } from "./style-sections.ts";
@@ -86,8 +87,8 @@ export function VariableButton({
         <button
           type="button"
           className="emvb-var-btn"
-          aria-label={`Use a variable for ${label}`}
-          title="Use a variable"
+          aria-label={editorText("Use a variable for {label}", { label })}
+          title={editorText("Use a variable")}
           data-active={current ? "true" : undefined}
         >
           <BracketsCurlyIcon size={16} aria-hidden="true" />
@@ -96,7 +97,7 @@ export function VariableButton({
       <DropdownMenu.Content data-emvb-var-menu={kind}>
         {list.length === 0 ? (
           <DropdownMenu.Item disabled>
-            No {NOUN[kind]} variables yet. Add them in Site styles.
+            {editorText(`No ${NOUN[kind]} variables yet. Add them in Site styles.`)}
           </DropdownMenu.Item>
         ) : (
           list.map((variable) => (
@@ -151,16 +152,23 @@ export function VariableChip({
         className="emvb-var-chip"
         data-missing={variable ? undefined : "true"}
         title={
-          variable ? `${variable.name} · ${shown(variable.value)}` : "This variable was deleted"
+          variable
+            ? `${variable.name} · ${shown(variable.value)}`
+            : editorText("This variable was deleted")
         }
       >
         <Icon size={14} aria-hidden="true" />
-        <span className="emvb-var-chip-name">{variable?.name ?? `Missing (${id})`}</span>
+        <span className="emvb-var-chip-name">
+          {variable?.name ?? editorText("Missing ({id})", { id })}
+        </span>
         {variable && <span className="emvb-var-chip-value">{shown(variable.value)}</span>}
         <button
           type="button"
           className="emvb-var-chip-x"
-          aria-label={`Detach ${variable?.name ?? id} from ${label}`}
+          aria-label={editorText("Detach {name} from {label}", {
+            name: variable?.name ?? id,
+            label,
+          })}
           onClick={() => onDetach(variable?.value)}
         >
           <XIcon size={12} aria-hidden="true" />

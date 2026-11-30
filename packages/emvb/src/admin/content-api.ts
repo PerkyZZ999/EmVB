@@ -1,3 +1,4 @@
+import { editorText } from "./editor/editor-language.ts";
 import {
   layoutSearchText,
   type ConditionsDoc,
@@ -29,7 +30,7 @@ export async function listPages(fetcher: Fetcher): Promise<PageSummary[]> {
   const items = await listAllItems<ContentItem>(fetcher, CONTENT);
   return items.map((item) => ({
     id: item.id,
-    title: titleOf(item, "Untitled page"),
+    title: titleOf(item, editorText("Untitled page")),
     slug: item.slug ?? "",
     status: entryStatus(item),
     updatedAt: item.updatedAt ?? "",

@@ -1,3 +1,4 @@
+import { editorText } from "../editor/editor-language.ts";
 import { RequireEditor } from "../access/RequireEditor.tsx";
 import { defaultFetcher, type Fetcher } from "../api.ts";
 import { SetupShell } from "./SetupShell.tsx";
@@ -13,7 +14,7 @@ export function ThemeBuilderPage({ fetcher = defaultFetcher }: { fetcher?: Fetch
           role={role}
           page="theme"
           title="Theme Builder"
-          keptNote="Existing content is kept."
+          keptNote={editorText("Existing content is kept.")}
         >
           <div data-emvb-setup="ready" className="emvb-pages">
             <ThemePartList fetcher={fetcher} />

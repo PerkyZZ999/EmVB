@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "./editor-language.ts";
 import * as React from "react";
 import type { createKumoToastManager } from "@cloudflare/kumo";
 import {
@@ -44,9 +45,14 @@ function movedTo(layout: Layout, id: string): string {
   const siblings: LayoutNode[] =
     parent && "children" in parent && Array.isArray(parent.children) ? parent.children : [];
   const index = siblings.findIndex((child) => child.id === id);
-  const name = ELEMENT_NAMES[node?.type ?? "container"] ?? "Element";
-  const where = ELEMENT_NAMES[parent?.type ?? "container"] ?? "its container";
-  return `Moved. ${name} is ${index + 1} of ${siblings.length} in ${where}.`;
+  const name = editorText(ELEMENT_NAMES[node?.type ?? "container"] ?? "Element");
+  const where = editorText(ELEMENT_NAMES[parent?.type ?? "container"] ?? "its container");
+  return editorText("Moved. {name} is {place} of {count} in {where}.", {
+    name,
+    place: index + 1,
+    count: siblings.length,
+    where,
+  });
 }
 
 const RESTORE_TIMEOUT_MS = 6000;
@@ -105,8 +111,13 @@ export function useNodeActions({
     // UX-062: the toast names what went, as the confirm button does ("Delete 3 elements").
     const layout = latest.current.page.layout;
     const count = layout ? subtreeSize(layout, id) : 1;
-    const name = ELEMENT_NAMES[(layout && findNode(layout, id)?.type) || "container"] ?? "Element";
-    const title = count > 1 ? `${count} elements deleted` : `${name} deleted`;
+    const name = editorText(
+      ELEMENT_NAMES[(layout && findNode(layout, id)?.type) || "container"] ?? "Element",
+    );
+    const title =
+      count > 1
+        ? editorText("{count} elements deleted", { count })
+        : editorText("{name} deleted", { name });
     dispatch({ type: "delete-node", id });
     // UX-070: the deleted row or canvas element took focus with it; keep the keyboard in Layers.
     keepFocusInLayers();
@@ -117,7 +128,7 @@ export function useNodeActions({
       timeout: RESTORE_TIMEOUT_MS,
       actions: [
         {
-          children: "Restore",
+          children: editorText("Restore"),
           variant: "secondary",
           onClick: () => {
             dispatch({ type: "restore", id });
@@ -141,7 +152,7 @@ export function useNodeActions({
       const node = findNode(layout, id);
       setDeleteAsk({
         id,
-        label: ELEMENT_NAMES[node?.type ?? "container"] ?? "Element",
+        label: editorText(ELEMENT_NAMES[node?.type ?? "container"] ?? "Element"),
         count,
       });
       return;
@@ -155,18 +166,19 @@ export function useNodeActions({
     if (!layout) return;
     const result = run(layout, id);
     if (!result.ok) {
-      announce(result.reason);
+      announce(editorMessage(result.reason));
       return;
     }
     dispatch({ type: "apply-arranged", layout: result.layout, selected: result.selected });
     // W-770: a keyboard move only announced refusals; say where the element landed.
     if (MOVES.has(run)) announce(movedTo(result.layout, id));
     if (result.note) {
-      announce(`Duplicated. ${result.note}`);
+      const note = editorMessage(result.note);
+      announce(editorText("Duplicated. {note}", { note }));
       if (lastToast.current) toasts.close(lastToast.current);
       lastToast.current = toasts.add({
-        title: "Duplicated",
-        description: result.note,
+        title: editorText("Duplicated"),
+        description: note,
         timeout: NOTICE_TIMEOUT_MS,
       });
     }
@@ -190,7 +202,9 @@ export function useNodeActions({
         return;
       }
       dispatch({ type: "apply-arranged", layout: result.layout, selected: parentId });
-      announce(`${ELEMENT_NAMES[node.type] ?? "Item"} added`);
+      announce(
+        editorText("{name} added", { name: editorText(ELEMENT_NAMES[node.type] ?? "Item") }),
+      );
     },
     remove: (id) => remove(id),
     move: (id, direction) => {
@@ -223,20 +237,34 @@ export function useNodeActions({
       latest.current.selectedId,
     );
     if (!result.ok) {
-      notice(result.reason);
+      notice(editorMessage(result.reason));
       return;
     }
     // W-968: a Post title placed inside a Loop starts as an H2.
     const placed = withLoopPostTitleLevel(result.layout, node.id, latest.current.page.partType);
     dispatch({ type: "apply-arranged", layout: placed, selected: result.selected });
-    const nameOf = (id: string) => ELEMENT_NAMES[findNode(layout, id)?.type ?? "container"];
+    const nameOf = (id: string) => {
+      const name = ELEMENT_NAMES[findNode(layout, id)?.type ?? "container"];
+      return name === undefined ? undefined : editorText(name);
+    };
     if (result.fallback) {
       // Added next to the nearest ancestor that takes it, rather than refused (W-175).
-      const after = nameOf(result.fallback.after) ?? "the selection";
-      notice(`${label} added after ${after} instead. ${result.fallback.refused}`);
+      const after = nameOf(result.fallback.after) ?? editorText("the selection");
+      notice(
+        editorText("{name} added after {after} instead. {reason}", {
+          name: label,
+          after,
+          reason: editorMessage(result.fallback.refused),
+        }),
+      );
       return;
     }
-    announce(`${label} added inside ${nameOf(result.parentId) ?? "Container"}`);
+    announce(
+      editorText("{name} added inside {where}", {
+        name: label,
+        where: nameOf(result.parentId) ?? editorText("Container"),
+      }),
+    );
   };
 
   const addFromPanel = (type: ElementType | string) => {
@@ -254,7 +282,7 @@ export function useNodeActions({
     const node = withPageHeadingLevel(added, layout, latest.current.page.partType);
     const builtInName = ELEMENT_DESCRIPTORS.find((d) => d.type === type)?.name;
     const label = builtInName
-      ? builtInName
+      ? editorText(builtInName)
       : type.startsWith("ext:")
         ? type.slice(type.lastIndexOf("/") + 1)
         : type;
@@ -266,7 +294,12 @@ export function useNodeActions({
     const layout = latest.current.page.layout ?? startingLayout();
     const node = recipeNode(id, latest.current.design, layout);
     if (!node) return;
-    place(layout, withFreshIds(layout, node), `${node.editorLabel ?? "Section"} section`, true);
+    place(
+      layout,
+      withFreshIds(layout, node),
+      editorText("{name} section", { name: editorText(node.editorLabel ?? "Section") }),
+      true,
+    );
   };
 
   /**
@@ -298,7 +331,12 @@ export function useNodeActions({
       dispatch({ type: "add-node", node, parentId, index });
       const parent = findNode(layout, parentId);
       const where = parentId === layout.root.id ? "Page" : ELEMENT_NAMES[parent?.type ?? ""];
-      announce(`${ELEMENT_NAMES[node.type] ?? "Element"} added inside ${where ?? "Container"}`);
+      announce(
+        editorText("{name} added inside {where}", {
+          name: editorText(ELEMENT_NAMES[node.type] ?? "Element"),
+          where: editorText(where ?? "Container"),
+        }),
+      );
     },
   };
 
@@ -314,7 +352,12 @@ export function useNodeActions({
     const layout = latest.current.page.layout ?? startingLayout();
     const node = buildTemplate(id, layout);
     if (!node) return;
-    place(layout, node, `${node.editorLabel ?? "Template"} section`, true);
+    place(
+      layout,
+      node,
+      editorText("{name} section", { name: editorText(node.editorLabel ?? "Template") }),
+      true,
+    );
   };
   const dropTemplate = (id: string, parentId: string, index: number) => {
     const layout = latest.current.page.layout;
@@ -322,7 +365,9 @@ export function useNodeActions({
     const node = buildTemplate(id, layout);
     if (!node) return;
     dispatch({ type: "add-node", node, parentId, index });
-    announce(`${node.editorLabel ?? "Template"} section added`);
+    announce(
+      editorText("{name} section added", { name: editorText(node.editorLabel ?? "Template") }),
+    );
   };
 
   return {

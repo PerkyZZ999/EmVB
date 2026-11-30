@@ -58,7 +58,16 @@ export function AddPanel({
     matchesSearch(query, el.label, el.name, "extension"),
   );
   const recipes = onRecipe
-    ? SECTION_RECIPES.filter((r) => matchesSearch(query, r.name, r.description, "recipe section"))
+    ? SECTION_RECIPES.filter((r) =>
+        matchesSearch(
+          query,
+          editorText(r.name),
+          editorText(r.description),
+          r.name,
+          r.description,
+          "recipe section",
+        ),
+      )
     : [];
   return (
     <div className="emvb-panel-body" data-emvb-panel="add">
@@ -181,8 +190,8 @@ export function AddPanel({
                 data-emvb-recipe={recipe.id}
                 onClick={() => onRecipe(recipe.id)}
               >
-                <span className="emvb-recipe-name">{recipe.name}</span>
-                <span className="emvb-recipe-desc">{recipe.description}</span>
+                <span className="emvb-recipe-name">{editorText(recipe.name)}</span>
+                <span className="emvb-recipe-desc">{editorText(recipe.description)}</span>
               </button>
             ))}
           </div>

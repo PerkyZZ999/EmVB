@@ -1,4 +1,5 @@
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import { sanitizeMediaUrl, type LayoutNode } from "../../../../core/index.ts";
 import { FIELD } from "../../../ui.ts";
 import { savableNode } from "./DraftTextField.tsx";
@@ -30,7 +31,8 @@ export function parseSources(text: string): { sources: Source[] } | { error: str
     .split(/\n|,\s+/)
     .map((line) => line.trim())
     .filter((line) => line.length > 0);
-  if (lines.length > MAX_SOURCES) return { error: `Up to ${MAX_SOURCES} extra sources.` };
+  if (lines.length > MAX_SOURCES)
+    return { error: editorText("Up to {max} extra sources.", { max: MAX_SOURCES }) };
   const sources: Source[] = [];
   for (const line of lines) {
     // W-545: a site path may hold a space ("/uploads/my photo-400.jpg 400"); the width is the
@@ -39,12 +41,18 @@ export function parseSources(text: string): { sources: Source[] } | { error: str
     const width = match ? Number(match[2]) : Number.NaN;
     if (!match || !Number.isInteger(width) || width < 1 || width > 8000) {
       return {
-        error: `"${line.slice(0, 60)}": write the URL, a space, then its width in px (1–8000).`,
+        error: editorText('"{line}": write the URL, a space, then its width in px (1–8000).', {
+          line: line.slice(0, 60),
+        }),
       };
     }
     const src = match[1] as string;
     if (!sanitizeMediaUrl(src) || src.includes(",")) {
-      return { error: `"${src.slice(0, 60)}" isn't a URL or site path the page can use.` };
+      return {
+        error: editorText('"{src}" isn\'t a URL or site path the page can use.', {
+          src: src.slice(0, 60),
+        }),
+      };
     }
     sources.push({ src, width });
   }
@@ -76,7 +84,7 @@ export function ImageSourcesField({
     }
     const next = withProp(node, "sources", parsed.sources.length > 0 ? parsed.sources : undefined);
     if (!savableNode(next) && savableNode(node)) {
-      setError("One of these sources can't be saved.");
+      setError(editorText("One of these sources can't be saved."));
       return;
     }
     setError(null);
@@ -87,7 +95,7 @@ export function ImageSourcesField({
   return (
     <div className="emvb-field-group" data-emvb-field="sources">
       <label className="emvb-field-label" htmlFor={id}>
-        Extra sizes (srcset)
+        {editorText("Extra sizes (srcset)")}
       </label>
       <textarea
         id={id}
@@ -106,7 +114,9 @@ export function ImageSourcesField({
         data-emvb-sources-error={error ? "" : undefined}
       >
         {error ??
-          "One per line: the URL of a smaller or larger copy, a space, then its width in px. Set Width (px) so the main image is listed too."}
+          editorText(
+            "One per line: the URL of a smaller or larger copy, a space, then its width in px. Set Width (px) so the main image is listed too.",
+          )}
       </span>
     </div>
   );

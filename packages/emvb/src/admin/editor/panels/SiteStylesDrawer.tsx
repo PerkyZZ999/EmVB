@@ -2,7 +2,7 @@ import { Button, Loader, Select, Tabs } from "@cloudflare/kumo";
 import { deletionOf, type Deletion } from "../restore-deleted.ts";
 import { UploadSimpleIcon, XIcon } from "@phosphor-icons/react";
 import * as React from "react";
-import { editorText } from "../editor-language.ts";
+import { editorMessage, editorText, tabScrollLabels } from "../editor-language.ts";
 import {
   clearClassRefs,
   deleteVariable,
@@ -122,7 +122,11 @@ export function SiteStylesDrawer({
       await onDesignChange(next);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save site styles. Try again.");
+      setError(
+        err instanceof Error
+          ? editorMessage(err.message)
+          : editorText("Couldn't save site styles. Try again."),
+      );
       return false;
     }
   };
@@ -137,7 +141,11 @@ export function SiteStylesDrawer({
       await onPublishStyles();
     } catch (err) {
       refocusAfterPublish.current = false;
-      setError(err instanceof Error ? err.message : "Couldn't publish site styles. Try again.");
+      setError(
+        err instanceof Error
+          ? editorMessage(err.message)
+          : editorText("Couldn't publish site styles. Try again."),
+      );
     } finally {
       publishPending.current = false;
       setPublishing(false);
@@ -149,13 +157,13 @@ export function SiteStylesDrawer({
     setError(null);
     setPendingImport(null);
     if (file.size > MAX_DESIGN_FILE_BYTES) {
-      setError("That file is too big to be an EmVB design (over 1 MB).");
+      setError(editorText("That file is too big to be an EmVB design (over 1 MB)."));
       return;
     }
     const text = await file.text();
     const result = designFromJson(text);
     if (!result.ok) {
-      setError(result.message);
+      setError(editorMessage(result.message));
       return;
     }
     setPendingImport({ name: file.name, design: result.design, renamed: result.renamed });
@@ -218,13 +226,13 @@ export function SiteStylesDrawer({
           <details className="emvb-style-diff" data-emvb-style-diff="">
             <summary className="emvb-helper">
               {changes.length === 1
-                ? "1 unpublished change"
-                : `${changes.length} unpublished changes`}
+                ? editorText("1 unpublished change")
+                : editorText("{count} unpublished changes", { count: changes.length })}
             </summary>
             <ul className="emvb-helper">
               {changes.map((change) => (
                 <li key={`${change.kind}:${change.what}:${change.name}`}>
-                  {designChangeLabel(change)}
+                  {editorMessage(designChangeLabel(change))}
                 </li>
               ))}
             </ul>
@@ -297,12 +305,13 @@ export function SiteStylesDrawer({
         />
       </div>
       <Tabs
+        labels={tabScrollLabels()}
         variant="underline"
         className="emvb-tabs"
         tabs={[
-          { value: "variables", label: "Variables" },
-          { value: "classes", label: "Classes" },
-          { value: "defaults", label: "Defaults" },
+          { value: "variables", label: editorText("Variables") },
+          { value: "classes", label: editorText("Classes") },
+          { value: "defaults", label: editorText("Defaults") },
         ]}
         value={tab}
         onValueChange={(value) =>
@@ -313,7 +322,7 @@ export function SiteStylesDrawer({
       {tab === "variables" && (
         <div data-emvb-site-tab="variables" className="emvb-site-styles-body">
           <VariableSection
-            title="Colors"
+            title={editorText("Colors")}
             kind="color"
             design={design}
             layout={layout}
@@ -323,7 +332,7 @@ export function SiteStylesDrawer({
             }
           />
           <VariableSection
-            title="Fonts"
+            title={editorText("Fonts")}
             kind="font"
             design={design}
             layout={layout}
@@ -335,7 +344,7 @@ export function SiteStylesDrawer({
           />
           {fetcher && <FontFiles fetcher={fetcher} design={design} />}
           <VariableSection
-            title="Font sizes"
+            title={editorText("Font sizes")}
             kind="fontSize"
             design={design}
             layout={layout}
@@ -345,7 +354,7 @@ export function SiteStylesDrawer({
             }
           />
           <VariableSection
-            title="Spacing"
+            title={editorText("Spacing")}
             kind="spacing"
             design={design}
             layout={layout}
@@ -379,7 +388,7 @@ export function SiteStylesDrawer({
         aria-label={editorText("Site styles status")}
         aria-live="polite"
       >
-        {publishing ? "Publishing site styles…" : STYLE_NOTE}
+        {editorText(publishing ? "Publishing site styles…" : STYLE_NOTE)}
       </p>
       {pendingImport && (
         <ImportConfirm
@@ -440,7 +449,8 @@ export function SiteStylesDrawer({
   );
 }
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) =>
+  editorText(n === 1 ? one : many, { count: n });
 
 /**
  * W-251: only this page and the design are checked; other pages and theme parts that use the
@@ -452,10 +462,18 @@ const NOT_CHECKED =
 /** "2 places on this page and 1 class", or null when nothing uses it. */
 function usedIn(pageUses: number, classUses: number, noun: EditedNoun): string | null {
   const parts = [
-    pageUses > 0 ? `${plural(pageUses, "place", "places")} on this ${noun}` : "",
-    classUses > 0 ? plural(classUses, "class", "classes") : "",
+    pageUses > 0
+      ? editorText(
+          pageUses === 1 ? "{count} place on this {noun}" : "{count} places on this {noun}",
+          {
+            count: pageUses,
+            noun: editorText(noun),
+          },
+        )
+      : "",
+    classUses > 0 ? plural(classUses, "{count} class", "{count} classes") : "",
   ].filter(Boolean);
-  return parts.length > 0 ? parts.join(" and ") : null;
+  return parts.length > 0 ? parts.join(editorText(" and ")) : null;
 }
 
 /** The list row the delete confirmation is about. */
@@ -531,15 +549,16 @@ function DeleteConfirm({
       aria-describedby={bodyId}
     >
       <p className="emvb-field-label" id={titleId}>
-        Delete {confirm.name}?
+        {editorText("Delete {name}?", { name: confirm.name })}
       </p>
       <p className="emvb-helper" id={bodyId}>
         {where
-          ? `In use in ${where}. Deleting drops those bindings.`
-          : variable
-            ? `Not used on this ${noun} or by any class.`
-            : `Not used on this ${noun}.`}{" "}
-        {NOT_CHECKED}
+          ? editorText("In use in {where}. Deleting drops those bindings.", { where })
+          : editorText(
+              variable ? "Not used on this {noun} or by any class." : "Not used on this {noun}.",
+              { noun: editorText(noun) },
+            )}{" "}
+        {editorText(NOT_CHECKED)}
       </p>
       <div className="emvb-dialog-actions">
         <Button
@@ -549,7 +568,7 @@ function DeleteConfirm({
           className={BUTTON}
           onClick={onCancel}
         >
-          Cancel
+          {editorText("Cancel")}
         </Button>
         <Button
           type="button"
@@ -558,7 +577,7 @@ function DeleteConfirm({
           style={SOLID_DESTRUCTIVE}
           onClick={onConfirm}
         >
-          {variable ? "Delete variable" : "Delete class"}
+          {editorText(variable ? "Delete variable" : "Delete class")}
         </Button>
       </div>
     </div>
@@ -613,16 +632,20 @@ function DefaultsSection({
     <>
       {/* UX-058: the note belongs to Tag, so it sits under it; tags read as names. */}
       <Select
-        label="Tag"
+        label={editorText("Tag")}
         className={FIELD}
         value={tag}
-        description="Elements of this tag start here. A class or a local style still wins."
-        renderValue={(value: unknown) => TAG_NAMES[value as DefaultStyleTag] ?? String(value)}
+        description={editorText(
+          "Elements of this tag start here. A class or a local style still wins.",
+        )}
+        renderValue={(value: unknown) =>
+          editorText(TAG_NAMES[value as DefaultStyleTag] ?? String(value))
+        }
         onValueChange={(value) => setTag(value as DefaultStyleTag)}
       >
         {DEFAULT_STYLE_TAGS.map((item) => (
           <Select.Option key={item} value={item}>
-            {TAG_NAMES[item]}
+            {editorText(TAG_NAMES[item])}
           </Select.Option>
         ))}
       </Select>
@@ -658,8 +681,8 @@ function ImportConfirm({
   onConfirm: () => void;
 }) {
   const lost = [
-    losses.classes > 0 ? plural(losses.classes, "class", "classes") : "",
-    losses.variables > 0 ? plural(losses.variables, "variable", "variables") : "",
+    losses.classes > 0 ? plural(losses.classes, "{count} class", "{count} classes") : "",
+    losses.variables > 0 ? plural(losses.variables, "{count} variable", "{count} variables") : "",
   ].filter(Boolean);
   // W-854: like the delete confirmation (W-849), it takes focus on Cancel, the safe answer, so a
   // keyboard or screen reader user reaches it after picking the file.
@@ -678,25 +701,33 @@ function ImportConfirm({
       aria-describedby={bodyId}
     >
       <p className="emvb-field-label" id={titleId}>
-        Replace site styles with {name}?
+        {editorText("Replace site styles with {name}?", { name })}
       </p>
       <p className="emvb-helper" id={bodyId}>
         {lost.length > 0
-          ? `${lost.join(" and ")} that the file doesn't have will be removed. `
-          : "Every class and variable is replaced by the file's. "}
+          ? `${editorText("{items} that the file doesn't have will be removed.", {
+              items: lost.join(editorText(" and ")),
+            })} `
+          : `${editorText("Every class and variable is replaced by the file's.")} `}
         {losses.usedOnPage > 0 &&
-          `This page uses ${losses.usedOnPage} of them, so those elements lose that styling. `}
-        Export first to keep a copy.
+          `${editorText("This page uses {count} of them, so those elements lose that styling.", {
+            count: losses.usedOnPage,
+          })} `}
+        {editorText("Export first to keep a copy.")}
       </p>
       {renamed.length > 0 && (
         <p className="emvb-helper" data-emvb-import-renamed="">
-          {`The file repeats some names, so ${renamed.length === 1 ? "one is" : "these are"} renamed: `}
+          {`${editorText(
+            renamed.length === 1
+              ? "The file repeats some names, so one is renamed:"
+              : "The file repeats some names, so these are renamed:",
+          )} `}
           {renamed
             .slice(0, MAX_RENAMES_LISTED)
             .map((r) => `${r.from} → ${r.to}`)
             .join(", ")}
           {renamed.length > MAX_RENAMES_LISTED
-            ? ` and ${renamed.length - MAX_RENAMES_LISTED} more.`
+            ? ` ${editorText("and {count} more.", { count: renamed.length - MAX_RENAMES_LISTED })}`
             : "."}
         </p>
       )}
@@ -708,7 +739,7 @@ function ImportConfirm({
           className={BUTTON}
           onClick={onCancel}
         >
-          Cancel
+          {editorText("Cancel")}
         </Button>
         <Button
           type="button"
@@ -717,7 +748,7 @@ function ImportConfirm({
           style={SOLID_DESTRUCTIVE}
           onClick={onConfirm}
         >
-          Replace site styles
+          {editorText("Replace site styles")}
         </Button>
       </div>
     </div>
@@ -741,11 +772,11 @@ function DirectionSelect({
   return (
     <div className="emvb-field-group" data-emvb-site-direction="">
       <Select
-        label="Text direction"
+        label={editorText("Text direction")}
         className={FIELD}
         value={design.direction ?? "ltr"}
         renderValue={(v: unknown) =>
-          DIRECTIONS.find((item) => item.value === String(v))?.label ?? String(v)
+          editorText(DIRECTIONS.find((item) => item.value === String(v))?.label ?? String(v))
         }
         onValueChange={(value) => {
           const { direction: _old, ...rest } = design;
@@ -757,12 +788,14 @@ function DirectionSelect({
       >
         {DIRECTIONS.map((item) => (
           <Select.Option key={item.value} value={item.value}>
-            {item.label}
+            {editorText(item.label)}
           </Select.Option>
         ))}
       </Select>
       <p className="emvb-helper">
-        Right to left mirrors the layout for Arabic, Hebrew and other right-to-left sites.
+        {editorText(
+          "Right to left mirrors the layout for Arabic, Hebrew and other right-to-left sites.",
+        )}
       </p>
     </div>
   );

@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Checkbox, Input } from "@cloudflare/kumo";
 import * as React from "react";
 import {
@@ -66,23 +67,24 @@ export function TokenScales({
   ).length;
   return (
     <section className="emvb-site-section emvb-tokens" data-emvb-tokens="">
-      <h3 className="emvb-bind-title">Scales</h3>
+      <h3 className="emvb-bind-title">{editorText("Scales")}</h3>
       <p className="emvb-helper">
-        Generate a whole scale from two numbers. Fluid sizes grow smoothly from small to large
-        screens with CSS clamp(), no breakpoints.
+        {editorText(
+          "Generate a whole scale from two numbers. Fluid sizes grow smoothly from small to large screens with CSS clamp(), no breakpoints.",
+        )}
       </p>
       <div className="emvb-tokens-grid">
         <div className="emvb-tokens-field">
           <span className="emvb-bind-label" id={`${id}-kind`}>
-            Scale
+            {editorText("Scale")}
           </span>
           <PanelSelect
             labelledBy={`${id}-kind`}
             value={kind}
             data={{ "data-emvb-tokens-kind": "" }}
             options={[
-              { value: "type", label: "Type scale" },
-              { value: "space", label: "Spacing scale" },
+              { value: "type", label: editorText("Type scale") },
+              { value: "space", label: editorText("Spacing scale") },
             ]}
             onChange={(value) => {
               setKind(value === "space" ? "space" : "type");
@@ -91,10 +93,12 @@ export function TokenScales({
           />
         </div>
         <label>
-          <span className="emvb-bind-label">{kind === "type" ? "Body size" : "Base gap"} (px)</span>
+          <span className="emvb-bind-label">
+            {editorText(kind === "type" ? "Body size (px)" : "Base gap (px)")}
+          </span>
           <Input
             className={FIELD}
-            aria-label={`${kind === "type" ? "Body size" : "Base gap"} (px)`}
+            aria-label={editorText(kind === "type" ? "Body size (px)" : "Base gap (px)")}
             inputMode="decimal"
             value={base}
             data-emvb-tokens-base=""
@@ -104,13 +108,16 @@ export function TokenScales({
         {kind === "type" && (
           <div className="emvb-tokens-field" data-emvb-tokens-row="full">
             <span className="emvb-bind-label" id={`${id}-ratio`}>
-              Ratio
+              {editorText("Ratio")}
             </span>
             <PanelSelect
               labelledBy={`${id}-ratio`}
               value={ratio}
               data={{ "data-emvb-tokens-ratio": "" }}
-              options={SCALE_RATIOS.map((r) => ({ value: String(r.value), label: r.label }))}
+              options={SCALE_RATIOS.map((r) => ({
+                value: String(r.value),
+                label: editorText(r.label),
+              }))}
               onChange={(value) => {
                 setRatio(value);
                 setDone(null);
@@ -120,7 +127,7 @@ export function TokenScales({
         )}
         <Checkbox
           className="emvb-tokens-fluid"
-          label="Fluid"
+          label={editorText("Fluid")}
           checked={fluid}
           data-emvb-tokens-fluid=""
           onCheckedChange={(checked) => {
@@ -130,10 +137,10 @@ export function TokenScales({
         />
         {fluid && (
           <label data-emvb-tokens-row="full">
-            <span className="emvb-bind-label">On small screens (px)</span>
+            <span className="emvb-bind-label">{editorText("On small screens (px)")}</span>
             <Input
               className={FIELD}
-              aria-label="On small screens (px)"
+              aria-label={editorText("On small screens (px)")}
               inputMode="decimal"
               value={minBase}
               data-emvb-tokens-min=""
@@ -144,13 +151,20 @@ export function TokenScales({
         )}
         {minOff && (
           <p className="emvb-helper" data-emvb-tokens-min-error="">
-            {`Use a small-screen size from ${lo} to ${hi} px. Until then the sizes aren't fluid.`}
+            {editorText(
+              "Use a small-screen size from {lo} to {hi} px. Until then the sizes aren't fluid.",
+              { lo, hi },
+            )}
           </p>
         )}
       </div>
       {tokens.length === 0 ? (
         <p className="emvb-helper" role="alert">
-          {kind === "type" ? "Use a body size from 8 to 64 px." : "Use a base gap from 2 to 64 px."}
+          {editorText(
+            kind === "type"
+              ? "Use a body size from 8 to 64 px."
+              : "Use a base gap from 2 to 64 px.",
+          )}
         </p>
       ) : (
         <ol className="emvb-tokens-preview" data-emvb-tokens-preview="">
@@ -185,22 +199,33 @@ export function TokenScales({
         data-emvb-tokens-apply=""
         onClick={() => {
           const next = applyTokens(design, list, tokens);
-          const label = kind === "type" ? "Font sizes" : "Spacing";
+          const label = editorText(kind === "type" ? "Font sizes" : "Spacing");
           // W-609: count what landed under the list's limit, not what was generated.
           const added = (next.variables[list] ?? []).length - (design.variables[list] ?? []).length;
           const left = tokens.length - updating - added;
           void onSave(next).then((ok) => {
             if (ok === false) return;
             setDone(
-              `${added} added${updating ? `, ${updating} updated` : ""} in ${label}.` +
+              editorText(
+                updating
+                  ? "{added} added, {updating} updated in {label}."
+                  : "{added} added in {label}.",
+                { added, updating, label },
+              ) +
                 (left > 0
-                  ? ` ${left} didn't fit: ${label} holds up to ${list === "fontSizes" ? 50 : 100}.`
+                  ? ` ${editorText("{left} didn't fit: {label} holds up to {max}.", {
+                      left,
+                      label,
+                      max: list === "fontSizes" ? 50 : 100,
+                    })}`
                   : ""),
             );
           });
         }}
       >
-        {updating > 0 ? "Update the scale in site styles" : "Add the scale to site styles"}
+        {editorText(
+          updating > 0 ? "Update the scale in site styles" : "Add the scale to site styles",
+        )}
       </button>
       {done && (
         <p className="emvb-helper" role="status">

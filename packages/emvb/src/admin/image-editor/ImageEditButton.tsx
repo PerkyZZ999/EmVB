@@ -1,6 +1,7 @@
 import { Button } from "@cloudflare/kumo";
 import { MagicWandIcon } from "@phosphor-icons/react";
 import * as React from "react";
+import { editorText } from "../editor/editor-language.ts";
 import { BUTTON } from "../ui.ts";
 import type { SavedCopy } from "./ImageEditorDialog.tsx";
 
@@ -69,7 +70,7 @@ export function ImageEditButton({
         onFocus={prefetchImageEditor}
         onClick={() => setOpen(true)}
       >
-        Edit image
+        {editorText("Edit image")}
       </Button>
       <ImageEditorLauncher
         open={open}

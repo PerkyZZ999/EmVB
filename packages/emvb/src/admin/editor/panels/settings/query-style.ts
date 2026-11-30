@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { FlatStyleProps } from "../../../../core/index.ts";
 
 /** Style keys a container-query style may set (W-398). */
@@ -82,13 +83,18 @@ export function parseStyleValue(key: string, text: string): { value: unknown } |
     { safeParse: (v: unknown) => { success: boolean } }
   >;
   const schema = Object.hasOwn(shape, key) ? shape[key] : undefined;
-  if (!schema) return { error: `${key} isn't a style property.` };
+  if (!schema) return { error: editorText("{key} isn't a style property.", { key }) };
   const trimmed = text.trim();
-  if (trimmed === "") return { error: "Enter a value." };
+  if (trimmed === "") return { error: editorText("Enter a value.") };
   if (/^[+-]?\d*,\d+\s*[a-z%]*$/i.test(trimmed))
-    return { error: "Use a dot for decimals, such as 1.5." };
+    return { error: editorText("Use a dot for decimals, such as 1.5.") };
   for (const candidate of candidates(trimmed, key)) {
     if (candidate !== undefined && schema.safeParse(candidate).success) return { value: candidate };
   }
-  return { error: `"${trimmed.slice(0, 40)}" isn't a value ${key} accepts.` };
+  return {
+    error: editorText('"{value}" isn\'t a value {key} accepts.', {
+      value: trimmed.slice(0, 40),
+      key,
+    }),
+  };
 }

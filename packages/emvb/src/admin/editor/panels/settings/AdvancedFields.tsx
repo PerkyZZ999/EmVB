@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { Button, Input, Select } from "@cloudflare/kumo";
 import * as React from "react";
 import type { Layout, LayoutNode } from "../../../../core/index.ts";
@@ -34,7 +35,7 @@ export function HtmlIdField({
   const error = htmlIdError(draft, layout, node.id);
   return (
     <Input
-      label="CSS id"
+      label={editorText("CSS id")}
       className={`${FIELD} emvb-mono`}
       value={draft}
       error={error ?? undefined}
@@ -66,21 +67,21 @@ export function DirectionField({
 }) {
   return (
     <Select
-      label="Text direction"
+      label={editorText("Text direction")}
       className={FIELD}
       data-emvb-dir=""
       value={node.dir ?? "site"}
       // UX-080: the trigger shows the option's name ("Site default"), not its value ("site").
-      renderValue={(value: unknown) => DIR_NAMES[String(value)] ?? String(value)}
+      renderValue={(value: unknown) => editorText(DIR_NAMES[String(value)] ?? String(value))}
       onValueChange={(value) => {
         const dir = value === "ltr" || value === "rtl" || value === "auto" ? value : undefined;
         onChange({ ...node, dir });
       }}
     >
-      <Select.Option value="site">Site default</Select.Option>
-      <Select.Option value="ltr">Left to right</Select.Option>
-      <Select.Option value="rtl">Right to left</Select.Option>
-      <Select.Option value="auto">Auto</Select.Option>
+      <Select.Option value="site">{editorText("Site default")}</Select.Option>
+      <Select.Option value="ltr">{editorText("Left to right")}</Select.Option>
+      <Select.Option value="rtl">{editorText("Right to left")}</Select.Option>
+      <Select.Option value="auto">{editorText("Auto")}</Select.Option>
     </Select>
   );
 }
@@ -122,7 +123,7 @@ export function ContainerQueryFields({
     }
     const width = Number(next);
     if (!/^\d+$/.test(next) || width < 1 || width > 3840) {
-      setError("Use a whole number of px from 1 to 3840.");
+      setError(editorText("Use a whole number of px from 1 to 3840."));
       return;
     }
     setError(null);
@@ -140,11 +141,11 @@ export function ContainerQueryFields({
               onChange({ ...node, container: event.target.checked ? true : undefined })
             }
           />
-          Query container
+          {editorText("Query container")}
         </label>
       )}
       <Input
-        label="Styles from container width (px)"
+        label={editorText("Styles from container width (px)")}
         className={FIELD}
         inputMode="numeric"
         value={draft}
@@ -169,16 +170,17 @@ export function ContainerQueryFields({
           else copyStyle();
         }}
       >
-        Use current style at that width
+        {editorText("Use current style at that width")}
       </Button>
       {confirming && (
         <div className="emvb-query-confirm" role="alert" data-emvb-query-confirm="">
           <p className="emvb-helper">
-            Replace the {Object.keys(node.query?.style ?? {}).length} styles set for this width with
-            the current style?
+            {editorText("Replace the {count} styles set for this width with the current style?", {
+              count: Object.keys(node.query?.style ?? {}).length,
+            })}
           </p>
           <Button type="button" variant="destructive" className={BUTTON} onClick={copyStyle}>
-            Replace styles
+            {editorText("Replace styles")}
           </Button>
           <Button
             type="button"
@@ -186,14 +188,15 @@ export function ContainerQueryFields({
             className={BUTTON}
             onClick={() => setConfirming(false)}
           >
-            Keep them
+            {editorText("Keep them")}
           </Button>
         </div>
       )}
       <QueryStyleRows node={node} onChange={onChange} />
       <p className="emvb-helper">
-        Query container makes this box the size children measure. The styles listed here apply
-        inside @container once the container is at least that wide, not the viewport.
+        {editorText(
+          "Query container makes this box the size children measure. The styles listed here apply inside @container once the container is at least that wide, not the viewport.",
+        )}
       </p>
     </div>
   );
@@ -230,11 +233,11 @@ export function AttributesEditor({
     change(rows.map((item, i) => (i === index ? { ...item, ...patch } : item)));
   return (
     <div className="emvb-field-group" data-emvb-attributes="">
-      <span className="emvb-var-field-label">Attributes</span>
+      <span className="emvb-var-field-label">{editorText("Attributes")}</span>
       {rows.map((item, index) => (
         <div key={index} className="emvb-style-row">
           <Input
-            label="Name"
+            label={editorText("Name")}
             className={`${FIELD} emvb-mono`}
             value={item.name}
             error={errors[index] ?? undefined}
@@ -242,7 +245,7 @@ export function AttributesEditor({
             onChange={(event) => update(index, { name: event.target.value.trim().toLowerCase() })}
           />
           <Input
-            label="Value"
+            label={editorText("Value")}
             className={FIELD}
             value={item.value}
             maxLength={MAX_ATTR_VALUE}
@@ -253,7 +256,7 @@ export function AttributesEditor({
             variant="ghost"
             onClick={() => change(rows.filter((_, i) => i !== index))}
           >
-            Remove
+            {editorText("Remove")}
           </Button>
         </div>
       ))}
@@ -263,9 +266,11 @@ export function AttributesEditor({
         className={BUTTON}
         onClick={() => setRows([...rows, { name: "data-", value: "" }])}
       >
-        Add attribute
+        {editorText("Add attribute")}
       </Button>
-      <p className="emvb-helper">data-* and aria-* names only. Event handlers are refused.</p>
+      <p className="emvb-helper">
+        {editorText("data-* and aria-* names only. Event handlers are refused.")}
+      </p>
     </div>
   );
 }

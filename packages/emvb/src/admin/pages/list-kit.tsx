@@ -1,3 +1,4 @@
+import { editorLocale, editorText } from "../editor/editor-language.ts";
 import { Banner, Button, Input, SkeletonLine } from "@cloudflare/kumo";
 import { PlusIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -132,7 +133,7 @@ export function ListError({
             onRetry();
           }}
         >
-          Retry
+          {editorText("Retry")}
         </Button>
       }
     />
@@ -143,17 +144,26 @@ export function StatusBadge({ status }: { status: string }) {
   return (
     <span className="emvb-status" data-status={status}>
       <span className="emvb-status-dot" aria-hidden="true" />
-      {statusLabel(status)}
+      {editorText(statusLabel(status))}
     </span>
   );
 }
 
-const formatter = new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" });
+const formatters = new Map<string | undefined, Intl.DateTimeFormat>();
+/** In the admin's language (W-1125); one formatter per locale. */
+const formatter = (locale = editorLocale()) => {
+  let found = formatters.get(locale);
+  if (!found) {
+    found = new Intl.DateTimeFormat(locale, { dateStyle: "medium", timeStyle: "short" });
+    formatters.set(locale, found);
+  }
+  return found;
+};
 
 /** W-685: a time the browser can't read showed "Invalid time value" by throwing, which blanked the list. */
 const readableTime = (iso: string) => {
   const time = iso ? Date.parse(iso) : Number.NaN;
-  return Number.isNaN(time) ? "" : formatter.format(time);
+  return Number.isNaN(time) ? "" : formatter().format(time);
 };
 
 export function EditedTime({ iso }: { iso: string }) {
@@ -197,11 +207,29 @@ export function NoMatches({ query, onClear }: { query: string; onClear: () => vo
   return (
     <div className="emvb-surface-card">
       <p className="emvb-helper" role="status" data-emvb-no-matches>
-        Nothing matches "{query.trim()}".
+        {/* The query stays its own text node, as the English sentence always rendered. */}
+        {slotted(editorText('Nothing matches "{query}".'), { query: query.trim() })}
       </p>
       <Button type="button" variant="secondary" className={BUTTON} onClick={onClear}>
-        Clear search
+        {editorText("Clear search")}
       </Button>
     </div>
   );
+}
+
+/**
+ * W-1125: a translated sentence with React nodes (code, links) in its `{name}` slots, so the
+ * French word order holds them where the language puts them.
+ */
+export function slotted(
+  message: string,
+  nodes: Record<string, React.ReactNode>,
+): React.ReactNode[] {
+  // Keyed by position, which is stable for one message.
+  return message.split(/\{(\w+)\}/).map((part, i) => (
+    // oxlint-disable-next-line react/no-array-index-key -- the pieces of one message never reorder
+    <React.Fragment key={i}>
+      {i % 2 === 0 ? part : Object.hasOwn(nodes, part) ? nodes[part] : `{${part}}`}
+    </React.Fragment>
+  ));
 }

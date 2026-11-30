@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "./editor-language.ts";
 import { Button, createKumoToastManager, Empty } from "@cloudflare/kumo";
 import {
   ArrowsClockwiseIcon,
@@ -147,7 +148,7 @@ function EditorBody({
     );
   }
   return (
-    <EditorOverlay label="EmVB editor">
+    <EditorOverlay label={editorText("EmVB editor")}>
       {wideEnough ? <LoadState data={data} /> : <SmallScreenNotice />}
     </EditorOverlay>
   );
@@ -200,7 +201,9 @@ function EditorApp({
       try {
         await writeUndoCheckpoint(fetcher, collection, entry.id, revision, snapshot);
       } catch {
-        toasts.add({ title: "Saved, but couldn't keep undo history for the next session." });
+        toasts.add({
+          title: editorText("Saved, but couldn't keep undo history for the next session."),
+        });
       }
     },
     [collection, entry.id, fetcher, toasts],
@@ -255,7 +258,10 @@ function EditorApp({
     if (!restored) return;
     changeDesignRef.current(restored).catch((error: unknown) => {
       toasts.add({
-        title: error instanceof Error ? error.message : "Couldn't restore the deleted site style.",
+        title:
+          error instanceof Error
+            ? error.message
+            : editorText("Couldn't restore the deleted site style."),
       });
     });
   }, [pageLayout, toasts]);
@@ -443,13 +449,15 @@ function EditorApp({
     selectedId: selectedNode ? state.selectedId : null,
     labelFor: (id) => {
       const node = layoutIndex?.byId.get(id);
-      if (!node) return "Element";
-      const name = node.editorLabel ?? ELEMENT_NAMES[node.type] ?? node.type;
+      if (!node) return editorText("Element");
+      const name = node.editorLabel ?? editorText(ELEMENT_NAMES[node.type] ?? node.type);
       // W-970: a synced section or Loop item drawn from unpublished changes says so on the canvas.
       const props = node.props as { partId?: unknown; panelPartId?: unknown } | undefined;
       const partId = props?.partId ?? props?.panelPartId;
       const status = typeof partId === "string" ? partStatus?.[partId] : undefined;
-      return status && status !== "published" ? `${name} · ${partDraftLabel(status)}` : name;
+      return status && status !== "published"
+        ? `${name} · ${editorText(partDraftLabel(status))}`
+        : name;
     },
     canDelete,
     canMove,
@@ -513,7 +521,9 @@ function EditorApp({
   return (
     <ExtensionsProvider extensions={extensionManifests} sourceValues={extensionSources}>
       <EditorOverlay
-        label={`EmVB editor: ${state.page.title || "Untitled page"}`}
+        label={editorText("EmVB editor: {title}", {
+          title: state.page.title || editorText("Untitled page"),
+        })}
         dirty={dirty && !chrome.leaving}
         onPalette={() => chrome.open("palette")}
       >
@@ -533,16 +543,21 @@ function EditorApp({
               </span>
               <span className="emvb-remote-change-text">
                 <strong>
-                  {remoteChange === "agent"
-                    ? `An AI agent changed this ${noun}.`
-                    : `This ${noun} was changed somewhere else.`}
+                  {editorText(
+                    remoteChange === "agent"
+                      ? "An AI agent changed this {noun}."
+                      : "This {noun} was changed somewhere else.",
+                    { noun: editorText(noun) },
+                  )}
                 </strong>{" "}
                 <span>
-                  Reload to see the latest draft. Its changes are in the version timeline.
+                  {editorText(
+                    "Reload to see the latest draft. Its changes are in the version timeline.",
+                  )}
                 </span>
               </span>
               <Button size="sm" variant="primary" onClick={() => window.location.reload()}>
-                Reload
+                {editorText("Reload")}
               </Button>
             </div>
           )}
@@ -575,8 +590,8 @@ function EditorApp({
                       variant="ghost"
                       shape="square"
                       className="emvb-icon-btn"
-                      aria-label="Undo"
-                      title="Undo (Ctrl/Cmd+Z)"
+                      aria-label={editorText("Undo")}
+                      title={editorText("Undo (Ctrl/Cmd+Z)")}
                       data-emvb-undo=""
                       disabled={history.past.length === 0}
                       icon={<ArrowUUpLeftIcon aria-hidden="true" />}
@@ -586,8 +601,8 @@ function EditorApp({
                       variant="ghost"
                       shape="square"
                       className="emvb-icon-btn"
-                      aria-label="Redo"
-                      title="Redo (Ctrl/Cmd+Shift+Z)"
+                      aria-label={editorText("Redo")}
+                      title={editorText("Redo (Ctrl/Cmd+Shift+Z)")}
                       data-emvb-redo=""
                       disabled={history.future.length === 0}
                       icon={<ArrowUUpRightIcon aria-hidden="true" />}
@@ -598,8 +613,8 @@ function EditorApp({
                       variant="ghost"
                       shape="square"
                       className="emvb-icon-btn"
-                      aria-label="Page weight"
-                      title="Page weight"
+                      aria-label={editorText("Page weight")}
+                      title={editorText("Page weight")}
                       data-emvb-perf-open=""
                       icon={<GaugeIcon aria-hidden="true" />}
                       onClick={() => chrome.open("perf")}
@@ -608,8 +623,8 @@ function EditorApp({
                       variant="ghost"
                       shape="square"
                       className="emvb-icon-btn"
-                      aria-label="Version timeline"
-                      title="Version timeline"
+                      aria-label={editorText("Version timeline")}
+                      title={editorText("Version timeline")}
                       data-emvb-timeline-open=""
                       icon={<ClockCounterClockwiseIcon aria-hidden="true" />}
                       onClick={() => chrome.open("timeline")}
@@ -618,8 +633,8 @@ function EditorApp({
                       variant="ghost"
                       shape="square"
                       className="emvb-icon-btn"
-                      aria-label="Share as a playground link"
-                      title="Share as a playground link"
+                      aria-label={editorText("Share as a playground link")}
+                      title={editorText("Share as a playground link")}
                       data-emvb-share-open=""
                       icon={<ShareNetworkIcon aria-hidden="true" />}
                       onClick={() => chrome.open("share")}
@@ -628,7 +643,10 @@ function EditorApp({
                 }
               />
               <div className="emvb-frame">
-                <aside className="emvb-panel emvb-panel-left" aria-label="Add and Layers">
+                <aside
+                  className="emvb-panel emvb-panel-left"
+                  aria-label={editorText("Add and Layers")}
+                >
                   <LeftPanel
                     layout={state.page.layout}
                     selectedId={state.selectedId}
@@ -666,7 +684,7 @@ function EditorApp({
                     hidden={!!selectedNode && hiddenOnDevice(selectedNode, device)}
                     inherited={device === "wide" && !!selectedNode && !wideHideIsOwn(selectedNode)}
                     canHide={!!hideOnDevice && !hideOnDevice.disabled}
-                    hideLabel={hideOnDevice?.label ?? `Hide on ${device}`}
+                    hideLabel={hideOnDevice?.label ?? editorText(`Hide on ${device}`)}
                     onDevice={setDevice}
                     zoom={zoom}
                     scale={scale}
@@ -676,15 +694,16 @@ function EditorApp({
                   {coDesign.ghost && (
                     <div className="emvb-codesign-preview" role="status" data-emvb-ghost-banner="">
                       <span>
-                        Previewing agent changes: new in blue, changed dashed, removed struck
-                        through. Nothing is applied until you accept.
+                        {editorText(
+                          "Previewing agent changes: new in blue, changed dashed, removed struck through. Nothing is applied until you accept.",
+                        )}
                       </span>
                       <Button
                         size="sm"
                         variant="secondary"
                         onClick={() => coDesign.setPreviewId(null)}
                       >
-                        Stop preview
+                        {editorText("Stop preview")}
                       </Button>
                     </div>
                   )}
@@ -850,20 +869,25 @@ function LoadState({ data }: { data: EditorData }) {
 function LoadBody({ data }: { data: EditorData }) {
   const { back } = useEditorHost();
   const noun = useEditedNoun();
-  const Noun = noun === "page" ? "Page" : "Theme part";
+  const Noun = editorText(noun === "page" ? "Page" : "Theme part");
   if (data.state === "not-found" || data.state === "forbidden") {
     return (
       <div className="emvb-state" data-emvb-editor-state={data.state}>
         <Empty
-          title={data.state === "not-found" ? `${Noun} not found` : `You can't open this ${noun}`}
-          description={
+          title={
             data.state === "not-found"
-              ? `It may have been deleted. Choose another ${noun} from ${back.label}.`
-              : `Your role doesn't allow editing this ${noun}.`
+              ? editorText("{Noun} not found", { Noun })
+              : editorText("You can't open this {noun}", { noun: editorText(noun) })
           }
+          description={editorText(
+            data.state === "not-found"
+              ? "It may have been deleted. Choose another {noun} from {place}."
+              : "Your role doesn't allow editing this {noun}.",
+            { noun: editorText(noun), place: editorText(back.label) },
+          )}
           contents={
             <Button variant="secondary" onClick={back.go}>
-              Go to {back.label}
+              {editorText("Go to {place}", { place: editorText(back.label) })}
             </Button>
           }
         />
@@ -874,8 +898,8 @@ function LoadBody({ data }: { data: EditorData }) {
     return (
       <div className="emvb-state" data-emvb-editor-state="error">
         <ListError
-          title={`Couldn't open this ${noun}`}
-          message={data.message}
+          title={editorText("Couldn't open this {noun}", { noun: editorText(noun) })}
+          message={editorMessage(data.message)}
           onRetry={data.retry}
         />
       </div>
@@ -883,7 +907,7 @@ function LoadBody({ data }: { data: EditorData }) {
   }
   return (
     <div className="emvb-state" data-emvb-editor-state="loading">
-      <LoadingStatus label={`Opening the ${noun}…`} />
+      <LoadingStatus label={editorText("Opening the {noun}…", { noun: editorText(noun) })} />
     </div>
   );
 }
@@ -892,5 +916,5 @@ function LoadBody({ data }: { data: EditorData }) {
 function sectionNameFor(layout: Layout | null, id: string | null): string {
   const node = layout && id ? findNode(layout, id) : undefined;
   if (!node) return "";
-  return node.editorLabel || (ELEMENT_NAMES[node.type] ?? "Section");
+  return node.editorLabel || editorText(ELEMENT_NAMES[node.type] ?? "Section");
 }

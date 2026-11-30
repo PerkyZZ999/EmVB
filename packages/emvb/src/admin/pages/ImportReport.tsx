@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type { ImportNote } from "../../core/index.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 const GROUPS: { kind: ImportNote["kind"]; title: string }[] = [
   { kind: "unmapped", title: "Not recognised" },
@@ -25,14 +26,18 @@ export function ImportReport({
   if (!result.ok) {
     return (
       <p className="emvb-inline-error" role="alert" data-emvb-import-error="">
-        {result.error}
+        {/* A core error may end with the report's first note in brackets: both are translated. */}
+        {editorMessage(result.error).replace(
+          / \(([^()]+)\)$/,
+          (_, note: string) => ` (${editorMessage(note)})`,
+        )}
       </p>
     );
   }
   return (
     <section
       className="emvb-import-report"
-      aria-label="Import report"
+      aria-label={editorText("Import report")}
       // The report can be long; it scrolls on its own and must be reachable by keyboard.
       tabIndex={0}
       data-emvb-import-report=""
@@ -46,11 +51,12 @@ export function ImportReport({
         if (notes.length === 0) return null;
         return (
           <details key={kind} open={kind !== "approximated"} data-emvb-import-group={kind}>
-            <summary>{`${title} (${notes.length})`}</summary>
+            <summary>{`${editorText(title)} (${notes.length})`}</summary>
             <ul>
               {notes.map((note) => (
                 <li key={`${note.element}:${note.message}`}>
-                  <strong>{note.element}:</strong> {note.message}
+                  <strong>{editorText("{name}:", { name: editorMessage(note.element) })}</strong>{" "}
+                  {editorMessage(note.message)}
                   {note.count > 1 ? ` (${note.count}×)` : ""}
                 </li>
               ))}

@@ -1,17 +1,18 @@
 import { Select } from "@cloudflare/kumo";
 import * as React from "react";
-import { THEME_PART_TYPES, THEME_PART_TYPE_LABELS, type ThemePartType } from "../../core/index.ts";
+import { THEME_PART_TYPES, type ThemePartType } from "../../core/index.ts";
 import { THEME_PARTS_COLLECTION } from "../../constants.ts";
 import type { Fetcher } from "../api.ts";
-import { createThemePart } from "../theme-api.ts";
+import { createThemePart, partTypeLabel } from "../theme-api.ts";
 import { editorUrl } from "../editor/exit.ts";
 import { FIELD } from "../ui.ts";
 import { CreateDialog } from "./CreateDialog.tsx";
+import { editorText } from "../editor/editor-language.ts";
 
-const TYPES = THEME_PART_TYPES.map((value) => ({
-  value,
-  label: THEME_PART_TYPE_LABELS[value],
-}));
+const typeLabel = (value: unknown) =>
+  (THEME_PART_TYPES as readonly unknown[]).includes(value)
+    ? partTypeLabel(value as ThemePartType)
+    : String(value);
 
 /** New theme part: type + title, then open the shared editor. */
 export function NewThemePartDialog({
@@ -48,19 +49,17 @@ export function NewThemePartDialog({
       }
     >
       <Select
-        label="Type"
+        label={editorText("Type")}
         className={FIELD}
         value={partType}
         onValueChange={(value) =>
-          setPartType(TYPES.find((option) => option.value === value)?.value ?? "header")
+          setPartType(THEME_PART_TYPES.find((type) => type === value) ?? "header")
         }
-        renderValue={(value: unknown) =>
-          TYPES.find((option) => option.value === value)?.label ?? String(value)
-        }
+        renderValue={typeLabel}
       >
-        {TYPES.map((option) => (
-          <Select.Option key={option.value} value={option.value}>
-            {option.label}
+        {THEME_PART_TYPES.map((type) => (
+          <Select.Option key={type} value={type}>
+            {partTypeLabel(type)}
           </Select.Option>
         ))}
       </Select>

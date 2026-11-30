@@ -1,6 +1,7 @@
 import { PAGES_COLLECTION } from "../../constants.ts";
 import { validateLayout, type Layout } from "../../core/index.ts";
 import type { Fetcher } from "../api.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 /** The id the editor loads in field mode; it never exists on the server. */
 export const FIELD_ENTRY_ID = "emvb-field";
@@ -63,7 +64,9 @@ export function createFieldFetcher(
         // Every layout string is untrusted, including the editor's own.
         const result = validateLayout(body.data.layout);
         if (!result.ok) {
-          return json(400, { error: { code: "INVALID_LAYOUT", message: "Invalid layout." } });
+          return json(400, {
+            error: { code: "INVALID_LAYOUT", message: editorText("Invalid layout.") },
+          });
         }
         layout = result.layout;
         staged = layout;
@@ -72,7 +75,10 @@ export function createFieldFetcher(
       return json(200, { data: { _rev: String(rev) } });
     }
     return json(400, {
-      error: { code: "FIELD_MODE", message: "This isn't available while editing a field." },
+      error: {
+        code: "FIELD_MODE",
+        message: editorText("This isn't available while editing a field."),
+      },
     });
   };
   return { fetcher, saved: () => staged };

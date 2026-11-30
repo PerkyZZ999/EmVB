@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Button, Input } from "@cloudflare/kumo";
 import { PencilSimpleIcon, TrashIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -9,7 +10,9 @@ import type { SavedSectionActions } from "../useSavedSections.ts";
 
 /** Saved sections that match the Add panel's search. */
 export const matchingSections = (saved: SavedSectionActions, query: string) =>
-  saved.list.filter((item) => matchesSearch(query, item.name, "my saved section"));
+  saved.list.filter((item) =>
+    matchesSearch(query, item.name, editorText("my saved section"), "my saved section"),
+  );
 
 const focusIn = (root: HTMLElement | null, selector: string) =>
   root?.querySelector<HTMLElement>(selector)?.focus({ preventScroll: false });
@@ -93,28 +96,29 @@ export function SavedSectionsGroup({
   return (
     <div className="emvb-add-group" data-emvb-saved-sections="" ref={groupRef}>
       <h3 className="emvb-add-group-title" tabIndex={-1} data-emvb-saved-title="">
-        My sections
+        {editorText("My sections")}
       </h3>
       {!saved.loaded ? (
         <p className="emvb-helper" role="status">
-          Loading My sections…
+          {editorText("Loading My sections…")}
         </p>
       ) : saved.loadError ? (
         <div className="emvb-saved-error">
           <p className="emvb-inline-error" role="alert">
-            {saved.loadError}
+            {editorMessage(saved.loadError)}
           </p>
           <Button type="button" variant="secondary" className={BUTTON} onClick={saved.refresh}>
-            Try again
+            {editorText("Try again")}
           </Button>
         </div>
       ) : items.length === 0 ? (
         <p className="emvb-helper" data-emvb-saved-empty="">
-          Save an element as a section from its ··· menu in Layers, or with Save as section in the
-          command palette.
+          {editorText(
+            "Save an element as a section from its ··· menu in Layers, or with Save as section in the command palette.",
+          )}
         </p>
       ) : (
-        <ul className="emvb-saved-list" aria-label="My sections">
+        <ul className="emvb-saved-list" aria-label={editorText("My sections")}>
           {items.map((item) => (
             <li key={item.id} className="emvb-saved-row">
               {renaming === item.id ? (
@@ -131,12 +135,16 @@ export function SavedSectionsGroup({
                     data-emvb-saved-section={item.id}
                     disabled={item.damaged}
                     title={
-                      item.damaged ? "This saved section can't be read" : `Insert ${item.name}`
+                      item.damaged
+                        ? editorText("This saved section can't be read")
+                        : editorText("Insert {name}", { name: item.name })
                     }
                     onClick={() => void saved.insert(item.id)}
                   >
                     {item.name}
-                    {item.damaged && <span className="emvb-helper"> (can&apos;t be read)</span>}
+                    {item.damaged && (
+                      <span className="emvb-helper"> {editorText("(can't be read)")}</span>
+                    )}
                   </button>
                   <Button
                     type="button"
@@ -144,8 +152,8 @@ export function SavedSectionsGroup({
                     shape="square"
                     size="sm"
                     className="emvb-icon-btn"
-                    aria-label={`Rename ${item.name}`}
-                    title="Rename"
+                    aria-label={editorText("Rename {name}", { name: item.name })}
+                    title={editorText("Rename")}
                     data-emvb-saved-rename={item.id}
                     disabled={item.damaged}
                     icon={<PencilSimpleIcon aria-hidden="true" />}
@@ -160,8 +168,8 @@ export function SavedSectionsGroup({
                     shape="square"
                     size="sm"
                     className="emvb-icon-btn"
-                    aria-label={`Delete ${item.name}`}
-                    title="Delete"
+                    aria-label={editorText("Delete {name}", { name: item.name })}
+                    title={editorText("Delete")}
                     data-emvb-saved-delete={item.id}
                     icon={<TrashIcon aria-hidden="true" />}
                     onClick={() => setAsking(item.id)}
@@ -174,7 +182,7 @@ export function SavedSectionsGroup({
       )}
       {deleteError && (
         <p className="emvb-inline-error" role="alert">
-          {deleteError}
+          {editorMessage(deleteError)}
         </p>
       )}
       <DeleteSavedSectionDialog
@@ -221,13 +229,13 @@ function RenameField({
   };
   return (
     <Input
-      aria-label="Section name"
+      aria-label={editorText("Section name")}
       className={`${FIELD} emvb-saved-rename`}
       data-emvb-saved-rename-field=""
       autoFocus
       maxLength={SAVED_SECTION_NAME_MAX}
       value={text}
-      error={error ?? undefined}
+      error={error ? editorMessage(error) : undefined}
       aria-invalid={error ? true : undefined}
       onFocus={(event) => event.currentTarget.select()}
       onChange={(event) => setText(event.target.value)}

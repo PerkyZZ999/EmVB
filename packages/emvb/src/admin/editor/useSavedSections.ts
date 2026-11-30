@@ -1,8 +1,9 @@
+import { editorMessage, editorText } from "./editor-language.ts";
+import { droppedText } from "./useClipboardActions.ts";
 import * as React from "react";
 import type { createKumoToastManager } from "@cloudflare/kumo";
 import {
-  classMergeNotice,
-  droppedNotice,
+  type classMergeNotice,
   insertSavedSection,
   LAYOUT_SCHEMA_VERSION,
   newNodeId,
@@ -43,7 +44,18 @@ export type SavedSectionActions = {
 
 const NOTICE_MS = 5000;
 const messageOf = (error: unknown, fallback: string) =>
-  error instanceof Error && error.message ? error.message : fallback;
+  error instanceof Error && error.message ? error.message : editorText(fallback);
+
+/** W-1125: core's classMergeNotice, in the editor's language. */
+function classesText(merge: Parameters<typeof classMergeNotice>[0]): string | null {
+  const parts: string[] = [];
+  if (merge.added.length > 0) parts.push(editorText("{n} added", { n: merge.added.length }));
+  if (merge.renamed.length > 0) {
+    const list = merge.renamed.map(({ from, to }) => `${from} → ${to}`).join(", ");
+    parts.push(editorText("{n} added as a copy ({list})", { n: merge.renamed.length, list }));
+  }
+  return parts.length > 0 ? editorText("Classes: {parts}.", { parts: parts.join("; ") }) : null;
+}
 
 /**
  * Saved sections in the editor (W-876, D-060). Copies go to `emvb_saved_sections`; Synced makes a
@@ -99,21 +111,21 @@ export function useSavedSections({
       name,
       new Date().toISOString(),
     );
-    if (!snap.ok) return snap.reason;
+    if (!snap.ok) return editorMessage(snap.reason);
     await saveSavedSection(fetcher, snap.record);
     refresh();
-    tell(`Saved "${snap.record.name}" to My sections`);
+    tell(editorText('Saved "{name}" to My sections', { name: snap.record.name }));
     return null;
   };
 
   const saveSynced = async (layout: Layout, nodeId: string, name: string) => {
     const partLayout = syncedPartLayout(layout, nodeId);
     const title = name.trim();
-    if (!title) return "Give the section a name.";
-    if (!partLayout) return "Choose an element inside the page.";
+    if (!title) return editorText("Give the section a name.");
+    if (!partLayout) return editorText("Choose an element inside the page.");
     // Try the wrap first: a refused one (a tab panel, a menu item) used to leave a stray part (W-880).
     const fits = wrapInThemeSection(layout, nodeId, "check");
-    if (!fits.ok) return fits.reason;
+    if (!fits.ok) return editorMessage(fits.reason);
     // The slug only tells theme parts apart; a short random tail keeps two "Hero"s apart.
     const slug = `${pageSlug(`section-${title}`).slice(0, 60)}-${newNodeId().slice(0, 4)}`;
     const partId = await createThemePart(fetcher, {
@@ -125,19 +137,22 @@ export function useSavedSections({
     const now = latest.current.page.layout;
     const wrapped = now ? wrapInThemeSection(now, nodeId, partId) : null;
     if (!wrapped?.ok) {
-      return `The theme section "${title}" was made, but this element couldn't be linked to it. ${wrapped?.reason ?? ""}`.trim();
+      return editorText(
+        'The theme section "{title}" was made, but this element couldn\'t be linked to it. {reason}',
+        { title, reason: editorMessage(wrapped?.reason ?? "") },
+      ).trim();
     }
     dispatch({ type: "apply-arranged", layout: wrapped.layout, selected: wrapped.selected });
     tell(
-      `Made the synced section "${title}"`,
-      "Edit it in Theme Builder; publish it there to use it on the site.",
+      editorText('Made the synced section "{title}"', { title }),
+      editorText("Edit it in Theme Builder; publish it there to use it on the site."),
     );
     return null;
   };
 
   const save: SavedSectionActions["save"] = async (nodeId, name, mode) => {
     const layout = latest.current.page.layout;
-    if (!layout) return "This page has no elements yet.";
+    if (!layout) return editorText("This page has no elements yet.");
     try {
       return await (mode === "synced" ? saveSynced : saveCopy)(layout, nodeId, name);
     } catch (error) {
@@ -155,17 +170,18 @@ export function useSavedSections({
       };
       const result = insertSavedSection(section, layout, state.design, state.selectedId);
       if (!result.ok) {
-        tell(result.reason);
+        tell(editorMessage(result.reason));
         return;
       }
-      const classes = classMergeNotice(result.merge);
+      const classes = classesText(result.merge);
       // Classes first: an inserted copy never points at a class Site styles failed to save.
       if (classes) await changeDesign(result.design);
       dispatch({ type: "apply-arranged", layout: result.layout, selected: result.selected });
-      const left = droppedNotice(result.dropped);
+      const left = droppedText(result.dropped);
       const extra = [classes, left].filter(Boolean).join(" ");
-      if (extra) tell(`Inserted "${section.name}"`, extra);
-      else announce(`Inserted "${section.name}"`);
+      const inserted = editorText('Inserted "{name}"', { name: section.name });
+      if (extra) tell(inserted, extra);
+      else announce(inserted);
     } catch (error) {
       tell(messageOf(error, "Couldn't insert the section."));
     }
@@ -175,7 +191,7 @@ export function useSavedSections({
     try {
       const item = await renameSavedSection(fetcher, id, name);
       setList((items) => items.map((entry) => (entry.id === id ? item : entry)));
-      announce(`Renamed to "${item.name}"`);
+      announce(editorText('Renamed to "{name}"', { name: item.name }));
       return null;
     } catch (error) {
       return messageOf(error, "Couldn't rename the section.");
@@ -186,7 +202,7 @@ export function useSavedSections({
     try {
       await deleteSavedSection(fetcher, id);
       setList((items) => items.filter((entry) => entry.id !== id));
-      announce("Section deleted. Pages that use a copy keep it.");
+      announce(editorText("Section deleted. Pages that use a copy keep it."));
       return null;
     } catch (error) {
       return messageOf(error, "Couldn't delete the section.");

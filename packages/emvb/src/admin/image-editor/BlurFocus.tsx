@@ -6,6 +6,7 @@
  * control is EmVB's.
  */
 import * as React from "react";
+import { editorText } from "../editor/editor-language.ts";
 
 type Center = { centerX: number; centerY: number };
 const clamp01 = (v: number) => Math.min(1, Math.max(0, v));
@@ -70,11 +71,11 @@ export function BlurFocus({
         data-emvb-image-blur-focus=""
         role="slider"
         tabIndex={disabled ? -1 : 0}
-        aria-label="Sharp spot (blur center)"
+        aria-label={editorText("Sharp spot (blur center)")}
         aria-valuemin={0}
         aria-valuemax={100}
         aria-valuenow={pct(centerX)}
-        aria-valuetext={`${pct(centerX)}% across, ${pct(centerY)}% down`}
+        aria-valuetext={editorText("{x}% across, {y}% down", { x: pct(centerX), y: pct(centerY) })}
         aria-disabled={disabled || undefined}
         style={{ left: `${centerX * 100}%`, top: `${centerY * 100}%` }}
         onPointerDown={(event) => event.currentTarget.focus({ preventScroll: true })}

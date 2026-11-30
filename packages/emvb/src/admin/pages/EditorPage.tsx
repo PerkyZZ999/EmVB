@@ -1,3 +1,4 @@
+import { editorText } from "../editor/editor-language.ts";
 import { Empty } from "@cloudflare/kumo";
 import { CursorClickIcon } from "@phosphor-icons/react";
 import { PAGES_COLLECTION, THEME_PARTS_COLLECTION } from "../../constants.ts";
@@ -37,14 +38,16 @@ function EditorLanding({
 }) {
   if (!entry) {
     const listUrl = collection === THEME_PARTS_COLLECTION ? THEME_URL : PAGES_URL;
-    const listLabel = collection === THEME_PARTS_COLLECTION ? "Theme Builder" : "Visual pages";
+    const listLabel = editorText(
+      collection === THEME_PARTS_COLLECTION ? "Theme Builder" : "Visual pages",
+    );
     return (
       <section data-emvb-page="editor">
         <Empty
           icon={<CursorClickIcon size={32} aria-hidden="true" />}
-          title="No page selected"
-          description={`Choose an entry to edit from ${listLabel}.`}
-          contents={<a href={listUrl}>Go to {listLabel}</a>}
+          title={editorText("No page selected")}
+          description={editorText("Choose an entry to edit from {list}.", { list: listLabel })}
+          contents={<a href={listUrl}>{editorText("Go to {list}", { list: listLabel })}</a>}
         />
       </section>
     );

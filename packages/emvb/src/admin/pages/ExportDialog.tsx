@@ -21,6 +21,7 @@ import {
 import { downloadBlob } from "../image-editor/flatten.ts";
 import { leftOutText } from "../widgets/ConvertToRichText.tsx";
 import { BUTTON, FIELD, SOLID_PRIMARY, UI_CSS } from "../ui.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 const ALL = "__all__";
 /** The "Export from" value for EmVB pages; a collection's slug otherwise (W-977). */
@@ -38,42 +39,72 @@ export function ExportButton({ onClick }: { onClick: () => void }) {
       onClick={onClick}
       data-emvb-export-pages=""
     >
-      Export pages
+      {editorText("Export pages")}
     </Button>
   );
 }
 
-const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
+/** `one` and `many` are catalogue keys with an `{n}` slot. */
+const plural = (n: number, one: string, many: string) => editorText(n === 1 ? one : many, { n });
 
 /** What the finished export holds, in a sentence or two. */
 function exportSummary(result: ExportResult, noun = "page"): string {
   const { report } = result.site;
-  const parts = [`Downloaded ${plural(report.pages.length, noun)}.`];
+  const parts = [
+    noun === "entry"
+      ? plural(report.pages.length, "Downloaded {n} entry.", "Downloaded {n} entries.")
+      : plural(report.pages.length, "Downloaded {n} page.", "Downloaded {n} pages."),
+  ];
   if (report.skipped.length > 0)
     parts.push(
-      `${plural(report.skipped.length, "page")} couldn't be read and ${report.skipped.length === 1 ? "is" : "are"} left out.`,
+      plural(
+        report.skipped.length,
+        "{n} page couldn't be read and is left out.",
+        "{n} pages couldn't be read and are left out.",
+      ),
     );
   const snapshotPages = new Set(report.snapshots.map((s) => s.path)).size;
   if (snapshotPages > 0)
     parts.push(
-      `${plural(snapshotPages, "page")} ${snapshotPages === 1 ? "has" : "have"} parts that need the live site, such as loops or forms.`,
+      plural(
+        snapshotPages,
+        "{n} page has parts that need the live site, such as loops or forms.",
+        "{n} pages have parts that need the live site, such as loops or forms.",
+      ),
     );
-  if (result.copied > 0) parts.push(`${plural(result.copied, "media file")} copied.`);
+  if (result.copied > 0)
+    parts.push(plural(result.copied, "{n} media file copied.", "{n} media files copied."));
   if (result.failed > 0)
     parts.push(
-      `${plural(result.failed, "media file")} couldn't be copied and stay${result.failed === 1 ? "s" : ""} linked.`,
+      plural(
+        result.failed,
+        "{n} media file couldn't be copied and stays linked.",
+        "{n} media files couldn't be copied and stay linked.",
+      ),
     );
-  parts.push("EXPORT-REPORT.md in the zip has the details.");
+  parts.push(editorText("EXPORT-REPORT.md in the zip has the details."));
   return parts.join(" ");
 }
 
 /** What copying as rich text did, in a sentence or two. */
 function copySummary(result: CopyResult, target: RichTextTarget): string {
-  const parts = [`Created ${plural(result.created.length, "draft")} in ${target.label}.`];
+  const parts = [
+    editorText(
+      result.created.length === 1
+        ? "Created {n} draft in {target}."
+        : "Created {n} drafts in {target}.",
+      { n: result.created.length, target: target.label },
+    ),
+  ];
   if (result.failed.length > 0)
-    parts.push(`Not copied: ${result.failed.map((f) => `${f.title} (${f.message})`).join("; ")}.`);
+    parts.push(
+      editorText("Not copied: {list}.", {
+        list: result.failed.map((f) => `${f.title} (${editorMessage(f.message)})`).join("; "),
+      }),
+    );
   const left = leftOutText(result.skipped);
-  if (left) parts.push(`Left out, as rich text can't hold them: ${left}.`);
+  if (left)
+    parts.push(editorText("Left out, as rich text can't hold them: {list}.", { list: left }));
   return parts.join(" ");
 }
 
@@ -183,7 +214,9 @@ export function ExportDialog({
     } catch (error) {
       setState({
         kind: "error",
-        text: `Copying didn't finish: ${error instanceof Error ? error.message : String(error)}. Try again.`,
+        text: editorText("Copying didn't finish: {reason}. Try again.", {
+          reason: editorMessage(error instanceof Error ? error.message : String(error)),
+        }),
       });
     }
   };
@@ -191,7 +224,10 @@ export function ExportDialog({
   const rich = format === "rich" && !source;
   const choices = source ? (entries ?? []) : published;
   const noun = source ? "entry" : "page";
-  const nouns = source ? "entries" : "pages";
+  const allLabel = editorText(
+    source ? "All published entries ({n})" : "All published pages ({n})",
+    { n: choices.length },
+  );
   const unavailable = choices.length === 0 || (rich && !target);
 
   const run = async () => {
@@ -207,7 +243,7 @@ export function ExportDialog({
         date,
       });
       if (result.site.report.pages.length === 0) {
-        setState({ kind: "error", text: "There's nothing published to export yet." });
+        setState({ kind: "error", text: editorText("There's nothing published to export yet.") });
         return;
       }
       const name =
@@ -222,7 +258,9 @@ export function ExportDialog({
     } catch (error) {
       setState({
         kind: "error",
-        text: `The export didn't finish: ${error instanceof Error ? error.message : String(error)}. Try again.`,
+        text: editorText("The export didn't finish: {reason}. Try again.", {
+          reason: editorMessage(error instanceof Error ? error.message : String(error)),
+        }),
       });
     }
   };
@@ -238,15 +276,16 @@ export function ExportDialog({
       <Dialog size="base" className="p-6">
         <style>{UI_CSS}</style>
         <div data-emvb-dialog="export-pages" className="emvb-dialog">
-          <Dialog.Title>Export pages</Dialog.Title>
+          <Dialog.Title>{editorText("Export pages")}</Dialog.Title>
           <Dialog.Description>
-            Take your published pages elsewhere. Drafts and unpublished changes aren't included, and
-            your EmVB pages aren't changed.
+            {editorText(
+              "Take your published pages elsewhere. Drafts and unpublished changes aren't included, and your EmVB pages aren't changed.",
+            )}
           </Dialog.Description>
           <div className="emvb-export-fields">
             {sources.length > 0 && (
               <Select
-                label="Export from"
+                label={editorText("Export from")}
                 className={FIELD}
                 value={from}
                 onValueChange={(value) => {
@@ -254,11 +293,11 @@ export function ExportDialog({
                   setState({ kind: "idle" });
                 }}
                 renderValue={(value: unknown) =>
-                  sources.find((s) => s.collection === value)?.label ?? "EmVB pages"
+                  sources.find((s) => s.collection === value)?.label ?? editorText("EmVB pages")
                 }
                 data-emvb-export-from=""
               >
-                <Select.Option value={PAGES}>EmVB pages</Select.Option>
+                <Select.Option value={PAGES}>{editorText("EmVB pages")}</Select.Option>
                 {sources.map((s) => (
                   <Select.Option key={s.collection} value={s.collection}>
                     {s.label}
@@ -268,13 +307,14 @@ export function ExportDialog({
             )}
             {source && (
               <p className="emvb-helper" data-emvb-export-entries-note="">
-                Published entries with an EmVB layout, as HTML and CSS. Entries without a layout use
-                your site&apos;s own template, so they aren&apos;t included.
+                {editorText(
+                  "Published entries with an EmVB layout, as HTML and CSS. Entries without a layout use your site's own template, so they aren't included.",
+                )}
               </p>
             )}
             {!source && (
               <Radio.Group
-                legend="Export as"
+                legend={editorText("Export as")}
                 appearance="card"
                 value={format}
                 onValueChange={(value) => {
@@ -285,37 +325,41 @@ export function ExportDialog({
               >
                 <Radio.Item
                   value="html"
-                  label="HTML and CSS files"
-                  description="A zip you can host anywhere, with the header, footer and popups each page shows."
+                  label={editorText("HTML and CSS files")}
+                  description={editorText(
+                    "A zip you can host anywhere, with the header, footer and popups each page shows.",
+                  )}
                 />
                 <Radio.Item
                   value="rich"
-                  label="Rich text in a collection"
-                  description="A draft entry per page in one of your collections, with its words, headings, lists, links and images. The design doesn't come across."
+                  label={editorText("Rich text in a collection")}
+                  description={editorText(
+                    "A draft entry per page in one of your collections, with its words, headings, lists, links and images. The design doesn't come across.",
+                  )}
                 />
               </Radio.Group>
             )}
-            {source && entries === null && <p className="emvb-helper">Finding entries…</p>}
+            {source && entries === null && (
+              <p className="emvb-helper">{editorText("Finding entries…")}</p>
+            )}
             <Select
-              label={source ? "Entries" : "Pages"}
+              label={editorText(source ? "Entries" : "Pages")}
               className={FIELD}
               value={pageId}
               onValueChange={(value) => setPageId(typeof value === "string" ? value : ALL)}
               renderValue={(value: unknown) =>
                 value === SELECTED
-                  ? `Selected pages (${selectedIds.length})`
+                  ? editorText("Selected pages ({n})", { n: selectedIds.length })
                   : value === ALL || !value
-                    ? `All published ${nouns} (${choices.length})`
+                    ? allLabel
                     : (choices.find((page) => page.id === value)?.title ??
-                      (source ? "Entry" : "Page"))
+                      editorText(source ? "Entry" : "Page"))
               }
             >
-              <Select.Option value={ALL}>
-                All published {nouns} ({choices.length})
-              </Select.Option>
+              <Select.Option value={ALL}>{allLabel}</Select.Option>
               {!source && selectedIds.length > 0 && (
                 <Select.Option value={SELECTED}>
-                  Selected pages ({selectedIds.length})
+                  {editorText("Selected pages ({n})", { n: selectedIds.length })}
                 </Select.Option>
               )}
               {choices.map((page) => (
@@ -326,25 +370,27 @@ export function ExportDialog({
             </Select>
             {!rich && (
               <Checkbox
-                label="Copy this site's images and files into the export"
+                label={editorText("Copy this site's images and files into the export")}
                 checked={copyMedia}
                 onCheckedChange={(checked: boolean) => setCopyMedia(checked)}
               />
             )}
-            {rich && targets === null && <p className="emvb-helper">Finding collections…</p>}
+            {rich && targets === null && (
+              <p className="emvb-helper">{editorText("Finding collections…")}</p>
+            )}
             {rich && targets?.length === 0 && (
               <p className="emvb-helper" data-emvb-no-targets="">
-                None of your collections has a rich-text field to copy into.
+                {editorText("None of your collections has a rich-text field to copy into.")}
               </p>
             )}
             {rich && targets && targets.length > 0 && (
               <Select
-                label="Collection"
+                label={editorText("Collection")}
                 className={FIELD}
                 value={targetSlug}
                 onValueChange={(value) => setTargetSlug(typeof value === "string" ? value : "")}
                 renderValue={(value: unknown) =>
-                  targets.find((t) => t.slug === value)?.label ?? "Choose a collection"
+                  targets.find((t) => t.slug === value)?.label ?? editorText("Choose a collection")
                 }
               >
                 {targets.map((t) => (
@@ -360,11 +406,13 @@ export function ExportDialog({
             role="status"
             data-emvb-export-status=""
           >
-            {state.kind === "busy" && (rich ? "Copying…" : "Exporting…")}
+            {state.kind === "busy" && editorText(rich ? "Copying…" : "Exporting…")}
             {(state.kind === "done" || state.kind === "error") && state.text}
           </p>
           <div className="emvb-dialog-actions">
-            <DialogCloseButton>{state.kind === "done" ? "Close" : "Cancel"}</DialogCloseButton>
+            <DialogCloseButton>
+              {editorText(state.kind === "done" ? "Close" : "Cancel")}
+            </DialogCloseButton>
             <Button
               variant="primary"
               className={BUTTON}
@@ -385,7 +433,9 @@ export function ExportDialog({
                 void (rich ? copy() : run());
               }}
             >
-              {busy ? (rich ? "Copying…" : "Exporting…") : rich ? "Copy pages" : "Export"}
+              {editorText(
+                busy ? (rich ? "Copying…" : "Exporting…") : rich ? "Copy pages" : "Export",
+              )}
             </Button>
           </div>
         </div>

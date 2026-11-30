@@ -1516,8 +1516,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
-          "search": "    const count = subtreeSize(layout, id);\n    if (count > 1) {\n      const node = findNode(layout, id);\n      setDeleteAsk({\n        id,\n        label: ELEMENT_NAMES[node?.type ?? \"container\"] ?? \"Element\",\n        count,\n      });\n      return;\n    }\n    finishDelete(id);",
-          "replace": "    const count = subtreeSize(layout, id);\n    if (count > 1) {\n      /* seeded: skip dialog */\n    }\n    finishDelete(id);"
+          "search": "    if (count > 1) {\n      const node = findNode(layout, id);\n      setDeleteAsk({\n        id,\n        label: editorText(ELEMENT_NAMES[node?.type ?? \"container\"] ?? \"Element\"),\n        count,\n      });\n      return;\n    }\n    finishDelete(id);",
+          "replace": "    if (count > 1) {\n      /* seeded: skip dialog */\n    }\n    finishDelete(id);"
         }
       ],
       "command": [
@@ -2081,8 +2081,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
-          "search": "        tabs={[\n          { value: \"variables\", label: \"Variables\" },\n          { value: \"classes\", label: \"Classes\" },\n          { value: \"defaults\", label: \"Defaults\" },\n        ]}\n",
-          "replace": "        tabs={[\n          { value: \"classes\", label: \"Classes\" },\n          { value: \"defaults\", label: \"Defaults\" },\n        ]}\n"
+          "search": "          { value: \"variables\", label: editorText(\"Variables\") },\n",
+          "replace": ""
         }
       ],
       "command": [
@@ -2777,8 +2777,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/ThemePartList.tsx",
-          "search": "<NewButton label=\"New theme part\"",
-          "replace": "<NewButton label=\"New site chrome\""
+          "search": "<NewButton label={editorText(\"New theme part\")}",
+          "replace": "<NewButton label={editorText(\"New site chrome\")}"
         }
       ],
       "command": [
@@ -2887,7 +2887,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
-          "search": "    if (!result.ok) {\n      announce(result.reason);\n      return;\n    }",
+          "search": "    if (!result.ok) {\n      announce(editorMessage(result.reason));\n      return;\n    }",
           "replace": "    if (!result.ok) {\n      return;\n    }"
         }
       ],
@@ -3129,8 +3129,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useSave.ts",
-          "search": "|| error.status >= 500) return { status: offline };",
-          "replace": "|| error.status >= 600) return { status: offline };"
+          "search": "|| error.status >= 500) return { status: offline() };",
+          "replace": "|| error.status >= 600) return { status: offline() };"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/save-failure.test.ts"],
@@ -3143,8 +3143,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useSave.ts",
-          "search": "return { status: fixAndSave, rejection: error.message, select: id };",
-          "replace": "return { status: fixAndSave, rejection: error.message };"
+          "search": "return { status: fixAndSave(), rejection: error.message, select: id };",
+          "replace": "return { status: fixAndSave(), rejection: error.message };"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/save-failure.test.ts"],
@@ -3283,8 +3283,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/list-kit.tsx",
-          "search": "{statusLabel(status)}",
-          "replace": "{\"Draft\"}"
+          "search": "{editorText(statusLabel(status))}",
+          "replace": "{editorText(\"Draft\")}"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/pages/lists.test.tsx"],
@@ -3715,8 +3715,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ElementPanel.tsx",
-          "search": "<FieldControl field={SPACER_HEIGHT} node={node} onChange={onChange} fetcher={fetcher} />",
-          "replace": "<span />"
+          "search": "            <FieldControl\n              field={editorField(SPACER_HEIGHT)}\n              node={node}\n              onChange={onChange}\n              fetcher={fetcher}\n            />",
+          "replace": "            <span />"
         }
       ],
       "command": [
@@ -4116,7 +4116,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/FieldBindControl.tsx",
-          "search": "            return field ? fieldLabel(field) : CHOOSE;",
+          "search": "            return field ? fieldLabel(field) : choose();",
           "replace": "            return field ? fieldLabel(field) : String(current);"
         }
       ],
@@ -4134,7 +4134,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChipInput.tsx",
-          "search": "placeholder={full ? \"\" : \"Add class…\"}",
+          "search": "placeholder={full ? \"\" : editorText(\"Add class…\")}",
           "replace": "placeholder=\"\""
         }
       ],
@@ -4316,8 +4316,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChip.tsx",
-          "search": "        aria-label={`Remove ${name}`}\n        onClick={props.onRemove}",
-          "replace": "        aria-label={`Remove ${name}`}"
+          "search": "        aria-label={editorText(\"Remove {name}\", { name })}\n        onClick={props.onRemove}",
+          "replace": "        aria-label={editorText(\"Remove {name}\", { name })}"
         }
       ],
       "command": [
@@ -4424,8 +4424,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChipInput.tsx",
-          "search": "\"Couldn't create the class. Try again.\");\n      return;\n",
-          "replace": "\"Couldn't create the class. Try again.\");\n"
+          "search": "editorText(\"Couldn't create the class. Try again.\"),\n      );\n      return;\n",
+          "replace": "editorText(\"Couldn't create the class. Try again.\"),\n      );\n"
         }
       ],
       "command": [
@@ -4718,8 +4718,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChipInput.tsx",
-          "search": "              title=\"Local styles: this element only\"\n              onClick={() => onEdit(null)}",
-          "replace": "              title=\"Local styles: this element only\""
+          "search": "              title={editorText(\"Local styles: this element only\")}\n              onClick={() => onEdit(null)}",
+          "replace": "              title={editorText(\"Local styles: this element only\")}"
         }
       ],
       "command": [
@@ -4790,7 +4790,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ElementPanel.tsx",
-          "search": "      setDesignError(\n        error instanceof Error ? error.message : \"Couldn't save the class. Try again.\",\n      ),",
+          "search": "      setDesignError(\n        error instanceof Error\n          ? editorMessage(error.message)\n          : editorText(\"Couldn't save the class. Try again.\"),\n      ),",
           "replace": "      void error,"
         }
       ],
@@ -4826,8 +4826,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChip.tsx",
-          "search": "            Remove from element\n",
-          "replace": "            Remove\n"
+          "search": "            {editorText(\"Remove from element\")}\n",
+          "replace": "            {editorText(\"Remove\")}\n"
         }
       ],
       "command": [
@@ -5251,8 +5251,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ClassesSection.tsx",
-          "search": "count === 1 ? \"element\" : \"elements\"",
-          "replace": "\"elements\""
+          "search": "                    count === 1\n                      ? \"Used by {count} element on this {noun}\"\n                      : \"Used by {count} elements on this {noun}\",",
+          "replace": "                    \"Used by {count} elements on this {noun}\","
         }
       ],
       "command": [
@@ -5351,8 +5351,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ClassesSection.tsx",
-          "search": "label: open ? \"Hide styles\" : \"Edit styles\",",
-          "replace": "label: \"Edit styles\","
+          "search": "label: editorText(open ? \"Hide styles\" : \"Edit styles\"),",
+          "replace": "label: editorText(\"Edit styles\"),"
         }
       ],
       "command": [
@@ -5511,7 +5511,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/VariableSection.tsx",
-          "search": "      {error && <InlineError>{error}</InlineError>}\n",
+          "search": "      {error && <InlineError>{editorMessage(error)}</InlineError>}\n",
           "replace": ""
         }
       ],
@@ -5651,8 +5651,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/VariableSection.tsx",
-          "search": "                    inClasses ? ` and in",
-          "replace": "                    false ? ` and in"
+          "search": "                    (inClasses\n",
+          "replace": "                    (false\n"
         }
       ],
       "command": [
@@ -6011,8 +6011,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/TriggersEditor.tsx",
-          "search": "label={index === 0 ? \"Open when\" : \"Or when\"}",
-          "replace": "label={index === 0 ? \"Open when\" : undefined}"
+          "search": "label={editorText(index === 0 ? \"Open when\" : \"Or when\")}",
+          "replace": "label={index === 0 ? editorText(\"Open when\") : undefined}"
         }
       ],
       "command": [
@@ -8141,7 +8141,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
-          "search": "    classUses > 0 ? plural(classUses, \"class\", \"classes\") : \"\",",
+          "search": "    classUses > 0 ? plural(classUses, \"{count} class\", \"{count} classes\") : \"\",",
           "replace": "    \"\","
         }
       ],
@@ -9001,7 +9001,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/StateSwitcher.tsx",
-          "search": "setAttribute(\"aria-label\", \"Style state\")",
+          "search": "setAttribute(\"aria-label\", editorText(\"Style state\"))",
           "replace": "setAttribute(\"aria-label\", \"\")"
         }
       ],
@@ -9186,8 +9186,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/StateSwitcher.tsx",
-          "search": "            ? `Editing ${label} for class \"${className}\"`",
-          "replace": "            ? `Editing ${label} for this element`"
+          "search": "            ? editorText('Editing {state} for class \"{name}\"', { state: label, name: className })",
+          "replace": "            ? editorText(\"Editing {state} for this element\", { state: label })"
         }
       ],
       "command": [
@@ -9886,8 +9886,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/access/RequireEditor.tsx",
-          "search": "description=\"Visual pages are managed by editors and administrators. Ask an administrator if you need access.\"\n        />",
-          "replace": "description=\"Visual pages are managed by editors and administrators. Ask an administrator if you need access.\"\n        />\n        {children(status.role)}"
+          "search": "            \"Visual pages are managed by editors and administrators. Ask an administrator if you need access.\",\n          )}\n        />",
+          "replace": "            \"Visual pages are managed by editors and administrators. Ask an administrator if you need access.\",\n          )}\n        />\n        {children(status.role)}"
         }
       ],
       "command": [
@@ -10021,8 +10021,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/Editor.tsx",
-          "search": "        <ListError\n          title={`Couldn't open this ${noun}`}\n          message={data.message}\n          onRetry={data.retry}\n        />\n",
-          "replace": "        <ListError\n          title={`Couldn't open this ${noun}`}\n          message={data.message}\n          onRetry={data.retry}\n        />\n        <iframe title=\"canvas\" />\n"
+          "search": "          message={editorMessage(data.message)}\n          onRetry={data.retry}\n        />\n",
+          "replace": "          message={editorMessage(data.message)}\n          onRetry={data.retry}\n        />\n        <iframe title=\"canvas\" />\n"
         }
       ],
       "command": [
@@ -10061,8 +10061,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ElementPanel.tsx",
-          "search": "        {props.rejection && <Alert>{props.rejection}</Alert>}\n      </div>\n    );\n  }\n  return <KnownElementPanel",
-          "replace": "        {props.rejection && <Alert>{props.rejection}</Alert>}\n        <div data-emvb-tab=\"content\" />\n      </div>\n    );\n  }\n  return <KnownElementPanel"
+          "search": "        {props.rejection && <Alert>{editorMessage(props.rejection)}</Alert>}\n      </div>\n    );\n  }\n  return <KnownElementPanel",
+          "replace": "        {props.rejection && <Alert>{editorMessage(props.rejection)}</Alert>}\n        <div data-emvb-tab=\"content\" />\n      </div>\n    );\n  }\n  return <KnownElementPanel"
         }
       ],
       "command": [
@@ -10895,7 +10895,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useSave.ts",
-          "search": "      } catch {\n        setStatus({ kind: \"error\", message: OFFLINE, retry: true });",
+          "search": "      } catch {\n        setStatus(offline());",
           "replace": "      } catch {"
         }
       ],
@@ -12559,8 +12559,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "THEME_PART_TYPE_LABELS[page.partType ?? \"header\"]",
-          "replace": "THEME_PART_TYPE_LABELS[\"header\"]"
+          "search": "{partTypeLabel(page.partType ?? \"header\")}",
+          "replace": "{partTypeLabel(\"header\")}"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/page-settings.test.tsx"],
@@ -12587,7 +12587,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
-          "search": "    if (!hex) {\n      setError(BAD_HEX);\n      return;\n    }\n",
+          "search": "    if (!hex) {\n      setError(editorText(BAD_HEX));\n      return;\n    }\n",
           "replace": ""
         }
       ],
@@ -12643,7 +12643,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
-          "search": "if (!name.trim()) return refuse(\"name\", \"Enter a name for the variable.\");",
+          "search": "if (!name.trim()) return refuse(\"name\", editorText(\"Enter a name for the variable.\"));",
           "replace": ""
         }
       ],
@@ -12657,7 +12657,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
-          "search": "if (!typed) return refuse(\"value\", BAD_HEX);",
+          "search": "if (!typed) return refuse(\"value\", editorText(BAD_HEX));",
           "replace": ""
         }
       ],
@@ -14241,7 +14241,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
-          "search": "    if (trimmed === \"\") {\n      setError(\"Choose a library image, upload a file, or enter a URL.\");\n      return;\n    }\n",
+          "search": "    if (trimmed === \"\") {\n      setError(editorText(\"Choose a library image, upload a file, or enter a URL.\"));\n      return;\n    }\n",
           "replace": ""
         }
       ],
@@ -14349,7 +14349,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
-          "search": "      setLibraryError(\n        caught instanceof Error ? caught.message : \"Couldn't load the media library.\",\n      );",
+          "search": "      setLibraryError(\n        caught instanceof Error ? caught.message : editorText(\"Couldn't load the media library.\"),\n      );",
           "replace": "      setLibraryError(null);"
         }
       ],
@@ -14367,8 +14367,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
-          "search": "              onClick={closeLibrary}\n            >\n              Close",
-          "replace": "              onClick={() => undefined}\n            >\n              Close"
+          "search": "              onClick={closeLibrary}\n            >\n              {editorText(\"Close\")}",
+          "replace": "              onClick={() => undefined}\n            >\n              {editorText(\"Close\")}"
         }
       ],
       "command": [
@@ -14413,8 +14413,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/dialogs.tsx",
-          "search": "                <Button {...props} variant=\"secondary\" className={BUTTON} aria-disabled={saving}>\n                  Keep editing",
-          "replace": "                <Button {...props} onClick={undefined} variant=\"secondary\" className={BUTTON} aria-disabled={saving}>\n                  Keep editing"
+          "search": "                <Button {...props} variant=\"secondary\" className={BUTTON} aria-disabled={saving}>\n                  {editorText(\"Keep editing\")}",
+          "replace": "                <Button {...props} onClick={undefined} variant=\"secondary\" className={BUTTON} aria-disabled={saving}>\n                  {editorText(\"Keep editing\")}"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/dialogs.test.tsx"],
@@ -14441,8 +14441,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/dialogs.tsx",
-          "search": "element{inside === 1 ? \"\" : \"s\"} inside it?",
-          "replace": "elements inside it?"
+          "search": "              inside === 1\n                ? \"Delete {label} and the {inside} element inside it?\"",
+          "replace": "              false\n                ? \"Delete {label} and the {inside} element inside it?\""
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/dialogs.test.tsx"],
@@ -14833,7 +14833,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/FieldControl.tsx",
-          "search": "          Media library needs a signed-in session.\n",
+          "search": "          {editorText(\"Media library needs a signed-in session.\")}\n",
           "replace": ""
         }
       ],
@@ -15556,8 +15556,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useClipboardActions.ts",
-          "search": "    const notice = droppedNotice(dropped);\n    if (notice) notify(message, notice);\n  };\n\n  const pasteStyle",
-          "replace": "    const notice = droppedNotice(dropped);\n    if (notice) announce(message);\n  };\n\n  const pasteStyle"
+          "search": "    const notice = droppedText(dropped);\n    if (notice) notify(message, notice);\n  };\n\n  const pasteStyle",
+          "replace": "    const notice = droppedText(dropped);\n    if (notice) announce(message);\n  };\n\n  const pasteStyle"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/clipboard.test.tsx"],
@@ -17491,8 +17491,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/LayoutField.tsx",
-          "search": "schema ${summary.schemaVersion ?? \"unknown\"}",
-          "replace": "schema ${(summary.schemaVersion ?? 1) - 1}"
+          "search": "version: summary.schemaVersion ?? editorText(\"unknown\")",
+          "replace": "version: (summary.schemaVersion ?? 1) - 1"
         }
       ],
       "command": [
@@ -17511,8 +17511,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/LayoutField.tsx",
-          "search": "schema ${summary.schemaVersion ?? \"unknown\"}",
-          "replace": "schema ${(summary.schemaVersion ?? 1) - 1}"
+          "search": "version: summary.schemaVersion ?? editorText(\"unknown\")",
+          "replace": "version: (summary.schemaVersion ?? 1) - 1"
         }
       ],
       "command": [
@@ -18415,7 +18415,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChipInput.tsx",
-          "search": "    setSavedNote(`Saved as class \"${name}\". Publish site styles to show it on the site.`);",
+          "search": "    setSavedNote(\n      editorText('Saved as class \"{name}\". Publish site styles to show it on the site.', { name }),\n    );",
           "replace": "    setSavedNote(null);"
         }
       ],
@@ -18514,7 +18514,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
-          "search": "    const hex = hexInput(typed);\n    if (!hex) {\n      setError({ field: \"hex\", message: BAD_HEX });\n      return;\n    }",
+          "search": "    const hex = hexInput(typed);\n    if (!hex) {\n      setError({ field: \"hex\", message: editorText(BAD_HEX) });\n      return;\n    }",
           "replace": "    const hex = typed;"
         }
       ],
@@ -18570,7 +18570,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
-          "search": "        <Select.Option value={CUSTOM}>Custom color</Select.Option>\n",
+          "search": "        <Select.Option value={CUSTOM}>{editorText(\"Custom color\")}</Select.Option>\n",
           "replace": ""
         }
       ],
@@ -19195,7 +19195,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/BoxControl.tsx",
-          "search": "${takesAuto ? \", or auto\" : \"\"}",
+          "search": "${takesAuto ? editorText(\", or auto\") : \"\"}",
           "replace": ""
         }
       ],
@@ -19708,8 +19708,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
-          "search": "    if (!result.ok) {\n      notice(result.reason);",
-          "replace": "    if (false) {\n      notice(result.reason);"
+          "search": "    if (!result.ok) {\n      notice(editorMessage(result.reason));",
+          "replace": "    if (false) {\n      notice(editorMessage(result.reason));"
         }
       ],
       "command": [
@@ -20968,8 +20968,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/advanced-rules.ts",
-          "search": "  if (otherHtmlIds(layout, nodeId).has(value)) return",
-          "replace": "  if (otherHtmlIds(layout, nodeId).has(value + \"x\")) return"
+          "search": "  if (otherHtmlIds(layout, nodeId).has(value))",
+          "replace": "  if (otherHtmlIds(layout, nodeId).has(value + \"x\"))"
         }
       ],
       "command": [
@@ -23289,7 +23289,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/IconControls.tsx",
-          "search": "          renderValue={(v: unknown) => ANIMATION_LABELS[String(v)] ?? \"None\"}\n",
+          "search": "          renderValue={(v: unknown) => editorText(ANIMATION_LABELS[String(v)] ?? \"None\")}\n",
           "replace": ""
         }
       ],
@@ -23709,7 +23709,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
-          "search": "        {NOT_CHECKED}\n",
+          "search": "        {editorText(NOT_CHECKED)}\n",
           "replace": ""
         }
       ],
@@ -24797,7 +24797,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/ClassChipInput.tsx",
-          "search": "    if (classNameTaken(design, name, id)) {\n      setError(classNameTakenMessage(name));\n",
+          "search": "    if (classNameTaken(design, name, id)) {\n      setError(editorMessage(classNameTakenMessage(name)));\n",
           "replace": "    if (classNameTaken(design, name, id)) {\n"
         }
       ],
@@ -25227,7 +25227,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "            error={canonicalError ?? undefined}\n",
+          "search": "            error={canonicalError ? editorText(canonicalError) : undefined}\n",
           "replace": ""
         }
       ],
@@ -25728,8 +25728,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useSave.ts",
-          "search": "  if (error instanceof ApiError && error.status === 404) {\n    return \"Couldn't publish. This was moved",
-          "replace": "  if (error instanceof ApiError && error.status === 4040) {\n    return \"Couldn't publish. This was moved"
+          "search": "  if (error instanceof ApiError && error.status === 404) {\n    return editorText(",
+          "replace": "  if (error instanceof ApiError && error.status === 4040) {\n    return editorText("
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/save-failure.test.ts"],
@@ -25896,7 +25896,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/EffectsControls.tsx",
-          "search": "              renderValue={(v: unknown) => (v === \"inset\" ? \"Inset\" : \"Outset\")}\n",
+          "search": "              renderValue={(v: unknown) => editorText(v === \"inset\" ? \"Inset\" : \"Outset\")}\n",
           "replace": ""
         }
       ],
@@ -26770,8 +26770,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "matchesSearch(query, r.name, r.description, \"recipe section\")",
-          "replace": "!query.trim() && matchesSearch(query, r.name, r.description, \"recipe section\")"
+          "search": "    ? SECTION_RECIPES.filter((r) =>\n        matchesSearch(",
+          "replace": "    ? SECTION_RECIPES.filter((r) =>\n        !query.trim() &&\n        matchesSearch("
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/recipes-panel.test.tsx"],
@@ -27032,7 +27032,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/BindingsEditor.tsx",
-          "search": "{editorText(`${field.label} source`)}",
+          "search": "{sourceLabel(field.label)}",
           "replace": "{editorText(field.label)}"
         }
       ],
@@ -28344,7 +28344,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/AudienceEditor.tsx",
-          "search": "                if (bad) {\n                  setSegmentError(`${bad} isn't a segment name. Use letters, numbers, and : _ -`);\n                  return;\n                }\n",
+          "search": "                if (bad) {\n                  setSegmentError(\n                    editorText(\"{name} isn't a segment name. Use letters, numbers, and : _ -\", {\n                      name: bad,\n                    }),\n                  );\n                  return;\n                }\n",
           "replace": ""
         }
       ],
@@ -28558,7 +28558,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/content-api.ts",
-          "search": "title: titleOf(item, \"Untitled page\"),",
+          "search": "title: titleOf(item, editorText(\"Untitled page\")),",
           "replace": "title: titleOf(item, \"\"),"
         }
       ],
@@ -28686,7 +28686,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/api.ts",
-          "search": "  if (payload.data === undefined) {\n    throw new ApiError(response.status, \"MISSING_DATA\", \"The response had no data.\");\n  }\n",
+          "search": "  if (payload.data === undefined) {\n    throw new ApiError(response.status, \"MISSING_DATA\", editorText(\"The response had no data.\"));\n  }\n",
           "replace": ""
         }
       ],
@@ -29498,8 +29498,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/advanced-rules.ts",
-          "search": "if (/^emvb-/i.test(value)) return",
-          "replace": "if (/^never-/i.test(value)) return"
+          "search": "if (/^emvb-/i.test(value))",
+          "replace": "if (/^never-/i.test(value))"
         }
       ],
       "command": [
@@ -31632,8 +31632,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
-          "search": "matchesSearch(query, r.name, r.description, \"recipe section\")",
-          "replace": "`${r.name} ${r.description} recipe section`.toLowerCase().includes(query.trim().toLowerCase())"
+          "search": "        matchesSearch(\n          query,\n          editorText(r.name),\n          editorText(r.description),\n          r.name,\n          r.description,\n          \"recipe section\",\n        ),",
+          "replace": "        `${editorText(r.name)} ${editorText(r.description)} ${r.name} ${r.description} recipe section`\n          .toLowerCase()\n          .includes(query.trim().toLowerCase()),"
         }
       ],
       "command": [
@@ -31946,7 +31946,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/NewPageDialog.tsx",
-          "search": "throw new ApiError(\n              409,\n              \"TEMPLATE_UNAVAILABLE\",\n              \"The selected page template couldn't be loaded. Try again or choose Blank page.\",\n            );",
+          "search": "throw new ApiError(\n              409,\n              \"TEMPLATE_UNAVAILABLE\",\n              editorText(\n                \"The selected page template couldn't be loaded. Try again or choose Blank page.\",\n              ),\n            );",
           "replace": "return editorUrl(await createPage(fetcher, { title, slug, layout }));"
         }
       ],
@@ -31986,7 +31986,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/NewPageDialog.tsx",
-          "search": "throw new ApiError(\n              409,\n              \"TEMPLATE_UNAVAILABLE\",\n              \"The selected page template couldn't be loaded. Try again or choose Blank page.\",\n            );",
+          "search": "throw new ApiError(\n              409,\n              \"TEMPLATE_UNAVAILABLE\",\n              editorText(\n                \"The selected page template couldn't be loaded. Try again or choose Blank page.\",\n              ),\n            );",
           "replace": "return editorUrl(await createPage(fetcher, { title, slug, layout }));"
         }
       ],
@@ -32020,7 +32020,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/NewPageDialog.tsx",
-          "search": "        renderValue={(value: unknown) =>\n          !value || value === NONE\n            ? \"Blank page\"\n            : (templates.find((part) => part.id === value)?.title ??\n              (starter ? starterName(starter.name) : \"Previously selected template\"))\n        }\n",
+          "search": "        renderValue={(value: unknown) =>\n          !value || value === NONE\n            ? editorText(\"Blank page\")\n            : (templates.find((part) => part.id === value)?.title ??\n              (starter ? starterName(starter.name) : editorText(\"Previously selected template\")))\n        }\n",
           "replace": ""
         }
       ],
@@ -32102,8 +32102,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
-          "search": "      setLibraryError(\n        caught instanceof Error ? caught.message : \"Couldn't load the media library.\",\n      );",
-          "replace": "      setError(caught instanceof Error ? caught.message : \"Couldn't load the media library.\");"
+          "search": "      setLibraryError(\n        caught instanceof Error ? caught.message : editorText(\"Couldn't load the media library.\"),\n      );",
+          "replace": "      setError(\n        caught instanceof Error ? caught.message : editorText(\"Couldn't load the media library.\"),\n      );"
         }
       ],
       "command": [
@@ -32174,8 +32174,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
-          "search": "      if (!imageTarget()) return;\n      setError(\n        `Couldn't reach",
-          "replace": "      setError(\n        `Couldn't reach"
+          "search": "      if (!imageTarget()) return;\n      setError(\n        `${editorText(\"Couldn't reach",
+          "replace": "      setError(\n        `${editorText(\"Couldn't reach"
         }
       ],
       "command": [
@@ -32260,8 +32260,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
-          "search": "      if (!imageTarget()) return;\n      setError(caught instanceof Error ? caught.message : \"Upload failed.\");",
-          "replace": "      setError(caught instanceof Error ? caught.message : \"Upload failed.\");"
+          "search": "      if (!imageTarget()) return;\n      setError(caught instanceof Error ? caught.message : editorText(\"Upload failed.\"));",
+          "replace": "      setError(caught instanceof Error ? caught.message : editorText(\"Upload failed.\"));"
         }
       ],
       "command": [
@@ -32782,8 +32782,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/CommandPalette.tsx",
-          "search": "{query.trim() ? <span className=\"emvb-palette-kind\">{item.group}</span> : null}",
-          "replace": "{query.trim() ? item.group : null}"
+          "search": "                    {query.trim() ? (\n                      <span className=\"emvb-palette-kind\">{editorText(item.group)}</span>\n                    ) : null}",
+          "replace": "                    {query.trim() ? editorText(item.group) : null}"
         }
       ],
       "command": [
@@ -32802,8 +32802,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/CommandPalette.tsx",
-          "search": "{query.trim() ? <span className=\"emvb-palette-kind\">{item.group}</span> : null}",
-          "replace": "{<span className=\"emvb-palette-kind\">{item.group}</span>}"
+          "search": "                    {query.trim() ? (\n                      <span className=\"emvb-palette-kind\">{editorText(item.group)}</span>\n                    ) : null}",
+          "replace": "                    {<span className=\"emvb-palette-kind\">{editorText(item.group)}</span>}"
         }
       ],
       "command": [
@@ -34032,8 +34032,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/EditorToasts.tsx",
-          "search": "    return () => element.remove();",
-          "replace": "    return () => undefined;"
+          "search": "      observer.disconnect();\n      element.remove();",
+          "replace": "      observer.disconnect();"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor-toasts.test.tsx"],
@@ -34248,8 +34248,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/FieldBindControl.tsx",
-          "search": "role=\"status\" aria-label=\"Form fields status\" aria-live=\"polite\"",
-          "replace": "role=\"presentation\""
+          "search": "        role=\"status\"\n        aria-label={editorText(\"Form fields status\")}\n        aria-live=\"polite\"",
+          "replace": "        role=\"presentation\""
         }
       ],
       "command": ["bun", "run", "e2e", "e2e/field-feedback.e2e.ts", "--project=node"],
@@ -34262,7 +34262,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/Timeline.tsx",
-          "search": "              role=\"status\"\n              aria-label=\"Version timeline status\"\n              aria-live=\"polite\"",
+          "search": "              role=\"status\"\n              aria-label={editorText(\"Version timeline status\")}\n              aria-live=\"polite\"",
           "replace": ""
         }
       ],
@@ -34282,7 +34282,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/Timeline.tsx",
-          "search": "              role=\"status\"\n              aria-label=\"Version timeline status\"\n              aria-live=\"polite\"",
+          "search": "              role=\"status\"\n              aria-label={editorText(\"Version timeline status\")}\n              aria-live=\"polite\"",
           "replace": ""
         }
       ],
@@ -34453,8 +34453,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/icons/IconLibraryDialog.tsx",
-          "search": "<span aria-hidden={uploading}>Upload SVG</span>",
-          "replace": "<span aria-hidden={false}>Upload SVG</span>"
+          "search": "<span aria-hidden={uploading}>{editorText(\"Upload SVG\")}</span>",
+          "replace": "<span aria-hidden={false}>{editorText(\"Upload SVG\")}</span>"
         }
       ],
       "command": [
@@ -34943,7 +34943,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": "if (!state) return shell(<ListLoading label=\"Loading AI agent settings…\" />);",
+          "search": "if (!state) return shell(<ListLoading label={editorText(\"Loading AI agent settings…\")} />);",
           "replace": "if (!state) return null;"
         }
       ],
@@ -34957,7 +34957,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": "{saving ? \"Saving…\" : saved ? \"Saved.\" : \"\"}",
+          "search": "{saving ? editorText(\"Saving…\") : saved ? editorText(\"Saved.\") : \"\"}",
           "replace": "{\"\"}"
         }
       ],
@@ -34991,7 +34991,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/access/RequireEditor.tsx",
-          "search": "  if (status.state === \"loading\") return <LoadingStatus label=\"Checking your access…\" />;",
+          "search": "  if (status.state === \"loading\")\n    return <LoadingStatus label={editorText(\"Checking your access…\")} />;",
           "replace": "  if (status.state === \"loading\") return null;"
         }
       ],
@@ -35171,8 +35171,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/dialogs.tsx",
-          "search": "              Overwrite their version",
-          "replace": "              Overwrite"
+          "search": "{editorText(\"Overwrite their version\")}",
+          "replace": "{editorText(\"Overwrite\")}"
         }
       ],
       "command": [
@@ -35191,8 +35191,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/AdvancedFields.tsx",
-          "search": "            Replace styles",
-          "replace": "            Replace"
+          "search": "            {editorText(\"Replace styles\")}",
+          "replace": "            {editorText(\"Replace\")}"
         }
       ],
       "command": [
@@ -35211,8 +35211,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/dialogs.tsx",
-          "search": "              Delete {count} elements",
-          "replace": "              Delete"
+          "search": "{editorText(\"Delete {count} elements\", { count })}",
+          "replace": "{editorText(\"Delete\")}"
         }
       ],
       "command": [
@@ -35353,8 +35353,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "{page.seoDescription.length} characters. Search results show about 150.",
-          "replace": "Search results show about 150 characters."
+          "search": "              {editorText(\"{count} characters. Search results show about 150.\", {\n                count: page.seoDescription.length,\n              })}",
+          "replace": "              {editorText(\"Search results show about 150 characters.\")}"
         }
       ],
       "command": [
@@ -35373,7 +35373,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/A11yCopilot.tsx",
-          "search": "                      aria-label=\"Warning\"",
+          "search": "                      aria-label={editorText(\"Warning\")}",
           "replace": ""
         }
       ],
@@ -35393,8 +35393,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/A11yCopilot.tsx",
-          "search": "Fix {fixable.length} issues",
-          "replace": "Fix all {fixable.length}"
+          "search": "{editorText(\"Fix {count} issues\", { count: fixable.length })}",
+          "replace": "{editorText(\"Fix all {count}\", { count: fixable.length })}"
         }
       ],
       "command": [
@@ -35641,8 +35641,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/BackgroundFill.tsx",
-          "search": "<span className=\"emvb-var-field-label\">Fill</span>",
-          "replace": "<span className=\"emvb-var-field-label\">Background</span>"
+          "search": "<span className=\"emvb-var-field-label\">{editorText(\"Fill\")}</span>",
+          "replace": "<span className=\"emvb-var-field-label\">{editorText(\"Background\")}</span>"
         }
       ],
       "command": [
@@ -35661,8 +35661,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/BackgroundFill.tsx",
-          "search": "            label=\"Background color\"",
-          "replace": "            label=\"Background\""
+          "search": "            label={editorText(\"Background color\")}",
+          "replace": "            label={editorText(\"Background\")}"
         }
       ],
       "command": [
@@ -35949,7 +35949,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/DraftTextField.tsx",
-          "search": "    const hint = field.message ?? (field.kind === \"list-items\" ? \"One per line.\" : undefined);",
+          "search": "    const hint =\n      field.message ?? (field.kind === \"list-items\" ? editorText(\"One per line.\") : undefined);",
           "replace": "    const hint = field.message;"
         }
       ],
@@ -36129,8 +36129,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "            hint=\"Search engines are asked not to list this page or follow its links (noindex, nofollow).\"\n            hintData={{ \"data-emvb-noindex-help\": \"\" }}\n          />",
-          "replace": "          />\n          <p className=\"emvb-helper\" data-emvb-noindex-help=\"\">\n            Search engines are asked not to list this page or follow its links (noindex, nofollow).\n          </p>"
+          "search": "            hint={editorText(\n              \"Search engines are asked not to list this page or follow its links (noindex, nofollow).\",\n            )}\n            hintData={{ \"data-emvb-noindex-help\": \"\" }}\n          />",
+          "replace": "          />\n          <p className=\"emvb-helper\" data-emvb-noindex-help=\"\">\n            {editorText(\n              \"Search engines are asked not to list this page or follow its links (noindex, nofollow).\",\n            )}\n          </p>"
         }
       ],
       "command": [
@@ -36169,7 +36169,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/DraftTextField.tsx",
-          "search": "          field.message && /leave it (empty|blank)/i.test(field.message) ? field.message : undefined\n",
+          "search": "          field.message && /leave it (empty|blank)|laissez vide/i.test(field.message)\n            ? field.message\n            : undefined\n",
           "replace": "          field.message\n"
         }
       ],
@@ -36209,7 +36209,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/StyleRow.tsx",
-          "search": "            v === UNSET\n              ? \"Default\"\n",
+          "search": "            v === UNSET\n              ? editorText(\"Default\")\n",
           "replace": "            v === UNSET\n              ? \"\"\n"
         }
       ],
@@ -36329,7 +36329,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ConditionsEditor.tsx",
-          "search": "          aria-label=\"Add exclude rule\"\n",
+          "search": "          aria-label={editorText(\"Add exclude rule\")}\n",
           "replace": ""
         }
       ],
@@ -36349,7 +36349,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ConditionsEditor.tsx",
-          "search": "        >\n          Include\n        </Button>",
+          "search": "        >\n          {editorText(\"Include\")}\n        </Button>",
           "replace": "        >\n          Add Include\n        </Button>"
         }
       ],
@@ -36557,7 +36557,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
-          "search": "        description=\"Elements of this tag start here. A class or a local style still wins.\"\n",
+          "search": "        description={editorText(\n          \"Elements of this tag start here. A class or a local style still wins.\",\n        )}\n",
           "replace": ""
         }
       ],
@@ -36657,7 +36657,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "        description=\"A bar stays on that edge and leaves room for the page. A corner sits over the page.\"\n",
+          "search": "        description={editorText(\n          \"A bar stays on that edge and leaves room for the page. A corner sits over the page.\",\n        )}\n",
           "replace": ""
         }
       ],
@@ -36691,7 +36691,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
-          "search": "    const title = count > 1 ? `${count} elements deleted` : `${name} deleted`;\n",
+          "search": "    const title =\n      count > 1\n        ? editorText(\"{count} elements deleted\", { count })\n        : editorText(\"{name} deleted\", { name });\n",
           "replace": "    const title = \"Element deleted\";\n"
         }
       ],
@@ -36711,8 +36711,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
-          "search": "    const title = count > 1 ? `${count} elements deleted` : `${name} deleted`;\n",
-          "replace": "    const title = `${name} deleted`;\n"
+          "search": "    const title =\n      count > 1\n        ? editorText(\"{count} elements deleted\", { count })\n        : editorText(\"{name} deleted\", { name });\n",
+          "replace": "    const title = editorText(\"{name} deleted\", { name });\n"
         }
       ],
       "command": [
@@ -37071,8 +37071,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/DraftTextField.tsx",
-          "search": "    const hint = field.message ?? (field.kind === \"list-items\" ? \"One per line.\" : undefined);\n",
-          "replace": "    const hint = field.kind === \"list-items\" ? \"One per line.\" : undefined;\n"
+          "search": "    const hint =\n      field.message ?? (field.kind === \"list-items\" ? editorText(\"One per line.\") : undefined);\n",
+          "replace": "    const hint = field.kind === \"list-items\" ? editorText(\"One per line.\") : undefined;\n"
         }
       ],
       "command": [
@@ -37151,7 +37151,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/MotionControl.tsx",
-          "search": "            Turn off scroll motion\n",
+          "search": "            {editorText(\"Turn off scroll motion\")}\n",
           "replace": "            Turn off here\n"
         }
       ],
@@ -37211,7 +37211,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/AdvancedFields.tsx",
-          "search": "      renderValue={(value: unknown) => DIR_NAMES[String(value)] ?? String(value)}\n",
+          "search": "      renderValue={(value: unknown) => editorText(DIR_NAMES[String(value)] ?? String(value))}\n",
           "replace": ""
         }
       ],
@@ -37231,7 +37231,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/BackgroundControls.tsx",
-          "search": "          renderValue={(v: unknown) => sentence(String(v))}\n",
+          "search": "          renderValue={(v: unknown) => editorText(sentence(String(v)))}\n",
           "replace": ""
         }
       ],
@@ -37251,8 +37251,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
-          "search": "\"View page\",\n",
-          "replace": "\"View page ↗\",\n"
+          "search": "editorText(\"View page\"),\n",
+          "replace": "editorText(\"View page ↗\"),\n"
         }
       ],
       "command": [
@@ -37291,8 +37291,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/PerfMeter.tsx",
-          "search": "  return `${value} ${inMb ? \"MB\" : \"KB\"}`;",
-          "replace": "  return `${value.toFixed(1)} ${inMb ? \"MB\" : \"KB\"}`;"
+          "search": "{ n: value.toLocaleString(editorLocale()) }",
+          "replace": "{ n: value.toFixed(1) }"
         }
       ],
       "command": [
@@ -37391,8 +37391,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/dialogs.tsx",
-          "search": "<Dialog.Title>This {noun} was changed somewhere else</Dialog.Title>",
-          "replace": "<Dialog.Title>This page was changed somewhere else</Dialog.Title>"
+          "search": "{editorText(\"This {noun} was changed somewhere else\", { noun: editorText(noun) })}",
+          "replace": "{editorText(\"This {noun} was changed somewhere else\", { noun: \"page\" })}"
         }
       ],
       "command": [
@@ -37411,8 +37411,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/Timeline.tsx",
-          "search": "saved versions of this ${noun}, so",
-          "replace": "saved versions of this page, so"
+          "search": "    {\n      noun: editorText(noun),\n    },",
+          "replace": "    {\n      noun: \"page\",\n    },"
         }
       ],
       "command": [
@@ -37431,8 +37431,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": "<CopySnippet text={stdioSnippet(site)} name=\"local setup\" />",
-          "replace": "<CopySnippet text={state.endpoint} name=\"local setup\" />"
+          "search": "<CopySnippet text={stdioSnippet(site)} name={editorText(\"local setup\")} />",
+          "replace": "<CopySnippet text={state.endpoint} name={editorText(\"local setup\")} />"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/pages/agents.test.tsx", "-t", "UX-089"],
@@ -37507,8 +37507,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
-          "search": "            <span className=\"emvb-part-type-value\">\n              {editorText(THEME_PART_TYPE_LABELS[page.partType ?? \"header\"])}\n            </span>",
-          "replace": "            <input\n              className=\"emvb-part-type-value\"\n              disabled\n              value={editorText(THEME_PART_TYPE_LABELS[page.partType ?? \"header\"])}\n            />"
+          "search": "<span className=\"emvb-part-type-value\">{partTypeLabel(page.partType ?? \"header\")}</span>",
+          "replace": "<input\n              className=\"emvb-part-type-value\"\n              disabled\n              value={partTypeLabel(page.partType ?? \"header\")}\n            />"
         }
       ],
       "command": [
@@ -37907,8 +37907,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/ConditionsEditor.tsx",
-          "search": "className=\"emvb-icon-btn\"\n              aria-label=\"Remove condition\"",
-          "replace": "className={BUTTON}\n              aria-label=\"Remove condition\""
+          "search": "className=\"emvb-icon-btn\"\n              aria-label={editorText(\"Remove condition\")}",
+          "replace": "className={BUTTON}\n              aria-label={editorText(\"Remove condition\")}"
         }
       ],
       "command": ["bun", "run", "e2e", "e2e/theme-s8.e2e.ts", "--project=node", "-g", "W-767"],
@@ -38082,8 +38082,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": "copied === \"no\" ? \"Couldn't copy\" : \"Copy\"}",
-          "replace": "\"Copy\"}"
+          "search": "copied === \"no\" ? \"Couldn't copy\" : \"Copy\")}",
+          "replace": "\"Copy\")}"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/pages/agents.test.tsx", "-t", "W-777"],
@@ -38748,7 +38748,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": " labels={{ copyAction: \"Copy endpoint URL\" }}",
+          "search": "            labels={{ copyAction: editorText(\"Copy endpoint URL\") }}\n",
           "replace": ""
         }
       ],
@@ -38782,8 +38782,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": "            label=\"Let AI agents edit EmVB pages\"",
-          "replace": "            label=\"Let AI agents edit EmVB pages\"\n            disabled={saving}"
+          "search": "            label={editorText(\"Let AI agents edit EmVB pages\")}",
+          "replace": "            label={editorText(\"Let AI agents edit EmVB pages\")}\n            disabled={saving}"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/pages/agents.test.tsx", "-t", "W-814"],
@@ -38796,8 +38796,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentsPage.tsx",
-          "search": "<div className=\"emvb-agents-table\" {...SCROLLABLE} aria-label=\"Recent agent activity\">",
-          "replace": "<div className=\"emvb-agents-table\">"
+          "search": "          <div\n            className=\"emvb-agents-table\"\n            {...SCROLLABLE}\n            aria-label={editorText(\"Recent agent activity\")}\n          >",
+          "replace": "          <div className=\"emvb-agents-table\">"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/pages/agents.test.tsx", "-t", "W-815"],
@@ -39902,7 +39902,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/image-editor/parts.tsx",
-          "search": "<Tooltip key={tool.id} content={tool.label} side=\"bottom\" asChild>",
+          "search": "<Tooltip key={tool.id} content={editorText(tool.label)} side=\"bottom\" asChild>",
           "replace": "<React.Fragment key={tool.id}>"
         },
         {
@@ -39996,8 +39996,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/ShortcutsDialog.tsx",
-          "search": "<kbd>{key}</kbd>",
-          "replace": "{key}"
+          "search": "<kbd>{keyName(key)}</kbd>",
+          "replace": "{keyName(key)}"
         }
       ]
     },
@@ -40015,8 +40015,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/AudienceEditor.tsx",
-          "search": "className={FIELD}\n              aria-label=\"Countries (two-letter codes)\"",
-          "replace": "className=\"emvb-native-input\"\n              aria-label=\"Countries (two-letter codes)\""
+          "search": "className={FIELD}\n              aria-label={editorText(\"Countries (two-letter codes)\")}",
+          "replace": "className=\"emvb-native-input\"\n              aria-label={editorText(\"Countries (two-letter codes)\")}"
         }
       ]
     },
@@ -40317,8 +40317,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useSavedSections.ts",
-          "search": "    if (!fits.ok) return fits.reason;\n",
-          "replace": "\n"
+          "search": "    if (!fits.ok) return editorMessage(fits.reason);\n",
+          "replace": ""
         }
       ]
     },
@@ -40394,8 +40394,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/IconControls.tsx",
-          "search": "{from.loop ? \", loops forever\" : \"\"}",
-          "replace": "{\"\"}"
+          "search": "                ? \"Inherited from a wider device ({animation}, {duration} ms, loops forever). Pick None to stop it on this one.\"",
+          "replace": "                ? \"Inherited from a wider device ({animation}, {duration} ms). Pick None to stop it on this one.\""
         }
       ]
     },
@@ -40784,8 +40784,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/CanvasField.tsx",
-          "search": "{more > 0 && <li",
-          "replace": "{more > 99 && <li"
+          "search": "{more > 0 && (",
+          "replace": "{more > 99 && ("
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/widgets/CanvasField.test.tsx"],
@@ -41296,7 +41296,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/CollectionsPage.tsx",
-          "search": "<div className=\"emvb-agents-table\" {...SCROLLABLE} aria-label=\"Collections\">",
+          "search": "<div className=\"emvb-agents-table\" {...SCROLLABLE} aria-label={editorText(\"Collections\")}>",
           "replace": "<div>"
         }
       ],
@@ -42272,8 +42272,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useCoDesign.ts",
-          "search": "setError(result.code === \"STALE_BASE\" ? stalePage : result.reason);",
-          "replace": "setError(result.reason);"
+          "search": "setError(editorMessage(result.code === \"STALE_BASE\" ? stalePage : result.reason));",
+          "replace": "setError(editorMessage(result.reason));"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/editor/codesign-panel.test.tsx"],
@@ -42286,7 +42286,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/Timeline.tsx",
-          "search": "{v.agent.tool === \"accept_proposal\" ? \"Via agent\" : \"Agent\"}",
+          "search": "{editorText(v.agent.tool === \"accept_proposal\" ? \"Via agent\" : \"Agent\")}",
           "replace": "Agent"
         }
       ],
@@ -42582,7 +42582,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/pages/AgentSetup.tsx",
-          "search": "                <span className=\"emvb-sr-only\">: {STATUS[step.state]}</span>\n",
+          "search": "                <span className=\"emvb-sr-only\">\n                  {editorText(\": {status}\", { status: editorText(STATUS[step.state]) })}\n                </span>\n",
           "replace": ""
         }
       ],
@@ -45103,8 +45103,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/ConvertToRichText.tsx",
-          "search": "      setState(plan.ok ? { kind: \"confirm\", plan } : { kind: \"error\", message: plan.message });",
-          "replace": "      if (plan.ok) await writeRichText(fetcher, entry, plan);\n      setState(plan.ok ? { kind: \"confirm\", plan } : { kind: \"error\", message: plan.message });"
+          "search": "      const plan = await planRichText(fetcher, entry, layout);\n",
+          "replace": "      const plan = await planRichText(fetcher, entry, layout);\n      if (plan.ok) await writeRichText(fetcher, entry, plan);\n"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/widgets/convert-rich-text.test.tsx"],
@@ -45501,8 +45501,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/IconControls.tsx",
-          "search": "        ) : inherited ? (\n          <InheritedStart\n            summary={shadowSummary(inherited)}\n            label=\"drop shadow\"",
-          "replace": "        ) : false ? (\n          <InheritedStart\n            summary={shadowSummary(inherited)}\n            label=\"drop shadow\""
+          "search": "        ) : inherited ? (\n          <InheritedStart\n            summary={shadowSummary(inherited)}\n            label={editorText(\"drop shadow\")}",
+          "replace": "        ) : false ? (\n          <InheritedStart\n            summary={shadowSummary(inherited)}\n            label={editorText(\"drop shadow\")}"
         }
       ],
       "command": [
@@ -45519,8 +45519,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/EffectsControls.tsx",
-          "search": "        {value ? (\n          <>\n            <ColorControl\n              label=\"Shadow color\"",
-          "replace": "        {value && !inherited ? (\n          <>\n            <ColorControl\n              label=\"Shadow color\""
+          "search": "        {value ? (\n          <>\n            <ColorControl\n              label={editorText(\"Shadow color\")}",
+          "replace": "        {value && !inherited ? (\n          <>\n            <ColorControl\n              label={editorText(\"Shadow color\")}"
         }
       ],
       "command": [
@@ -46695,8 +46695,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/settings/FieldBindControl.tsx",
-          "search": "          <Select.Option value={MANUAL} disabled={known}>\n            {CHOOSE}\n          </Select.Option>",
-          "replace": "          {!known && <Select.Option value={MANUAL}>{CHOOSE}</Select.Option>}"
+          "search": "          <Select.Option value={MANUAL} disabled={known}>\n            {choose()}\n          </Select.Option>",
+          "replace": "          {!known && <Select.Option value={MANUAL}>{choose()}</Select.Option>}"
         }
       ],
       "command": [
@@ -50633,7 +50633,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/panels/TokenScales.tsx",
-          "search": "            aria-label={`${kind === \"type\" ? \"Body size\" : \"Base gap\"} (px)`}\n",
+          "search": "            aria-label={editorText(kind === \"type\" ? \"Body size (px)\" : \"Base gap (px)\")}\n",
           "replace": ""
         }
       ],
@@ -52805,7 +52805,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/font-files-api.ts",
-          "search": "  if (problem) throw new Error(problem);\n",
+          "search": "  if (problem) throw new Error(editorMessage(problem));\n",
           "replace": ""
         }
       ],
@@ -54433,8 +54433,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/co-design.ts",
-          "search": "return count > 1 ? `${added} (${count} elements)` : added;",
-          "replace": "return count > 1 ? added : added;"
+          "search": "? editorText(\"{change} ({count} elements)\", { change: added, count })",
+          "replace": "? added"
         }
       ],
       "command": [
@@ -55137,8 +55137,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/A11yCopilot.tsx",
-          "search": "      aria-label={`A11y ${report.score}: accessibility score of 100, ${count} issue${count === 1 ? \"\" : \"s\"}`}",
-          "replace": "      aria-label={`Accessibility score ${report.score} of 100, ${count} issue${count === 1 ? \"\" : \"s\"}`}"
+          "search": "          : \"A11y {score}: accessibility score of 100, {count} issues\",",
+          "replace": "          : \"Accessibility score {score} of 100, {count} issues\","
         }
       ],
       "command": [
@@ -55454,8 +55454,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/ConvertToRichText.tsx",
-          "search": "    .map(([type, n]) => elementCount(type, n))",
-          "replace": "    .map(([type, n]) => (n === 1 ? type : `${n} ${type}s`))"
+          "search": "        : elementCount(type, n);",
+          "replace": "        : n === 1 ? type : `${n} ${type}s`;"
         }
       ],
       "command": [
@@ -55474,8 +55474,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/widgets/ConvertToRichText.tsx",
-          "search": "    .map(([type, n]) => elementCount(type, n))",
-          "replace": "    .map(([type, n]) => (n === 1 ? type : `${n} ${type}s`))"
+          "search": "        : elementCount(type, n);",
+          "replace": "        : n === 1 ? type : `${n} ${type}s`;"
         }
       ],
       "command": ["bun", "run", "e2e", "e2e/export-html.e2e.ts", "--project=node", "-g", "W-1091"],
@@ -59698,6 +59698,342 @@
         "./packages/emvb/src/admin/editor/panels/settings/loop-field-pickers.test.tsx"
       ],
       "expect": "\\(fail\\) W-1148"
+    },
+    {
+      "id": "W-1125/shortcut-actions-english",
+      "requirement": "W-1125",
+      "description": "The Keyboard shortcuts dialog lists its actions in English in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/ShortcutsDialog.tsx",
+          "search": "<td>{editorText(action)}</td>",
+          "replace": "<td>{action}</td>"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/french-top.test.tsx"],
+      "expect": "\\(fail\\) W-1125: French editor dialogs > confirmations, shortcuts and scheduling are French"
+    },
+    {
+      "id": "W-1125/toast-close-english",
+      "requirement": "W-1125",
+      "description": "Toasts keep Kumo's English Close name in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/EditorToasts.tsx",
+          "search": "if (button.getAttribute(\"aria-label\") !== close) button.setAttribute(\"aria-label\", close);",
+          "replace": "if (button.getAttribute(\"aria-label\") !== close) button.getAttribute(\"aria-label\");"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/french-top.test.tsx"],
+      "expect": "\\(fail\\) W-1125: French editor messages > a toast with its action is French"
+    },
+    {
+      "id": "W-1125/arrange-refusal-english",
+      "requirement": "W-1125",
+      "description": "A refused move (a form inside a form) is announced in English in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/french/top.ts",
+          "search": "    \"Un formulaire ne peut pas aller dans un autre formulaire.\",",
+          "replace": "    \"A form can't go inside another form.\","
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/french-top.test.tsx"],
+      "expect": "\\(fail\\) W-1125: French editor messages > refusals from the core"
+    },
+    {
+      "id": "W-1125/panels-popup-triggers-heading-english",
+      "requirement": "W-1125",
+      "description": "The popup Triggers heading is rendered without editorText, so the French admin shows English.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/TriggersEditor.tsx",
+          "search": "<h3 className=\"emvb-section-label\">{editorText(\"Triggers\")}</h3>",
+          "replace": "<h3 className=\"emvb-section-label\">Triggers</h3>"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/french-panels.test.tsx"],
+      "expect": "\"Triggers\""
+    },
+    {
+      "id": "W-1125/panels-template-nomatch-catalog-missing",
+      "requirement": "W-1125",
+      "description": "The Templates tab's no-match message has no French catalog entry, so it shows in English.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/french/panels.ts",
+          "search": "  'No templates match \"{query}\".': \"Aucun modèle ne correspond à « {query} ».\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/french-panels.test.tsx"],
+      "expect": "No templates match"
+    },
+    {
+      "id": "W-1125/panels-create-variable-english",
+      "requirement": "W-1125",
+      "description": "The colour field's Create variable button is not translated in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
+          "search": "{editorText(\"Create variable\")}",
+          "replace": "Create variable"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/panels/french-panels.test.tsx"],
+      "expect": "\"Create variable\""
+    },
+    {
+      "id": "W-1125/style-options-english",
+      "requirement": "W-1125",
+      "description": "The Style tab's select options (Text align, Cursor, Border style...) stay English in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/StyleRow.tsx",
+          "search": "              {editorTextIn(styleKey, option.label)}",
+          "replace": "              {option.label}"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/panels/settings/french-style.test.tsx"
+      ],
+      "expect": "Style row reads French"
+    },
+    {
+      "id": "W-1125/number-field-label-english",
+      "requirement": "W-1125",
+      "description": "Number fields (Duration, Delay, Blur, Opacity...) show the English label their caller passes.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/NumberRow.tsx",
+          "search": "a translated one has no catalog entry.\n  const label = editorText(englishLabel);",
+          "replace": "a translated one has no catalog entry.\n  const label = englishLabel;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/panels/settings/french-style.test.tsx"
+      ],
+      "expect": "Style row reads French"
+    },
+    {
+      "id": "W-1125/class-chips-english",
+      "requirement": "W-1125",
+      "description": "The Classes field's Save local styles as class action stays English in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/ClassChipInput.tsx",
+          "search": "          {editorText(\"Save local styles as class\")}",
+          "replace": "          Save local styles as class"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/panels/settings/french-style.test.tsx"
+      ],
+      "expect": "Advanced read French"
+    },
+    {
+      "id": "W-1125/style-sources-english",
+      "requirement": "W-1125",
+      "description": "Where styles come from names its layers (This element, Site default) in English.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/StyleSources.tsx",
+          "search": "label.startsWith(\".\") ? label : editorMessage(label)",
+          "replace": "label.startsWith(\".\") ? label : label"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/panels/settings/french-style.test.tsx"
+      ],
+      "expect": "Advanced read French"
+    },
+    {
+      "id": "W-1125/descriptor-label-untranslated",
+      "requirement": "W-1125",
+      "description": "A core element field label has no French catalog entry, so it shows in English in the French editor.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/french/elements.ts",
+          "search": "  \"Star rating\": \"Note en étoiles\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/french/elements.test.ts"],
+      "expect": "\"Star rating\""
+    },
+    {
+      "id": "W-1125/catalog-drops-slot",
+      "requirement": "W-1125",
+      "description": "A French translation drops its {label} slot, so the part type never shows.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/french/settings.ts",
+          "search": "\"Identifiant de la partie {label}\"",
+          "replace": "\"Identifiant de la partie\""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/french/elements.test.ts"],
+      "expect": "\\{label\\} part id → Identifiant de la partie\""
+    },
+    {
+      "id": "W-1125/visitors-heading-english",
+      "requirement": "W-1125",
+      "description": "The Visitors rules heading skips the French catalog and stays English in the French editor.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/AudienceEditor.tsx",
+          "search": "{editorText(\"Visitors\")}",
+          "replace": "Visitors"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/panels/settings/french-settings.test.tsx"
+      ],
+      "expect": "\"Visitors\""
+    },
+    {
+      "id": "W-1125/media-library-english",
+      "requirement": "W-1125",
+      "description": "The image picker's library button stays English in the French editor.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/MediaPicker.tsx",
+          "search": "          {editorText(\"Choose from library\")}\n",
+          "replace": "          Choose from library\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/panels/settings/french-settings.test.tsx"
+      ],
+      "expect": "\"Choose from library\""
+    },
+    {
+      "id": "W-1125/a11y-message-untranslated",
+      "requirement": "W-1125",
+      "description": "The accessibility co-pilot shows the core check's English message in the French editor.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/A11yCopilot.tsx",
+          "search": "{editorMessage(issue.message)}",
+          "replace": "{issue.message}"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/french/a11y-dialog.test.tsx"],
+      "expect": "The page already has an H1"
+    },
+    {
+      "id": "W-1125/a11y-template-missing",
+      "requirement": "W-1125",
+      "description": "A heading-order message with an interpolated level has no French template.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/french/a11y.ts",
+          "search": "\"This H{level} skips a level after an H{last}.\":",
+          "replace": "\"This H{level} skips one level after an H{last}.\":"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/french/a11y.test.ts"],
+      "expect": "This H4 skips a level after an H"
+    },
+    {
+      "id": "W-1125/image-editor-tool-name-english",
+      "requirement": "W-1125",
+      "description": "The image editor's tool switcher names its tools in English in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/image-editor/parts.tsx",
+          "search": "aria-label={editorText(tool.label)}",
+          "replace": "aria-label={tool.label}"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/image-editor/image-editor-dialog.test.tsx",
+        "-t",
+        "W-1125"
+      ],
+      "expect": "\\(fail\\) the image editor in the French admin \\(W-1125\\) > the adjust tool shows no English"
+    },
+    {
+      "id": "W-1125/font-files-label-english",
+      "requirement": "W-1125",
+      "description": "The Stored font files button in Site styles is plain English text in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/FontFiles.tsx",
+          "search": "{editorText(\"Stored font files\")}",
+          "replace": "Stored font files"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/french/source.test.ts"],
+      "expect": "editor/panels/FontFiles.tsx: Stored font files"
+    },
+    {
+      "id": "W-1125/half-french-message",
+      "requirement": "W-1125",
+      "description": "editorMessage lets a template that is only slots around \" and \" stand for any English sentence, so it shows half French.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-language.ts",
+          "search": ".filter(([english]) => /\\{\\w+\\}/.test(english) && anchored(english))",
+          "replace": ".filter(([english]) => /\\{\\w+\\}/.test(english))"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/french-top.test.tsx",
+        "-t",
+        "stays whole"
+      ],
+      "expect": "Headings et a widget"
+    },
+    {
+      "id": "W-1125/pages-new-page-english",
+      "requirement": "W-1125",
+      "description": "The Visual pages list's New page button stays English in the French admin.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/pages/PageList.tsx",
+          "search": "<NewButton label={editorText(\"New page\")}",
+          "replace": "<NewButton label=\"New page\""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/french/source.test.ts"],
+      "expect": "pages/PageList.tsx: New page"
+    },
+    {
+      "id": "W-1125/route-error-english",
+      "requirement": "W-1125",
+      "description": "A route error the admin shows (No such page.) has no French, so the French admin shows it in English.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/french/admin.ts",
+          "search": "  \"No such page.\": \"Cette page n’existe pas.\",\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/french/source.test.ts",
+        "-t",
+        "routes send"
+      ],
+      "expect": "No such page\\."
     }
   ]
 }

@@ -20,6 +20,7 @@ import {
   XIcon,
 } from "@phosphor-icons/react";
 import * as React from "react";
+import { editorMessage, editorText, editorTextIn } from "../editor/editor-language.ts";
 import { SOLID_PRIMARY, UI_CSS } from "../ui.ts";
 import { EditorCanvas } from "./Canvas.tsx";
 import {
@@ -169,7 +170,7 @@ function useRecipeFile(name: string) {
   const errorNote = error ? (
     <span className="emvb-ie-recipe-error" role="alert" data-emvb-image-recipe-error="">
       <WarningCircleIcon aria-hidden="true" />
-      {error}
+      {editorMessage(error)}
     </span>
   ) : null;
   const fileInput = (
@@ -178,7 +179,7 @@ function useRecipeFile(name: string) {
       type="file"
       accept="application/json,.json"
       hidden
-      aria-label="Load recipe file"
+      aria-label={editorText("Load recipe file")}
       data-emvb-image-recipe-file=""
       onChange={(event) => {
         const input = event.currentTarget;
@@ -209,7 +210,7 @@ function RecipeMenu({ name }: { name: string }) {
               disabled={editor.disabled || !editor.hasImage}
               data-emvb-image-recipe=""
             >
-              Recipe
+              {editorTextIn("image editor", "Recipe")}
             </Button>
           }
         />
@@ -230,10 +231,10 @@ function RecipeItems({ recipe }: { recipe: ReturnType<typeof useRecipeFile> }) {
         disabled={!recipe.current}
         onClick={recipe.download}
       >
-        Download recipe
+        {editorText("Download recipe")}
       </DropdownMenu.Item>
       <DropdownMenu.Item icon={FileArrowUpIcon} onClick={recipe.pick}>
-        Load recipe…
+        {editorText("Load recipe…")}
       </DropdownMenu.Item>
     </>
   );
@@ -255,7 +256,7 @@ function SaveCopyButton() {
       aria-haspopup="dialog"
       data-emvb-image-save=""
     >
-      Save copy
+      {editorText("Save copy")}
     </Button>
   );
 }
@@ -272,7 +273,7 @@ function CancelButton({ compact = false }: { compact?: boolean }) {
             size="sm"
             shape="square"
             className="emvb-ie-btn emvb-ie-btn-icon emvb-ie-touch"
-            aria-label="Close editor"
+            aria-label={editorText("Close editor")}
             icon={<XIcon aria-hidden="true" />}
             data-emvb-image-cancel=""
           />
@@ -285,7 +286,7 @@ function CancelButton({ compact = false }: { compact?: boolean }) {
             className="emvb-ie-btn"
             data-emvb-image-cancel=""
           >
-            Cancel
+            {editorText("Cancel")}
           </Button>
         )
       }
@@ -297,7 +298,7 @@ function CancelButton({ compact = false }: { compact?: boolean }) {
 function StatusBadge({ renderMode, reason }: { renderMode: RenderMode; reason?: string }) {
   const editor = useImageEditor();
   if (editor.status === "error") {
-    const message = errorMessage(editor.error);
+    const message = editorMessage(errorMessage(editor.error));
     return (
       <span className="emvb-ie-badge" title={message}>
         <Badge variant="error">
@@ -309,14 +310,18 @@ function StatusBadge({ renderMode, reason }: { renderMode: RenderMode; reason?: 
   if (editor.status === "loading" || editor.status === "idle") {
     return (
       <span className="emvb-ie-badge">
-        <Badge variant="neutral">Loading</Badge>
+        <Badge variant="neutral">{editorText("Loading")}</Badge>
       </span>
     );
   }
   if (renderMode !== "main") return null;
   return (
-    <span className="emvb-ie-badge" title={reason} data-emvb-image-mode="main">
-      <Badge variant="neutral">Standard preview</Badge>
+    <span
+      className="emvb-ie-badge"
+      title={reason === undefined ? undefined : editorMessage(reason)}
+      data-emvb-image-mode="main"
+    >
+      <Badge variant="neutral">{editorText("Standard preview")}</Badge>
     </span>
   );
 }
@@ -355,9 +360,12 @@ function DesktopLayout({ ready, name }: { ready: Ready; name: string }) {
           <span
             className="emvb-ie-badge"
             data-emvb-image-reduced=""
-            title={`The original is ${sizeLabel(ready.source.reducedFrom.width, ready.source.reducedFrom.height)}, more than this browser can edit. The copy is saved at the reduced size; the original stays untouched.`}
+            title={editorText(
+              "The original is {size}, more than this browser can edit. The copy is saved at the reduced size; the original stays untouched.",
+              { size: sizeLabel(ready.source.reducedFrom.width, ready.source.reducedFrom.height) },
+            )}
           >
-            <Badge variant="neutral">Reduced to fit</Badge>
+            <Badge variant="neutral">{editorText("Reduced to fit")}</Badge>
           </span>
         ) : null}
         <div className="emvb-ie-toolbar-end">
@@ -381,7 +389,7 @@ function DesktopLayout({ ready, name }: { ready: Ready; name: string }) {
           className="emvb-ie-resize"
           role="separator"
           aria-orientation="vertical"
-          aria-label="Resize the sidebar"
+          aria-label={editorText("Resize the sidebar")}
           aria-valuemin={SIDEBAR.min}
           aria-valuemax={SIDEBAR.max}
           aria-valuenow={sidebar}
@@ -476,7 +484,7 @@ function PanelSheet({
   return (
     <section
       aria-hidden={!open}
-      aria-label={`${label} controls`}
+      aria-label={editorText("{label} controls", { label })}
       className="emvb-ie-sheet"
       data-open={open || undefined}
       data-dragging={dragSnap === null ? undefined : ""}
@@ -485,13 +493,17 @@ function PanelSheet({
       style={{ height: `${height * 100}%` }}
     >
       <div
-        aria-label="Resize panel"
+        aria-label={editorText("Resize panel")}
         aria-orientation="horizontal"
         aria-valuemax={100}
         aria-valuemin={0}
         aria-valuenow={Math.round(height * 100)}
         aria-valuetext={
-          height === SNAP_POINTS[1] ? "Expanded" : height === SNAP_POINTS[0] ? "Peek" : undefined
+          height === SNAP_POINTS[1]
+            ? editorText("Expanded")
+            : height === SNAP_POINTS[0]
+              ? editorText("Peek")
+              : undefined
         }
         className="emvb-ie-sheet-grip"
         role="separator"
@@ -560,8 +572,9 @@ function CompactLayout({ name }: { name: string }) {
   };
   // Keep the photo above the sheet: pad the canvas by the sheet's peek height.
   const inset = panelOpen && rootHeight ? Math.max(0, rootHeight * SNAP_POINTS[0] - 28) : undefined;
-  const label =
-    editor.tool === "compose" ? "Crop" : editor.tool.charAt(0).toUpperCase() + editor.tool.slice(1);
+  const label = editorText(
+    editor.tool === "compose" ? "Crop" : editor.tool.charAt(0).toUpperCase() + editor.tool.slice(1),
+  );
   return (
     <div className="emvb-ie-compact" ref={rootRef} data-slot="image-editor-compact">
       <header className="emvb-ie-compact-head">
@@ -578,7 +591,7 @@ function CompactLayout({ name }: { name: string }) {
                   variant="ghost"
                   shape="square"
                   size="sm"
-                  aria-label="More"
+                  aria-label={editorText("More")}
                   className="emvb-ie-btn emvb-ie-btn-icon emvb-ie-touch"
                   icon={<DotsThreeIcon aria-hidden="true" weight="bold" />}
                   data-emvb-image-more=""
@@ -592,7 +605,7 @@ function CompactLayout({ name }: { name: string }) {
                 disabled={!editor.hasImage || editor.recipes.current === null}
                 onClick={() => editor.resetAll()}
               >
-                Reset all edits
+                {editorText("Reset all edits")}
               </DropdownMenu.Item>
               <RecipeItems recipe={recipe} />
             </DropdownMenu.Content>
@@ -624,7 +637,7 @@ function CompactLayout({ name }: { name: string }) {
             variant="ghost"
             shape="square"
             size="sm"
-            aria-label="Close panel"
+            aria-label={editorText("Close panel")}
             className="emvb-ie-btn emvb-ie-btn-icon emvb-ie-touch"
             icon={<XIcon aria-hidden="true" />}
             onClick={closePanel}
@@ -793,7 +806,9 @@ function StateFrame({
         <div className="emvb-ie-toolbar">
           <span className="emvb-ie-file">
             <span className="emvb-ie-file-name">
-              {phase.kind === "error" ? "Couldn't open the picture" : "Opening the picture…"}
+              {editorText(
+                phase.kind === "error" ? "Couldn't open the picture" : "Opening the picture…",
+              )}
             </span>
           </span>
           <div className="emvb-ie-toolbar-end">
@@ -805,24 +820,24 @@ function StateFrame({
             {phase.kind === "loading" ? (
               <div className="emvb-ie-loading" aria-busy="true">
                 <span className="emvb-ie-spinner" aria-hidden="true" />
-                <span className="emvb-ie-sr">Opening the picture…</span>
+                <span className="emvb-ie-sr">{editorText("Opening the picture…")}</span>
               </div>
             ) : (
               <div className="emvb-ie-error" role="alert" data-emvb-image-error="">
                 <span className="emvb-ie-error-icon" aria-hidden="true">
                   <WarningCircleIcon weight="duotone" />
                 </span>
-                <h3>Can't edit this picture</h3>
-                <p>{phase.message}</p>
+                <h3>{editorText("Can't edit this picture")}</h3>
+                <p>{editorMessage(phase.message)}</p>
                 {phase.retry ? (
                   <Button variant="outline" size="sm" className="emvb-ie-btn" onClick={onRetry}>
-                    Try again
+                    {editorText("Try again")}
                   </Button>
                 ) : (
                   <Dialog.Close
                     render={(props) => (
                       <Button {...props} variant="outline" size="sm" className="emvb-ie-btn">
-                        Back to the page
+                        {editorText("Back to the page")}
                       </Button>
                     )}
                   />
@@ -942,10 +957,10 @@ export default function ImageEditorDialog({
       <Dialog className="emvb-image-editor-popup" data-emvb-image-editor-popup="">
         <style>{UI_CSS + IMAGE_EDITOR_CSS}</style>
         <Dialog.Title className="emvb-ie-sr" data-emvb-dialog="image-editor-shell">
-          Edit image
+          {editorText("Edit image")}
         </Dialog.Title>
         <Dialog.Description className="emvb-ie-sr">
-          Crop, rotate and adjust a copy of this picture.
+          {editorText("Crop, rotate and adjust a copy of this picture.")}
         </Dialog.Description>
         <TooltipProvider>
           {open ? (

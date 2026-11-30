@@ -1,6 +1,7 @@
 import { Badge, Banner, Button, DropdownMenu, Input } from "@cloudflare/kumo";
 import { DotsThreeIcon, MagicWandIcon, WarningCircleIcon } from "@phosphor-icons/react";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import {
   ImageEdit,
   sanitizeMediaUrl,
@@ -52,7 +53,20 @@ type Props = {
 const ORIGINAL_DELETED =
   "The original picture was deleted from the media library, so this image can't be reset. It keeps the edited copy.";
 
+/** Core's edit summary ("Cropped · Exposure +20 · +2 more"), part by part; numbers stay. */
+const editSummaryText = (summary: string) =>
+  summary
+    .split(" · ")
+    .map((part) => {
+      const more = /^\+(\d+) more$/.exec(part);
+      if (more) return editorText("+{count} more", { count: more[1] ?? "" });
+      const [, name = part, amount = ""] = /^(.+?)((?: [+-]?\d+%?)?)$/.exec(part) ?? [];
+      return editorText(name) + amount;
+    })
+    .join(" · ");
+
 export function MediaPicker({ node, fetcher, onChange, label = "Image", editable = false }: Props) {
+  const shownLabel = editorText(label);
   const props = propsOf(node);
   const src = typeof props.src === "string" ? props.src : "";
   const [open, setOpen] = React.useState(false);
@@ -97,7 +111,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
       setItems(await listImages(fetcher, { limit: 40 }));
     } catch (caught) {
       setLibraryError(
-        caught instanceof Error ? caught.message : "Couldn't load the media library.",
+        caught instanceof Error ? caught.message : editorText("Couldn't load the media library."),
       );
       setItems([]);
     } finally {
@@ -121,7 +135,9 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
   const edit = ImageEdit.safeParse(props.edit);
   /** W-487: say why a picture can't be edited instead of offering a button that fails. */
   const editCheck = src ? editableSource(props, window.location.origin) : null;
-  const editSummary = edit.success ? summarizeImageEdit(edit.data.recipe, 12) || "Edited" : null;
+  const editSummary = edit.success
+    ? editSummaryText(summarizeImageEdit(edit.data.recipe, 12)) || editorText("Edited")
+    : null;
 
   /** W-485: upload the edited copy as a new item; the original stays in the library. */
   const saveCopy = async (file: File, copy: { width: number; height: number; edit: unknown }) => {
@@ -165,7 +181,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
       const target = imageTarget();
       if (!target) return;
       if (id && !original) {
-        setError(ORIGINAL_DELETED);
+        setError(editorText(ORIGINAL_DELETED));
         return;
       }
       const next = propsFromOriginal(propsOf(target), original);
@@ -173,7 +189,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
     } catch (caught) {
       if (!imageTarget()) return;
       setError(
-        `Couldn't reach the media library to find the original.${caught instanceof Error && caught.message ? ` ${caught.message}` : ""}`,
+        `${editorText("Couldn't reach the media library to find the original.")}${caught instanceof Error && caught.message ? ` ${caught.message}` : ""}`,
       );
     } finally {
       setBusy(false);
@@ -200,7 +216,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
       if (target) applyItem(item, target);
     } catch (caught) {
       if (!imageTarget()) return;
-      setError(caught instanceof Error ? caught.message : "Upload failed.");
+      setError(caught instanceof Error ? caught.message : editorText("Upload failed."));
     } finally {
       setBusy(false);
       if (fileRef.current) fileRef.current.value = "";
@@ -215,13 +231,15 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
       return;
     }
     if (trimmed === "") {
-      setError("Choose a library image, upload a file, or enter a URL.");
+      setError(editorText("Choose a library image, upload a file, or enter a URL."));
       return;
     }
     const safe = sanitizeMediaUrl(trimmed);
     if (!safe) {
       setError(
-        "Use a full URL such as https://example.com/photo.jpg or a path such as /uploads/photo.jpg.",
+        editorText(
+          "Use a full URL such as https://example.com/photo.jpg or a path such as /uploads/photo.jpg.",
+        ),
       );
       return;
     }
@@ -232,14 +250,14 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
 
   return (
     <div className="emvb-field-group" data-emvb-field="src" data-emvb-media-picker="">
-      <label className="emvb-field-label">{label}</label>
+      <label className="emvb-field-label">{shownLabel}</label>
       {src ? (
         <div className="emvb-media-preview">
           <img src={src} alt="" className="emvb-media-thumb" />
           <span className="emvb-helper emvb-mono">{src}</span>
           {editSummary ? (
             <span className="emvb-media-edited" data-emvb-image-edited="">
-              <Badge variant="neutral">Edited</Badge>
+              <Badge variant="neutral">{editorText("Edited")}</Badge>
               <span className="emvb-helper" data-emvb-image-edit-summary="">
                 {editSummary}
               </span>
@@ -247,7 +265,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
           ) : null}
         </div>
       ) : (
-        <p className="emvb-helper">No image selected yet.</p>
+        <p className="emvb-helper">{editorText("No image selected yet.")}</p>
       )}
       <div className="emvb-media-actions">
         <Button
@@ -264,7 +282,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
           ref={libraryOpenerRef}
           data-emvb-media-library=""
         >
-          Choose from library
+          {editorText("Choose from library")}
         </Button>
         <Button
           type="button"
@@ -276,7 +294,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
           aria-disabled={busy}
           data-emvb-media-upload-btn=""
         >
-          Upload
+          {editorText("Upload")}
         </Button>
         {editable && src && editCheck?.ok ? (
           <ImageEditButton imageProps={props} onSave={saveCopy} />
@@ -292,7 +310,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
             aria-disabled={busy}
             data-emvb-image-reset-original=""
           >
-            Reset to original
+            {editorText("Reset to original")}
           </Button>
         ) : null}
         <input
@@ -309,12 +327,12 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
       </div>
       {editable && src && editCheck && !editCheck.ok ? (
         <p className="emvb-helper" data-emvb-image-cant-edit={editCheck.reason}>
-          {editCheck.message}
+          {editorText(editCheck.message)}
         </p>
       ) : null}
       <Input
         ref={urlInputRef}
-        label="Or paste a URL"
+        label={editorText("Or paste a URL")}
         className={FIELD}
         value={urlDraft}
         error={error ?? undefined}
@@ -330,7 +348,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
           className="emvb-media-dialog"
           ref={libraryRef}
           role="dialog"
-          aria-label="Media library"
+          aria-label={editorText("Media library")}
           data-emvb-media-dialog=""
           onKeyDown={(event) => {
             // W-817: Escape left the library open; it closes it like Close does. The editor's
@@ -342,7 +360,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
           }}
         >
           <div className="emvb-media-dialog-head">
-            <h3 className="emvb-panel-title">Media library</h3>
+            <h3 className="emvb-panel-title">{editorText("Media library")}</h3>
             <Button
               type="button"
               className={BUTTON}
@@ -351,12 +369,12 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
               autoFocus
               onClick={closeLibrary}
             >
-              Close
+              {editorText("Close")}
             </Button>
           </div>
           {busy && (
             <p className="emvb-helper" role="status">
-              Loading…
+              {editorText("Loading…")}
             </p>
           )}
           {!busy && libraryError && (
@@ -364,7 +382,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
               role="alert"
               variant="error"
               icon={<WarningCircleIcon aria-hidden="true" />}
-              title="Couldn't load the media library"
+              title={editorText("Couldn't load the media library")}
               description={libraryError}
               action={
                 <Button
@@ -376,13 +394,13 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
                     void loadLibrary();
                   }}
                 >
-                  Retry
+                  {editorText("Retry")}
                 </Button>
               }
             />
           )}
           {!busy && !libraryError && items.length === 0 && (
-            <p className="emvb-helper">No images yet. Upload one to get started.</p>
+            <p className="emvb-helper">{editorText("No images yet. Upload one to get started.")}</p>
           )}
           <ul className="emvb-media-grid">
             {items.map((item) => (
@@ -410,7 +428,9 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
                           size="sm"
                           shape="square"
                           className="emvb-media-card-menu"
-                          aria-label={`More for ${item.alt || item.filename}`}
+                          aria-label={editorText("More for {name}", {
+                            name: item.alt || item.filename,
+                          })}
                           icon={<DotsThreeIcon aria-hidden="true" weight="bold" />}
                           data-emvb-media-menu={item.id}
                         />
@@ -425,7 +445,7 @@ export function MediaPicker({ node, fetcher, onChange, label = "Image", editable
                         }}
                         data-emvb-media-edit={item.id}
                       >
-                        Edit…
+                        {editorText("Edit…")}
                       </DropdownMenu.Item>
                     </DropdownMenu.Content>
                   </DropdownMenu>

@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 import { Empty, Table } from "@cloudflare/kumo";
 import { SquaresFourIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -92,7 +93,7 @@ function FilterTabs({
       ref={rowRef}
       className="emvb-theme-filters"
       role="tablist"
-      aria-label="Filter by type"
+      aria-label={editorText("Filter by type")}
       onKeyDown={onKeyDown}
     >
       {FILTERS.map(({ value, label }) => {
@@ -115,7 +116,7 @@ function FilterTabs({
             data-active={selected ? "true" : undefined}
             onClick={() => onChange(value)}
           >
-            {label}
+            {editorText(label)}
             {count > 0 && <span className="emvb-theme-filter-count emvb-tabular">{count}</span>}
           </button>
         );
@@ -138,7 +139,7 @@ export function ThemePartList({ fetcher }: { fetcher: Fetcher }) {
     <div className="emvb-list-actions">
       <ImportButton source="html" onClick={() => setImportingHtml(true)} />
       <ImportButton onClick={() => setImporting(true)} />
-      <NewButton label="New theme part" onClick={() => setCreating(true)} />
+      <NewButton label={editorText("New theme part")} onClick={() => setCreating(true)} />
     </div>
   );
 
@@ -155,8 +156,10 @@ export function ThemePartList({ fetcher }: { fetcher: Fetcher }) {
   const selection = useSelection(list.state === "ready" ? list.items.map((p) => p.id) : []);
   const titles = new Map(list.state === "ready" ? list.items.map((p) => [p.id, p.title]) : []);
 
-  const emptyFilterLabel =
-    filter === "all" ? "theme parts" : FILTERS.find((f) => f.value === filter)?.label.toLowerCase();
+  // W-1125: one whole sentence per filter, so French can agree "Aucun en-tête" / "Aucune section".
+  const emptyFilterTitle = editorText(
+    `No ${filter === "all" ? "theme parts" : (FILTERS.find((f) => f.value === filter)?.label.toLowerCase() ?? "")} yet`,
+  );
 
   return (
     <>
@@ -170,7 +173,7 @@ export function ThemePartList({ fetcher }: { fetcher: Fetcher }) {
           <ListSearch
             value={query}
             onChange={setQuery}
-            label="Search theme parts"
+            label={editorText("Search theme parts")}
             inputRef={searchRef}
           />
         </>
@@ -183,19 +186,25 @@ export function ThemePartList({ fetcher }: { fetcher: Fetcher }) {
         noun="theme part"
         nouns="theme parts"
         onChanged={list.retry}
-        deleteNote="Pages that use a deleted synced section or loop item show nothing in its place until you restore it."
+        deleteNote={editorText(
+          "Pages that use a deleted synced section or loop item show nothing in its place until you restore it.",
+        )}
         usage={(ids) => partsInUse(fetcher, ids)}
       />
-      {list.state === "loading" && <ListLoading label="Loading theme parts…" />}
+      {list.state === "loading" && <ListLoading label={editorText("Loading theme parts…")} />}
       {list.state === "error" && (
-        <ListError title="Couldn't load theme parts" message={list.message} onRetry={list.retry} />
+        <ListError
+          title={editorText("Couldn't load theme parts")}
+          message={editorMessage(list.message)}
+          onRetry={list.retry}
+        />
       )}
       {list.state === "ready" && list.items.length === 0 && (
         <div className="emvb-surface-card emvb-empty-shell">
           <Empty
             icon={<SquaresFourIcon size={32} aria-hidden="true" />}
-            title="No site parts yet"
-            description="Create a Header, Footer, content template, Popup, or Float."
+            title={editorText("No site parts yet")}
+            description={editorText("Create a Header, Footer, content template, Popup, or Float.")}
             contents={newPart}
           />
         </div>
@@ -206,8 +215,8 @@ export function ThemePartList({ fetcher }: { fetcher: Fetcher }) {
             <div className="emvb-surface-card emvb-empty-shell">
               <Empty
                 icon={<SquaresFourIcon size={32} aria-hidden="true" />}
-                title={`No ${emptyFilterLabel} yet`}
-                description="Create one or choose a different filter."
+                title={emptyFilterTitle}
+                description={editorText("Create one or choose a different filter.")}
                 contents={newPart}
               />
             </div>
@@ -231,11 +240,11 @@ export function ThemePartList({ fetcher }: { fetcher: Fetcher }) {
                         noun="theme parts"
                       />
                     </Table.Head>
-                    <Table.Head>Title</Table.Head>
-                    <Table.Head>Type</Table.Head>
-                    <Table.Head>Conditions</Table.Head>
-                    <Table.Head>Status</Table.Head>
-                    <Table.Head>Last edited</Table.Head>
+                    <Table.Head>{editorText("Title")}</Table.Head>
+                    <Table.Head>{editorText("Type")}</Table.Head>
+                    <Table.Head>{editorText("Conditions")}</Table.Head>
+                    <Table.Head>{editorText("Status")}</Table.Head>
+                    <Table.Head>{editorText("Last edited")}</Table.Head>
                   </Table.Row>
                 </Table.Header>
                 <Table.Body>

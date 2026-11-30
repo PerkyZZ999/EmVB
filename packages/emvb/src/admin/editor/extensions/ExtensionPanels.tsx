@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import type { ExtensionManifest } from "../../../core/index.ts";
 import { useExtensions, useExtensionSourceValuesContext } from "../extensions-context.tsx";
 
@@ -12,14 +13,14 @@ export function ExtensionPanels() {
   if (panels.length === 0) return null;
   return (
     <div className="emvb-ext-panels emvb-add-group" data-emvb-ext-panels="">
-      <h3 className="emvb-add-group-title">Extensions</h3>
+      <h3 className="emvb-add-group-title">{editorText("Extensions")}</h3>
       {panels.map(({ ext, panel }) => (
         <div key={panel.id} className="emvb-ext-panel" data-emvb-ext-panel={panel.id}>
           <h4 className="emvb-panel-title">{panel.label}</h4>
           {panel.description ? <p className="emvb-helper">{panel.description}</p> : null}
           <p className="emvb-helper">
-            From {ext.label}
-            {panel.source ? ` · source “${panel.source}”` : ""}
+            {editorText("From {name}", { name: ext.label })}
+            {panel.source ? ` · ${editorText("source “{name}”", { name: panel.source })}` : ""}
           </p>
           {panel.source ? <SourceValues ext={ext} name={panel.source} /> : null}
         </div>
@@ -34,19 +35,24 @@ function SourceValues({ ext, name }: { ext: ExtensionManifest; name: string }) {
   const source = ext.sources.find((s) => s.name === name);
   if (!source) return null;
   const id = `ext:${ext.id}/${name}`;
-  if (!all) return <p className="emvb-helper">Loading values…</p>;
+  if (!all) return <p className="emvb-helper">{editorText("Loading values…")}</p>;
   const values = all.get(id);
   if (!values) {
     return (
       <p className="emvb-helper" data-emvb-ext-source-unavailable="">
-        This source&apos;s values couldn&apos;t be read on this server.
+        {editorText("This source's values couldn't be read on this server.")}
       </p>
     );
   }
   const entries = Object.entries(values);
-  if (entries.length === 0) return <p className="emvb-helper">This source has no values.</p>;
+  if (entries.length === 0)
+    return <p className="emvb-helper">{editorText("This source has no values.")}</p>;
   return (
-    <dl className="emvb-ext-source" data-emvb-ext-source={id} aria-label={`${source.label} values`}>
+    <dl
+      className="emvb-ext-source"
+      data-emvb-ext-source={id}
+      aria-label={editorText("{name} values", { name: source.label })}
+    >
       {entries.map(([key, value]) => (
         <div key={key}>
           <dt>{key}</dt>

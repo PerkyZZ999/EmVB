@@ -3,6 +3,7 @@ import * as React from "react";
 import { sanitizeHref } from "../../core/index.ts";
 import type { PageSummary } from "../content-api.ts";
 import { FIELD } from "../ui.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 /** Where WordPress page ids went in earlier imports, so a site imports page by page (W-958). */
 const STORAGE_KEY = "emvb-elementor-page-links";
@@ -52,10 +53,11 @@ export function ImportPageLinks({
   if (ids.length === 0) return null;
   return (
     <fieldset className="emvb-import-links" data-emvb-import-links="">
-      <legend className="emvb-import-label">Page links</legend>
+      <legend className="emvb-import-label">{editorText("Page links")}</legend>
       <p className="emvb-helper">
-        This export links to WordPress pages by their number. Enter where each goes on this site,
-        such as /contact, or pick one of your pages. Leave one empty to leave its links out.
+        {editorText(
+          "This export links to WordPress pages by their number. Enter where each goes on this site, such as /contact, or pick one of your pages. Leave one empty to leave its links out.",
+        )}
       </p>
       <datalist id={listId}>
         {(pages ?? []).map((page) => (
@@ -70,13 +72,13 @@ export function ImportPageLinks({
         return (
           <Input
             key={id}
-            label={`WordPress page ${id}`}
+            label={editorText("WordPress page {id}", { id })}
             className={`${FIELD} emvb-mono`}
             list={listId}
-            placeholder="/address"
+            placeholder={editorText("/address")}
             value={value}
             aria-invalid={invalid || undefined}
-            error={invalid ? "Enter an address such as /contact." : undefined}
+            error={invalid ? editorText("Enter an address such as /contact.") : undefined}
             onChange={(event) => onChange(id, event.target.value)}
           />
         );

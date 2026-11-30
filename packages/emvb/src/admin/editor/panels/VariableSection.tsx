@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Input } from "@cloudflare/kumo";
 import {
   CaretDownIcon,
@@ -183,13 +184,13 @@ function ValueEditor({
             ref={picker}
             type="color"
             className="emvb-site-picker"
-            aria-label={`Pick ${item.name}`}
+            aria-label={editorText("Pick {label}", { label: item.name })}
             value={pickerHex(error ? current : text)}
             onChange={(event) => setText(withPreviousAlpha(event.target.value, committed.current))}
           />
         )}
         <Input
-          aria-label={`Value of ${item.name}`}
+          aria-label={editorText("Value of {name}", { name: item.name })}
           className={`${FIELD} emvb-site-value-input`}
           value={text}
           aria-invalid={error ? true : undefined}
@@ -208,10 +209,10 @@ function ValueEditor({
           }}
         />
       </div>
-      {error && <InlineError>{error}</InlineError>}
+      {error && <InlineError>{editorMessage(error)}</InlineError>}
       {kind === "font" && typeof item.value === "string" && (
         <p className="emvb-site-font-sample" style={{ fontFamily: item.value }}>
-          The quick brown fox jumps · 0123
+          {editorText("The quick brown fox jumps · 0123")}
         </p>
       )}
       <p className="emvb-mono emvb-site-token">var({token})</p>
@@ -242,7 +243,7 @@ function DarkValue({
     }
     const parsed = parseValue("color", trimmed);
     if (!parsed.ok || typeof parsed.value !== "string") {
-      setError(parsed.ok ? "Use a hex color such as #1a2b3c." : parsed.error);
+      setError(parsed.ok ? editorText("Use a hex color such as #1a2b3c.") : parsed.error);
       return;
     }
     setError(null);
@@ -252,9 +253,9 @@ function DarkValue({
     <div className="emvb-site-item-body" data-emvb-var-dark="">
       <div className="emvb-site-value-row">
         <Input
-          label="Dark mode"
+          label={editorText("Dark mode")}
           className={`${FIELD} emvb-site-value-input`}
-          placeholder="Same as light"
+          placeholder={editorText("Same as light")}
           value={text}
           aria-invalid={error ? true : undefined}
           onChange={(event) => setText(event.target.value)}
@@ -266,7 +267,7 @@ function DarkValue({
       </div>
       {error ? <InlineError>{error}</InlineError> : null}
       <p className="emvb-helper">
-        Used when the visitor's device is set to dark, or a Theme toggle chose dark.
+        {editorText("Used when the visitor's device is set to dark, or a Theme toggle chose dark.")}
       </p>
     </div>
   );
@@ -275,8 +276,16 @@ function DarkValue({
 /** "2 on page", and the classes that use it too: "2 on page · 1 class" (W-150). */
 const usageText = (onPage: number, inClasses: number) =>
   inClasses
-    ? `${onPage} on page · ${inClasses} ${inClasses === 1 ? "class" : "classes"}`
-    : `${onPage} on page`;
+    ? editorText(
+        inClasses === 1
+          ? "{count} on page · {classes} class"
+          : "{count} on page · {classes} classes",
+        {
+          count: onPage,
+          classes: inClasses,
+        },
+      )
+    : editorText("{count} on page", { count: onPage });
 
 export function VariableSection({
   title,
@@ -435,7 +444,7 @@ export function VariableSection({
       />
       {(items.length > 3 || filter.length > 0) && (
         <SiteSearch
-          label={`Search ${title.toLowerCase()}`}
+          label={editorText("Search {list}", { list: title.toLowerCase() })}
           value={filter}
           onChange={setFilter}
           data-emvb-var-filter={kind}
@@ -444,12 +453,17 @@ export function VariableSection({
       {items.length === 0 && !creating && (
         <p className="emvb-site-empty" data-emvb-var-empty={kind}>
           <EmptyIcon size={16} aria-hidden="true" />
-          {EMPTY[kind].text}
+          {editorText(EMPTY[kind].text)}
         </p>
       )}
       {items.length > 0 && visible.length === 0 && (
         <p className="emvb-helper" data-emvb-var-nomatch="">
-          No {title.toLowerCase()} match "{filter.trim()}".
+          {/* The slots stay their own text nodes, as the English sentence always rendered. */}
+          {editorText('No {list} match "{query}".')
+            .split(/\{(list|query)\}/)
+            .map((part, i) =>
+              i % 2 ? (part === "list" ? title.toLowerCase() : filter.trim()) : part,
+            )}
         </p>
       )}
       <ul className="emvb-site-items">
@@ -463,7 +477,9 @@ export function VariableSection({
           ).size;
           // W-316: a fluid token reads "14 → 18 px".
           const fluid = (item as { fluid?: { min: number; max: number } }).fluid;
-          const text = fluid ? `${fluid.min} → ${fluid.max} px fluid` : valueText(item.value);
+          const text = fluid
+            ? editorText("{min} → {max} px fluid", { min: fluid.min, max: fluid.max })
+            : valueText(item.value);
           return (
             <li
               key={item.id}
@@ -478,7 +494,7 @@ export function VariableSection({
                     <RenameInput
                       name={item.name}
                       initial={renameDraft ?? undefined}
-                      label={`Rename ${item.name}`}
+                      label={editorText("Rename {name}", { name: item.name })}
                       onDone={(next) => void rename(item.id, next)}
                     />
                   </span>
@@ -534,34 +550,42 @@ export function VariableSection({
                 )}
                 <span
                   className="emvb-site-usage"
-                  title={`Used ${onPage} ${onPage === 1 ? "time" : "times"} on this ${noun}${
-                    inClasses ? ` and in ${inClasses} ${inClasses === 1 ? "class" : "classes"}` : ""
-                  }`}
+                  title={
+                    editorText(
+                      onPage === 1
+                        ? "Used {count} time on this {noun}"
+                        : "Used {count} times on this {noun}",
+                      { count: onPage, noun: editorText(noun) },
+                    ) +
+                    (inClasses
+                      ? ` ${editorText(inClasses === 1 ? "and in {count} class" : "and in {count} classes", { count: inClasses })}`
+                      : "")
+                  }
                   data-emvb-usage=""
                   aria-live="polite"
                 >
                   {copied?.id === item.id
                     ? copied.ok
-                      ? "Copied"
-                      : "Couldn't copy"
+                      ? editorText("Copied")
+                      : editorText("Couldn't copy")
                     : usageText(onPage, inClasses)}
                 </span>
                 <RowMenu
-                  label={`Actions for ${item.name}`}
+                  label={`${editorText("Actions for")} ${item.name}`}
                   actions={[
                     {
-                      label: isOpen ? "Hide value" : "Edit value",
+                      label: editorText(isOpen ? "Hide value" : "Edit value"),
                       icon: PencilSimpleLineIcon,
                       onSelect: toggle,
                     },
                     {
-                      label: "Rename",
+                      label: editorText("Rename"),
                       icon: TextTIcon,
                       afterClose: true,
                       onSelect: () => setRenaming(item.id),
                     },
                     {
-                      label: "Duplicate",
+                      label: editorText("Duplicate"),
                       icon: CopySimpleIcon,
                       onSelect: () => {
                         const next = duplicateVariable(design, item.id, kind);
@@ -569,12 +593,12 @@ export function VariableSection({
                       },
                     },
                     {
-                      label: "Copy CSS variable",
+                      label: editorText("Copy CSS variable"),
                       icon: CopySimpleIcon,
                       onSelect: () => copy(item.id, token),
                     },
                     {
-                      label: "Delete",
+                      label: editorText("Delete"),
                       icon: TrashIcon,
                       danger: true,
                       onSelect: () => onAskDelete(item.id, item.name),
@@ -619,13 +643,13 @@ export function VariableSection({
       </ul>
       {nameError && (
         <div data-emvb-var-name-error="">
-          <InlineError>{nameError}</InlineError>
+          <InlineError>{editorMessage(nameError)}</InlineError>
         </div>
       )}
       {creating && (
         <CreateRow
           rowProps={{ "data-emvb-var-create": kind }}
-          submitLabel="Create"
+          submitLabel={editorText("Create")}
           onCancel={() => {
             setCreating(false);
             setCreateError(null);
@@ -634,7 +658,7 @@ export function VariableSection({
           onCreate={() => void create()}
         >
           <Input
-            label="Name"
+            label={editorText("Name")}
             className={FIELD}
             value={name}
             aria-invalid={createError?.field === "name" ? true : undefined}
@@ -643,9 +667,11 @@ export function VariableSection({
               setCreateError(null);
             }}
           />
-          {createError?.field === "name" && <InlineError>{createError.message}</InlineError>}
+          {createError?.field === "name" && (
+            <InlineError>{editorMessage(createError.message)}</InlineError>
+          )}
           <Input
-            label={isLengthKind(kind) ? "Value (px, rem, em or %)" : "Value"}
+            label={editorText(isLengthKind(kind) ? "Value (px, rem, em or %)" : "Value")}
             className={FIELD}
             value={value}
             aria-invalid={createError?.field === "value" ? true : undefined}

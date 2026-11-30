@@ -20,7 +20,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "Is the editor available in other languages?",
-    a: "The editor follows the EmDash admin’s language. In French, the main editing controls are in French; anything not translated yet shows in English.",
+    a: "The editor follows the EmDash admin’s language. In French, EmVB’s whole admin is in French: the editor, its dialogs and messages, Site styles and the Visual pages, Theme Builder and AI agents pages. Extension elements keep the names their extension gives them.",
   },
   {
     q: "Where does it run?",

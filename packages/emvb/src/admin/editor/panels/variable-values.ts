@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { isSafeFontStack, type VariableKind } from "../../../core/index.ts";
 import { hexInput } from "./color-space.ts";
 
@@ -54,20 +55,20 @@ export function parseValue(
     if (length) return { ok: true, value: length };
     // W-687: as in the style fields (W-262), "1,5rem" gets the reason, not the general hint.
     if (/^\d*,\d+\s*[a-z%]*$/i.test(trimmed)) {
-      return { ok: false, error: "Use a dot for decimals, such as 1.5." };
+      return { ok: false, error: editorText("Use a dot for decimals, such as 1.5.") };
     }
-    return { ok: false, error: ERRORS[kind] };
+    return { ok: false, error: editorText(ERRORS[kind]) };
   }
   if (kind === "color") {
     // W-434: "1a2b3c" without "#", as design tools copy it, is accepted.
     const hex = hexInput(trimmed);
-    return hex ? { ok: true, value: hex } : { ok: false, error: ERRORS.color };
+    return hex ? { ok: true, value: hex } : { ok: false, error: editorText(ERRORS.color) };
   }
   // W-547: a stack the site CSS can't carry (a `;`, an apostrophe) was saved, then dropped from
   // the page without a word.
   return trimmed && isSafeFontStack(trimmed)
     ? { ok: true, value: trimmed }
-    : { ok: false, error: ERRORS.font };
+    : { ok: false, error: editorText(ERRORS.font) };
 }
 
 /** A 6-digit hex for `<input type="color">`, which can't show 3, 4 or 8-digit forms. */

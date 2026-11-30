@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import * as React from "react";
 import type { createKumoToastManager } from "@cloudflare/kumo";
 import { ArrowSquareOutIcon } from "@phosphor-icons/react";
@@ -91,7 +92,7 @@ export function useEditorCommands({
       setBusy(null);
     }
     if (collection === THEME_PARTS_COLLECTION) {
-      toasts.add({ title: "Published" });
+      toasts.add({ title: editorText("Published") });
       return;
     }
     const pattern = await readCollection(fetcher, PAGES_COLLECTION).then(
@@ -103,20 +104,20 @@ export function useEditorCommands({
     // page yet, so it can look unstyled. Say so and offer to publish them.
     const stylesPending = latest.current.designUnpublished === true;
     toasts.add({
-      title: "Published",
-      ...(stylesPending ? { description: STYLES_PENDING } : {}),
+      title: editorText("Published"),
+      ...(stylesPending ? { description: editorText(STYLES_PENDING) } : {}),
       actions: [
         ...(stylesPending
           ? [
               {
-                children: "Publish site styles",
+                children: editorText("Publish site styles"),
                 variant: "primary" as const,
                 onClick: () =>
                   void publishStyles().then(
-                    () => toasts.add({ title: "Site styles published" }),
+                    () => toasts.add({ title: editorText("Site styles published") }),
                     (error: unknown) =>
                       toasts.add({
-                        title: "Couldn't publish site styles",
+                        title: editorText("Couldn't publish site styles"),
                         description: error instanceof Error ? error.message : String(error),
                       }),
                   ),
@@ -128,9 +129,13 @@ export function useEditorCommands({
           children: React.createElement(
             React.Fragment,
             null,
-            "View page",
+            editorText("View page"),
             React.createElement(ArrowSquareOutIcon, { "aria-hidden": true, size: 14 }),
-            React.createElement("span", { className: "emvb-sr-only" }, " (opens in a new tab)"),
+            React.createElement(
+              "span",
+              { className: "emvb-sr-only" },
+              ` ${editorText("(opens in a new tab)")}`,
+            ),
           ),
           variant: "secondary",
           onClick: () => window.open(path, "_blank", "noopener"),
@@ -147,7 +152,7 @@ export function useEditorCommands({
       },
       (error) =>
         toasts.add({
-          title: "Couldn't open the preview",
+          title: editorText("Couldn't open the preview"),
           description: error instanceof Error ? error.message : String(error),
         }),
       previewWindowFeatures(device),
@@ -216,6 +221,7 @@ export function useEditorCommands({
       if (error instanceof ApiError && error.status === 409) {
         // W-333: replay this tab's edit onto the styles saved elsewhere when those keys
         // were not also changed there. A real clash still loads the server copy (W-212).
+        let clash: Error | undefined;
         try {
           const fresh = await loadDesign(fetcher);
           const merged = mergeDesign(base, next, fresh.design);
@@ -223,10 +229,14 @@ export function useEditorCommands({
           if (merged.conflicts.length > 0) {
             shownDesign.current = null;
             dispatch({ type: "load-design", ...fresh });
-            throw new Error(
-              `Site styles were changed in another tab or window (${names}). The latest styles are loaded now: make your change again.`,
+            clash = new Error(
+              editorText(
+                "Site styles were changed in another tab or window ({names}). The latest styles are loaded now: make your change again.",
+                { names },
+              ),
               { cause: error },
             );
+            throw clash;
           }
           const unchanged = JSON.stringify(merged.design) === JSON.stringify(fresh.design);
           if (unchanged) {
@@ -240,15 +250,10 @@ export function useEditorCommands({
           settled();
           return;
         } catch (retry) {
-          if (
-            retry instanceof Error &&
-            retry.message.includes("The latest styles are loaded now")
-          ) {
-            throw retry;
-          }
+          if (clash && retry === clash) throw retry;
           takeBack();
           throw new Error(
-            "Site styles were changed somewhere else. Reload the editor and try again.",
+            editorText("Site styles were changed somewhere else. Reload the editor and try again."),
             { cause: retry },
           );
         }
@@ -256,8 +261,8 @@ export function useEditorCommands({
       takeBack();
       throw new Error(
         error instanceof ApiError
-          ? `Couldn't save site styles. ${error.message}`
-          : "Couldn't save site styles. Check your connection and try again.",
+          ? editorText("Couldn't save site styles. {reason}", { reason: error.message })
+          : editorText("Couldn't save site styles. Check your connection and try again."),
         { cause: error },
       );
     }
@@ -277,19 +282,23 @@ export function useEditorCommands({
           dispatch({ type: "load-design", ...fresh });
         } catch {
           throw new Error(
-            "Site styles were published somewhere else. Reload the editor and try again.",
+            editorText(
+              "Site styles were published somewhere else. Reload the editor and try again.",
+            ),
             { cause: error },
           );
         }
         throw new Error(
-          "Site styles were published in another tab or window. The latest styles are loaded now: check them, then publish again.",
+          editorText(
+            "Site styles were published in another tab or window. The latest styles are loaded now: check them, then publish again.",
+          ),
           { cause: error },
         );
       }
       throw new Error(
         error instanceof ApiError
-          ? `Couldn't publish site styles. ${error.message}`
-          : "Couldn't publish site styles. Check your connection and try again.",
+          ? editorText("Couldn't publish site styles. {reason}", { reason: error.message })
+          : editorText("Couldn't publish site styles. Check your connection and try again."),
         { cause: error },
       );
     }

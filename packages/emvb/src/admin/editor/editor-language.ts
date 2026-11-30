@@ -1,6 +1,17 @@
 import type { FieldDescriptor } from "../../core/index.ts";
+import { FRENCH_A11Y } from "./french/a11y.ts";
+import { FRENCH_ADMIN } from "./french/admin.ts";
+import { FRENCH_ELEMENTS } from "./french/elements.ts";
+import { FRENCH_IMAGE_EDITOR } from "./french/image-editor.ts";
+import { FRENCH_PAGES_IMPORT } from "./french/pages-import.ts";
+import { FRENCH_PAGES_LISTS } from "./french/pages-lists.ts";
+import { FRENCH_PANELS } from "./french/panels.ts";
+import { FRENCH_SETTINGS } from "./french/settings.ts";
+import { FRENCH_STYLE } from "./french/style.ts";
+import { FRENCH_TOP } from "./french/top.ts";
 
-const FRENCH: Record<string, string> = {
+/** W-1116's labels; the W-1125 catalogs in `./french/` cover the rest of the editor. */
+export const FRENCH_COMMON: Record<string, string> = {
   Exit: "Quitter",
   "Untitled page": "Page sans titre",
   Draft: "Brouillon",
@@ -302,13 +313,103 @@ const FRENCH: Record<string, string> = {
   "Live:": "Valeur affichée :",
 };
 
+export const FRENCH: Record<string, string> = {
+  ...FRENCH_COMMON,
+  ...FRENCH_TOP,
+  ...FRENCH_PANELS,
+  ...FRENCH_SETTINGS,
+  ...FRENCH_STYLE,
+  ...FRENCH_ELEMENTS,
+  ...FRENCH_A11Y,
+  ...FRENCH_IMAGE_EDITOR,
+  ...FRENCH_PAGES_LISTS,
+  ...FRENCH_PAGES_IMPORT,
+  ...FRENCH_ADMIN,
+};
+
 function frenchAdmin(): boolean {
   return /^fr(?:-|$)/i.test(globalThis.document?.documentElement.lang ?? "");
 }
 
-/** The EmDash admin shell sets the language of the document from its locale resolution. */
-export function editorText(message: string): string {
-  return frenchAdmin() && Object.hasOwn(FRENCH, message) ? (FRENCH[message] ?? message) : message;
+/** The admin's locale for dates and numbers; undefined lets the browser choose. */
+export function editorLocale(): string | undefined {
+  return globalThis.document?.documentElement.lang || undefined;
+}
+
+type Values = Record<string, string | number>;
+
+// One pass, so a value that itself holds "{name}" is never substituted again.
+const fill = (text: string, values: Values) =>
+  text.replace(/\{(\w+)\}/g, (whole, key: string) =>
+    Object.hasOwn(values, key) ? String(values[key]) : whole,
+  );
+
+/**
+ * The EmDash admin shell sets the language of the document from its locale resolution.
+ * `values` fill the `{name}` slots of the message after translation; they are never translated.
+ */
+export function editorText(message: string, values?: Values): string {
+  const text =
+    frenchAdmin() && Object.hasOwn(FRENCH, message) ? (FRENCH[message] ?? message) : message;
+  return values ? fill(text, values) : text;
+}
+
+const fixedLength = (template: string) => template.replace(/\{\w+\}/g, "").length;
+
+/**
+ * `editorText` for a word whose French depends on where it shows: a catalog key
+ * "context|message" wins over the plain message ("fontWeight|Medium" is "Moyen", "Medium" is
+ * "Moyenne").
+ */
+export function editorTextIn(context: string, message: string, values?: Values): string {
+  const key = `${context}|${message}`;
+  return editorText(frenchAdmin() && Object.hasOwn(FRENCH, key) ? key : message, values);
+}
+
+/** Names for the scroll buttons Kumo's Tabs adds when the tabs overflow. */
+export const tabScrollLabels = () => ({
+  scrollStart: editorText("Scroll tabs left"),
+  scrollEnd: editorText("Scroll tabs right"),
+});
+
+/**
+ * A template can stand for a finished message only with some words of its own, not only slots at
+ * both ends: "{list} and {last}" would otherwise take any English sentence holding " and ".
+ */
+const anchored = (english: string) =>
+  !/^\{\w+\}[\s\S]*\{\w+\}$/.test(english) &&
+  (english.replace(/\{\w+\}/g, "").match(/\p{L}/gu)?.length ?? 0) >= 3;
+
+let patterns: { match: RegExp; keys: string[]; french: string }[] | undefined;
+
+/**
+ * Translates a finished message built elsewhere (the core accessibility check, server errors):
+ * an exact catalog entry, else a catalog template whose `{name}` slots match the message.
+ * The slots' text is carried over unchanged.
+ */
+export function editorMessage(message: string): string {
+  if (!frenchAdmin()) return message;
+  if (Object.hasOwn(FRENCH, message)) return FRENCH[message] ?? message;
+  // The template with the most fixed text wins, so "{a} or {b}" never shadows a whole sentence.
+  patterns ??= Object.entries(FRENCH)
+    .filter(([english]) => /\{\w+\}/.test(english) && anchored(english))
+    .toSorted(([a], [b]) => fixedLength(b) - fixedLength(a))
+    .map(([english, french]) => ({
+      keys: [...english.matchAll(/\{(\w+)\}/g)].map((m) => m[1] ?? ""),
+      match: new RegExp(
+        `^${english
+          .split(/\{\w+\}/)
+          .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+          .join("([\\s\\S]+?)")}$`,
+      ),
+      french,
+    }));
+  for (const { match, keys, french } of patterns) {
+    const found = match.exec(message);
+    if (found)
+      return fill(french, Object.fromEntries(keys.map((key, i) => [key, found[i + 1] ?? ""])));
+  }
+  return message;
 }
 
 export function editorField(field: FieldDescriptor): FieldDescriptor {

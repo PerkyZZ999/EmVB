@@ -26,6 +26,7 @@ import {
 import { drawRgbHistogram, useImageEditor, type CurvePoint } from "./engine.ts";
 import { PanelHeader, SectionTabs } from "./parts.tsx";
 import { isCommitEnter } from "../editor/ime.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 const SIZE = 240;
 const LABEL: Record<CurvesChannel, string> = { rgb: "RGB", r: "R", g: "G", b: "B" };
@@ -138,10 +139,14 @@ export function CurvesPanel() {
   const full = points.length >= MAX_CURVE_POINTS;
 
   return (
-    <section aria-label="Curves" className="emvb-ie-panel" data-emvb-image-panel="curves">
+    <section
+      aria-label={editorText("Curves")}
+      className="emvb-ie-panel"
+      data-emvb-image-panel="curves"
+    >
       <PanelHeader
-        title="Curves"
-        description="RGB and per-channel tone curves"
+        title={editorText("Curves")}
+        description={editorText("RGB and per-channel tone curves")}
         onReset={() => editor.curves.reset()}
         resetDisabled={disabled || !hasAnyEdits(value)}
       />
@@ -149,14 +154,14 @@ export function CurvesPanel() {
         <SectionTabs
           name="curves"
           variant="segmented"
-          label="Channel"
+          label={editorText("Channel")}
           value={channel}
           items={CHANNEL_ORDER.map((c) => ({
             value: c,
             label: (
               <span
                 className="emvb-ie-tab-label"
-                title={c === "rgb" ? "Composite (applied first)" : `${NAME[c]} channel`}
+                title={editorText(c === "rgb" ? "Composite (applied first)" : `${NAME[c]} channel`)}
               >
                 <span
                   aria-hidden="true"
@@ -165,7 +170,7 @@ export function CurvesPanel() {
                   data-channel={c}
                 />
                 {LABEL[c]}
-                <span className="emvb-ie-sr"> channel</span>
+                <span className="emvb-ie-sr"> {editorText("channel")}</span>
               </span>
             ),
           }))}
@@ -177,7 +182,7 @@ export function CurvesPanel() {
             <svg
               ref={svgRef}
               role="group"
-              aria-label={`${NAME[channel]} curve editor`}
+              aria-label={editorText(`${NAME[channel]} curve editor`)}
               aria-describedby={hintId}
               data-emvb-image-curve={channel}
               data-disabled={disabled || undefined}
@@ -256,11 +261,21 @@ export function CurvesPanel() {
                     strokeWidth={2}
                     tabIndex={disabled ? -1 : 0}
                     role="slider"
-                    aria-label={`Point ${i + 1} of ${points.length}${end ? (i === 0 ? ", shadows end" : ", highlights end") : ""}`}
+                    aria-label={editorText(
+                      end
+                        ? i === 0
+                          ? "Point {n} of {count}, shadows end"
+                          : "Point {n} of {count}, highlights end"
+                        : "Point {n} of {count}",
+                      { n: i + 1, count: points.length },
+                    )}
                     aria-valuemin={0}
                     aria-valuemax={255}
                     aria-valuenow={toLevel(p[1])}
-                    aria-valuetext={`input ${toLevel(p[0])}, output ${toLevel(p[1])}`}
+                    aria-valuetext={editorText("input {input}, output {output}", {
+                      input: toLevel(p[0]),
+                      output: toLevel(p[1]),
+                    })}
                     aria-disabled={disabled || undefined}
                     style={{ cursor: disabled ? "not-allowed" : end ? "ns-resize" : "grab" }}
                     onFocus={() => setSelected(i)}
@@ -305,20 +320,27 @@ export function CurvesPanel() {
             </svg>
           </div>
           <p className="emvb-ie-hint" id={hintId}>
-            Click to add. Drag to move. Double-click or right-click to remove.
+            {editorText("Click to add. Drag to move. Double-click or right-click to remove.")}
             <span className="emvb-ie-hint-keys">
-              Tab to a point: arrows move it (⇧ ×10), <kbd>+</kbd> adds one, <kbd>Delete</kbd>{" "}
-              removes it.
+              {editorText("Tab to a point: arrows move it (⇧ ×10),")} <kbd>+</kbd>{" "}
+              {editorText("adds one,")} <kbd>{editorText("Delete key")}</kbd>{" "}
+              {editorText("removes it.")}
             </span>
           </p>
           {full ? (
-            <p className="emvb-ie-hint">A curve can have up to {MAX_CURVE_POINTS} points.</p>
+            <p className="emvb-ie-hint">
+              {editorText("A curve can have up to {count} points.", { count: MAX_CURVE_POINTS })}
+            </p>
           ) : null}
         </div>
         {selectedPoint && selected !== null ? (
-          <div className="emvb-ie-point-fields" role="group" aria-label={`Point ${selected + 1}`}>
+          <div
+            className="emvb-ie-point-fields"
+            role="group"
+            aria-label={editorText("Point {n}", { n: selected + 1 })}
+          >
             <LevelField
-              label="Input"
+              label={editorText("Input")}
               value={toLevel(selectedPoint[0])}
               disabled={disabled || selected === 0 || selected === last}
               onChange={(level) => {
@@ -364,7 +386,7 @@ function LevelField({
   };
   return (
     <label className="emvb-ie-level" htmlFor={id}>
-      <span>{label}</span>
+      <span>{editorText(label)}</span>
       <input
         id={id}
         type="number"

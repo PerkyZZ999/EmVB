@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { sanitizeHref } from "../../../../core/index.ts";
 
 const GENERIC = "Use a full URL such as https://example.com or a path such as /pricing.";
@@ -10,10 +11,10 @@ export function hrefError(value: string, message = GENERIC): string | null {
   const trimmed = value.trim();
   if (sanitizeHref(trimmed)) return null;
   if (/^https?:\/\/\S*\s/i.test(trimmed)) {
-    return "Links can't contain spaces. Replace each space with %20.";
+    return editorText("Links can't contain spaces. Replace each space with %20.");
   }
   if (/^[a-z][a-z0-9+.-]*:/i.test(trimmed) && !/^(https?|mailto|tel):/i.test(trimmed)) {
-    return "Only web (https://), email (mailto:) and phone (tel:) links are allowed.";
+    return editorText("Only web (https://), email (mailto:) and phone (tel:) links are allowed.");
   }
-  return message;
+  return editorText(message);
 }

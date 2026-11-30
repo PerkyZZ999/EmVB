@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { Button, Dialog, Input, Radio } from "@cloudflare/kumo";
 import * as React from "react";
 import { SAVED_SECTION_NAME_MAX } from "../../core/index.ts";
@@ -42,7 +43,7 @@ export function SaveSectionDialog({
   const submit = async () => {
     if (busy) return;
     if (!name.trim()) {
-      setError("Give the section a name.");
+      setError(editorText("Give the section a name."));
       return;
     }
     setBusy(true);
@@ -63,12 +64,12 @@ export function SaveSectionDialog({
             void submit();
           }}
         >
-          <Dialog.Title>Save as section</Dialog.Title>
+          <Dialog.Title>{editorText("Save as section")}</Dialog.Title>
           <Dialog.Description>
-            Reuse this element and everything inside it on any page.
+            {editorText("Reuse this element and everything inside it on any page.")}
           </Dialog.Description>
           <Input
-            label="Name"
+            label={editorText("Name")}
             className={FIELD}
             autoFocus
             readOnly={busy}
@@ -82,7 +83,7 @@ export function SaveSectionDialog({
             }}
           />
           <Radio.Group
-            legend="Kind"
+            legend={editorText("Kind")}
             appearance="card"
             value={mode}
             onValueChange={(value) => setMode(value as SaveMode)}
@@ -91,20 +92,24 @@ export function SaveSectionDialog({
           >
             <Radio.Item
               value="copy"
-              label="Copy"
-              description="Adds to My sections. Each insert is its own copy you edit on that page."
+              label={editorText("Copy")}
+              description={editorText(
+                "Adds to My sections. Each insert is its own copy you edit on that page.",
+              )}
             />
             <Radio.Item
               value="synced"
-              label="Synced"
-              description="Makes a Section theme part. Edit it once in Theme Builder and every page that uses it changes."
+              label={editorText("Synced")}
+              description={editorText(
+                "Makes a Section theme part. Edit it once in Theme Builder and every page that uses it changes.",
+              )}
             />
           </Radio.Group>
           <p className="emvb-sr-only" role="status" aria-live="polite">
-            {busy ? "Saving section…" : ""}
+            {busy ? editorText("Saving section…") : ""}
           </p>
           <div className="emvb-dialog-actions">
-            <DialogCloseButton>Cancel</DialogCloseButton>
+            <DialogCloseButton>{editorText("Cancel")}</DialogCloseButton>
             <Button
               type="submit"
               variant="primary"
@@ -113,7 +118,7 @@ export function SaveSectionDialog({
               aria-disabled={busy || undefined}
               data-emvb-save-section-submit=""
             >
-              {mode === "synced" ? "Make synced section" : "Save section"}
+              {editorText(mode === "synced" ? "Make synced section" : "Save section")}
             </Button>
           </div>
         </form>
@@ -147,19 +152,19 @@ export function DeleteSavedSectionDialog({
       <Dialog size="base" className="p-6">
         <style>{UI_CSS}</style>
         <div data-emvb-dialog="delete-saved-section" className="emvb-dialog">
-          <Dialog.Title>Delete “{name}”?</Dialog.Title>
+          <Dialog.Title>{editorText("Delete “{name}”?", { name: name ?? "" })}</Dialog.Title>
           <Dialog.Description>
-            It leaves My sections. Pages that already use a copy keep it.
+            {editorText("It leaves My sections. Pages that already use a copy keep it.")}
           </Dialog.Description>
           <div className="emvb-dialog-actions">
-            <DialogCloseButton>Cancel</DialogCloseButton>
+            <DialogCloseButton>{editorText("Cancel")}</DialogCloseButton>
             <Button
               variant="destructive"
               className={BUTTON}
               style={SOLID_DESTRUCTIVE}
               onClick={onDelete}
             >
-              Delete section
+              {editorText("Delete section")}
             </Button>
           </div>
         </div>

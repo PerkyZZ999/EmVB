@@ -1,4 +1,5 @@
 import { Button, Input } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import { ArrowCounterClockwiseIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import { BUTTON, FIELD } from "../../../ui.ts";
@@ -25,12 +26,22 @@ function parseNumberDraft(
   if (text === "") return { ok: true, value: undefined };
   const n = /^-?(?:\d+(?:\.\d*)?|\.\d+)$/.test(text) ? Number(text) : Number.NaN;
   if (!Number.isFinite(n))
-    return { ok: false, message: `Enter a number, such as ${spec.example}.` };
+    return {
+      ok: false,
+      message: editorText("Enter a number, such as {example}.", { example: spec.example }),
+    };
   if (spec.integer && !Number.isInteger(n)) {
-    return { ok: false, message: `${label} must be a whole number.` };
+    return { ok: false, message: editorText("{label} must be a whole number.", { label }) };
   }
   if (n < spec.min || n > spec.max) {
-    return { ok: false, message: `${label} can be from ${spec.min} to ${spec.max}.` };
+    return {
+      ok: false,
+      message: editorText("{label} can be from {min} to {max}.", {
+        label,
+        min: spec.min,
+        max: spec.max,
+      }),
+    };
   }
   const scale = spec.scale ?? 1;
   return { ok: true, value: scale === 1 ? n : Math.round((n / scale) * 1000) / 1000 };
@@ -42,7 +53,7 @@ const shown = (value: number | undefined, spec: NumberSpec) =>
 /** A mono number input that commits on blur or Enter (W-088). */
 export function NumberField({
   fieldKey,
-  label,
+  label: englishLabel,
   value,
   spec,
   inherited,
@@ -56,6 +67,8 @@ export function NumberField({
   inherited?: number;
   onCommit: (next: number | undefined) => void;
 }) {
+  // Callers may pass English or translated labels; a translated one has no catalog entry.
+  const label = editorText(englishLabel);
   const [draft, setDraft] = React.useState(shown(value, spec));
   const [error, setError] = React.useState<string | null>(null);
   // W-604: keyed on the spec's contents, not its identity; callers that build a spec per render
@@ -99,7 +112,7 @@ export function NumberField({
 
 /** The row's reset button (W-021): enabled once the property is set. */
 export function ResetButton({
-  label,
+  label: englishLabel,
   set,
   onReset,
 }: {
@@ -107,13 +120,14 @@ export function ResetButton({
   set: boolean;
   onReset: () => void;
 }) {
+  const label = editorText(englishLabel);
   return (
     <Button
       type="button"
       variant="ghost"
       className={`${BUTTON} emvb-reset-btn`}
-      aria-label={`Reset ${label} to default`}
-      title="Reset to default"
+      aria-label={editorText("Reset {label} to default", { label })}
+      title={editorText("Reset to default")}
       disabled={!set}
       onClick={onReset}
     >

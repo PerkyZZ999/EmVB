@@ -1,3 +1,4 @@
+import { editorText, tabScrollLabels } from "../../editor-language.ts";
 import { Tabs } from "@cloudflare/kumo";
 import * as React from "react";
 import { STYLE_STATES, type StyleStateName, type StyleStates } from "../../../../core/index.ts";
@@ -23,13 +24,13 @@ const isChoice = (value: string): value is StyleStateChoice =>
  */
 export function StateDot({ decorative = false }: { decorative?: boolean }) {
   return decorative ? (
-    <span className="emvb-state-dot" aria-hidden="true" title="Has state styles" />
+    <span className="emvb-state-dot" aria-hidden="true" title={editorText("Has state styles")} />
   ) : (
     <span
       className="emvb-state-dot"
       role="img"
-      aria-label="Has state styles"
-      title="Has state styles"
+      aria-label={editorText("Has state styles")}
+      title={editorText("Has state styles")}
     />
   );
 }
@@ -50,21 +51,23 @@ export function StateSwitcher({
 }) {
   const ref = React.useRef<HTMLDivElement>(null);
   React.useEffect(() => {
-    ref.current?.querySelector('[role="tablist"]')?.setAttribute("aria-label", "Style state");
+    ref.current
+      ?.querySelector('[role="tablist"]')
+      ?.setAttribute("aria-label", editorText("Style state"));
   });
   const tabs = CHOICES.map((choice) => ({
     value: choice,
     label:
       choice !== "normal" && Object.keys(states?.[choice] ?? {}).length > 0 ? (
         <>
-          {STATE_LABELS[choice]}
+          {editorText(STATE_LABELS[choice])}
           <StateDot decorative />
         </>
       ) : (
-        STATE_LABELS[choice]
+        editorText(STATE_LABELS[choice])
       ),
   }));
-  const label = STATE_LABELS[value];
+  const label = editorText(STATE_LABELS[value]);
   return (
     <div ref={ref} className="emvb-state-switch" data-emvb-state-switch={value}>
       <Tabs
@@ -72,14 +75,15 @@ export function StateSwitcher({
         size="sm"
         className="emvb-state-tabs"
         tabs={tabs}
+        labels={tabScrollLabels()}
         value={value}
         onValueChange={(next) => onChange(isChoice(next) ? next : "normal")}
       />
       {value !== "normal" && (
         <p className="emvb-helper" data-emvb-state-help="">
           {className
-            ? `Editing ${label} for class "${className}"`
-            : `Editing ${label} for this element`}
+            ? editorText('Editing {state} for class "{name}"', { state: label, name: className })
+            : editorText("Editing {state} for this element", { state: label })}
         </p>
       )}
     </div>

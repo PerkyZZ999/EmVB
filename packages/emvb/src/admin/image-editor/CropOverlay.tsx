@@ -6,6 +6,7 @@
  * classes became EmVB CSS (image-editor-css.ts); the behaviour is unchanged.
  */
 import * as React from "react";
+import { editorText } from "../editor/editor-language.ts";
 import {
   constrain,
   HANDLES,
@@ -257,7 +258,9 @@ export function CropFrameOverlay({ geometry, view, stage, disabled, onFreezeView
         <path d={maskPath} fillRule="evenodd" />
       </svg>
       <div
-        aria-label="Crop area. Drag or use the arrow keys to move the picture; scroll, pinch or press + and − to zoom."
+        aria-label={editorText(
+          "Crop area. Drag or use the arrow keys to move the picture; scroll, pinch or press + and − to zoom.",
+        )}
         className="emvb-ie-crop-frame"
         data-disabled={disabled || undefined}
         data-emvb-image-crop-frame=""
@@ -281,7 +284,7 @@ export function CropFrameOverlay({ geometry, view, stage, disabled, onFreezeView
         </div>
         {HANDLES.map((handle) => (
           <button
-            aria-label={handle.label}
+            aria-label={editorText(handle.label)}
             className="emvb-ie-crop-handle"
             data-handle={handle.id}
             disabled={disabled}
@@ -371,7 +374,7 @@ export function CornerHandlesOverlay({
       </svg>
       {points.map((point, index) => (
         <button
-          aria-label={`Move ${CORNER_LABELS[index]} corner`}
+          aria-label={editorText(`Move ${CORNER_LABELS[index]} corner`)}
           className="emvb-ie-corner-handle"
           disabled={disabled}
           key={CORNER_LABELS[index]}

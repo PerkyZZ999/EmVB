@@ -5,6 +5,7 @@ import {
   type Layout,
   type LayoutNode,
 } from "../../../../core/index.ts";
+import { editorText } from "../../editor-language.ts";
 
 /** Types that can't be an A/B arm: items of a list that has its own rules, and the root. */
 const NO_VARIANT = new Set(["tab-panel", "accordion-item", "loop-empty", "option"]);
@@ -31,12 +32,13 @@ export function VariantEditor({
   const v = node.variant;
   return (
     <section className="emvb-bind" data-emvb-variant-editor="">
-      <h3 className="emvb-bind-title">A/B test</h3>
+      <h3 className="emvb-bind-title">{editorText("A/B test")}</h3>
       {!v ? (
         <>
           <p className="emvb-helper">
-            Show half of your visitors a different version. The server picks the version, so nothing
-            flickers and no script loads.
+            {editorText(
+              "Show half of your visitors a different version. The server picks the version, so nothing flickers and no script loads.",
+            )}
           </p>
           <button
             type="button"
@@ -44,24 +46,26 @@ export function VariantEditor({
             data-emvb-create-variant=""
             onClick={() => onArrange((layout) => createVariantB(layout, node.id))}
           >
-            Create variant B
+            {editorText("Create variant B")}
           </button>
         </>
       ) : (
         <>
           <p className="emvb-helper" data-emvb-variant-arm={v.arm}>
-            Variant {v.arm.toUpperCase()} of test <b>{v.test}</b>. The canvas shows every variant;
-            visitors see one.
+            {editorText("Variant {arm} of test", { arm: v.arm.toUpperCase() })} <b>{v.test}</b>
+            {editorText(". The canvas shows every variant; visitors see one.")}
           </p>
           {lone && (
             <p className="emvb-helper" data-emvb-variant-lone="">
-              Variant {v.arm === "a" ? "B" : "A"} was removed, so every visitor sees this one. End
-              the test to tidy it up.
+              {editorText(
+                "Variant {arm} was removed, so every visitor sees this one. End the test to tidy it up.",
+                { arm: v.arm === "a" ? "B" : "A" },
+              )}
             </p>
           )}
           {v.arm === "b" && !lone && (
             <label className="emvb-bind-row">
-              <span className="emvb-bind-label">Visitors who see B (%)</span>
+              <span className="emvb-bind-label">{editorText("Visitors who see B (%)")}</span>
               <input
                 className="emvb-native-input"
                 type="number"
@@ -83,7 +87,7 @@ export function VariantEditor({
             data-emvb-end-test=""
             onClick={() => onArrange((layout) => endAbTest(layout, node.id))}
           >
-            Keep this variant and end the test
+            {editorText("Keep this variant and end the test")}
           </button>
         </>
       )}

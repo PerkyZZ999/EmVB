@@ -5,6 +5,7 @@ import type { Fetcher } from "../api.ts";
 import { canvasSources, exportSite } from "../export-api.ts";
 import { downloadBlob } from "../image-editor/flatten.ts";
 import { BUTTON } from "../ui.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 /**
  * W-977: Export HTML on an entry's Canvas card. Downloads the entry's published layout as a zip
@@ -28,7 +29,10 @@ export function ExportEntryHtml({
     try {
       const source = (await canvasSources(fetcher)).find((s) => s.collection === entry.collection);
       if (!source) {
-        setState({ kind: "error", message: "This collection has no EmVB layout field to export." });
+        setState({
+          kind: "error",
+          message: editorText("This collection has no EmVB layout field to export."),
+        });
         return;
       }
       const date = new Date().toISOString().slice(0, 10);
@@ -43,8 +47,9 @@ export function ExportEntryHtml({
       if (!page) {
         setState({
           kind: "error",
-          message:
+          message: editorText(
             "Only the published version is exported, and this entry has no published layout yet. Publish it first.",
+          ),
         });
         return;
       }
@@ -54,13 +59,16 @@ export function ExportEntryHtml({
       );
       setState({
         kind: "done",
-        message:
+        message: editorText(
           "Downloaded the published layout as HTML and CSS. EXPORT-REPORT.md in the zip lists what only works on the live site.",
+        ),
       });
     } catch (error) {
       setState({
         kind: "error",
-        message: `The export didn't finish: ${error instanceof Error ? error.message : String(error)}. Try again.`,
+        message: editorText("The export didn't finish: {reason}. Try again.", {
+          reason: editorMessage(error instanceof Error ? error.message : String(error)),
+        }),
       });
     }
   };
@@ -76,7 +84,7 @@ export function ExportEntryHtml({
         onClick={() => void run()}
         data-emvb-export-entry=""
       >
-        Export HTML
+        {editorText("Export HTML")}
       </Button>
       {(state.kind === "done" || state.kind === "error") && (
         <p

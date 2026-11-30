@@ -12,8 +12,16 @@ function destructiveLabels(): string[] {
       if (entry.isDirectory()) walk(path);
       else if (entry.name.endsWith(".tsx") && !entry.name.endsWith(".test.tsx")) {
         const source = readFileSync(path, "utf8");
-        for (const match of source.matchAll(/variant="destructive"[^>]*>\s*([^<]+?)\s*<\/Button>/g))
-          labels.push(match[1] ?? "");
+        for (const match of source.matchAll(
+          /variant="destructive"[^>]*>\s*([^<]+?)\s*<\/Button>/g,
+        )) {
+          const label = match[1] ?? "";
+          // W-1125: a label in editorText("…") is checked as each English text it can show.
+          const wrapped = /^\{editorText\(([\s\S]*)\)\}$/.exec(label)?.[1];
+          if (wrapped)
+            for (const text of wrapped.matchAll(/"([^"]*)"/g)) labels.push(text[1] ?? "");
+          else labels.push(label);
+        }
       }
     }
   };

@@ -1,3 +1,4 @@
+import { editorLocale, editorMessage, editorText } from "../editor-language.ts";
 import { Banner, Button, Empty } from "@cloudflare/kumo";
 import {
   CheckIcon,
@@ -17,7 +18,7 @@ const when = (iso: string) => {
   const date = new Date(iso);
   return Number.isNaN(date.getTime())
     ? ""
-    : date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+    : date.toLocaleTimeString(editorLocale(), { hour: "numeric", minute: "2-digit" });
 };
 
 /**
@@ -36,21 +37,27 @@ export function CoDesignPanel({ co, layout }: { co: CoDesign; layout: Layout | n
       >
         <RobotIcon size={14} aria-hidden="true" />
         {failed
-          ? "Can't reach the site to check for agent proposals. Retrying."
+          ? editorText("Can't reach the site to check for agent proposals. Retrying.")
           : !ready
-            ? "Checking for agent proposals…"
+            ? editorText("Checking for agent proposals…")
             : items.length === 0
-              ? "No agent proposals for this page."
-              : `${items.length} ${items.length === 1 ? "proposal" : "proposals"} waiting for review.`}
-        {co.unsaved > 0 && ` ${co.unsaved} accepted, not saved yet.`}
+              ? editorText("No agent proposals for this page.")
+              : editorText(
+                  items.length === 1
+                    ? "{count} proposal waiting for review."
+                    : "{count} proposals waiting for review.",
+                  { count: items.length },
+                )}
+        {co.unsaved > 0 &&
+          ` ${editorText("{count} accepted, not saved yet.", { count: co.unsaved })}`}
       </p>
       {co.error && (
         <Banner
           role="alert"
           variant="error"
           icon={<WarningCircleIcon aria-hidden="true" />}
-          title="Couldn't accept that change"
-          description={co.error}
+          title={editorText("Couldn't accept that change")}
+          description={editorMessage(co.error)}
           data-emvb-codesign-error=""
         />
       )}
@@ -59,8 +66,10 @@ export function CoDesignPanel({ co, layout }: { co: CoDesign; layout: Layout | n
           <Empty
             size="sm"
             icon={<RobotIcon size={24} aria-hidden="true" />}
-            title="Nothing to review"
-            description="When your agent answers a request, or proposes changes on its own, they show here for you to accept or reject one by one. Nothing changes until you do."
+            title={editorText("Nothing to review")}
+            description={editorText(
+              "When your agent answers a request, or proposes changes on its own, they show here for you to accept or reject one by one. Nothing changes until you do.",
+            )}
           />
         </div>
       )}
@@ -87,11 +96,13 @@ function ProposalCard({
   return (
     <section
       className="emvb-codesign-card"
-      aria-label={`Agent proposal from ${when(p.createdAt)}`}
+      aria-label={editorText("Agent proposal from {time}", { time: when(p.createdAt) })}
       data-emvb-proposal={p.id}
     >
       <header className="emvb-codesign-head">
-        <strong>Proposal · {when(p.createdAt)}</strong>
+        <strong>
+          {editorText("Proposal")} · {when(p.createdAt)}
+        </strong>
         <Button
           size="sm"
           variant="ghost"
@@ -100,7 +111,7 @@ function ProposalCard({
           icon={previewing ? <EyeSlashIcon aria-hidden="true" /> : <EyeIcon aria-hidden="true" />}
           onClick={() => co.setPreviewId(previewing ? null : p.id)}
         >
-          {previewing ? "Hide preview" : "Preview"}
+          {editorText(previewing ? "Hide preview" : "Preview")}
         </Button>
       </header>
       {GROUP_ORDER.map((group) => {
@@ -108,10 +119,10 @@ function ProposalCard({
         if (ops.length === 0) return null;
         return (
           <div key={group} className="emvb-codesign-group" data-emvb-proposal-group={group}>
-            <h4 className="emvb-codesign-group-title">{GROUP_LABELS[group]}</h4>
+            <h4 className="emvb-codesign-group-title">{editorText(GROUP_LABELS[group])}</h4>
             <ul className="emvb-codesign-ops">
               {ops.map((i) => {
-                const text = describeOp(p.proposal.ops[i] as Op, layout);
+                const text = editorMessage(describeOp(p.proposal.ops[i] as Op, layout));
                 return (
                   <li key={i} className="emvb-codesign-op" data-emvb-proposal-op={i}>
                     <span className="emvb-codesign-op-text">{text}</span>
@@ -120,8 +131,8 @@ function ProposalCard({
                         size="sm"
                         variant="ghost"
                         shape="square"
-                        aria-label={`Accept: ${text}`}
-                        title="Accept"
+                        aria-label={editorText("Accept: {change}", { change: text })}
+                        title={editorText("Accept")}
                         data-emvb-op-accept=""
                         icon={<CheckIcon aria-hidden="true" />}
                         onClick={() => co.accept(p, [i])}
@@ -130,8 +141,8 @@ function ProposalCard({
                         size="sm"
                         variant="ghost"
                         shape="square"
-                        aria-label={`Reject: ${text}`}
-                        title="Reject"
+                        aria-label={editorText("Reject: {change}", { change: text })}
+                        title={editorText("Reject")}
                         data-emvb-op-reject=""
                         icon={<XIcon aria-hidden="true" />}
                         onClick={() => co.reject(p, [i])}
@@ -151,7 +162,7 @@ function ProposalCard({
           data-emvb-accept-all=""
           onClick={() => co.accept(p, pending)}
         >
-          Accept all ({pending.length})
+          {editorText("Accept all ({count})", { count: pending.length })}
         </Button>
         <Button
           size="sm"
@@ -159,10 +170,12 @@ function ProposalCard({
           data-emvb-reject-all=""
           onClick={() => co.reject(p, pending)}
         >
-          Reject all
+          {editorText("Reject all")}
         </Button>
         {Object.keys(decided).length > 0 && (
-          <span className="emvb-helper">{Object.keys(decided).length} decided</span>
+          <span className="emvb-helper">
+            {editorText("{count} decided", { count: Object.keys(decided).length })}
+          </span>
         )}
       </footer>
     </section>

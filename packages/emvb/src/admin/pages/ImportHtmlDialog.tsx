@@ -12,11 +12,12 @@ import { THEME_PARTS_COLLECTION } from "../../constants.ts";
 import { ApiError, type Fetcher } from "../api.ts";
 import { createPage } from "../content-api.ts";
 import { editorUrl } from "../editor/exit.ts";
-import { createThemePart } from "../theme-api.ts";
+import { createThemePart, partTypeLabel } from "../theme-api.ts";
 import { BUTTON, FIELD } from "../ui.ts";
 import { CreateDialog } from "./CreateDialog.tsx";
 import { type Copy, ImportImageCopies } from "./ImportImageCopies.tsx";
 import { ImportReport } from "./ImportReport.tsx";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 /** Reads a chosen file as text, refusing one larger than the importer reads. */
 async function readHtmlFile(file: File): Promise<string> {
@@ -75,7 +76,7 @@ export function ImportHtmlDialog({
       throw new ApiError(
         400,
         "IMPORT_EMPTY",
-        imported ? imported.error : "Choose or paste some HTML first.",
+        editorMessage(imported ? imported.error : "Choose or paste some HTML first."),
       );
     }
     if (target === "part") {
@@ -105,9 +106,9 @@ export function ImportHtmlDialog({
     >
       <div className="emvb-import-source">
         <p className="emvb-helper">
-          From WordPress, open the post or page, switch to the Code editor (⋮ → Code editor) and
-          copy everything. Or choose an .html file, or paste any page&apos;s source. You see what
-          will be kept before anything is created.
+          {editorText(
+            "From WordPress, open the post or page, switch to the Code editor (⋮ → Code editor) and copy everything. Or choose an .html file, or paste any page's source. You see what will be kept before anything is created.",
+          )}
         </p>
         <div className="emvb-import-row">
           <Button
@@ -117,10 +118,10 @@ export function ImportHtmlDialog({
             icon={<FileArrowUpIcon aria-hidden="true" />}
             onClick={() => fileRef.current?.click()}
           >
-            Choose file
+            {editorText("Choose file")}
           </Button>
           <span className="emvb-helper" data-emvb-import-file="">
-            {fileName ?? "No file chosen"}
+            {fileName ?? editorText("No file chosen")}
           </span>
           <input
             ref={fileRef}
@@ -140,7 +141,9 @@ export function ImportHtmlDialog({
                 },
                 (failure: unknown) =>
                   setFileError(
-                    failure instanceof Error ? failure.message : "Couldn't read that file.",
+                    failure instanceof Error
+                      ? failure.message
+                      : editorText("Couldn't read that file."),
                   ),
               );
             }}
@@ -148,11 +151,11 @@ export function ImportHtmlDialog({
         </div>
         {fileError && (
           <p className="emvb-inline-error" role="alert">
-            {fileError}
+            {editorMessage(fileError)}
           </p>
         )}
         <label htmlFor="emvb-import-html" className="emvb-import-label">
-          Or paste the HTML
+          {editorText("Or paste the HTML")}
         </label>
         <textarea
           id="emvb-import-html"
@@ -175,19 +178,21 @@ export function ImportHtmlDialog({
         />
         {target === "part" && (
           <Select
-            label="Type"
+            label={editorText("Type")}
             className={FIELD}
             value={partType}
             onValueChange={(value) =>
               setPartType(THEME_PART_TYPES.find((type) => type === value) ?? "section")
             }
             renderValue={(value: unknown) =>
-              THEME_PART_TYPE_LABELS[value as ThemePartType] ?? String(value)
+              THEME_PART_TYPE_LABELS[value as ThemePartType]
+                ? partTypeLabel(value as ThemePartType)
+                : String(value)
             }
           >
             {THEME_PART_TYPES.map((type) => (
               <Select.Option key={type} value={type}>
-                {THEME_PART_TYPE_LABELS[type]}
+                {partTypeLabel(type)}
               </Select.Option>
             ))}
           </Select>
@@ -196,10 +201,23 @@ export function ImportHtmlDialog({
           result={result}
           summary={
             result?.ok
-              ? `Ready to import ${result.mapped} of ${result.elements} ${result.source === "wordpress" ? "WordPress blocks" : "HTML elements"}` +
-                (target === "part"
-                  ? ` as a ${THEME_PART_TYPE_LABELS[partType].toLowerCase()}.`
-                  : ".")
+              ? target === "part"
+                ? editorText(
+                    result.source === "wordpress"
+                      ? "Ready to import {mapped} of {elements} WordPress blocks as a {type}."
+                      : "Ready to import {mapped} of {elements} HTML elements as a {type}.",
+                    {
+                      mapped: result.mapped,
+                      elements: result.elements,
+                      type: partTypeLabel(partType).toLowerCase(),
+                    },
+                  )
+                : editorText(
+                    result.source === "wordpress"
+                      ? "Ready to import {mapped} of {elements} WordPress blocks."
+                      : "Ready to import {mapped} of {elements} HTML elements.",
+                    { mapped: result.mapped, elements: result.elements },
+                  )
               : ""
           }
         />

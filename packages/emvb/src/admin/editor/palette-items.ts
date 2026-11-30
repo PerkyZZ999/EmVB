@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import {
   ELEMENT_DESCRIPTORS,
   SECTION_RECIPES,
@@ -82,7 +83,7 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
     items.push({
       id: `insert:${descriptor.type}`,
       group: "Insert",
-      label: `Insert ${descriptor.name}`,
+      label: editorText("Insert {name}", { name: editorText(descriptor.name) }),
       keywords: `${descriptor.type} ${descriptor.group}`,
       run: () => ctx.insert(descriptor.type as ElementType),
     });
@@ -93,8 +94,8 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
       items.push({
         id: `recipe:${recipe.id}`,
         group: "Insert",
-        label: `Insert ${recipe.name} section`,
-        hint: "Recipe",
+        label: editorText("Insert {name} section", { name: editorText(recipe.name) }),
+        hint: editorText("Recipe"),
         keywords: `recipe section block template ${recipe.description}`,
         run: () => insertRecipe(recipe.id),
       });
@@ -120,8 +121,8 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
       items.push({
         id: `saved:${section.id}`,
         group: "Insert",
-        label: `Insert ${section.name}`,
-        hint: "My sections",
+        label: editorText("Insert {name}", { name: section.name }),
+        hint: editorText("My sections"),
         keywords: "my sections saved section block template segment",
         run: () => insertSaved(section.id),
       });
@@ -132,13 +133,13 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
     const walk = (node: LayoutNode, depth: number): void => {
       if (count >= MAX_LAYERS) return;
       count += 1;
-      const name = node.editorLabel || ELEMENT_NAMES[node.type] || node.type;
+      const name = node.editorLabel || editorText(ELEMENT_NAMES[node.type] ?? node.type);
       const text = textOf(node);
       items.push({
         id: `layer:${node.id}`,
         group: "Jump to",
-        label: depth === 0 ? "Page (root)" : name,
-        ...(text ? { hint: `“${clipText(text, 40)}”` } : {}),
+        label: depth === 0 ? editorText("Page (root)") : name,
+        ...(text ? { hint: editorText("“{text}”", { text: clipText(text, 40) }) } : {}),
         keywords: `${node.type} ${text}`,
         run: () => ctx.select(node.id),
       });
@@ -165,8 +166,10 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
       items.push({
         id: `class:${cls.id}`,
         group: "Apply class",
-        label: `Apply .${cls.name}`,
-        hint: `to ${selected.editorLabel || ELEMENT_NAMES[selected.type] || selected.type}`,
+        label: editorText("Apply .{name}", { name: cls.name }),
+        hint: editorText("to {name}", {
+          name: selected.editorLabel || editorText(ELEMENT_NAMES[selected.type] ?? selected.type),
+        }),
         keywords: cls.id,
         run: () => ctx.applyClass(selected.id, cls.id),
       });

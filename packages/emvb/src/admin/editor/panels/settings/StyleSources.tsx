@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../../editor-language.ts";
 import { CaretRightIcon } from "@phosphor-icons/react";
 import {
   traceStyle,
@@ -34,7 +35,10 @@ export function sourceValue(value: unknown, design?: DesignSystem): string {
   return json.length > 32 ? `${json.slice(0, 31)}…` : json;
 }
 
-const where = (s: StyleSource) => (s.layer === "Desktop" ? s.label : `${s.label} · ${s.layer}`);
+/** Class names (".hero") are the author's; the other labels are core's English. */
+const sourceLabel = (label: string) => (label.startsWith(".") ? label : editorMessage(label));
+const where = (s: StyleSource) =>
+  s.layer === "Desktop" ? sourceLabel(s.label) : `${sourceLabel(s.label)} · ${editorText(s.layer)}`;
 
 /**
  * Style inheritance inspector (W-318): every property that applies to this element here, the
@@ -58,17 +62,24 @@ export function StyleSources({
   return (
     <details className="emvb-sources" data-emvb-style-sources="">
       <summary>
-        <span className="emvb-sources-label">Where styles come from</span>
+        <span className="emvb-sources-label">{editorText("Where styles come from")}</span>
         <span className="emvb-sources-count">
           {keys.length === 0
-            ? "nothing set"
-            : `${keys.length} set${fromElsewhere > 0 ? `, ${fromElsewhere} inherited` : ""}`}
+            ? editorText("nothing set")
+            : fromElsewhere > 0
+              ? editorText("{count} set, {inherited} inherited", {
+                  count: keys.length,
+                  inherited: fromElsewhere,
+                })
+              : editorText("{count} set", { count: keys.length })}
           {/* UX-037: the flex summary drops the native marker, so draw the section caret. */}
           <CaretRightIcon size={16} aria-hidden="true" className="emvb-sources-caret" />
         </span>
       </summary>
       {keys.length === 0 ? (
-        <p className="emvb-helper">No styles apply yet beyond the element's defaults.</p>
+        <p className="emvb-helper">
+          {editorText("No styles apply yet beyond the element's defaults.")}
+        </p>
       ) : (
         <ul>
           {keys.map((key) => {
@@ -76,12 +87,12 @@ export function StyleSources({
             if (!t) return null;
             return (
               <li key={key} data-emvb-source={key} data-kind={t.winner.kind}>
-                <span className="emvb-sources-prop">{propertyName(key)}</span>
+                <span className="emvb-sources-prop">{editorText(propertyName(key))}</span>
                 <span className="emvb-sources-value">{sourceValue(t.winner.value, design)}</span>
                 <span className="emvb-sources-from">{where(t.winner)}</span>
                 {t.overridden.length > 0 && (
                   <span className="emvb-sources-over">
-                    overrides{" "}
+                    {editorText("overrides")}{" "}
                     {t.overridden
                       .map((o) => `${where(o)} (${sourceValue(o.value, design)})`)
                       .join(", ")}

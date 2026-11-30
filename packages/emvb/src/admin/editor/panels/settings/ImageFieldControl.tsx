@@ -1,4 +1,5 @@
 import { Select } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import { imageFieldsOf, type FieldDescriptor, type LayoutNode } from "../../../../core/index.ts";
 import type { Fetcher } from "../../../api.ts";
 import { FIELD } from "../../../ui.ts";
@@ -37,10 +38,10 @@ export function ImageFieldControl({
   const raw = propsOf(node)[field.key];
   const value = typeof raw === "string" ? raw : "";
   const known = fields.some((f) => f.slug === value);
-  const automatic = `Automatic (${fields[0]?.label ?? ""})`;
+  const automatic = editorText("Automatic ({name})", { name: fields[0]?.label ?? "" });
   const labelOf = (current: string) => {
     if (current === AUTO) return automatic;
-    if (current === CURRENT) return `${value} (not an image field here)`;
+    if (current === CURRENT) return editorText("{name} (not an image field here)", { name: value });
     return fields.find((f) => f.slug === current)?.label ?? current;
   };
   return (
@@ -64,8 +65,9 @@ export function ImageFieldControl({
         ))}
       </Select>
       <p className="emvb-helper">
-        The image Post image shows. Automatic uses the featured image, or else the collection's
-        first image field.
+        {editorText(
+          "The image Post image shows. Automatic uses the featured image, or else the collection's first image field.",
+        )}
       </p>
     </div>
   );

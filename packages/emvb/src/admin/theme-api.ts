@@ -16,6 +16,7 @@ import {
 } from "../core/index.ts";
 import { THEME_PARTS_COLLECTION } from "../constants.ts";
 import { listAllItems, requestJson, type Fetcher } from "./api.ts";
+import { editorMessage, editorText, editorTextIn } from "./editor/editor-language.ts";
 import { titleOf, type ContentItem } from "./content-item.ts";
 import { publishEntry } from "./content-api.ts";
 import { entryStatus } from "./entry-status.ts";
@@ -48,7 +49,7 @@ function partTypeOf(item: ContentItem): ThemePartType {
 }
 
 export function partTypeLabel(type: ThemePartType): string {
-  return THEME_PART_TYPE_LABELS[type];
+  return editorTextIn("partType", THEME_PART_TYPE_LABELS[type]);
 }
 
 type RuleArgs = Record<string, unknown> | undefined;
@@ -103,23 +104,27 @@ export function conditionRuleLabel(r: unknown): string {
   return label ? label(rule.args) : key;
 }
 
+// W-1125: each rule label through the editor's French, as the Display conditions menu shows it.
+const labels = (list: unknown[]) =>
+  list.map((r) => editorMessage(conditionRuleLabel(r))).join(" · ");
+
 export function summarizeConditions(raw: unknown): string {
   let value = raw;
   if (typeof raw === "string") {
     try {
       value = JSON.parse(raw) as unknown;
     } catch {
-      return "Invalid conditions";
+      return editorText("Invalid conditions");
     }
   }
   const rules = (value as { rules?: unknown } | null)?.rules;
-  if (!Array.isArray(rules) || rules.length === 0) return "No conditions";
+  if (!Array.isArray(rules) || rules.length === 0) return editorText("No conditions");
   const includes = rules.filter((r) => (r as { op?: string }).op === "include");
   const excludes = rules.filter((r) => (r as { op?: string }).op === "exclude");
   const parts: string[] = [];
-  if (includes.length) parts.push(includes.map(conditionRuleLabel).join(" · "));
-  if (excludes.length) parts.push(`Exclude: ${excludes.map(conditionRuleLabel).join(" · ")}`);
-  return parts.join(" · ") || "No conditions";
+  if (includes.length) parts.push(labels(includes));
+  if (excludes.length) parts.push(editorText("Exclude: {rules}", { rules: labels(excludes) }));
+  return parts.join(" · ") || editorText("No conditions");
 }
 
 const ITEM_PART_USE_SHORT: Partial<Record<ThemePartType, string>> = {
@@ -132,13 +137,14 @@ export async function listThemeParts(fetcher: Fetcher): Promise<ThemePartSummary
   const items = await listAllItems<ContentItem>(fetcher, CONTENT);
   return items.map((item) => ({
     id: item.id,
-    title: titleOf(item, "Untitled theme part"),
+    title: titleOf(item, editorText("Untitled theme part")),
     partType: partTypeOf(item),
     status: entryStatus(item),
     updatedAt: item.updatedAt ?? "",
     // UX-061: reusable parts never match a location, so say where they're used instead.
     conditionsSummary:
-      ITEM_PART_USE_SHORT[partTypeOf(item)] ?? summarizeConditions(item.data?.["conditions"]),
+      editorText(ITEM_PART_USE_SHORT[partTypeOf(item)] ?? "") ||
+      summarizeConditions(item.data?.["conditions"]),
     text: layoutSearchText(item.data?.["layout"]),
   }));
 }

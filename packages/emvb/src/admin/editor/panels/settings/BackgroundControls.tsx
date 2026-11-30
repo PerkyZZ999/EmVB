@@ -1,4 +1,5 @@
 import { Button, Input, Select } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import { PlusIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
@@ -82,7 +83,9 @@ export function BackgroundImageControl({
     try {
       setItems(await listImages(fetcher, { limit: 40 }));
     } catch (caught) {
-      setError(caught instanceof Error ? caught.message : "Couldn't load the media library.");
+      setError(
+        caught instanceof Error ? caught.message : editorText("Couldn't load the media library."),
+      );
       setItems([]);
     } finally {
       setBusy(false);
@@ -93,7 +96,9 @@ export function BackgroundImageControl({
     const safe = sanitizeMediaUrl(next);
     if (!safe || /[()\\\s"'`]/.test(safe)) {
       setError(
-        "Use a full URL such as https://example.com/photo.jpg or a path such as /uploads/photo.jpg.",
+        editorText(
+          "Use a full URL such as https://example.com/photo.jpg or a path such as /uploads/photo.jpg.",
+        ),
       );
       return;
     }
@@ -123,14 +128,16 @@ export function BackgroundImageControl({
       data-set={value ? "true" : undefined}
     >
       <div className="emvb-field-group" data-emvb-background-image="">
-        <span className="emvb-var-field-label">Image</span>
+        <span className="emvb-var-field-label">{editorText("Image")}</span>
         {src ? (
           <div className="emvb-media-preview">
             <img src={src} alt="" className="emvb-media-thumb" />
             <span className="emvb-helper emvb-mono">{src}</span>
           </div>
         ) : (
-          <p className="emvb-helper">No image yet, so this element has no background.</p>
+          <p className="emvb-helper">
+            {editorText("No image yet, so this element has no background.")}
+          </p>
         )}
         {fetcher && (
           <div className="emvb-media-actions">
@@ -147,7 +154,7 @@ export function BackgroundImageControl({
               ref={libraryOpenerRef}
               data-emvb-bg-library=""
             >
-              Choose from library
+              {editorText("Choose from library")}
             </Button>
             <Button
               type="button"
@@ -159,7 +166,7 @@ export function BackgroundImageControl({
               aria-disabled={busy}
               data-emvb-bg-upload-btn=""
             >
-              Upload
+              {editorText("Upload")}
             </Button>
             <input
               ref={fileRef}
@@ -176,7 +183,9 @@ export function BackgroundImageControl({
                 void uploadImage(fetcher, file)
                   .then((item) => applyUrl(item.url))
                   .catch((caught: unknown) => {
-                    setError(caught instanceof Error ? caught.message : "Upload failed.");
+                    setError(
+                      caught instanceof Error ? caught.message : editorText("Upload failed."),
+                    );
                   })
                   .finally(() => {
                     setBusy(false);
@@ -187,7 +196,7 @@ export function BackgroundImageControl({
           </div>
         )}
         <Input
-          label="Image URL"
+          label={editorText("Image URL")}
           className={FIELD}
           value={urlDraft}
           error={error ?? undefined}
@@ -202,7 +211,7 @@ export function BackgroundImageControl({
           <div
             className="emvb-media-dialog"
             role="dialog"
-            aria-label="Media library"
+            aria-label={editorText("Media library")}
             onKeyDown={(event) => {
               if (event.key !== "Escape" || event.defaultPrevented) return;
               event.preventDefault();
@@ -211,7 +220,7 @@ export function BackgroundImageControl({
             }}
           >
             <div className="emvb-media-dialog-head">
-              <h3 className="emvb-panel-title">Media library</h3>
+              <h3 className="emvb-panel-title">{editorText("Media library")}</h3>
               <Button
                 type="button"
                 className={BUTTON}
@@ -219,11 +228,13 @@ export function BackgroundImageControl({
                 autoFocus
                 onClick={closeLibrary}
               >
-                Close
+                {editorText("Close")}
               </Button>
             </div>
-            {busy && <p className="emvb-helper">Loading…</p>}
-            {!busy && items.length === 0 && <p className="emvb-helper">No images yet.</p>}
+            {busy && <p className="emvb-helper">{editorText("Loading…")}</p>}
+            {!busy && items.length === 0 && (
+              <p className="emvb-helper">{editorText("No images yet.")}</p>
+            )}
             <ul className="emvb-media-grid">
               {items.map((item) => (
                 <li key={item.id}>
@@ -307,12 +318,12 @@ export function GradientControl({
   return (
     <div className="emvb-field-group" data-emvb-gradient="">
       <Select
-        label="Gradient type"
+        label={editorText("Gradient type")}
         className={FIELD}
         value={value.type}
         // UX-081: triggers show option names ("Linear", "Top left"), not raw values.
         renderValue={(v: unknown) =>
-          GRADIENT_TYPES.find((option) => option.value === v)?.label ?? String(v)
+          editorText(GRADIENT_TYPES.find((option) => option.value === v)?.label ?? String(v))
         }
         onValueChange={(next) => {
           const type = GRADIENT_TYPES.find((option) => option.value === next)?.value;
@@ -321,16 +332,16 @@ export function GradientControl({
       >
         {GRADIENT_TYPES.map((option) => (
           <Select.Option key={option.value} value={option.value}>
-            {option.label}
+            {editorText(option.label)}
           </Select.Option>
         ))}
       </Select>
       {value.type === "radial" ? (
         <Select
-          label="Position"
+          label={editorText("Position")}
           className={FIELD}
           value={value.position ?? "center"}
-          renderValue={(v: unknown) => sentence(String(v))}
+          renderValue={(v: unknown) => editorText(sentence(String(v)))}
           onValueChange={(next) => {
             const position = RADIAL_AT.find((option) => option === next);
             if (position) onChange({ ...value, position });
@@ -338,7 +349,7 @@ export function GradientControl({
         >
           {RADIAL_AT.map((option) => (
             <Select.Option key={option} value={option}>
-              {sentence(option)}
+              {editorText(sentence(option))}
             </Select.Option>
           ))}
         </Select>
@@ -346,7 +357,7 @@ export function GradientControl({
         <div className="emvb-angle">
           <NumberField
             fieldKey="gradient.angle"
-            label="Angle"
+            label={editorText("Angle")}
             value={value.angle}
             inherited={defaultAngle}
             spec={ANGLE}
@@ -357,7 +368,7 @@ export function GradientControl({
             className="emvb-angle-slider"
             min={0}
             max={360}
-            aria-label="Angle slider"
+            aria-label={editorText("Angle slider")}
             value={value.angle ?? defaultAngle}
             onChange={(event) => onChange({ ...value, angle: Number(event.target.value) })}
           />
@@ -366,7 +377,7 @@ export function GradientControl({
       {stops.map((stop, index) => (
         <div className="emvb-gradient-stop" key={index} data-emvb-gradient-stop={index}>
           <ColorControl
-            label={`Color ${index + 1}`}
+            label={editorText("Color {n}", { n: index + 1 })}
             value={stop.color}
             design={design}
             onChange={(color) => color && setStop(index, { color })}
@@ -374,7 +385,7 @@ export function GradientControl({
           />
           <NumberField
             fieldKey={`gradient.stop.${index}`}
-            label={`Location ${index + 1}`}
+            label={editorText("Location {n}", { n: index + 1 })}
             value={stop.at}
             inherited={autoStopAt(index, stops.length)}
             spec={STOP_AT}
@@ -387,7 +398,7 @@ export function GradientControl({
               className={BUTTON}
               onClick={() => onChange({ ...value, stops: stops.filter((_, i) => i !== index) })}
             >
-              Remove color {index + 1}
+              {editorText("Remove color {n}", { n: index + 1 })}
             </Button>
           )}
         </div>
@@ -401,7 +412,7 @@ export function GradientControl({
           icon={PlusIcon}
           onClick={addStop}
         >
-          Add location
+          {editorText("Add location")}
         </Button>
       )}
     </div>
@@ -450,10 +461,14 @@ export function OverlayControl({
   return (
     <div className="emvb-style-row" data-emvb-style="overlay" data-set={value ? "true" : undefined}>
       <div className="emvb-field-group">
-        <span className="emvb-var-field-label">Overlay</span>
+        <span className="emvb-var-field-label">{editorText("Overlay")}</span>
         {value ? (
           <>
-            <div className="emvb-fill-types" role="radiogroup" aria-label="Overlay type">
+            <div
+              className="emvb-fill-types"
+              role="radiogroup"
+              aria-label={editorText("Overlay type")}
+            >
               {(["color", "gradient"] as const).map((option) => (
                 <button
                   key={option}
@@ -461,17 +476,17 @@ export function OverlayControl({
                   role="radio"
                   aria-checked={kind === option}
                   // The Fill type above has its own Color and Gradient: these name the overlay.
-                  aria-label={option === "color" ? "Color overlay" : "Gradient overlay"}
+                  aria-label={editorText(option === "color" ? "Color overlay" : "Gradient overlay")}
                   data-emvb-overlay-type={option}
                   onClick={() => choose(option)}
                 >
-                  {option === "color" ? "Color" : "Gradient"}
+                  {editorText(option === "color" ? "Color" : "Gradient")}
                 </button>
               ))}
             </div>
             {"color" in value ? (
               <ColorControl
-                label="Overlay color"
+                label={editorText("Overlay color")}
                 value={value.color}
                 design={design}
                 onChange={(color) => color && onChange({ ...value, color })}
@@ -487,7 +502,7 @@ export function OverlayControl({
             )}
             <NumberField
               fieldKey="overlay.opacity"
-              label="Overlay opacity"
+              label={editorText("Overlay opacity")}
               value={value.opacity ?? ("gradient" in value ? 1 : undefined)}
               spec={OVERLAY_OPACITY}
               onCommit={(n) => {
@@ -508,7 +523,7 @@ export function OverlayControl({
             data-emvb-add-overlay=""
             onClick={() => onChange(NEW_OVERLAY)}
           >
-            Add overlay
+            {editorText("Add overlay")}
           </Button>
         )}
       </div>

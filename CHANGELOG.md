@@ -20,6 +20,9 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **Esc in the image editor after a reload (W-1149).** Closing the editor or switching pictures while its corner handles were out left Esc doing nothing until the next picture loaded. Esc now closes it.
+- **The whole admin in French (W-1125).** When the EmDash admin is in French, EmVB no longer shows English anywhere: every editor panel, setting, dialog, message and screen-reader announcement, Site styles, the image editor, the accessibility check, and the Visual pages, Theme Builder, AI agents and Collections pages with their import and export dialogs. What you typed, extension elements' own labels and a new element's starter text stay as they are.
+
+- **For contributors (W-1141, #55).** Dev tools are on their latest compatible versions (axe-core Playwright 4.14.1, Vitest 5.1.2, Wrangler 4.168.0, Cloudflare Workers types, React types); Lucide 1.81 and Tabler 3.53 bring the Icon library to 15,070 icons. Oxlint stays at 1.94: 1.95's new React rules flag 11 places to review first. Nothing changes on sites.
 
 ## [1.5.1] - 2026-11-29
 

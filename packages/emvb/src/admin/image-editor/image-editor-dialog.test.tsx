@@ -2,6 +2,7 @@ import { afterEach, describe, expect, mock, test } from "bun:test";
 import * as React from "react";
 import { act } from "react";
 import { cleanup, mount, rerender, settle } from "../../../test/dom/mount.ts";
+import { englishLeaks } from "../../../test/dom/english.ts";
 
 /**
  * photocn's hook needs WebGL, which happy-dom lacks, so engine.ts is swapped for a fake editor API
@@ -1298,4 +1299,56 @@ describe("announcements and the edit summary (W-487)", () => {
     await Promise.resolve();
     expect(q("[data-emvb-image-live]")?.textContent).toBe("Adjust tool");
   });
+});
+
+// W-1125: in the French admin every tool, the export step and the states read in French. These
+// share this file's fake engine: bun's module mock is process-wide, so a second file can't swap it.
+describe("the image editor in the French admin (W-1125)", () => {
+  const inFrench = async (run: () => Promise<void>) => {
+    const lang = document.documentElement.lang;
+    document.documentElement.lang = "fr";
+    try {
+      await run();
+    } finally {
+      document.documentElement.lang = lang;
+    }
+  };
+  // shortcut: test/dom/english.ts lists "centre" as English, but it is the French word too.
+  const leaks = () => englishLeaks(document.body, ["Centre"]);
+  const settleAll = () => [1, 2, 3, 4, 5].reduce((prev) => prev.then(settle), Promise.resolve());
+  const picture = { src: "/_emdash/api/media/file/01M4X9JVR25AERTZ0000000000.jpg", alt: "Jardin" };
+
+  test.each(["adjust", "effects", "filters", "curves", "blur", "compose", "metadata", "blender"])(
+    "the %s tool shows no English",
+    (tool) =>
+      inFrench(async () => {
+        serveImage();
+        change({ tool, edited: true, filter: tool === "filters" ? "Crema" : null });
+        await open(picture, async () => undefined);
+        expect(leaks()).toEqual([]);
+      }),
+  );
+
+  test("the export step and the live summary show no English", () =>
+    inFrench(async () => {
+      serveImage();
+      change({ out: { width: 4000, height: 3000 }, edited: true });
+      await open(picture, async () => undefined);
+      await click("[data-emvb-image-save]");
+      await settleAll();
+      expect(q("[data-slot=image-editor-export-dialog]")?.textContent).toContain(
+        "Exporter l’image",
+      );
+      expect(leaks()).toEqual([]);
+      change({ tool: "metadata" });
+      await Promise.resolve();
+      expect(q("[data-emvb-image-meta-edits]")?.textContent).toContain("Exposition +20");
+    }));
+
+  test("a picture it can't open says so in French", () =>
+    inFrench(async () => {
+      await open({ src: "https://example.com/a.jpg", alt: "Jardin" });
+      expect(q("[data-emvb-image-error]")?.textContent).toContain("autre site");
+      expect(leaks()).toEqual([]);
+    }));
 });

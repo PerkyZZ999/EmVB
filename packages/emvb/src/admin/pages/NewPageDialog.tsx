@@ -14,11 +14,12 @@ import { loadDesign } from "../editor/useEditorData.ts";
 import { listThemeParts, themePartLayout, type ThemePartSummary } from "../theme-api.ts";
 import { FIELD } from "../ui.ts";
 import { CreateDialog } from "./CreateDialog.tsx";
+import { editorText } from "../editor/editor-language.ts";
 
 const NONE = "__none__";
 /** W-1068: starter page templates shipped with EmVB are chosen as `starter:<id>`. */
 const STARTER = "starter:";
-const starterName = (name: string) => `${name} (starter)`;
+const starterName = (name: string) => editorText("{name} (starter)", { name: editorText(name) });
 
 /** New page (IA): title, auto-filled editable slug, then straight into the editor. */
 export function NewPageDialog({
@@ -77,7 +78,9 @@ export function NewPageDialog({
             throw new ApiError(
               409,
               "TEMPLATE_UNAVAILABLE",
-              "The selected page template couldn't be loaded. Try again or choose Blank page.",
+              editorText(
+                "The selected page template couldn't be loaded. Try again or choose Blank page.",
+              ),
             );
           }
           layout = layoutFromPageTemplate(source);
@@ -86,14 +89,14 @@ export function NewPageDialog({
       }}
     >
       <Select
-        label="Page template"
+        label={editorText("Page template")}
         className={FIELD}
         value={templateId || NONE}
         renderValue={(value: unknown) =>
           !value || value === NONE
-            ? "Blank page"
+            ? editorText("Blank page")
             : (templates.find((part) => part.id === value)?.title ??
-              (starter ? starterName(starter.name) : "Previously selected template"))
+              (starter ? starterName(starter.name) : editorText("Previously selected template")))
         }
         onValueChange={(next) => {
           if (!next || next === NONE) {
@@ -103,14 +106,16 @@ export function NewPageDialog({
           setTemplateId(next);
         }}
       >
-        <Select.Option value={NONE}>Blank page</Select.Option>
+        <Select.Option value={NONE}>{editorText("Blank page")}</Select.Option>
         {PAGE_TEMPLATES.map((page) => (
           <Select.Option key={page.id} value={`${STARTER}${page.id}`}>
             {starterName(page.name)}
           </Select.Option>
         ))}
         {hasUnlistedTemplate && (
-          <Select.Option value={templateId}>Previously selected template</Select.Option>
+          <Select.Option value={templateId}>
+            {editorText("Previously selected template")}
+          </Select.Option>
         )}
         {templates.map((part) => (
           <Select.Option key={part.id} value={part.id}>

@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Button } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import {
@@ -129,7 +130,10 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
   const entireSite = doc.rules.some(
     (rule) => rule.op === "include" && rule.group === "general" && rule.name === "entire_site",
   );
-  const fullReason = `${MAX_CONDITION_RULES} conditions is the most one part can have. Remove one to add another.`;
+  const fullReason = editorText(
+    "{max} conditions is the most one part can have. Remove one to add another.",
+    { max: MAX_CONDITION_RULES },
+  );
 
   const add = (op: "include" | "exclude") => {
     if (full) return;
@@ -146,13 +150,17 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
 
   return (
     <div className="emvb-conditions" data-emvb-panel="conditions">
-      <h3 className="emvb-section-label">Display conditions</h3>
+      <h3 className="emvb-section-label">{editorText("Display conditions")}</h3>
       <p className="emvb-helper">
-        Include where this part should appear. Exclude overrides include for the same part.
+        {editorText(
+          "Include where this part should appear. Exclude overrides include for the same part.",
+        )}
       </p>
       {doc.rules.length === 0 && (
         <p className="emvb-helper" role="status">
-          No conditions yet — this part will not appear anywhere until you add an Include.
+          {editorText(
+            "No conditions yet — this part will not appear anywhere until you add an Include.",
+          )}
         </p>
       )}
       <ul className="emvb-condition-list">
@@ -160,11 +168,11 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
           <li key={rule.id} className="emvb-condition-row" data-emvb-condition={rule.id}>
             <PanelSelect
               className="emvb-condition-op"
-              label="Include or exclude"
+              label={editorText("Include or exclude")}
               value={rule.op}
               options={[
-                { value: "include", label: "Include" },
-                { value: "exclude", label: "Exclude" },
+                { value: "include", label: editorText("Include") },
+                { value: "exclude", label: editorText("Exclude") },
               ]}
               onChange={(value) =>
                 update(rule.id, { op: value === "exclude" ? "exclude" : "include" })
@@ -172,13 +180,16 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
             />
             <PanelSelect
               className="emvb-condition-where"
-              label="Where"
+              label={editorText("Where")}
               value={menuValue(rule)}
               options={[
                 ...(menuValue(rule) === CURRENT_RULE
-                  ? [{ value: CURRENT_RULE, label: conditionRuleLabel(rule) }]
+                  ? [{ value: CURRENT_RULE, label: editorMessage(conditionRuleLabel(rule)) }]
                   : []),
-                ...GROUP_OPTIONS.map((option) => ({ value: option.value, label: option.label })),
+                ...GROUP_OPTIONS.map((option) => ({
+                  value: option.value,
+                  label: editorText(option.label),
+                })),
               ]}
               onChange={(value) => {
                 if (value === CURRENT_RULE) return;
@@ -191,7 +202,7 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
               shape="square"
               // W-767: the 28 px icon button its grid column expects; the text-button size overflowed.
               className="emvb-icon-btn"
-              aria-label="Remove condition"
+              aria-label={editorText("Remove condition")}
               icon={<TrashIcon aria-hidden="true" />}
               onClick={() => remove(rule.id)}
             />
@@ -200,11 +211,11 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
       </ul>
       {entireSite && (
         <p className="emvb-helper" data-emvb-entire-site-hint="">
-          Entire site means every page that renders EmVB theme parts: EmVB pages and the routes
-          whose layout adds them. A blog home or post list from your site&apos;s own templates may
-          not.{" "}
+          {editorText(
+            "Entire site means every page that renders EmVB theme parts: EmVB pages and the routes whose layout adds them. A blog home or post list from your site's own templates may not.",
+          )}{" "}
           <a href={OTHER_ROUTES_DOCS} target="_blank" rel="noopener noreferrer">
-            Add theme parts to other routes
+            {editorText("Add theme parts to other routes")}
           </a>
         </p>
       )}
@@ -218,9 +229,9 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
           disabled={full}
           title={full ? fullReason : undefined}
           onClick={() => add("include")}
-          aria-label="Add include rule"
+          aria-label={editorText("Add include rule")}
         >
-          Include
+          {editorText("Include")}
         </Button>
         <Button
           type="button"
@@ -230,9 +241,9 @@ export function ConditionsEditor({ conditions, onChange }: Props) {
           disabled={full}
           title={full ? fullReason : undefined}
           onClick={() => add("exclude")}
-          aria-label="Add exclude rule"
+          aria-label={editorText("Add exclude rule")}
         >
-          Exclude
+          {editorText("Exclude")}
         </Button>
       </div>
       {full && (

@@ -15,11 +15,12 @@ import { ConvertToRichText } from "./ConvertToRichText.tsx";
 import { ExportEntryHtml } from "./ExportEntryHtml.tsx";
 import { createFieldFetcher, FIELD_ENTRY_ID, readFieldLayout } from "./field-fetcher.ts";
 import type { FieldWidgetProps } from "./LayoutField.tsx";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 function describe(layout: Layout | null): string {
   const summary = summarizeLayout(layout);
-  if (!summary || summary.nodes === 0) return "No layout yet";
-  return `${summary.nodes} ${summary.nodes === 1 ? "element" : "elements"}`;
+  if (!summary || summary.nodes === 0) return editorText("No layout yet");
+  return editorText(summary.nodes === 1 ? "{n} element" : "{n} elements", { n: summary.nodes });
 }
 
 const OUTLINE_ROWS = 5;
@@ -30,7 +31,7 @@ function Outline({ layout }: { layout: Layout }) {
   if (children.length === 0) return null;
   const more = children.length - OUTLINE_ROWS;
   return (
-    <ol className="emvb-canvas-outline" aria-label="Top-level elements">
+    <ol className="emvb-canvas-outline" aria-label={editorText("Top-level elements")}>
       {children.slice(0, OUTLINE_ROWS).map((node: LayoutNode) => {
         const Icon = elementIcon(node.type);
         const preview = layerPreview(node);
@@ -38,13 +39,15 @@ function Outline({ layout }: { layout: Layout }) {
           <li key={node.id}>
             <Icon size={14} aria-hidden="true" />
             <span className="emvb-canvas-outline-name">
-              {ELEMENT_NAMES[node.type] ?? "Element"}
+              {editorText(ELEMENT_NAMES[node.type] ?? "Element")}
             </span>
             {preview && <span className="emvb-canvas-outline-text">{clipText(preview, 60)}</span>}
           </li>
         );
       })}
-      {more > 0 && <li className="emvb-canvas-outline-more">+{more} more</li>}
+      {more > 0 && (
+        <li className="emvb-canvas-outline-more">{editorText("+{n} more", { n: more })}</li>
+      )}
     </ol>
   );
 }
@@ -93,17 +96,28 @@ export function CanvasField({
     try {
       const result = await convertEntryBody(fetcher, entry);
       if (!result.ok) {
-        setConvert({ state: "error", message: result.message });
+        setConvert({ state: "error", message: editorMessage(result.message) });
         return;
       }
-      const left = result.skipped > 0 ? ` ${result.skipped} left out (not supported).` : "";
+      const left =
+        result.skipped > 0
+          ? ` ${editorText("{n} left out (not supported).", { n: result.skipped })}`
+          : "";
       setConvert({
         state: "done",
-        message: `Converted ${result.converted} ${result.converted === 1 ? "block" : "blocks"} from the entry's ${result.field} field.${left} Its original content is unchanged. Save the entry to keep the layout.`,
+        message: editorText(
+          result.converted === 1
+            ? "Converted {n} block from the entry's {field} field.{left} Its original content is unchanged. Save the entry to keep the layout."
+            : "Converted {n} blocks from the entry's {field} field.{left} Its original content is unchanged. Save the entry to keep the layout.",
+          { n: result.converted, field: result.field, left },
+        ),
       });
       setSession(createFieldFetcher(fetcher, { title: label, layout: result.layout }));
     } catch {
-      setConvert({ state: "error", message: "The entry's content couldn't be read. Try again." });
+      setConvert({
+        state: "error",
+        message: editorText("The entry's content couldn't be read. Try again."),
+      });
     }
   };
   const host = React.useMemo<EditorHost | null>(() => {
@@ -115,7 +129,7 @@ export function CanvasField({
     return {
       // Leave → "Save and leave" staged the layout in the session; keep it, as Apply would.
       exit: () => finish(session.saved()),
-      back: { label: "Back to the entry", go: close },
+      back: { label: editorText("Back to the entry"), go: close },
       adminLinks: true,
       field: { apply: (next) => finish(next) },
     };
@@ -133,23 +147,23 @@ export function CanvasField({
         <LayerCard.Secondary className="emvb-canvas-head">
           <span>{label}</span>
           <Badge variant={layout && !unreadable ? "blue" : "neutral"}>
-            {unreadable ? "Unreadable" : describe(layout)}
+            {unreadable ? editorText("Unreadable") : describe(layout)}
           </Badge>
         </LayerCard.Secondary>
         <LayerCard.Primary className="emvb-canvas-body">
           {unreadable ? (
-            <Text>This layout can't be read.</Text>
+            <Text>{editorText("This layout can't be read.")}</Text>
           ) : layout && (layout.root.children ?? []).length > 0 ? (
             <Outline layout={layout} />
           ) : (
             <Text variant="secondary">
-              No layout yet. The entry's own content is shown instead.
+              {editorText("No layout yet. The entry's own content is shown instead.")}
             </Text>
           )}
           {role.state === "ready" && !canEdit && (
             <p className="emvb-canvas-readonly">
               <LockSimpleIcon size={14} aria-hidden="true" />
-              Only editors and administrators can change this layout.
+              {editorText("Only editors and administrators can change this layout.")}
             </p>
           )}
           {canEdit && (
@@ -161,7 +175,7 @@ export function CanvasField({
                 icon={<PencilSimpleIcon aria-hidden="true" />}
                 onClick={() => setSession(createFieldFetcher(fetcher, { title: label, layout }))}
               >
-                Edit with EmVB
+                {editorText("Edit with EmVB")}
               </Button>
               {entry && !unreadable && (!layout || (layout.root.children ?? []).length === 0) && (
                 <Button
@@ -177,7 +191,7 @@ export function CanvasField({
                   disabled={convert.state === "busy"}
                   onClick={() => void startConvert()}
                 >
-                  Convert to EmVB
+                  {editorText("Convert to EmVB")}
                 </Button>
               )}
               {entry && layout && !unreadable && (layout.root.children ?? []).length > 0 && (

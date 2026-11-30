@@ -1,5 +1,6 @@
 import { Input, Select } from "@cloudflare/kumo";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import type { Fetcher } from "../../../api.ts";
 import {
   loadFormsCapability,
@@ -12,7 +13,8 @@ import { useAdminLinks } from "../../host.ts";
 const MANUAL = "__manual__";
 
 /** W-326: a paused form is marked, since the page then shows it isn't accepting responses. */
-const formLabel = (form: FormListItem) => (form.paused ? `${form.name} (paused)` : form.name);
+const formLabel = (form: FormListItem) =>
+  form.paused ? editorText("{name} (paused)", { name: form.name }) : form.name;
 
 /**
  * Form id binder (W-036 / D-015): pick from forms/list (Forms 0.2.12+ lets Editors read it, W-1139); a refused list falls back to typing the id.
@@ -42,8 +44,9 @@ export function FormBindControl({
   if (capability?.status === "missing") {
     return (
       <p className="emvb-helper" data-emvb-forms-missing="">
-        The forms plugin is not installed. Form elements are unavailable until it is added to the
-        site.
+        {editorText(
+          "The forms plugin is not installed. Form elements are unavailable until it is added to the site.",
+        )}
       </p>
     );
   }
@@ -53,12 +56,12 @@ export function FormBindControl({
   // Delete or Backspace reached the editor, which offered to delete the selected Form.
   const listed = capability?.status === "ready" && capability.forms.length > 0;
   const known = listed && capability.forms.some((form) => form.id === value);
-  const placeholder = !known && value ? "Current id (not in list)" : "Choose a form…";
+  const placeholder = editorText(!known && value ? "Current id (not in list)" : "Choose a form…");
   return (
     <div className="emvb-field-group" data-emvb-form-bind={listed ? "list" : "manual"}>
       {listed && (
         <Select
-          label="Form"
+          label={editorText("Form")}
           className={FIELD}
           value={known ? value : MANUAL}
           onValueChange={(next) => {
@@ -79,7 +82,7 @@ export function FormBindControl({
         </Select>
       )}
       <Input
-        label="Form id"
+        label={editorText("Form id")}
         className={`${FIELD} emvb-mono`}
         value={value}
         onChange={(event) => onChange(event.target.value.trim())}
@@ -87,16 +90,18 @@ export function FormBindControl({
       {listed ? (
         adminLinks && (
           <p className="emvb-helper">
-            <a href="/_emdash/admin/plugins/emdash-forms/pages">Create or edit forms</a>
+            <a href="/_emdash/admin/plugins/emdash-forms/pages">
+              {editorText("Create or edit forms")}
+            </a>
           </p>
         )
       ) : (
         <p className="emvb-helper">
-          Paste a forms-plugin form id.
+          {editorText("Paste a forms-plugin form id.")}
           {adminLinks && (
             <>
               {" "}
-              <a href="/_emdash/admin/plugins/emdash-forms/pages">Open Forms</a>
+              <a href="/_emdash/admin/plugins/emdash-forms/pages">{editorText("Open Forms")}</a>
             </>
           )}
         </p>

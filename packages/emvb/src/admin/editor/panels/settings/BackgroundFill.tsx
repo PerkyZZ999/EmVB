@@ -1,4 +1,5 @@
 import { Input, Select } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import * as React from "react";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
 import type { Fetcher } from "../../../api.ts";
@@ -94,8 +95,12 @@ export function BackgroundFill({
     >
       <div className="emvb-field-group emvb-background-fill">
         {/* UX-033: the section is already "Background"; these rows name their own part. */}
-        <span className="emvb-var-field-label">Fill</span>
-        <div className="emvb-fill-types" role="radiogroup" aria-label="Background type">
+        <span className="emvb-var-field-label">{editorText("Fill")}</span>
+        <div
+          className="emvb-fill-types"
+          role="radiogroup"
+          aria-label={editorText("Background type")}
+        >
           {modes.map((option) => (
             <button
               key={option}
@@ -105,18 +110,18 @@ export function BackgroundFill({
               data-emvb-bg-type={option}
               onClick={() => choose(option)}
             >
-              {LABELS[option]}
+              {editorText(LABELS[option])}
             </button>
           ))}
         </div>
         {fillIsMixed(style) && (
           <p className="emvb-helper">
-            This element has more than one fill. Choosing a type removes the others.
+            {editorText("This element has more than one fill. Choosing a type removes the others.")}
           </p>
         )}
         {shown === "color" && (
           <ColorControl
-            label="Background color"
+            label={editorText("Background color")}
             value={style?.backgroundColor}
             design={design}
             onChange={(backgroundColor) => onPatch({ backgroundColor })}
@@ -140,7 +145,7 @@ export function BackgroundFill({
               reset={null}
             />
             <OptionSelect
-              label="Image size"
+              label={editorText("Image size")}
               value={style?.backgroundSize}
               options={sizeOptions}
               onChange={(backgroundSize) =>
@@ -148,7 +153,7 @@ export function BackgroundFill({
               }
             />
             <OptionSelect
-              label="Image position"
+              label={editorText("Image position")}
               value={style?.backgroundPosition}
               options={positionOptions}
               onChange={(backgroundPosition) =>
@@ -158,7 +163,7 @@ export function BackgroundFill({
               }
             />
             <OptionSelect
-              label="Repeat"
+              label={editorText("Repeat")}
               value={style?.backgroundRepeat}
               options={repeatOptions}
               onChange={(backgroundRepeat) =>
@@ -171,10 +176,10 @@ export function BackgroundFill({
         )}
         {shown === "video" && (
           <Input
-            label="Background video"
+            label={editorText("Background video")}
             className={FIELD}
             value={style?.backgroundVideo ?? ""}
-            placeholder="https:// or /path"
+            placeholder={editorText("https:// or /path")}
             onChange={(event) => {
               const next = event.target.value.trim();
               onPatch({ backgroundVideo: next === "" ? undefined : next });
@@ -192,7 +197,7 @@ export function BackgroundFill({
         )}
       </div>
       <ResetButton
-        label="Background"
+        label={editorText("Background")}
         set={Object.keys(CLEARED_FILL).some(
           (key) => style?.[key as keyof FlatStyleProps] !== undefined,
         )}
@@ -225,11 +230,13 @@ function OptionSelect({
       onValueChange={(next) => {
         if (typeof next === "string") onChange(next);
       }}
-      renderValue={(v: unknown) => options.find((o) => o.value === String(v))?.label ?? String(v)}
+      renderValue={(v: unknown) =>
+        editorText(options.find((o) => o.value === String(v))?.label ?? String(v))
+      }
     >
       {options.map((option) => (
         <Select.Option key={option.value} value={option.value}>
-          {option.label}
+          {editorText(option.label)}
         </Select.Option>
       ))}
     </Select>

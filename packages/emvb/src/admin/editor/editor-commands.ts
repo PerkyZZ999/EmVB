@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import type { PasteMode, EditorDevice, WrapType } from "../../core/index.ts";
 
 /** Where an editor command is offered. Shortcuts call `runCommand` for the same ids. */
@@ -270,8 +271,8 @@ function blocked(id: string, input: CommandInput): boolean {
 
 function labelFor(spec: Spec, input: CommandInput): string {
   if (spec.id === "hide-on-device")
-    return `Hide on ${input.device === "wide" ? "wide screen" : input.device}`;
-  return spec.labels[input.surface] ?? spec.id;
+    return editorText(`Hide on ${input.device === "wide" ? "wide screen" : input.device}`);
+  return editorText(spec.labels[input.surface] ?? spec.id);
 }
 
 /** Commands one surface shows for this target, in that surface's order. */
@@ -282,7 +283,7 @@ export function editorCommands(input: CommandInput): EditorCommand[] {
     .map((spec) => ({
       id: spec.id,
       label: labelFor(spec, input),
-      hint: spec.id === "a11y" ? input.a11yHint : spec.hint,
+      hint: spec.id === "a11y" ? input.a11yHint : spec.hint && editorText(spec.hint),
       keywords: spec.keywords,
       disabled: blocked(spec.id, input),
       danger: spec.danger,

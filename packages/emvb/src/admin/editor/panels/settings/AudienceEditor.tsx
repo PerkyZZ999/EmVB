@@ -1,5 +1,6 @@
 import { Checkbox, Input } from "@cloudflare/kumo";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import {
   AUDIENCE_DEVICES,
   AUDIENCE_SEGMENT,
@@ -110,20 +111,20 @@ export function AudienceEditor({
   return (
     <section className="emvb-bind" data-emvb-audience-editor="" aria-labelledby={`${id}-title`}>
       <h3 className="emvb-bind-title" id={`${id}-title`}>
-        Visitors
+        {editorText("Visitors")}
       </h3>
       <div className="emvb-bind-row">
         <span className="emvb-bind-label" id={`${id}-show`}>
-          Show to
+          {editorText("Show to")}
         </span>
         <PanelSelect
           labelledBy={`${id}-show`}
           value={mode}
           data={{ "data-emvb-audience-mode": "" }}
           options={[
-            { value: "everyone", label: "Everyone" },
-            { value: "only", label: "Only visitors who match" },
-            { value: "except", label: "Everyone except visitors who match" },
+            { value: "everyone", label: editorText("Everyone") },
+            { value: "only", label: editorText("Only visitors who match") },
+            { value: "except", label: editorText("Everyone except visitors who match") },
           ]}
           onChange={(value) => {
             if (value === "everyone") set(undefined);
@@ -134,10 +135,10 @@ export function AudienceEditor({
       {audience && (
         <>
           <label className="emvb-bind-row">
-            <span className="emvb-bind-label">Countries (two-letter codes)</span>
+            <span className="emvb-bind-label">{editorText("Countries (two-letter codes)")}</span>
             <Input
               className={FIELD}
-              aria-label="Countries (two-letter codes)"
+              aria-label={editorText("Countries (two-letter codes)")}
               value={countryText}
               placeholder="CA, US"
               data-emvb-audience-countries=""
@@ -150,11 +151,11 @@ export function AudienceEditor({
             />
           </label>
           <fieldset className="emvb-aud-checks">
-            <legend className="emvb-bind-label">Devices</legend>
+            <legend className="emvb-bind-label">{editorText("Devices")}</legend>
             {AUDIENCE_DEVICES.map((device) => (
               <Checkbox
                 key={device}
-                label={`${device[0]?.toUpperCase() ?? ""}${device.slice(1)}`}
+                label={editorText(`${device[0]?.toUpperCase() ?? ""}${device.slice(1)}`)}
                 checked={base.devices?.includes(device) ?? false}
                 data-emvb-audience-device={device}
                 onCheckedChange={(checked) => {
@@ -168,16 +169,16 @@ export function AudienceEditor({
           </fieldset>
           <div className="emvb-bind-row">
             <span className="emvb-bind-label" id={`${id}-visit`}>
-              Visit
+              {editorText("Visit")}
             </span>
             <PanelSelect
               labelledBy={`${id}-visit`}
               value={base.visitor ?? "any"}
               data={{ "data-emvb-audience-visitor": "" }}
               options={[
-                { value: "any", label: "New or returning" },
-                { value: "new", label: "First visit" },
-                { value: "returning", label: "Returning visitor" },
+                { value: "any", label: editorText("New or returning") },
+                { value: "new", label: editorText("First visit") },
+                { value: "returning", label: editorText("Returning visitor") },
               ]}
               onChange={(value) => {
                 const { visitor: _v, ...rest } = base;
@@ -186,10 +187,10 @@ export function AudienceEditor({
             />
           </div>
           <label className="emvb-bind-row">
-            <span className="emvb-bind-label">Segments (from your site)</span>
+            <span className="emvb-bind-label">{editorText("Segments (from your site)")}</span>
             <Input
               className={FIELD}
-              aria-label="Segments (from your site)"
+              aria-label={editorText("Segments (from your site)")}
               value={segmentText}
               placeholder="member, plan:pro"
               data-emvb-audience-segments=""
@@ -213,7 +214,11 @@ export function AudienceEditor({
                   .filter((name) => name.length > 0);
                 const bad = tokens.find((name) => !AUDIENCE_SEGMENT.test(name));
                 if (bad) {
-                  setSegmentError(`${bad} isn't a segment name. Use letters, numbers, and : _ -`);
+                  setSegmentError(
+                    editorText("{name} isn't a segment name. Use letters, numbers, and : _ -", {
+                      name: bad,
+                    }),
+                  );
                   return;
                 }
                 const segments = parseSegments(segmentText);
@@ -235,19 +240,23 @@ export function AudienceEditor({
           {ruleCount(base) === 0 && (
             <p className="emvb-helper" data-emvb-audience-empty="">
               {mode === "only"
-                ? "Add a country, device, segment, or time. Until then, everyone sees this."
+                ? editorText(
+                    "Add a country, device, segment, or time. Until then, everyone sees this.",
+                  )
                 : // W-608: with no rule every visitor matches, so "except" hides it from all.
-                  "Add a country, device, segment, or time. Until then, this is hidden from every visitor."}
+                  editorText(
+                    "Add a country, device, segment, or time. Until then, this is hidden from every visitor.",
+                  )}
             </p>
           )}
           <div className="emvb-bind-row">
-            <span className="emvb-bind-label">Hours (24 h, empty = all day)</span>
+            <span className="emvb-bind-label">{editorText("Hours (24 h, empty = all day)")}</span>
             <Input
               className={FIELD}
               type="number"
               min={0}
               max={23}
-              aria-label="From hour"
+              aria-label={editorText("From hour")}
               data-emvb-audience-from=""
               value={base.hours?.from ?? ""}
               onChange={(event) => {
@@ -265,7 +274,7 @@ export function AudienceEditor({
               type="number"
               min={0}
               max={24}
-              aria-label="To hour"
+              aria-label={editorText("To hour")}
               data-emvb-audience-to=""
               value={base.hours?.to ?? ""}
               onChange={(event) => {
@@ -279,11 +288,11 @@ export function AudienceEditor({
             />
           </div>
           <fieldset className="emvb-aud-checks">
-            <legend className="emvb-bind-label">Days (none = every day)</legend>
+            <legend className="emvb-bind-label">{editorText("Days (none = every day)")}</legend>
             {DAYS.map((day, index) => (
               <Checkbox
                 key={day}
-                label={day}
+                label={editorText(day)}
                 checked={base.days?.includes(index) ?? false}
                 data-emvb-audience-day={index}
                 onCheckedChange={(checked) => {
@@ -297,10 +306,10 @@ export function AudienceEditor({
           </fieldset>
           {(base.hours || base.days) && (
             <label className="emvb-bind-row">
-              <span className="emvb-bind-label">Time zone</span>
+              <span className="emvb-bind-label">{editorText("Time zone")}</span>
               <Input
                 className={FIELD}
-                aria-label="Time zone"
+                aria-label={editorText("Time zone")}
                 value={zoneText}
                 placeholder="UTC"
                 data-emvb-audience-zone=""
@@ -313,7 +322,9 @@ export function AudienceEditor({
                 onBlur={() => {
                   const zone = readTimeZone(zoneText);
                   if (zone === null) {
-                    setZoneError("Unknown time zone. Use a name such as America/Toronto.");
+                    setZoneError(
+                      editorText("Unknown time zone. Use a name such as America/Toronto."),
+                    );
                     return;
                   }
                   setZoneText(zone);
@@ -328,9 +339,11 @@ export function AudienceEditor({
             </span>
           )}
           <p className="emvb-helper" data-emvb-audience-help="">
-            {ruleCount(base) === 0
-              ? "Add a rule: with none, every visitor matches."
-              : "The server checks these on each visit, with no script. A rule it can't check (no country from the host, or segments your site doesn't pass) doesn't match. The canvas shows this element to you either way."}
+            {editorText(
+              ruleCount(base) === 0
+                ? "Add a rule: with none, every visitor matches."
+                : "The server checks these on each visit, with no script. A rule it can't check (no country from the host, or segments your site doesn't pass) doesn't match. The canvas shows this element to you either way.",
+            )}
           </p>
         </>
       )}

@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { DropdownMenu } from "@cloudflare/kumo";
 import {
   ClipboardTextIcon,
@@ -122,7 +123,7 @@ export function SelectionOverlay({
             style={{ top: invalid.label.y + 12, left: invalid.label.x + 12 }}
           >
             <ProhibitIcon size={14} aria-hidden="true" />
-            <span>{invalid.label.reason}</span>
+            <span>{editorMessage(invalid.label.reason)}</span>
           </div>
         </>
       )}
@@ -143,8 +144,8 @@ export function SelectionOverlay({
               <button
                 type="button"
                 className="emvb-overlay-action emvb-overlay-move"
-                aria-label="Move element"
-                title="Move element"
+                aria-label={editorText("Move element")}
+                title={editorText("Move element")}
                 draggable
                 onDragStart={(event) => {
                   event.dataTransfer.setData(EXISTING_ELEMENT_MIME, selectedId);
@@ -245,8 +246,8 @@ function ClipboardMenu({
         <button
           type="button"
           className="emvb-overlay-action"
-          aria-label="Copy and paste"
-          title="Copy and paste"
+          aria-label={editorText("Copy and paste")}
+          title={editorText("Copy and paste")}
         >
           <ClipboardTextIcon size={16} aria-hidden="true" />
         </button>

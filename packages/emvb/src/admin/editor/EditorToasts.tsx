@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { Toasty, type createKumoToastManager } from "@cloudflare/kumo";
 import * as React from "react";
 
@@ -15,7 +16,17 @@ export function EditorToasts({
     element.setAttribute("data-emvb-toasts", "");
     document.body.append(element);
     setContainer(element);
-    return () => element.remove();
+    // W-1125: Kumo's toast close button has a fixed English name and no label prop.
+    const close = editorText("Close");
+    const observer = new MutationObserver(() => {
+      for (const button of element.querySelectorAll('[data-kumo-part="close"]'))
+        if (button.getAttribute("aria-label") !== close) button.setAttribute("aria-label", close);
+    });
+    observer.observe(element, { childList: true, subtree: true });
+    return () => {
+      observer.disconnect();
+      element.remove();
+    };
   }, []);
 
   return container ? (

@@ -1,3 +1,4 @@
+import { editorText, tabScrollLabels } from "./editor-language.ts";
 import { Button, Dialog, Tabs } from "@cloudflare/kumo";
 import * as React from "react";
 import { DEVICE_PREVIEW_PX, POPUP_DEVICES, type PopupDevice } from "../../core/index.ts";
@@ -115,17 +116,22 @@ export function FieldPreview({
         <div data-emvb-dialog="field-preview" className="emvb-dialog">
           <div className="emvb-field-preview-head">
             <div>
-              <Dialog.Title>Preview</Dialog.Title>
+              <Dialog.Title>{editorText("Preview")}</Dialog.Title>
               <Dialog.Description>
-                Your unsaved changes, as the site will show them. Apply, then save the entry, to
-                keep them.
+                {editorText(
+                  "Your unsaved changes, as the site will show them. Apply, then save the entry, to keep them.",
+                )}
               </Dialog.Description>
             </div>
             <Tabs
               variant="segmented"
               size="sm"
               className="emvb-device-tabs"
-              tabs={POPUP_DEVICES.map((item) => ({ value: item, label: DEVICE_NAMES[item] }))}
+              labels={tabScrollLabels()}
+              tabs={POPUP_DEVICES.map((item) => ({
+                value: item,
+                label: editorText(DEVICE_NAMES[item]),
+              }))}
               value={device}
               onValueChange={(next) => {
                 if ((POPUP_DEVICES as readonly string[]).includes(next))
@@ -133,15 +139,17 @@ export function FieldPreview({
               }}
             />
             <Button variant="secondary" className={BUTTON} onClick={() => onOpenChange(false)}>
-              Back to editing
+              {editorText("Back to editing")}
             </Button>
           </div>
           <div className="emvb-field-preview-stage">
             {doc === null ? (
-              <p className="emvb-helper">There is nothing to preview yet.</p>
+              <p className="emvb-helper">{editorText("There is nothing to preview yet.")}</p>
             ) : (
               <iframe
-                title={`Preview (${DEVICE_NAMES[device]})`}
+                title={editorText("Preview ({device})", {
+                  device: editorText(DEVICE_NAMES[device]),
+                })}
                 data-emvb-field-preview={device}
                 // No scripts and no same-origin access: the layout is untrusted (D-011).
                 sandbox=""

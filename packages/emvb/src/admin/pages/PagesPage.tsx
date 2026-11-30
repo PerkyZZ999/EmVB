@@ -1,3 +1,4 @@
+import { editorText } from "../editor/editor-language.ts";
 import { RequireEditor } from "../access/RequireEditor.tsx";
 import { defaultFetcher, type Fetcher } from "../api.ts";
 import { PageList } from "./PageList.tsx";
@@ -13,7 +14,7 @@ export function PagesPage({ fetcher = defaultFetcher }: { fetcher?: Fetcher }) {
           role={role}
           page="pages"
           title="Pages VisualBuilder"
-          keptNote="Existing pages are kept."
+          keptNote={editorText("Existing pages are kept.")}
         >
           <div data-emvb-setup="ready" className="emvb-pages">
             <PageList fetcher={fetcher} />

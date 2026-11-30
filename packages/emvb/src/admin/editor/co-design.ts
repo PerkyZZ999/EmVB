@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { applyProposal, type Proposal, type ProposalRefusal } from "../../core/proposals.ts";
 import type { DesignSystem } from "../../core/schema/design.ts";
 import type { Layout, LayoutNode } from "../../core/schema/layout.ts";
@@ -45,8 +46,10 @@ export const groupOf = (op: Op): OpGroup =>
           : "styles";
 
 const nameOf = (node: { type?: unknown } | undefined | null): string =>
-  (typeof node?.type === "string" && ELEMENT_NAMES[node.type]) ||
-  (typeof node?.type === "string" ? node.type : "Element");
+  editorText(
+    (typeof node?.type === "string" && ELEMENT_NAMES[node.type]) ||
+      (typeof node?.type === "string" ? node.type : "Element"),
+  );
 
 const textOf = (node: unknown): string | undefined => {
   const props = (node as { props?: Record<string, unknown> } | null)?.props;
@@ -62,7 +65,7 @@ const BIDI_AND_CONTROLS =
   // oxlint-disable-next-line no-control-regex
   /[\u0000-\u0008\u000B-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g;
 
-const quoted = (text: string | undefined) => (text ? ` “${text}”` : "");
+const quoted = (text: string | undefined) => (text ? editorText(" “{text}”", { text }) : "");
 
 const childrenOf = (node: unknown): unknown[] => {
   const children = (node as { children?: unknown } | null)?.children;
@@ -103,34 +106,54 @@ export function describeOp(op: Op, layout: Layout | null): string {
   switch (op.kind) {
     case "insert": {
       const parent = target(op.parentId);
-      const added = `Add ${nameOf(op.node)}${quoted(textOf(op.node) ?? headingOf(op.node))} to ${nameOf(parent)}`;
+      const added = editorText("Add {name}{quote} to {parent}", {
+        name: nameOf(op.node),
+        quote: quoted(textOf(op.node) ?? headingOf(op.node)),
+        parent: nameOf(parent),
+      });
       const count = countNodes(op.node);
-      return count > 1 ? `${added} (${count} elements)` : added;
+      return count > 1
+        ? editorText("{change} ({count} elements)", { change: added, count })
+        : added;
     }
     case "update": {
       const node = target(op.id);
       const fields = Object.keys(op.set).join(", ");
       const text = textOf({ props: op.set["props"] });
       return text
-        ? `Change ${nameOf(node)} text to${quoted(text)}`
-        : `Change ${nameOf(node)}${quoted(textOf(node))}: ${fields}`;
+        ? editorText("Change {name} text to{quote}", { name: nameOf(node), quote: quoted(text) })
+        : editorText("Change {name}{quote}: {fields}", {
+            name: nameOf(node),
+            quote: quoted(textOf(node)),
+            fields,
+          });
     }
     case "move": {
       const node = target(op.id);
-      return `Move ${nameOf(node)}${quoted(textOf(node))} into ${nameOf(target(op.parentId))}`;
+      return editorText("Move {name}{quote} into {parent}", {
+        name: nameOf(node),
+        quote: quoted(textOf(node)),
+        parent: nameOf(target(op.parentId)),
+      });
     }
     case "delete": {
       const node = target(op.id);
-      return `Remove ${nameOf(node)}${quoted(textOf(node))}`;
+      return editorText("Remove {name}{quote}", {
+        name: nameOf(node),
+        quote: quoted(textOf(node)),
+      });
     }
     case "class":
       return op.value === null
-        ? `Remove class ${op.id}`
-        : `Set class “${String(op.value["name"] ?? op.id)}”`;
+        ? editorText("Remove class {id}", { id: op.id })
+        : editorText("Set class “{name}”", { name: String(op.value["name"] ?? op.id) });
     case "variable":
       return op.value === null
-        ? `Remove ${op.group} variable ${op.id}`
-        : `Set ${op.group} variable “${String(op.value["name"] ?? op.id)}”`;
+        ? editorText("Remove {group} variable {id}", { group: op.group, id: op.id })
+        : editorText("Set {group} variable “{name}”", {
+            group: op.group,
+            name: String(op.value["name"] ?? op.id),
+          });
   }
 }
 

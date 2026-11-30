@@ -3,6 +3,13 @@ import * as React from "react";
 import type { Fetcher } from "../api.ts";
 import { uploadImage } from "../media-api.ts";
 import { BUTTON } from "../ui.ts";
+import { editorText } from "../editor/editor-language.ts";
+
+const copiedText = (n: number) =>
+  editorText(
+    n === 1 ? "Copied {n} image to the media library." : "Copied {n} images to the media library.",
+    { n },
+  );
 
 /** An old-site image's copy in the media library. */
 export type Copy = { url: string; id: string };
@@ -96,8 +103,11 @@ export function ImportImageCopies({
     const failed = urls.length - done.length;
     setStatus(
       failed === 0
-        ? `Copied ${done.length} ${done.length === 1 ? "image" : "images"} to the media library.`
-        : `Copied ${done.length} of ${urls.length}. The rest couldn't be read from your old site from here: download them from its media library and add them with Add image files.`,
+        ? copiedText(done.length)
+        : editorText(
+            "Copied {n} of {total}. The rest couldn't be read from your old site from here: download them from its media library and add them with Add image files.",
+            { n: done.length, total: urls.length },
+          ),
     );
     setCopying(false);
   };
@@ -116,9 +126,9 @@ export function ImportImageCopies({
     );
     onCopied(done);
     setStatus(
-      `Copied ${done.length} ${done.length === 1 ? "image" : "images"} to the media library.` +
+      copiedText(done.length) +
         (unused.length > 0
-          ? ` Not used (not in this export, not an image, or over 20 MB): ${unused.join(", ")}.`
+          ? ` ${editorText("Not used (not in this export, not an image, or over 20 MB): {files}.", { files: unused.join(", ") })}`
           : ""),
     );
     setCopying(false);
@@ -134,7 +144,7 @@ export function ImportImageCopies({
         disabled={copying || images.length === 0}
         onClick={() => void copyImages()}
       >
-        {copying ? "Copying…" : "Copy images"}
+        {editorText(copying ? "Copying…" : "Copy images")}
       </Button>
       <Button
         type="button"
@@ -143,11 +153,16 @@ export function ImportImageCopies({
         disabled={copying || images.length === 0}
         onClick={() => inputRef.current?.click()}
       >
-        Add image files
+        {editorText("Add image files")}
       </Button>
       <span className="emvb-helper" role="status">
         {status ??
-          `${images.length} ${images.length === 1 ? "image loads" : "images load"} from your old site. Copy them to your media library (copies stay there even if you don't import), or add the files.`}
+          editorText(
+            images.length === 1
+              ? "{n} image loads from your old site. Copy it to your media library (copies stay there even if you don't import), or add the file."
+              : "{n} images load from your old site. Copy them to your media library (copies stay there even if you don't import), or add the files.",
+            { n: images.length },
+          )}
       </span>
       <input
         ref={inputRef}

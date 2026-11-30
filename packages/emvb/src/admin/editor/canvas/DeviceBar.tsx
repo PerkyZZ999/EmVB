@@ -1,4 +1,4 @@
-import { editorText } from "../editor-language.ts";
+import { editorText, tabScrollLabels } from "../editor-language.ts";
 import { Button, Tabs } from "@cloudflare/kumo";
 import {
   DesktopIcon,
@@ -83,6 +83,7 @@ export function DeviceBar({
           variant="segmented"
           size="sm"
           className="emvb-device-tabs"
+          labels={tabScrollLabels()}
           tabs={EDITOR_DEVICES.map((item) => ({
             value: item,
             label: <DeviceLabel device={item} />,

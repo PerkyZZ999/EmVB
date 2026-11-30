@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Button, Input } from "@cloudflare/kumo";
 import * as React from "react";
 import {
@@ -103,7 +104,7 @@ function TemplatePreview({
     <div ref={ref} className="emvb-template-preview" aria-hidden="true">
       {near && (
         <iframe
-          title={`${template.name} preview`}
+          title={editorText("{name} preview", { name: editorText(template.name) })}
           tabIndex={-1}
           sandbox="allow-same-origin"
           srcDoc={templatePreviewDoc(template, design, currentScheme())}
@@ -131,12 +132,19 @@ export function TemplatesPanel({
   const [query, setQuery] = React.useState(defaultQuery);
   const searchRef = React.useRef<HTMLInputElement>(null);
   const shown = SECTION_TEMPLATES.filter((template) =>
-    matchesSearch(query, template.name, template.description, "template section"),
+    matchesSearch(
+      query,
+      editorText(template.name),
+      editorText(template.description),
+      template.name,
+      template.description,
+      "template section",
+    ),
   );
   return (
     <div className="emvb-panel-body" data-emvb-panel="templates">
       <Input
-        aria-label="Search templates"
+        aria-label={editorText("Search templates")}
         type="search"
         className={FIELD}
         ref={searchRef}
@@ -148,17 +156,18 @@ export function TemplatesPanel({
             setQuery("");
           }
         }}
-        placeholder="Search templates…"
+        placeholder={editorText("Search templates…")}
       />
       <p className="emvb-helper">
-        Ready-made sections in your Site styles. Click or drag one onto the page; for a whole page,
-        pick a page template in New page.
+        {editorText(
+          "Ready-made sections in your Site styles. Click or drag one onto the page; for a whole page, pick a page template in New page.",
+        )}
       </p>
       {shown.length === 0 ? (
         <div className="emvb-add-nomatch" data-emvb-add-nomatch="">
           {/* oxlint-disable-next-line jsx-a11y/prefer-tag-over-role -- a block line, as in the Add panel */}
           <p className="emvb-helper" role="status">
-            No templates match &quot;{query.trim()}&quot;.
+            {editorText('No templates match "{query}".', { query: query.trim() })}
           </p>
           <Button
             type="button"
@@ -169,11 +178,11 @@ export function TemplatesPanel({
               searchRef.current?.focus();
             }}
           >
-            Clear search
+            {editorText("Clear search")}
           </Button>
         </div>
       ) : (
-        <ul className="emvb-template-list" aria-label="Section templates">
+        <ul className="emvb-template-list" aria-label={editorText("Section templates")}>
           {shown.map((template) => (
             <li key={template.id} className="emvb-template-tile">
               <TemplatePreview template={template} design={design} />
@@ -191,10 +200,10 @@ export function TemplatesPanel({
                 }}
                 onClick={() => onInsert(template.id)}
               >
-                {template.name}
+                {editorText(template.name)}
               </button>
               <p className="emvb-template-desc" id={`emvb-template-desc-${template.id}`}>
-                {template.description}
+                {editorText(template.description)}
               </p>
             </li>
           ))}

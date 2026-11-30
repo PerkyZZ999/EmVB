@@ -10,8 +10,9 @@ import type { Fetcher } from "../api.ts";
 import { publishMany, restoreMany, trashMany, type BulkResult } from "../bulk-api.ts";
 import { DialogCloseButton } from "../editor/DialogCloseButton.tsx";
 import { BUTTON, SOLID_DESTRUCTIVE, UI_CSS } from "../ui.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
+const plural = (n: number, one: string, many: string) => `${n} ${editorText(n === 1 ? one : many)}`;
 
 /** W-978: which rows are ticked, kept to the rows that still exist. */
 export function useSelection(ids: readonly string[]) {
@@ -58,7 +59,7 @@ export function SelectAll({
   const ticked = shown.filter((id) => selection.selected.has(id)).length;
   return (
     <Checkbox
-      aria-label={`Select all ${noun} shown`}
+      aria-label={editorText("Select all {noun} shown", { noun: editorText(noun) })}
       checked={shown.length > 0 && ticked === shown.length}
       indeterminate={ticked > 0 && ticked < shown.length}
       onCheckedChange={(on: boolean) => selection.setAll(shown, on)}
@@ -79,7 +80,7 @@ export function SelectRow({
 }) {
   return (
     <Checkbox
-      aria-label={`Select ${title}`}
+      aria-label={editorText("Select {title}", { title })}
       checked={selection.selected.has(id)}
       onCheckedChange={(on: boolean) => selection.toggle(id, on)}
       data-emvb-select-row={id}
@@ -129,17 +130,25 @@ export function BulkBar({
   const ids = [...selection.selected];
   const busy = state.kind === "busy";
   const failures = (result: BulkResult) =>
-    result.failed.map((f) => `${titles.get(f.id) ?? f.id} (${f.message})`).join("; ");
+    result.failed
+      .map((f) => `${titles.get(f.id) ?? f.id} (${editorMessage(f.message)})`)
+      .join("; ");
 
   const run = async (what: "publish" | "delete") => {
     setConfirming(false);
     setState({ kind: "busy", what });
     const result = await (what === "publish" ? publishMany : trashMany)(fetcher, collection, ids);
-    const verb = what === "publish" ? "Published" : "Moved to the trash:";
+    const count = plural(result.done.length, noun, nouns);
     const parts = [
-      result.done.length > 0 ? `${verb} ${plural(result.done.length, noun, nouns)}.` : "",
+      result.done.length > 0
+        ? editorText(what === "publish" ? "Published {count}." : "Moved to the trash: {count}.", {
+            count,
+          })
+        : "",
       result.failed.length > 0
-        ? `Not ${what === "publish" ? "published" : "deleted"}: ${failures(result)}.`
+        ? editorText(what === "publish" ? "Not published: {list}." : "Not deleted: {list}.", {
+            list: failures(result),
+          })
         : "",
     ].filter(Boolean);
     setState({
@@ -157,8 +166,12 @@ export function BulkBar({
     setState({
       kind: "done",
       text: [
-        result.done.length > 0 ? `Restored ${plural(result.done.length, noun, nouns)}.` : "",
-        result.failed.length > 0 ? `Not restored: ${failures(result)}.` : "",
+        result.done.length > 0
+          ? editorText("Restored {count}.", { count: plural(result.done.length, noun, nouns) })
+          : "",
+        result.failed.length > 0
+          ? editorText("Not restored: {list}.", { list: failures(result) })
+          : "",
       ]
         .filter(Boolean)
         .join(" "),
@@ -172,13 +185,13 @@ export function BulkBar({
     <div
       className="emvb-bulk-bar"
       role="region"
-      aria-label={`Selected ${nouns}`}
+      aria-label={editorText("Selected {nouns}", { nouns: editorText(nouns) })}
       data-emvb-bulk-bar=""
     >
       {ids.length > 0 && (
         <>
           <span className="emvb-bulk-count" aria-live="polite">
-            {plural(ids.length, noun, nouns)} selected
+            {editorText("{count} selected", { count: plural(ids.length, noun, nouns) })}
           </span>
           <Button
             variant="secondary"
@@ -194,7 +207,7 @@ export function BulkBar({
             onClick={() => !busy && void run("publish")}
             data-emvb-bulk="publish"
           >
-            Publish
+            {editorText("Publish")}
           </Button>
           {onExport && (
             <Button
@@ -205,7 +218,7 @@ export function BulkBar({
               onClick={() => !busy && onExport(ids)}
               data-emvb-bulk="export"
             >
-              Export
+              {editorText("Export")}
             </Button>
           )}
           <Button
@@ -227,10 +240,10 @@ export function BulkBar({
             }}
             data-emvb-bulk="delete"
           >
-            Delete
+            {editorText("Delete")}
           </Button>
           <Button variant="ghost" className={BUTTON} onClick={selection.clear} aria-disabled={busy}>
-            Clear selection
+            {editorText("Clear selection")}
           </Button>
         </>
       )}
@@ -243,11 +256,13 @@ export function BulkBar({
           data-emvb-bulk-status=""
         >
           {state.kind === "busy"
-            ? state.what === "publish"
-              ? "Publishing…"
-              : state.what === "delete"
-                ? "Moving to the trash…"
-                : "Restoring…"
+            ? editorText(
+                state.what === "publish"
+                  ? "Publishing…"
+                  : state.what === "delete"
+                    ? "Moving to the trash…"
+                    : "Restoring…",
+              )
             : state.text}
           {state.kind === "done" && state.restorable && (
             <Button
@@ -257,7 +272,7 @@ export function BulkBar({
               onClick={() => state.restorable && void restore(state.restorable)}
               data-emvb-bulk="restore"
             >
-              Restore
+              {editorText("Restore")}
             </Button>
           )}
         </p>
@@ -266,27 +281,41 @@ export function BulkBar({
         <Dialog size="base" className="p-6">
           <style>{UI_CSS}</style>
           <div className="emvb-dialog" data-emvb-dialog="bulk-delete">
-            <Dialog.Title>Delete {plural(ids.length, noun, nouns)}?</Dialog.Title>
+            <Dialog.Title>
+              {editorText("Delete {count}?", { count: plural(ids.length, noun, nouns) })}
+            </Dialog.Title>
             <Dialog.Description>
               {ids.length <= 5
-                ? `${ids.map((id) => titles.get(id) ?? id).join(", ")} ${ids.length === 1 ? "goes" : "go"} to EmDash's trash and ${ids.length === 1 ? "leaves" : "leave"} the site.`
-                : `They go to EmDash's trash and leave the site.`}{" "}
-              You can restore them right after, or later from the trash.
+                ? editorText(
+                    ids.length === 1
+                      ? "{titles} goes to EmDash's trash and leaves the site."
+                      : "{titles} go to EmDash's trash and leave the site.",
+                    { titles: ids.map((id) => titles.get(id) ?? id).join(", ") },
+                  )
+                : editorText("They go to EmDash's trash and leave the site.")}{" "}
+              {editorText("You can restore them right after, or later from the trash.")}
             </Dialog.Description>
             {inUse && inUse.size > 0 && (
               <ul className="emvb-helper emvb-danger-text" data-emvb-bulk-in-use="">
                 {[...inUse].map(([id, where]) => (
                   <li key={id}>
-                    {titles.get(id) ?? id} is used on {where.slice(0, 3).join(", ")}
-                    {where.length > 3 ? ` and ${where.length - 3} more` : ""}; it will show nothing
-                    there.
+                    {editorText(
+                      where.length > 3
+                        ? "{title} is used on {where} and {n} more; it will show nothing there."
+                        : "{title} is used on {where}; it will show nothing there.",
+                      {
+                        title: titles.get(id) ?? id,
+                        where: where.slice(0, 3).join(", "),
+                        n: where.length - 3,
+                      },
+                    )}
                   </li>
                 ))}
               </ul>
             )}
-            {deleteNote && <p className="emvb-helper">{deleteNote}</p>}
+            {deleteNote && <p className="emvb-helper">{editorText(deleteNote)}</p>}
             <div className="emvb-dialog-actions">
-              <DialogCloseButton>Cancel</DialogCloseButton>
+              <DialogCloseButton>{editorText("Cancel")}</DialogCloseButton>
               <Button
                 variant="destructive"
                 className={BUTTON}
@@ -294,7 +323,7 @@ export function BulkBar({
                 onClick={() => void run("delete")}
                 data-emvb-bulk-confirm=""
               >
-                Delete {plural(ids.length, noun, nouns)}
+                {editorText("Delete {count}", { count: plural(ids.length, noun, nouns) })}
               </Button>
             </div>
           </div>

@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { MAX_URL_PARAM_RULES, URL_PARAM_NAME, type UrlParamRule } from "../../../core/index.ts";
 
 /**
@@ -18,7 +19,10 @@ export function parseUrlRules(text: string): ParsedUrlRules {
     .map((line) => line.trim())
     .filter(Boolean);
   if (lines.length > MAX_URL_PARAM_RULES)
-    return { ok: false, message: `Use at most ${MAX_URL_PARAM_RULES} rules.` };
+    return {
+      ok: false,
+      message: editorText("Use at most {max} rules.", { max: MAX_URL_PARAM_RULES }),
+    };
   const rules: UrlParamRule[] = [];
   for (const line of lines) {
     const absent = line.startsWith("!");
@@ -28,11 +32,14 @@ export function parseUrlRules(text: string): ParsedUrlRules {
     if (!URL_PARAM_NAME.test(name))
       return {
         ok: false,
-        message: `"${line}" isn't a rule: write a name such as utm_source, then =value if you like.`,
+        message: editorText(
+          '"{line}" isn\'t a rule: write a name such as utm_source, then =value if you like.',
+          { line },
+        ),
       };
     const value = at === -1 ? undefined : body.slice(at + 1).trim();
     if (value !== undefined && value.length > 200)
-      return { ok: false, message: "A value can be at most 200 characters." };
+      return { ok: false, message: editorText("A value can be at most 200 characters.") };
     rules.push({
       name,
       ...(value === undefined ? {} : { value }),

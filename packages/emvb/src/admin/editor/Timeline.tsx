@@ -1,3 +1,4 @@
+import { editorLocale, editorMessage, editorText } from "./editor-language.ts";
 import { Button, Dialog, Input } from "@cloudflare/kumo";
 import { RobotIcon, SquaresFourIcon, UserIcon, type Icon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -88,7 +89,12 @@ export function revisionLayout(data: Record<string, unknown> | undefined): Layou
 
 /** A host without EmDash revisions for this collection answers 404. */
 export const noRevisions = (noun: EditedNoun) =>
-  `This site doesn't keep saved versions of this ${noun}, so there's no timeline to show.`;
+  editorText(
+    "This site doesn't keep saved versions of this {noun}, so there's no timeline to show.",
+    {
+      noun: editorText(noun),
+    },
+  );
 
 function useRevisions(fetcher: Fetcher, collection: string, entryId: string, open: boolean) {
   const [state, setState] = React.useState<
@@ -138,7 +144,9 @@ function useRevisions(fetcher: Fetcher, collection: string, entryId: string, ope
         }
         setState({
           kind: "error",
-          message: `Couldn't load versions: ${error instanceof Error ? error.message : String(error)}`,
+          message: editorText("Couldn't load versions: {reason}", {
+            reason: error instanceof Error ? error.message : String(error),
+          }),
           retry: () => setAttempt((n) => n + 1),
         });
       });
@@ -175,7 +183,7 @@ const CURRENT_VERSION = "current";
 
 const when = (iso: string) => {
   const date = new Date(iso);
-  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? iso : date.toLocaleString(editorLocale());
 };
 
 /** A version's day and time on two short lines, so the list doesn't wrap mid-time (W-477). */
@@ -183,8 +191,12 @@ const whenParts = (iso: string) => {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return { day: iso, time: "" };
   return {
-    day: date.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }),
-    time: date.toLocaleTimeString(undefined, {
+    day: date.toLocaleDateString(editorLocale(), {
+      month: "short",
+      day: "numeric",
+      year: "numeric",
+    }),
+    time: date.toLocaleTimeString(editorLocale(), {
       hour: "numeric",
       minute: "2-digit",
       second: "2-digit",
@@ -242,7 +254,8 @@ function duplicateTimeLabels(versions: readonly TimelineVersion[]): Map<string, 
   const labels = new Map<string, string>();
   for (const ids of groups.values()) {
     if (ids.length === 1) continue;
-    for (const [i, id] of ids.entries()) labels.set(id, ` · Save ${ids.length - i}`);
+    for (const [i, id] of ids.entries())
+      labels.set(id, ` · ${editorText("Save {n}", { n: ids.length - i })}`);
   }
   return labels;
 }
@@ -264,11 +277,15 @@ function RevisionNameForm({
     try {
       const saved = await save(value);
       setValue(saved);
-      setMessage({ error: false, text: saved ? "Version name saved." : "Version name removed." });
+      setMessage({
+        error: false,
+        text: editorText(saved ? "Version name saved." : "Version name removed."),
+      });
     } catch (error) {
       setMessage({
         error: true,
-        text: error instanceof Error ? error.message : "Couldn't save the version name.",
+        text:
+          error instanceof Error ? error.message : editorText("Couldn't save the version name."),
       });
     } finally {
       setBusy(false);
@@ -277,7 +294,7 @@ function RevisionNameForm({
   return (
     <form className="emvb-timeline-name" onSubmit={submit}>
       <Input
-        label="Version name"
+        label={editorText("Version name")}
         maxLength={MAX_VERSION_NAME_LENGTH}
         value={value}
         onChange={(event) => {
@@ -287,7 +304,7 @@ function RevisionNameForm({
         disabled={busy}
       />
       <Button type="submit" variant="secondary" disabled={busy || value.trim() === name}>
-        Save name
+        {editorText("Save name")}
       </Button>
       {message && (
         <p className="emvb-helper" role={message.error ? "alert" : "status"}>
@@ -381,7 +398,7 @@ export function TimelineDialog({
     return name ? `${name} · ${timestamp}` : timestamp;
   };
   const comparisonOptions = [
-    { value: CURRENT_VERSION, label: "Current page" },
+    { value: CURRENT_VERSION, label: editorText("Current page") },
     ...all
       .filter((v) => v.layout && v.id !== picked?.id)
       .map((v) => ({ value: v.id, label: versionCaption(v) })),
@@ -390,15 +407,15 @@ export function TimelineDialog({
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog size="xl" className="p-6 emvb-timeline" data-emvb-timeline="">
         <div className="emvb-dialog" data-emvb-dialog="timeline">
-          <Dialog.Title>Version timeline</Dialog.Title>
+          <Dialog.Title>{editorText("Version timeline")}</Dialog.Title>
           {revisions.kind === "loading" && (
             <p
               className="emvb-helper"
               role="status"
-              aria-label="Version timeline status"
+              aria-label={editorText("Version timeline status")}
               aria-live="polite"
             >
-              Loading versions…
+              {editorText("Loading versions…")}
             </p>
           )}
           {revisions.kind === "error" && (
@@ -417,7 +434,7 @@ export function TimelineDialog({
                     revisions.retry?.();
                   }}
                 >
-                  Retry
+                  {editorText("Retry")}
                 </Button>
               )}
             </div>
@@ -425,12 +442,18 @@ export function TimelineDialog({
           {revisions.kind === "ready" && versions.length === 0 && (
             <p className="emvb-helper" role="status" data-emvb-timeline-empty="">
               {all.length === 0
-                ? "No saved versions yet. Each save adds one."
-                : "No saved versions match this filter. Choose All to see every version."}
+                ? editorText("No saved versions yet. Each save adds one.")
+                : editorText(
+                    "No saved versions match this filter. Choose All to see every version.",
+                  )}
             </p>
           )}
           {hasAgents && (
-            <div className="emvb-timeline-who" role="group" aria-label="Show versions by">
+            <div
+              className="emvb-timeline-who"
+              role="group"
+              aria-label={editorText("Show versions by")}
+            >
               {(Object.keys(WHO_LABELS) as Who[]).map((key) => {
                 const WhoIcon = WHO_ICONS[key];
                 const count =
@@ -452,7 +475,7 @@ export function TimelineDialog({
                     }}
                   >
                     <WhoIcon aria-hidden="true" size={14} />
-                    {WHO_LABELS[key]}
+                    {editorText(WHO_LABELS[key])}
                     <span className="emvb-timeline-count" aria-label={`, ${count}`}>
                       {count}
                     </span>
@@ -463,7 +486,7 @@ export function TimelineDialog({
           )}
           {picked && current && (
             <div className="emvb-timeline-body">
-              <ol className="emvb-timeline-list" aria-label="Saved versions">
+              <ol className="emvb-timeline-list" aria-label={editorText("Saved versions")}>
                 {versions.map((v) => (
                   <li key={v.id}>
                     <button
@@ -484,7 +507,7 @@ export function TimelineDialog({
                         <span className="emvb-timeline-time">
                           {whenParts(v.at).time}
                           {labels.get(v.id)}
-                          {!v.layout && " (no layout)"}
+                          {!v.layout && ` ${editorText("(no layout)")}`}
                         </span>
                       </span>
                       {v.agent && (
@@ -495,7 +518,7 @@ export function TimelineDialog({
                         >
                           <RobotIcon aria-hidden="true" size={12} />
                           {/* W-930: a person's save of changes accepted from a proposal. */}
-                          {v.agent.tool === "accept_proposal" ? "Via agent" : "Agent"}
+                          {editorText(v.agent.tool === "accept_proposal" ? "Via agent" : "Agent")}
                         </span>
                       )}
                     </button>
@@ -507,7 +530,7 @@ export function TimelineDialog({
                   <>
                     {comparisonOptions.length > 1 && (
                       <div className="emvb-timeline-target">
-                        <span id={comparisonLabel}>Compare with</span>
+                        <span id={comparisonLabel}>{editorText("Compare with")}</span>
                         <PanelSelect
                           labelledBy={comparisonLabel}
                           value={compared?.id ?? CURRENT_VERSION}
@@ -526,17 +549,19 @@ export function TimelineDialog({
                           layout={picked.layout}
                           design={design}
                           ids={{ removed: ids.removed, changed: ids.changed }}
-                          title="Saved version"
+                          title={editorText("Saved version")}
                           canvasStyles={canvasStyles}
                         />
                       </figure>
                       <figure>
-                        <figcaption>{compared ? versionCaption(compared) : "Now"}</figcaption>
+                        <figcaption>
+                          {compared ? versionCaption(compared) : editorText("Now")}
+                        </figcaption>
                         <Snapshot
                           layout={comparison}
                           design={design}
                           ids={{ added: ids.added, changed: ids.changed }}
-                          title={compared ? "Comparison version" : "Current page"}
+                          title={editorText(compared ? "Comparison version" : "Current page")}
                           canvasStyles={canvasStyles}
                         />
                       </figure>
@@ -548,11 +573,13 @@ export function TimelineDialog({
                     >
                       {changes.map((change) => (
                         <li key={`${change.kind}:${change.id}`} data-kind={change.kind}>
-                          <span className="emvb-timeline-kind">{KIND_LABELS[change.kind]}</span>{" "}
-                          {change.label || ELEMENT_NAMES[change.type] || change.type}
+                          <span className="emvb-timeline-kind">
+                            {editorText(KIND_LABELS[change.kind])}
+                          </span>{" "}
+                          {change.label || editorText(ELEMENT_NAMES[change.type] ?? change.type)}
                           {change.kind === "changed" &&
                             !change.page &&
-                            ` · ${change.edits} element${change.edits === 1 ? "" : "s"}`}
+                            ` · ${editorText(change.edits === 1 ? "{n} element" : "{n} elements", { n: change.edits })}`}
                           {!compared &&
                             (change.kind === "changed" || change.kind === "removed") && (
                               <button
@@ -563,18 +590,22 @@ export function TimelineDialog({
                                   if (!picked.layout) return;
                                   const result = restoreSection(current, picked.layout, change.id);
                                   if (!result.ok) {
-                                    setError(result.reason);
+                                    setError(editorMessage(result.reason));
                                     return;
                                   }
                                   setError(null);
                                   refocusAfterRestore.current = true;
                                   onApply(
                                     result.layout,
-                                    change.page ? "Page styles restored" : "Section restored",
+                                    editorText(
+                                      change.page ? "Page styles restored" : "Section restored",
+                                    ),
                                   );
                                 }}
                               >
-                                {change.page ? "Restore page styles" : "Restore this section"}
+                                {editorText(
+                                  change.page ? "Restore page styles" : "Restore this section",
+                                )}
                               </button>
                             )}
                         </li>
@@ -610,8 +641,9 @@ export function TimelineDialog({
                           />
                         )}
                         <p className="emvb-helper">
-                          Restoring changes the page here; undo takes it back, and nothing is saved
-                          until you save.
+                          {editorText(
+                            "Restoring changes the page here; undo takes it back, and nothing is saved until you save.",
+                          )}
                         </p>
                         <Button
                           ref={restoreVersionRef}
@@ -619,23 +651,25 @@ export function TimelineDialog({
                           data-emvb-restore-version=""
                           onClick={() => {
                             if (!picked.layout) return;
-                            onApply(picked.layout, "Version restored");
+                            onApply(picked.layout, editorText("Version restored"));
                             onOpenChange(false);
                           }}
                         >
-                          Restore this whole version
+                          {editorText("Restore this whole version")}
                         </Button>
                       </>
                     )}
                   </>
                 ) : (
-                  <p className="emvb-helper">This version has no page layout to compare.</p>
+                  <p className="emvb-helper">
+                    {editorText("This version has no page layout to compare.")}
+                  </p>
                 )}
               </div>
             </div>
           )}
           <div className="emvb-dialog-actions" ref={actionsRef}>
-            <DialogCloseButton>Close</DialogCloseButton>
+            <DialogCloseButton>{editorText("Close")}</DialogCloseButton>
           </div>
         </div>
       </Dialog>

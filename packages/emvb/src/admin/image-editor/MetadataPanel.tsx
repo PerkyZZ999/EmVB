@@ -9,7 +9,8 @@
 import { Badge } from "@cloudflare/kumo";
 import { MapPinIcon } from "@phosphor-icons/react";
 import * as React from "react";
-import { useEditSummary } from "./announce.tsx";
+import { editorLocale, editorMessage, editorText } from "../editor/editor-language.ts";
+import { editorSummary, useEditSummary } from "./announce.tsx";
 import { useImageEditor } from "./engine.ts";
 
 type Tag = { hvalue?: unknown; value?: unknown } | undefined;
@@ -97,12 +98,12 @@ function colorProfile(icc: Record<string, unknown> | undefined): string | undefi
 function formatValue(value: unknown): string | undefined {
   if (value === undefined || value === null || value === "") return undefined;
   if (Array.isArray(value)) return value.map(formatValue).filter(Boolean).join(", ");
-  if (value instanceof Date) return value.toLocaleString();
+  if (value instanceof Date) return value.toLocaleString(editorLocale());
   if (typeof value === "object") return JSON.stringify(value);
   return String(value);
 }
 
-const formatDate = (value: number) => new Date(value).toLocaleString();
+const formatDate = (value: number) => new Date(value).toLocaleString(editorLocale());
 
 export function formatBytes(size: number): string {
   if (!Number.isFinite(size) || size <= 0) return "0 B";
@@ -115,6 +116,13 @@ export function formatBytes(size: number): string {
     unit += 1;
   }
   return `${value.toFixed(unit === 0 ? 0 : 1)} ${units[unit]}`;
+}
+
+// The catalog's "Size" is the Style tab's Dimensions; this row is the file's size.
+function rowLabel(label: string): string {
+  if (label !== "Size") return editorText(label);
+  const french = editorText("File size");
+  return french === "File size" ? label : french;
 }
 
 function errorText(error: unknown): string {
@@ -148,17 +156,21 @@ export function MetadataPanel() {
         ? { text: "EXIF ready", variant: "secondary" }
         : { text: "File", variant: "outline" };
   return (
-    <section aria-label="Metadata" className="emvb-ie-panel" data-emvb-image-panel="metadata">
+    <section
+      aria-label={editorText("Metadata")}
+      className="emvb-ie-panel"
+      data-emvb-image-panel="metadata"
+    >
       <div className="emvb-ie-meta" data-slot="metadata-panel">
         <div className="emvb-ie-meta-head">
-          <h2>Metadata</h2>
+          <h2>{editorText("Metadata")}</h2>
           <span data-emvb-image-exif={status}>
-            <Badge variant={badge.variant}>{badge.text}</Badge>
+            <Badge variant={badge.variant}>{editorText(badge.text)}</Badge>
           </span>
         </div>
         {status === "error" ? (
           <div className="emvb-ie-alert emvb-ie-alert-neutral" role="status">
-            <span>{errorText(error)}</span>
+            <span>{editorMessage(errorText(error))}</span>
           </div>
         ) : null}
         <hr className="emvb-ie-rule" />
@@ -167,24 +179,25 @@ export function MetadataPanel() {
             <tbody>
               {rows.map((row) => (
                 <tr key={row.label} data-emvb-image-meta={row.label}>
-                  <th scope="row">{row.label}</th>
+                  <th scope="row">{rowLabel(row.label)}</th>
                   <td>{row.value}</td>
                 </tr>
               ))}
             </tbody>
           </table>
         ) : (
-          <p className="emvb-ie-subtle">No image metadata loaded.</p>
+          <p className="emvb-ie-subtle">{editorText("No image metadata loaded.")}</p>
         )}
         <p className="emvb-ie-meta-edits" data-emvb-image-meta-edits="">
-          <span className="emvb-ie-subtle">Edits</span> {edits}
+          <span className="emvb-ie-subtle">{editorText("Edits")}</span> {editorSummary(edits)}
         </p>
         {hasGps ? (
           <p className="emvb-ie-meta-gps" data-emvb-image-meta-gps="">
             <MapPinIcon aria-hidden="true" />
             <span>
-              This photo has a location. A JPEG copy has it removed unless you turn that off when
-              saving; WebP and PNG copies keep no camera data.
+              {editorText(
+                "This photo has a location. A JPEG copy has it removed unless you turn that off when saving; WebP and PNG copies keep no camera data.",
+              )}
             </span>
           </p>
         ) : null}

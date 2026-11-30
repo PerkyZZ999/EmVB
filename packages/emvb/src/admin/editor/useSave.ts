@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import * as React from "react";
 import { byteLength, MAX_LAYOUT_BYTES, nodeIdAtPath, type Layout } from "../../core/index.ts";
 import { PAGES_COLLECTION, THEME_PARTS_COLLECTION } from "../../constants.ts";
@@ -13,14 +14,16 @@ export type SaveStatus =
 
 const FIX_AND_SAVE = "Couldn't save. Fix the highlighted setting and save again.";
 const OFFLINE = "Couldn't save. Check your connection and try again.";
+const couldntSave = (reason: string) => editorText("Couldn't save. {reason}", { reason });
 
 export const tooLargeMessage = (bytes: number) =>
-  `Couldn't save. This page is ${Math.ceil(bytes / 1024)} KB and the limit is ${
-    MAX_LAYOUT_BYTES / 1024
-  } KB. Remove some content and save again.`;
+  editorText(
+    "Couldn't save. This page is {size} KB and the limit is {limit} KB. Remove some content and save again.",
+    { size: Math.ceil(bytes / 1024), limit: MAX_LAYOUT_BYTES / 1024 },
+  );
 
 export const slugTakenMessage = (slug: string) =>
-  `A page with the slug "${slug}" already exists. Choose a different slug.`;
+  editorText('A page with the slug "{slug}" already exists. Choose a different slug.', { slug });
 
 /** What the editor shows and does after a failed save. */
 export type SaveFailure = {
@@ -35,31 +38,38 @@ export type SaveFailure = {
   rejection?: string;
 };
 
-const fixAndSave: SaveStatus = { kind: "error", message: FIX_AND_SAVE, retry: false };
-const offline: SaveStatus = { kind: "error", message: OFFLINE, retry: true };
+const fixAndSave = (): SaveStatus => ({
+  kind: "error",
+  message: editorText(FIX_AND_SAVE),
+  retry: false,
+});
+const offline = (): SaveStatus => ({ kind: "error", message: editorText(OFFLINE), retry: true });
 
 export function saveFailure(
   error: unknown,
   page: { slug: string; layout: Layout | null },
 ): SaveFailure {
-  if (!(error instanceof ApiError) || error.status >= 500) return { status: offline };
+  if (!(error instanceof ApiError) || error.status >= 500) return { status: offline() };
   if (error.status === 401) {
     // W-205: the session ran out. The edits stay here; signing in again in another tab and
     // retrying saves them.
-    const message = "Couldn't save. You're signed out: sign in again in another tab, then Retry.";
+    const message = editorText(
+      "Couldn't save. You're signed out: sign in again in another tab, then Retry.",
+    );
     return { status: { kind: "error", message, retry: true } };
   }
   if (error.status === 404) {
     // W-206: deleted (moved to Trash) while open. Restoring it keeps these edits savable.
-    const message =
-      "Couldn't save. This was moved to Trash or deleted: restore it from the Trash, then Retry.";
+    const message = editorText(
+      "Couldn't save. This was moved to Trash or deleted: restore it from the Trash, then Retry.",
+    );
     return { status: { kind: "error", message, retry: true } };
   }
   if (error.status === 409 && error.code === "SLUG_CONFLICT") {
-    return { status: fixAndSave, slugError: slugTakenMessage(page.slug), select: null };
+    return { status: fixAndSave(), slugError: slugTakenMessage(page.slug), select: null };
   }
   if (error.status === 409) {
-    const message = "Couldn't save. This page was changed somewhere else.";
+    const message = editorText("Couldn't save. This page was changed somewhere else.");
     return { status: { kind: "error", message, retry: false }, conflict: true };
   }
   if (error.status === 400 || error.status === 422) {
@@ -67,29 +77,33 @@ export function saveFailure(
     const id = path && page.layout ? nodeIdAtPath(page.layout, path) : null;
     // UX-095: with no element to highlight, "fix the highlighted setting" pointed at nothing.
     if (!id) {
-      const message = `Couldn't save. ${error.message}`;
+      const message = couldntSave(error.message);
       return { status: { kind: "error", message, retry: false }, rejection: error.message };
     }
-    return { status: fixAndSave, rejection: error.message, select: id };
+    return { status: fixAndSave(), rejection: error.message, select: id };
   }
-  return { status: { kind: "error", message: `Couldn't save. ${error.message}`, retry: false } };
+  return { status: { kind: "error", message: couldntSave(error.message), retry: false } };
 }
 
 export function publishFailureMessage(error: unknown): string {
   if (error instanceof ApiError && error.status === 401) {
-    return "Couldn't publish. You're signed out: sign in again in another tab, then publish.";
+    return editorText(
+      "Couldn't publish. You're signed out: sign in again in another tab, then publish.",
+    );
   }
   // W-298: a 404 means the page is gone (moved to Trash while open), not a dropped connection.
   if (error instanceof ApiError && error.status === 404) {
-    return "Couldn't publish. This was moved to Trash or deleted: restore it from the Trash, then publish.";
+    return editorText(
+      "Couldn't publish. This was moved to Trash or deleted: restore it from the Trash, then publish.",
+    );
   }
   if (error instanceof ApiError && error.status === 403) {
-    return "Couldn't publish. Your role can't publish pages.";
+    return editorText("Couldn't publish. Your role can't publish pages.");
   }
   if (error instanceof ApiError && error.status === 409) {
-    return "Couldn't publish. This page was changed somewhere else.";
+    return editorText("Couldn't publish. This page was changed somewhere else.");
   }
-  return "Couldn't publish. Check your connection and try again.";
+  return editorText("Couldn't publish. Check your connection and try again.");
 }
 
 /**
@@ -251,7 +265,7 @@ export function useSave(
         const stored = await loadEntry(fetcher, latest.current.id, collection);
         return await write(stored.rev);
       } catch {
-        setStatus({ kind: "error", message: OFFLINE, retry: true });
+        setStatus(offline());
         return null;
       }
     });
@@ -307,7 +321,7 @@ export function useSave(
       await serial(async (prev) => {
         const rev = at ? await settle(prev) : (prev ?? revNow());
         if (rev === false) {
-          message = "Your changes couldn't be saved, so nothing was scheduled.";
+          message = editorText("Your changes couldn't be saved, so nothing was scheduled.");
           return null;
         }
         try {
@@ -331,8 +345,9 @@ export function useSave(
         } catch (error) {
           if (error instanceof ApiError && error.status === 409) {
             setConflict(true);
-            message =
-              "This page was changed somewhere else. Reload or overwrite it, then schedule again.";
+            message = editorText(
+              "This page was changed somewhere else. Reload or overwrite it, then schedule again.",
+            );
           } else if (error instanceof ApiError && error.status === 400) message = error.message;
           else message = publishFailureMessage(error);
           return rev;

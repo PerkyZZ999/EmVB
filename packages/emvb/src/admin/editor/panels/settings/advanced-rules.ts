@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { isShadowingId } from "../../../../core/shadowing-ids.ts";
 import type { Layout, LayoutNode } from "../../../../core/index.ts";
 import { isReservedAttribute } from "../../../../core/render/extras.ts";
@@ -25,14 +26,19 @@ function otherHtmlIds(layout: Layout | null, exceptId: string): Set<string> {
 export function htmlIdError(value: string, layout: Layout | null, nodeId: string): string | null {
   if (value === "") return null;
   if (!HTML_ID.test(value)) {
-    return "Start with a letter; use letters, digits, - and _ only (up to 64).";
+    return editorText("Start with a letter; use letters, digits, - and _ only (up to 64).");
   }
   // W-418: EmVB names headings (emvb-h-…), form fields and tabs with emvb- ids; reusing one
   // made two elements share an id, so a contents link or a label could point at the wrong one.
-  if (/^emvb-/i.test(value)) return "Ids starting with emvb- are reserved; choose another.";
+  if (/^emvb-/i.test(value))
+    return editorText("Ids starting with emvb- are reserved; choose another.");
   if (isShadowingId(value))
-    return `"${value}" is the name of a browser built-in that scripts on the page use; choose another.`;
-  if (otherHtmlIds(layout, nodeId).has(value)) return "Another element already uses this CSS id.";
+    return editorText(
+      '"{value}" is the name of a browser built-in that scripts on the page use; choose another.',
+      { value },
+    );
+  if (otherHtmlIds(layout, nodeId).has(value))
+    return editorText("Another element already uses this CSS id.");
   return null;
 }
 
@@ -46,15 +52,15 @@ export function attributeErrors(rows: readonly AttributeRow[]): (string | null)[
     if (isFreshRow(row)) return null;
     let error: string | null = null;
     if (!ATTR_NAME.test(row.name)) {
-      error = "Use data-* or aria-*, then a lowercase letter, digits or -.";
+      error = editorText("Use data-* or aria-*, then a lowercase letter, digits or -.");
     } else if (isReservedAttribute(row.name)) {
-      error = "This name is reserved for the editor or forms.";
+      error = editorText("This name is reserved for the editor or forms.");
     } else if (seen.has(row.name)) {
-      error = "This name is already used on this element.";
+      error = editorText("This name is already used on this element.");
     } else if (row.value.length > MAX_ATTR_VALUE) {
-      error = `Values are at most ${MAX_ATTR_VALUE} characters.`;
+      error = editorText("Values are at most {max} characters.", { max: MAX_ATTR_VALUE });
     } else if ([...row.value].some((char) => char.charCodeAt(0) < 32)) {
-      error = "Values can't hold line breaks or control characters.";
+      error = editorText("Values can't hold line breaks or control characters.");
     }
     seen.add(row.name);
     return error;

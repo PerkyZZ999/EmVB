@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import type * as React from "react";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
 import { ColorControl } from "../ColorControl.tsx";
@@ -51,28 +52,30 @@ export function StickyControl({
       : undefined;
   return (
     <div className="emvb-style-row emvb-sticky-control" data-emvb-style="stickyMotion">
-      <p className="emvb-field-label">When the page scrolls</p>
+      <p className="emvb-field-label">{editorText("When the page scrolls")}</p>
       <HintedSwitch
-        label="Hide while scrolling down"
+        label={editorText("Hide while scrolling down")}
         checked={current.hide === true}
         onCheckedChange={(hide) => set({ hide })}
-        hint="It slides back as soon as the visitor scrolls up, and stays while focus is in it."
+        hint={editorText(
+          "It slides back as soon as the visitor scrolls up, and stays while focus is in it.",
+        )}
       />
       <ColorControl
-        label="Background once scrolled"
+        label={editorText("Background once scrolled")}
         value={current.background}
         design={design}
         onChange={(background) => set({ background })}
         onDesignChange={onDesignChange}
       />
       <HintedSwitch
-        label="Shadow once scrolled"
+        label={editorText("Shadow once scrolled")}
         checked={current.shadow === true}
         onCheckedChange={(shadow) => set({ shadow })}
       />
       <NumberField
         fieldKey="stickyPadding"
-        label="Top and bottom padding once scrolled"
+        label={editorText("Top and bottom padding once scrolled")}
         value={paddingPx}
         spec={PADDING}
         onCommit={(px) =>
@@ -81,15 +84,16 @@ export function StickyControl({
       />
       <NumberField
         fieldKey="stickyDistance"
-        label="Changes over the first"
+        label={editorText("Changes over the first")}
         value={current.distance}
         spec={DISTANCE}
         inherited={120}
         onCommit={(distance) => set({ distance })}
       />
       <p className="emvb-helper">
-        Browsers without scroll-driven animations, and visitors who prefer reduced motion, see it as
-        it is.
+        {editorText(
+          "Browsers without scroll-driven animations, and visitors who prefer reduced motion, see it as it is.",
+        )}
       </p>
       {reset}
     </div>

@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { createPortal } from "react-dom";
 import {
   isMultilineText,
@@ -63,6 +64,13 @@ const EDITOR_CANVAS_CSS =
   // W-308: the Loop's Empty state shows under its items in the editor, marked as such.
   ".emvb-loop-item~.emvb-loop-empty{outline:1px dashed #94a3b8;outline-offset:2px;position:relative}" +
   `.emvb-loop-item~.emvb-loop-empty::before{content:"Empty state: shown when there are no entries";display:block;${HINT}}`;
+
+/** W-1125: the hints in the admin's language; catalog text is trusted, quotes are still escaped. */
+const canvasHintsCss = () =>
+  EDITOR_CANVAS_CSS.replace(
+    /content:"([^"]*)"/g,
+    (_, hint: string) => `content:"${editorText(hint).replace(/["\\]/g, "\\$&")}"`,
+  );
 
 /**
  * Tablet and Mobile previews scroll without a visible scrollbar (W-140), as phones and tablets
@@ -191,7 +199,7 @@ export function CanvasFrame({
         >
           <iframe
             ref={frame}
-            title="Page canvas"
+            title={editorText("Page canvas")}
             data-emvb-canvas=""
             srcDoc={SRCDOC}
             sandbox="allow-same-origin"
@@ -232,7 +240,7 @@ export function CanvasFrame({
       </div>
       {doc && createPortal(<style data-emvb-canvas-css="">{css}</style>, doc.head)}
       {doc &&
-        createPortal(<style data-emvb-editor-canvas-css="">{EDITOR_CANVAS_CSS}</style>, doc.head)}
+        createPortal(<style data-emvb-editor-canvas-css="">{canvasHintsCss()}</style>, doc.head)}
       {doc &&
         device !== "desktop" &&
         createPortal(<style data-emvb-preview-css="">{PREVIEW_SCROLL_CSS}</style>, doc.head)}

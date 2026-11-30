@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Button, Checkbox, Input } from "@cloudflare/kumo";
 import { TrashIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -16,15 +17,15 @@ import { InlineError } from "./inline-error.tsx";
 import { PanelSelect } from "./settings/PanelSelect.tsx";
 
 const WEIGHT_NAMES: Record<number, string> = {
-  100: "Thin",
-  200: "Extra light",
-  300: "Light",
-  400: "Regular",
-  500: "Medium",
-  600: "Semibold",
-  700: "Bold",
-  800: "Extra bold",
-  900: "Black",
+  100: "Thin {weight}",
+  200: "Extra light {weight}",
+  300: "Light {weight}",
+  400: "Regular {weight}",
+  500: "Medium {weight}",
+  600: "Semibold {weight}",
+  700: "Bold {weight}",
+  800: "Extra bold {weight}",
+  900: "Black {weight}",
 };
 
 /** Subsets offered for Google fonts besides Latin, which is always downloaded. */
@@ -36,7 +37,8 @@ const EXTRA_SUBSETS = [
 ] as const;
 
 const faceLabel = (weight: number, style: string) =>
-  `${WEIGHT_NAMES[weight] ?? "Weight"} ${weight}${style === "italic" ? " italic" : ""}`;
+  // Each name is its own template: "Light" alone means something else elsewhere in the editor.
+  `${editorText(WEIGHT_NAMES[weight] ?? "Weight {weight}", { weight })}${style === "italic" ? ` ${editorText("italic")}` : ""}`;
 
 /** The first family of a font stack, unquoted, when it can name a custom font. */
 function firstFamily(stack: string): string {
@@ -100,12 +102,12 @@ export function FontFaces({
   const upload = async (file: File) => {
     const name = (font.family ?? family).trim();
     if (!FONT_FAMILY_NAME.test(name)) {
-      setError("Name the font family first: letters, digits, spaces, _ . or -.");
+      setError(editorText("Name the font family first: letters, digits, spaces, _ . or -."));
       return;
     }
     setError(null);
     setDone(null);
-    setBusy("Uploading…");
+    setBusy(editorText("Uploading…"));
     try {
       const { url } = await uploadFontFile(fetcher, file);
       const face: FontFace = { weight: Number(weight), style, src: url };
@@ -118,10 +120,14 @@ export function FontFaces({
           faces: mergeFaces(sameFamily ? faces : [], [face]),
           source: "upload",
         },
-        `Added ${faceLabel(face.weight, face.style)}.`,
+        editorText("Added {face}.", { face: faceLabel(face.weight, face.style) }),
       );
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Couldn't upload the font.");
+      setError(
+        failure instanceof Error
+          ? editorMessage(failure.message)
+          : editorText("Couldn't upload the font."),
+      );
     } finally {
       setBusy(null);
     }
@@ -130,11 +136,11 @@ export function FontFaces({
   const download = async () => {
     const name = google.trim().replace(/\s+/g, " ");
     if (!GOOGLE_FAMILY.test(name)) {
-      setError("Type a Google Fonts family name, such as Open Sans.");
+      setError(editorText("Type a Google Fonts family name, such as Open Sans."));
       return;
     }
     if (weights.length === 0) {
-      setError("Pick at least one weight.");
+      setError(editorText("Pick at least one weight."));
       return;
     }
     setError(null);
@@ -145,7 +151,9 @@ export function FontFaces({
     try {
       // One weight and style per request keeps each server call small (Workers limits).
       for (const [index, face] of wanted.entries()) {
-        setBusy(`Downloading ${index + 1} of ${wanted.length}…`);
+        setBusy(
+          editorText("Downloading {index} of {total}…", { index: index + 1, total: wanted.length }),
+        );
         // oxlint-disable-next-line no-await-in-loop -- one request at a time, with progress
         const got = await importGoogleFont(fetcher, {
           family: name,
@@ -155,7 +163,11 @@ export function FontFaces({
         added = mergeFaces(added, got);
       }
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Couldn't download the font.");
+      setError(
+        failure instanceof Error
+          ? editorMessage(failure.message)
+          : editorText("Couldn't download the font."),
+      );
       setBusy(null);
       return;
     }
@@ -168,25 +180,33 @@ export function FontFaces({
         faces: mergeFaces(font.family === name ? faces : [], added),
         source: "google",
       },
-      `Downloaded ${name}. Pages load it from this site.`,
+      editorText("Downloaded {name}. Pages load it from this site.", { name }),
     );
   };
 
   const removeFace = (w: number, s: string) => {
     const left = faces.filter((face) => !(face.weight === w && face.style === s));
     const { family: _family, faces: _faces, source: _source, ...plain } = font;
-    void save(left.length > 0 ? { ...font, faces: left } : plain, `Removed ${faceLabel(w, s)}.`);
+    void save(
+      left.length > 0 ? { ...font, faces: left } : plain,
+      editorText("Removed {face}.", { face: faceLabel(w, s) }),
+    );
   };
 
   const previewCss = fontFaceRules(font).join("");
   return (
     <div className="emvb-site-item-body emvb-font-faces" data-emvb-font-faces="">
       {previewCss ? <style>{previewCss}</style> : null}
-      <h4 className="emvb-bind-label">Custom font</h4>
+      <h4 className="emvb-bind-label">{editorText("Custom font")}</h4>
       {font.family && groups.length > 0 ? (
         <>
           <p className="emvb-helper" data-emvb-font-family="">
-            {`${font.family} · ${font.source === "google" ? "from Google Fonts, " : ""}served by this site`}
+            {editorText(
+              font.source === "google"
+                ? "{family} · from Google Fonts, served by this site"
+                : "{family} · served by this site",
+              { family: font.family },
+            )}
           </p>
           <ul className="emvb-font-face-list" data-emvb-font-face-list="">
             {groups.map((group) => (
@@ -204,12 +224,16 @@ export function FontFaces({
                   {faceLabel(group.weight, group.style)}
                 </span>
                 {group.files > 1 ? (
-                  <span className="emvb-helper">{` · ${group.files} files`}</span>
+                  <span className="emvb-helper">
+                    {` · ${editorText("{count} files", { count: group.files })}`}
+                  </span>
                 ) : null}
                 <button
                   type="button"
                   className="emvb-site-menu-btn"
-                  aria-label={`Remove ${faceLabel(group.weight, group.style)}`}
+                  aria-label={editorText("Remove {face}", {
+                    face: faceLabel(group.weight, group.style),
+                  })}
                   onClick={() => removeFace(group.weight, group.style)}
                 >
                   <TrashIcon size={14} aria-hidden="true" />
@@ -220,12 +244,14 @@ export function FontFaces({
         </>
       ) : (
         <p className="emvb-helper">
-          Upload WOFF2 files or download a Google font. Pages load it from this site only.
+          {editorText(
+            "Upload WOFF2 files or download a Google font. Pages load it from this site only.",
+          )}
         </p>
       )}
       {!font.family && (
         <Input
-          label="Font family name"
+          label={editorText("Font family name")}
           className={FIELD}
           value={family}
           data-emvb-font-family-input=""
@@ -234,19 +260,19 @@ export function FontFaces({
       )}
       <div className="emvb-font-face-row">
         <PanelSelect
-          label="Weight"
+          label={editorText("Weight")}
           value={weight}
           data={{ "data-emvb-font-weight": "" }}
           options={GOOGLE_WEIGHTS.map((w) => ({ value: String(w), label: faceLabel(w, "normal") }))}
           onChange={setWeight}
         />
         <PanelSelect
-          label="Style"
+          label={editorText("Style")}
           value={style}
           data={{ "data-emvb-font-style": "" }}
           options={[
-            { value: "normal", label: "Normal" },
-            { value: "italic", label: "Italic" },
+            { value: "normal", label: editorText("Normal") },
+            { value: "italic", label: editorText("Italic") },
           ]}
           onChange={(value) => setStyle(value === "italic" ? "italic" : "normal")}
         />
@@ -260,7 +286,7 @@ export function FontFaces({
         disabled={busy !== null}
         onClick={() => fileRef.current?.click()}
       >
-        Upload WOFF2
+        {editorText("Upload WOFF2")}
       </Button>
       <input
         ref={fileRef}
@@ -275,10 +301,10 @@ export function FontFaces({
         }}
       />
       <h4 className="emvb-bind-label" id={`${id}-google`}>
-        Google font
+        {editorText("Google font")}
       </h4>
       <Input
-        label="Family"
+        label={editorText("Family")}
         className={FIELD}
         placeholder="Open Sans"
         value={google}
@@ -286,7 +312,7 @@ export function FontFaces({
         onChange={(event) => setGoogle(event.target.value)}
       />
       <fieldset className="emvb-font-weights" aria-labelledby={`${id}-google`}>
-        <legend className="emvb-bind-label">Weights</legend>
+        <legend className="emvb-bind-label">{editorText("Weights")}</legend>
         {GOOGLE_WEIGHTS.map((w) => (
           <Checkbox
             key={w}
@@ -302,13 +328,13 @@ export function FontFaces({
           />
         ))}
       </fieldset>
-      <Checkbox label="Italic too" checked={italic} onCheckedChange={setItalic} />
+      <Checkbox label={editorText("Italic too")} checked={italic} onCheckedChange={setItalic} />
       <fieldset className="emvb-font-weights">
-        <legend className="emvb-bind-label">Also for</legend>
+        <legend className="emvb-bind-label">{editorText("Also for")}</legend>
         {EXTRA_SUBSETS.map((subset) => (
           <Checkbox
             key={subset.value}
-            label={subset.label}
+            label={editorText(subset.label)}
             checked={subsets.includes(subset.value)}
             onCheckedChange={(checked) =>
               setSubsets((now) =>
@@ -327,11 +353,12 @@ export function FontFaces({
         data-emvb-font-google-go=""
         onClick={() => void download()}
       >
-        Download from Google Fonts
+        {editorText("Download from Google Fonts")}
       </Button>
       <p className="emvb-helper">
-        The files are copied to this site once; visitors never contact Google. Google fonts are open
-        source (mostly the SIL Open Font License), so self-hosting them is allowed.
+        {editorText(
+          "The files are copied to this site once; visitors never contact Google. Google fonts are open source (mostly the SIL Open Font License), so self-hosting them is allowed.",
+        )}
       </p>
       <p className="emvb-helper" aria-live="polite" data-emvb-font-status="">
         {busy ?? done ?? ""}

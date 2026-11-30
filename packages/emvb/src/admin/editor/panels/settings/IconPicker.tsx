@@ -1,5 +1,6 @@
 import { Button } from "@cloudflare/kumo";
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import { getBundledIcon, sanitizeSvgMarkup, type LayoutNode } from "../../../../core/index.ts";
 import { serialize, type VNode } from "../../../../core/render/vnode.ts";
 import type { Fetcher } from "../../../api.ts";
@@ -71,7 +72,7 @@ export function iconNameLabel(iconId: string): string {
 function sourceLabel(iconId: string): string | undefined {
   const at = locateIcon(iconId);
   if (!at) return undefined;
-  if (at.set === UPLOADS) return UPLOADS_CATEGORY.label;
+  if (at.set === UPLOADS) return editorText(UPLOADS_CATEGORY.label);
   const set = ICON_SETS.find((item) => item.id === at.set);
   if (!set) return undefined;
   const style = set.styles.find((item) => item.id === at.style);
@@ -108,7 +109,7 @@ export function IconPicker({
   // An upload's id is random; its title names it (set from the file name on insert).
   const name =
     current && locateIcon(current)?.set === UPLOADS
-      ? (typeof props.title === "string" && props.title) || UPLOADS_CATEGORY.label
+      ? (typeof props.title === "string" && props.title) || editorText(UPLOADS_CATEGORY.label)
       : current
         ? iconNameLabel(current)
         : undefined;
@@ -137,12 +138,12 @@ export function IconPicker({
 
   return (
     <div ref={field} className="emvb-field-group" data-emvb-field="iconId" data-emvb-icon-picker="">
-      <span className="emvb-field-label">Icon</span>
+      <span className="emvb-field-label">{editorText("Icon")}</span>
       <div className="emvb-icon-current" data-emvb-icon-current={current}>
         <button
           type="button"
           className="emvb-icon-current-preview"
-          aria-label={`Change icon (now ${name ?? "none"})`}
+          aria-label={editorText("Change icon (now {name})", { name: name ?? editorText("none") })}
           onClick={() => setOpen(true)}
         >
           {markup ? (
@@ -152,13 +153,11 @@ export function IconPicker({
           )}
         </button>
         <span className="emvb-icon-current-text">
-          <strong>{name ?? "No icon"}</strong>
+          <strong>{name ?? editorText("No icon")}</strong>
           <span>
             {markup
-              ? (source ?? "Saved SVG")
-              : current
-                ? "Not found — choose another"
-                : "Choose one"}
+              ? (source ?? editorText("Saved SVG"))
+              : editorText(current ? "Not found — choose another" : "Choose one")}
           </span>
         </span>
         <Button
@@ -168,7 +167,7 @@ export function IconPicker({
           data-emvb-icon-open=""
           onClick={() => setOpen(true)}
         >
-          Choose…
+          {editorText("Choose…")}
         </Button>
         {removable && (
           <Button
@@ -178,7 +177,7 @@ export function IconPicker({
             data-emvb-icon-remove=""
             onClick={remove}
           >
-            Remove
+            {editorText("Remove")}
           </Button>
         )}
       </div>

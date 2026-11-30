@@ -9,6 +9,7 @@ import {
   type Layout,
 } from "../../core/index.ts";
 import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { editorMessage, editorText } from "./editor-language.ts";
 import { BUTTON, SOLID_PRIMARY } from "../ui.ts";
 
 /** Score bands for the badge colour (W-317). */
@@ -25,12 +26,22 @@ export function A11yScoreButton({ report, onOpen }: { report: A11yReport; onOpen
       data-emvb-a11y-open=""
       title={
         count === 0
-          ? "Accessibility: no issues found"
-          : `Accessibility: ${count} issue${count === 1 ? "" : "s"}`
+          ? editorText("Accessibility: no issues found")
+          : editorText(
+              count === 1 ? "Accessibility: {count} issue" : "Accessibility: {count} issues",
+              {
+                count,
+              },
+            )
       }
       // W-1084: the name starts with the visible "A11y <score>" (WCAG 2.5.3, Label in Name), so a
       // voice-control user can say what they see.
-      aria-label={`A11y ${report.score}: accessibility score of 100, ${count} issue${count === 1 ? "" : "s"}`}
+      aria-label={editorText(
+        count === 1
+          ? "A11y {score}: accessibility score of 100, {count} issue"
+          : "A11y {score}: accessibility score of 100, {count} issues",
+        { score: report.score, count },
+      )}
       onClick={onOpen}
     >
       A11y <b>{report.score}</b>
@@ -81,21 +92,23 @@ export function A11yDialog({
   if (!open) return null;
   const name = (id: string) => {
     const node = layout ? findNode(layout, id) : undefined;
-    if (!node) return "Element";
-    if (layout && node.id === layout.root.id) return "Page";
-    return node.editorLabel || ELEMENT_NAMES[node.type] || node.type;
+    if (!node) return editorText("Element");
+    if (layout && node.id === layout.root.id) return editorText("Page");
+    return node.editorLabel || editorText(ELEMENT_NAMES[node.type] ?? node.type);
   };
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog size="base" className="p-6 emvb-a11y" data-emvb-a11y="">
         <div className="emvb-dialog" data-emvb-dialog="a11y">
           <Dialog.Title>
-            Accessibility · <span data-band={scoreBand(report.score)}>{report.score}</span>/100
+            {editorText("Accessibility")} ·{" "}
+            <span data-band={scoreBand(report.score)}>{report.score}</span>/100
           </Dialog.Title>
           {report.issues.length === 0 ? (
             <p className="emvb-helper" data-emvb-a11y-clean="">
-              No issues found. Automated checks catch some problems, not all: try the page with a
-              keyboard and a screen reader too.
+              {editorText(
+                "No issues found. Automated checks catch some problems, not all: try the page with a keyboard and a screen reader too.",
+              )}
             </p>
           ) : (
             <ul className="emvb-a11y-issues">
@@ -107,14 +120,14 @@ export function A11yDialog({
                       className="emvb-a11y-severity"
                       size={16}
                       role="img"
-                      aria-label="Error"
+                      aria-label={editorText("Error")}
                     />
                   ) : (
                     <WarningIcon
                       className="emvb-a11y-severity"
                       size={16}
                       role="img"
-                      aria-label="Warning"
+                      aria-label={editorText("Warning")}
                     />
                   )}
                   <span className="emvb-a11y-what">
@@ -128,7 +141,8 @@ export function A11yDialog({
                     >
                       {name(issue.nodeId)}
                     </button>
-                    : {issue.message}
+                    {editorText(": ")}
+                    {editorMessage(issue.message)}
                   </span>
                   {issue.fix && layout && (
                     <Button
@@ -136,10 +150,17 @@ export function A11yDialog({
                       className={BUTTON}
                       data-emvb-a11y-fix={issue.id}
                       onClick={() =>
-                        apply(applyA11yFix(layout, issue), `Fixed: ${issue.fixLabel ?? "issue"}`)
+                        apply(
+                          applyA11yFix(layout, issue),
+                          editorText("Fixed: {fix}", {
+                            fix: issue.fixLabel
+                              ? editorMessage(issue.fixLabel)
+                              : editorText("issue"),
+                          }),
+                        )
                       }
                     >
-                      {issue.fixLabel ?? "Fix"}
+                      {issue.fixLabel ? editorMessage(issue.fixLabel) : editorText("Fix")}
                     </Button>
                   )}
                 </li>
@@ -150,7 +171,7 @@ export function A11yDialog({
             <Dialog.Close
               render={(props) => (
                 <Button {...props} variant="secondary" className={BUTTON} data-emvb-a11y-close="">
-                  Close
+                  {editorText("Close")}
                 </Button>
               )}
             />
@@ -163,11 +184,11 @@ export function A11yDialog({
                 onClick={() =>
                   apply(
                     applyAllA11yFixes(layout, fixable),
-                    `Fixed ${fixable.length} accessibility issues`,
+                    editorText("Fixed {count} accessibility issues", { count: fixable.length }),
                   )
                 }
               >
-                Fix {fixable.length} issues
+                {editorText("Fix {count} issues", { count: fixable.length })}
               </Button>
             )}
           </div>

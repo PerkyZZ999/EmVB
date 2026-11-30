@@ -1,4 +1,5 @@
 import { Input } from "@cloudflare/kumo";
+import { editorField, editorText } from "../../editor-language.ts";
 import { hrefError } from "./link-rules.ts";
 import { fieldNumber } from "./number-input.ts";
 import { svgMarkupRefused } from "./svg-images.ts";
@@ -62,7 +63,7 @@ function CommitInput({
  * the draft buffer and its validation; commit rules differ per field kind.
  */
 export function DraftTextField({
-  field,
+  field: source,
   node,
   onChange,
 }: {
@@ -70,6 +71,7 @@ export function DraftTextField({
   node: LayoutNode;
   onChange: (node: LayoutNode) => void;
 }) {
+  const field = editorField(source);
   const props = propsOf(node);
   const raw = props[field.key];
   const [draft, setDraft] = React.useState(String(raw ?? ""));
@@ -114,14 +116,15 @@ export function DraftTextField({
       // W-394: a line the schema refuses (a grid track like 4fr) stays in the field with the
       // field's hint instead of making the page fail to save.
       if (!savableNode(next) && savableNode(node)) {
-        setError(field.message ?? "One of these lines can't be saved.");
+        setError(field.message ?? editorText("One of these lines can't be saved."));
         return;
       }
       setError(null);
       onChange(next);
     };
     // UX-041, UX-074: list fields say one per line; other text areas show their own note.
-    const hint = field.message ?? (field.kind === "list-items" ? "One per line." : undefined);
+    const hint =
+      field.message ?? (field.kind === "list-items" ? editorText("One per line.") : undefined);
     // W-787/W-788: refused SVG markup says why under the field; W-788 also marks the field
     // invalid and points to the note, so screen readers hear it too. The blank-markup prompt
     // only repeats the hint, so it stays visual.
@@ -185,7 +188,9 @@ export function DraftTextField({
       if (!Number.isFinite(value) || value < min || (max !== undefined && value > max)) {
         setError(
           field.message ??
-            (max === undefined ? `Enter ${min} or more.` : `Enter a number from ${min} to ${max}.`),
+            (max === undefined
+              ? editorText("Enter {min} or more.", { min })
+              : editorText("Enter a number from {min} to {max}.", { min, max })),
         );
         return;
       }
@@ -219,7 +224,7 @@ export function DraftTextField({
       const min = integer ? (field.min ?? 1) : 0;
       const range =
         integer && field.max !== undefined
-          ? `Enter a whole number from ${min} to ${field.max}.`
+          ? editorText("Enter a whole number from {min} to {max}.", { min, max: field.max })
           : undefined;
       if (
         draft.trim() === "" ||
@@ -232,19 +237,23 @@ export function DraftTextField({
             range ??
             (integer
               ? min === 0
-                ? "Enter 0 or a positive whole number."
-                : "Enter a positive whole number."
-              : "Enter 0 or more."),
+                ? editorText("Enter 0 or a positive whole number.")
+                : editorText("Enter a positive whole number.")
+              : editorText("Enter 0 or more.")),
         );
         return;
       }
       // A whole-number field past its schema's maximum would fail the save (W-223).
       if (integer && field.max !== undefined && value > field.max) {
-        setError(field.message ?? range ?? `Enter a whole number from ${min} to ${field.max}.`);
+        setError(
+          field.message ??
+            range ??
+            editorText("Enter a whole number from {min} to {max}.", { min, max: field.max }),
+        );
         return;
       }
       if (value > MAX_FIELD_NUMBER) {
-        setError(`Enter a number up to ${MAX_FIELD_NUMBER}.`);
+        setError(editorText("Enter a number up to {max}.", { max: MAX_FIELD_NUMBER }));
         return;
       }
       setError(null);
@@ -260,7 +269,9 @@ export function DraftTextField({
         error={error}
         // UX-047: a message that says what empty means is worth reading before any error.
         description={
-          field.message && /leave it (empty|blank)/i.test(field.message) ? field.message : undefined
+          field.message && /leave it (empty|blank)|laissez vide/i.test(field.message)
+            ? field.message
+            : undefined
         }
         setDraft={setDraft}
         commit={commit}
@@ -307,7 +318,7 @@ export function DraftTextField({
       description={field.message}
       error={
         tooLong
-          ? `Text can be up to ${MAX_TEXT_LENGTH} characters. Shorten it.`
+          ? editorText("Text can be up to {max} characters. Shorten it.", { max: MAX_TEXT_LENGTH })
           : (error ?? undefined)
       }
       data-emvb-field={field.key}
@@ -325,7 +336,9 @@ export function DraftTextField({
         if (next.length > MAX_TEXT_LENGTH) return;
         if (savableNode(node) && !savableNode(candidate)) {
           setError(
-            next.trim() === "" ? `${field.label} can't be empty.` : "This value can't be saved.",
+            next.trim() === ""
+              ? editorText("{label} can't be empty.", { label: field.label })
+              : editorText("This value can't be saved."),
           );
           return;
         }

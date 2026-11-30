@@ -4,10 +4,11 @@ import { fontFileUses, type DesignSystem, type FontFileUse } from "../../../core
 import type { Fetcher } from "../../api.ts";
 import { deleteFontFile, listFontFiles, type StoredFontFile } from "../../font-files-api.ts";
 import { BUTTON, SOLID_DESTRUCTIVE } from "../../ui.ts";
+import { editorMessage, editorText } from "../editor-language.ts";
 import { InlineError } from "./inline-error.tsx";
 
 const faceText = (use: FontFileUse) =>
-  `${use.family || use.variable} ${use.weight}${use.style === "italic" ? " italic" : ""}`;
+  `${use.family || use.variable} ${use.weight}${use.style === "italic" ? ` ${editorText("italic")}` : ""}`;
 
 /** A stored file's uses: the published and draft Site styles, plus the editor's own copy. */
 function usesOf(file: StoredFontFile, local: ReadonlyMap<string, FontFileUse[]>) {
@@ -38,9 +39,17 @@ export function FontFiles({ fetcher, design }: { fetcher: Fetcher; design: Desig
       const listed = await listFontFiles(fetcher);
       setFiles(listed.files);
       setLimit(listed.limit);
-      setError(listed.checked ? null : "Site styles couldn't be read, so no file can be deleted.");
+      setError(
+        listed.checked
+          ? null
+          : editorText("Site styles couldn't be read, so no file can be deleted."),
+      );
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Couldn't list the font files.");
+      setError(
+        failure instanceof Error
+          ? editorMessage(failure.message)
+          : editorText("Couldn't list the font files."),
+      );
     }
   };
 
@@ -48,11 +57,15 @@ export function FontFiles({ fetcher, design }: { fetcher: Fetcher; design: Desig
     setBusy(true);
     try {
       await deleteFontFile(fetcher, file.id);
-      setStatus(`Deleted ${file.name}.`);
+      setStatus(editorText("Deleted {name}.", { name: file.name }));
       setAsking(null);
       await load();
     } catch (failure) {
-      setError(failure instanceof Error ? failure.message : "Couldn't delete the font file.");
+      setError(
+        failure instanceof Error
+          ? editorMessage(failure.message)
+          : editorText("Couldn't delete the font file."),
+      );
       setAsking(null);
     } finally {
       setBusy(false);
@@ -73,7 +86,7 @@ export function FontFiles({ fetcher, design }: { fetcher: Fetcher; design: Desig
           setOpen(!open);
         }}
       >
-        Stored font files
+        {editorText("Stored font files")}
       </Button>
       <div id={listId} hidden={!open} className="emvb-font-faces">
         {error && <InlineError>{error}</InlineError>}
@@ -82,11 +95,14 @@ export function FontFiles({ fetcher, design }: { fetcher: Fetcher; design: Desig
           {status}
         </p>
         {files === null ? null : files.length === 0 ? (
-          <p className="emvb-helper">No font files are stored on this site.</p>
+          <p className="emvb-helper">{editorText("No font files are stored on this site.")}</p>
         ) : (
           <>
             <p className="emvb-helper" data-emvb-font-files-count="">
-              {`${files.length} of ${limit} files. Fonts no longer used can be deleted.`}
+              {editorText("{n} of {limit} files. Fonts no longer used can be deleted.", {
+                n: files.length,
+                limit,
+              })}
             </p>
             <ul className="emvb-font-face-list emvb-font-file-list">
               {files.map((file) => {
@@ -97,10 +113,10 @@ export function FontFiles({ fetcher, design }: { fetcher: Fetcher; design: Desig
                     <span>
                       {file.name}
                       <span className="emvb-helper">
-                        {` · ${Math.max(1, Math.round(file.size / 1024))} KB · `}
+                        {` · ${editorText("{n} KB", { n: Math.max(1, Math.round(file.size / 1024)) })} · `}
                         {used
-                          ? `${uses.faces.join(", ")} · used by ${uses.variables.join(", ")}`
-                          : "not used"}
+                          ? `${uses.faces.join(", ")} · ${editorText("used by {names}", { names: uses.variables.join(", ") })}`
+                          : editorText("not used")}
                       </span>
                     </span>
                     {!used && !error && (
@@ -109,10 +125,10 @@ export function FontFiles({ fetcher, design }: { fetcher: Fetcher; design: Desig
                         variant="secondary"
                         size="sm"
                         className={BUTTON}
-                        aria-label={`Delete ${file.name}`}
+                        aria-label={editorText("Delete {name}", { name: file.name })}
                         onClick={() => setAsking(file)}
                       >
-                        Delete
+                        {editorText("Delete")}
                       </Button>
                     )}
                   </li>
@@ -161,11 +177,12 @@ function DeleteFontConfirm({
       aria-describedby={bodyId}
     >
       <p className="emvb-field-label" id={titleId}>
-        Delete {name}?
+        {editorText("Delete {name}?", { name })}
       </p>
       <p className="emvb-helper" id={bodyId}>
-        No font in the published or draft Site styles uses it. An older version of Site styles
-        restored later loses this file. This can't be undone.
+        {editorText(
+          "No font in the published or draft Site styles uses it. An older version of Site styles restored later loses this file. This can't be undone.",
+        )}
       </p>
       <div className="emvb-dialog-actions">
         <Button
@@ -175,7 +192,7 @@ function DeleteFontConfirm({
           className={BUTTON}
           onClick={onCancel}
         >
-          Cancel
+          {editorText("Cancel")}
         </Button>
         <Button
           type="button"
@@ -185,7 +202,7 @@ function DeleteFontConfirm({
           disabled={busy}
           onClick={onConfirm}
         >
-          Delete file
+          {editorText("Delete file")}
         </Button>
       </div>
     </div>

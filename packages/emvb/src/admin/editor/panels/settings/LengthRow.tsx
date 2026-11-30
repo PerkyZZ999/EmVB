@@ -1,4 +1,5 @@
 import { DropdownMenu, InputGroup } from "@cloudflare/kumo";
+import { editorText } from "../../editor-language.ts";
 import { CaretDownIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
@@ -146,7 +147,7 @@ export function LengthRow({
     const n = typeof typed === "number" ? typed : typed.value;
     if (next === "x") {
       if (n <= 100) send(n);
-      else setError("Line height without a unit can be from 0 to 100.");
+      else setError(editorText("Line height without a unit can be from 0 to 100."));
     } else send({ value: n, unit: next });
   };
 
@@ -182,9 +183,13 @@ export function LengthRow({
               inputMode="decimal"
               value={draft}
               placeholder={unit === "auto" ? "auto" : placeholder}
-              title={`A number in ${unit === "auto" ? lastNumeric.current : unit}, or with its own unit (2rem, 50%)${
-                units.includes("auto") ? ", or auto" : ""
-              }${takesFluid(styleKey) ? ". A range such as 32–56 grows from phones to large screens (px)" : ""}`}
+              title={`${editorText("A number in {unit}, or with its own unit (2rem, 50%)", {
+                unit: unit === "auto" ? lastNumeric.current : unit,
+              })}${units.includes("auto") ? editorText(", or auto") : ""}${
+                takesFluid(styleKey)
+                  ? editorText(". A range such as 32–56 grows from phones to large screens (px)")
+                  : ""
+              }`}
               aria-invalid={error ? true : undefined}
               onChange={(event) => {
                 if (unit === "auto") setUnit(lastNumeric.current);
@@ -201,7 +206,7 @@ export function LengthRow({
                   <button
                     type="button"
                     className="emvb-unit-btn"
-                    aria-label={`${label} unit (${unit})`}
+                    aria-label={editorText("{label} unit ({unit})", { label, unit })}
                     data-emvb-unit={unit}
                   >
                     {unit === "x" ? "×" : unit}
@@ -210,7 +215,7 @@ export function LengthRow({
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Content data-emvb-unit-menu={styleKey}>
                   <DropdownMenu.RadioGroup
-                    aria-label={`${label} unit`}
+                    aria-label={editorText("{label} unit", { label })}
                     value={unit}
                     onValueChange={(next: UnitChoice) => pickUnit(next)}
                   >
@@ -221,7 +226,9 @@ export function LengthRow({
                         closeOnClick
                         data-emvb-unit-option={choice}
                       >
-                        <span className="emvb-mono">{choice === "x" ? "× (no unit)" : choice}</span>
+                        <span className="emvb-mono">
+                          {choice === "x" ? editorText("× (no unit)") : choice}
+                        </span>
                         <DropdownMenu.RadioItemIndicator />
                       </DropdownMenu.RadioItem>
                     ))}
@@ -237,7 +244,7 @@ export function LengthRow({
               min={0}
               max={200}
               step={1}
-              aria-label={`${label} slider`}
+              aria-label={editorText("{label} slider", { label })}
               value={Math.min(200, literal?.value ?? 0)}
               onChange={(event) => {
                 const next = Number(event.target.value);

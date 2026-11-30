@@ -18,7 +18,7 @@ import { loadSiteMenus } from "../menus-api.ts";
 import type { MenuLink } from "../../core/import/elementor/context.ts";
 import { editorUrl } from "../editor/exit.ts";
 import { loadIconSet } from "../editor/icons/library.ts";
-import { createThemePart } from "../theme-api.ts";
+import { createThemePart, partTypeLabel } from "../theme-api.ts";
 import { type FormsCapability, loadFormsCapability } from "../forms-api.ts";
 import { createImportedForms, withFormIds } from "../import-forms.ts";
 import { saveDesign } from "../design-api.ts";
@@ -34,6 +34,7 @@ import {
   readPageLinks,
   writePageLinks,
 } from "./ImportPageLinks.tsx";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 
 type IconMap = ReadonlyMap<string, string>;
 const NO_ICONS: IconMap = new Map();
@@ -54,14 +55,23 @@ function ElementorReport({
   result: ElementorImport | undefined;
   partType?: ThemePartType;
 }) {
-  const summary = result?.ok
-    ? `Ready to import ${result.mapped} of ${result.elements} Elementor elements` +
-      (partType ? ` as a ${THEME_PART_TYPE_LABELS[partType].toLowerCase()}.` : ".")
-    : "";
+  const counts = result?.ok ? { mapped: result.mapped, elements: result.elements } : undefined;
+  const summary = !counts
+    ? ""
+    : partType
+      ? editorText("Ready to import {mapped} of {elements} Elementor elements as a {type}.", {
+          ...counts,
+          type: partTypeLabel(partType).toLowerCase(),
+        })
+      : editorText("Ready to import {mapped} of {elements} Elementor elements.", counts);
   return (
     <ImportReport result={result} summary={summary}>
       {result?.ok && result.fonts.length > 0 && (
-        <p className="emvb-helper">{`Fonts used: ${result.fonts.join(", ")}. Make sure your site loads them.`}</p>
+        <p className="emvb-helper">
+          {editorText("Fonts used: {fonts}. Make sure your site loads them.", {
+            fonts: result.fonts.join(", "),
+          })}
+        </p>
       )}
     </ImportReport>
   );
@@ -255,8 +265,13 @@ export function ImportElementorDialog({
     const failed = urls.length - got.length;
     setSvgStatus(
       failed === 0
-        ? `Fetched ${got.length} SVG ${got.length === 1 ? "file" : "files"}.`
-        : `Fetched ${got.length} of ${urls.length}. Your old site didn't allow the rest to be read from here: download them from its media library and add them with Add SVG files.`,
+        ? editorText(got.length === 1 ? "Fetched {n} SVG file." : "Fetched {n} SVG files.", {
+            n: got.length,
+          })
+        : editorText(
+            "Fetched {n} of {total}. Your old site didn't allow the rest to be read from here: download them from its media library and add them with Add SVG files.",
+            { n: got.length, total: urls.length },
+          ),
     );
     setFetching(false);
   };
@@ -274,9 +289,11 @@ export function ImportElementorDialog({
     );
     setSvgs((current) => new Map([...current, ...added]));
     setSvgStatus(
-      `Added ${added.length} SVG ${added.length === 1 ? "file" : "files"}.` +
+      editorText(added.length === 1 ? "Added {n} SVG file." : "Added {n} SVG files.", {
+        n: added.length,
+      }) +
         (unused.length > 0
-          ? ` Not used (not in this export, or over 64 KB): ${unused.join(", ")}.`
+          ? ` ${editorText("Not used (not in this export, or over 64 KB): {files}.", { files: unused.join(", ") })}`
           : ""),
     );
   };
@@ -292,7 +309,7 @@ export function ImportElementorDialog({
       throw new ApiError(
         400,
         "IMPORT_EMPTY",
-        imported ? imported.error : "Choose or paste an Elementor export first.",
+        editorMessage(imported ? imported.error : "Choose or paste an Elementor export first."),
       );
     }
     writePageLinks(pageLinks);
@@ -310,7 +327,7 @@ export function ImportElementorDialog({
       // so the page never points at a class that failed to save.
       const loaded = await loadDesign(fetcher);
       const merge = mergeSectionClasses(loaded.design, imported.classes);
-      if ("ok" in merge) throw new ApiError(400, "IMPORT_CLASSES", merge.reason);
+      if ("ok" in merge) throw new ApiError(400, "IMPORT_CLASSES", editorMessage(merge.reason));
       if (merge.added.length > 0 || merge.renamed.length > 0)
         await saveDesign(fetcher, merge.design, loaded.revision);
       layout = remapClassIds(layout, merge.ids);
@@ -342,9 +359,9 @@ export function ImportElementorDialog({
     >
       <div className="emvb-import-source">
         <p className="emvb-helper">
-          In Elementor, export the page or template (Templates → Saved Templates → Export), then
-          choose the .json file or paste its contents. You see what will be kept before anything is
-          created.
+          {editorText(
+            "In Elementor, export the page or template (Templates → Saved Templates → Export), then choose the .json file or paste its contents. You see what will be kept before anything is created.",
+          )}
         </p>
         <div className="emvb-import-row">
           <Button
@@ -354,10 +371,10 @@ export function ImportElementorDialog({
             icon={<FileArrowUpIcon aria-hidden="true" />}
             onClick={() => fileRef.current?.click()}
           >
-            Choose file
+            {editorText("Choose file")}
           </Button>
           <span className="emvb-helper" data-emvb-import-file="">
-            {fileName ?? "No file chosen"}
+            {fileName ?? editorText("No file chosen")}
           </span>
           <input
             ref={fileRef}
@@ -377,7 +394,9 @@ export function ImportElementorDialog({
                 },
                 (failure: unknown) =>
                   setFileError(
-                    failure instanceof Error ? failure.message : "Couldn't read that file.",
+                    failure instanceof Error
+                      ? failure.message
+                      : editorText("Couldn't read that file."),
                   ),
               );
             }}
@@ -385,11 +404,11 @@ export function ImportElementorDialog({
         </div>
         {fileError && (
           <p className="emvb-inline-error" role="alert">
-            {fileError}
+            {editorMessage(fileError)}
           </p>
         )}
         <label htmlFor="emvb-elementor-json" className="emvb-import-label">
-          Or paste the JSON
+          {editorText("Or paste the JSON")}
         </label>
         <textarea
           id="emvb-elementor-json"
@@ -410,12 +429,14 @@ export function ImportElementorDialog({
             className={BUTTON}
             onClick={() => kitRef.current?.click()}
           >
-            {kitName ? "Change site kit" : "Add site kit"}
+            {editorText(kitName ? "Change site kit" : "Add site kit")}
           </Button>
           <span className="emvb-helper" data-emvb-import-kit="">
             {kitName
-              ? `${kitName}: global colours and fonts come from your kit.`
-              : "Optional: your kit's site-settings.json gives exact global colours and fonts."}
+              ? editorText("{kit}: global colours and fonts come from your kit.", { kit: kitName })
+              : editorText(
+                  "Optional: your kit's site-settings.json gives exact global colours and fonts.",
+                )}
           </span>
           <input
             ref={kitRef}
@@ -443,7 +464,9 @@ export function ImportElementorDialog({
                       (key) => key in settings,
                     );
                   if (!isKit)
-                    throw new Error("That isn't an Elementor site kit (site-settings.json).");
+                    throw new Error(
+                      editorText("That isn't an Elementor site kit (site-settings.json)."),
+                    );
                   setKit(parsed);
                   setKitName(file.name);
                   setKitError(undefined);
@@ -451,10 +474,10 @@ export function ImportElementorDialog({
                 .catch((failure: unknown) =>
                   setKitError(
                     failure instanceof SyntaxError
-                      ? "That file isn't valid JSON."
+                      ? editorText("That file isn't valid JSON.")
                       : failure instanceof Error
-                        ? failure.message
-                        : "Couldn't read that file.",
+                        ? editorMessage(failure.message)
+                        : editorText("Couldn't read that file."),
                   ),
                 );
             }}
@@ -474,7 +497,7 @@ export function ImportElementorDialog({
               disabled={fetching || missingSvgs.length === 0}
               onClick={() => void fetchSvgs()}
             >
-              {fetching ? "Fetching…" : "Fetch SVG files"}
+              {editorText(fetching ? "Fetching…" : "Fetch SVG files")}
             </Button>
             <Button
               type="button"
@@ -483,11 +506,16 @@ export function ImportElementorDialog({
               disabled={missingSvgs.length === 0}
               onClick={() => svgRef.current?.click()}
             >
-              Add SVG files
+              {editorText("Add SVG files")}
             </Button>
             <span className="emvb-helper" role="status">
               {svgStatus ??
-                `${missingSvgs.length} SVG ${missingSvgs.length === 1 ? "file" : "files"} can become icons you can recolour. Fetch them from your old site, or add the .svg files.`}
+                editorText(
+                  missingSvgs.length === 1
+                    ? "{n} SVG file can become an icon you can recolour. Fetch it from your old site, or add the .svg file."
+                    : "{n} SVG files can become icons you can recolour. Fetch them from your old site, or add the .svg files.",
+                  { n: missingSvgs.length },
+                )}
             </span>
             <input
               ref={svgRef}
@@ -518,30 +546,32 @@ export function ImportElementorDialog({
           onChange={(id, address) => setPageLinks((current) => ({ ...current, [id]: address }))}
         />
         <Checkbox
-          label="Give unstyled widgets Elementor's default colours and fonts"
+          label={editorText("Give unstyled widgets Elementor's default colours and fonts")}
           checked={defaults}
           onCheckedChange={(checked: boolean) => setDefaults(checked)}
         />
         <Checkbox
-          label="Add Elementor's classes to my site's classes"
+          label={editorText("Add Elementor's classes to my site's classes")}
           checked={useClasses}
           onCheckedChange={(checked: boolean) => setUseClasses(checked)}
         />
         {target === "part" && (
           <Select
-            label="Type"
+            label={editorText("Type")}
             className={FIELD}
             value={partType}
             onValueChange={(value) =>
               setPartType(THEME_PART_TYPES.find((type) => type === value) ?? "section")
             }
             renderValue={(value: unknown) =>
-              THEME_PART_TYPE_LABELS[value as ThemePartType] ?? String(value)
+              THEME_PART_TYPE_LABELS[value as ThemePartType]
+                ? partTypeLabel(value as ThemePartType)
+                : String(value)
             }
           >
             {THEME_PART_TYPES.map((type) => (
               <Select.Option key={type} value={type}>
-                {THEME_PART_TYPE_LABELS[type]}
+                {partTypeLabel(type)}
               </Select.Option>
             ))}
           </Select>

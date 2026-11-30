@@ -6,6 +6,7 @@
 import * as React from "react";
 import { summarizeImageEdit } from "../../core/image-edit/summary.ts";
 import type { ImageEditRecipe } from "../../core/image-edit/schema.ts";
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 import { useImageEditor } from "./engine.ts";
 import { IMAGE_EDITOR_TOOLS } from "./tools.ts";
 
@@ -21,6 +22,10 @@ export function editSummary(recipe: unknown): string {
     return "No changes";
   }
 }
+
+/** The summary in the admin's language, part by part; look names stay as photocn has them. */
+export const editorSummary = (summary: string) =>
+  summary.split(" · ").map(editorMessage).join(" · ");
 
 export function toolLabel(tool: string): string {
   return IMAGE_EDITOR_TOOLS.find((t) => t.id === tool)?.label ?? tool;
@@ -40,20 +45,21 @@ export function Announcer() {
   React.useEffect(() => {
     if (seen.current.tool === tool) return;
     seen.current.tool = tool;
-    setText(`${toolLabel(tool)} tool`);
+    setText(editorText("{tool} tool", { tool: editorText(toolLabel(tool)) }));
   }, [tool]);
   React.useEffect(() => {
     // The first summary after loading (a re-applied recipe) is part of opening, not news.
     if (!editor.isReady) return;
     if (!seen.current.ready) {
       seen.current = { ...seen.current, ready: true, summary };
-      if (summary !== "No changes") setText(`Edits: ${summary}`);
+      if (summary !== "No changes")
+        setText(editorText("Edits: {summary}", { summary: editorSummary(summary) }));
       return;
     }
     if (seen.current.summary === summary) return;
     const timer = window.setTimeout(() => {
       seen.current.summary = summary;
-      setText(`Edits: ${summary}`);
+      setText(editorText("Edits: {summary}", { summary: editorSummary(summary) }));
     }, ANNOUNCE_DELAY_MS);
     return () => window.clearTimeout(timer);
   }, [summary, editor.isReady]);

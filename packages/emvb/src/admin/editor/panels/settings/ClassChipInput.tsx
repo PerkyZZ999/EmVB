@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../../editor-language.ts";
 import { Button, Input } from "@cloudflare/kumo";
 import { MapPinIcon, PlusIcon, TagSimpleIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -96,7 +97,11 @@ export function ClassChipInput({
 
   const create = async (name: string) => {
     if (catalog.length >= MAX_SITE_CLASSES) {
-      setError(`This site already has ${MAX_SITE_CLASSES} classes, the most allowed.`);
+      setError(
+        editorText("This site already has {max} classes, the most allowed.", {
+          max: MAX_SITE_CLASSES,
+        }),
+      );
       return;
     }
     const id = uniqueId(
@@ -107,7 +112,9 @@ export function ClassChipInput({
     try {
       await onDesignChange({ ...design, classes: [...catalog, { id, name, style: {} }] });
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't create the class. Try again.");
+      setError(
+        err instanceof Error ? err.message : editorText("Couldn't create the class. Try again."),
+      );
       return;
     }
     commit(addClassId(ids, id));
@@ -130,14 +137,16 @@ export function ClassChipInput({
       await onDesignChange(next);
       return true;
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save the class. Try again.");
+      setError(
+        err instanceof Error ? err.message : editorText("Couldn't save the class. Try again."),
+      );
       return false;
     }
   };
 
   const rename = (id: string, name: string) => {
     if (classNameTaken(design, name, id)) {
-      setError(classNameTakenMessage(name));
+      setError(editorMessage(classNameTakenMessage(name)));
       return;
     }
     void saveDesign(renameClass(design, id, name));
@@ -163,18 +172,22 @@ export function ClassChipInput({
     const name = cleanClassName(localName);
     if (!name || !onSaveLocal) return;
     if (classNameTaken(design, name)) {
-      setError(classNameTakenMessage(name));
+      setError(editorMessage(classNameTakenMessage(name)));
       return;
     }
     setError(null);
     try {
       await onSaveLocal(name);
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Couldn't save the class. Try again.");
+      setError(
+        err instanceof Error ? err.message : editorText("Couldn't save the class. Try again."),
+      );
       return;
     }
     closeNaming();
-    setSavedNote(`Saved as class "${name}". Publish site styles to show it on the site.`);
+    setSavedNote(
+      editorText('Saved as class "{name}". Publish site styles to show it on the site.', { name }),
+    );
   };
 
   const reorder = (index: number, delta: -1 | 1) => commit(moveClassId(ids, index, delta));
@@ -196,7 +209,7 @@ export function ClassChipInput({
     } else if (isCommitEnter(event)) {
       event.preventDefault();
       if (query.trim() && appliedByName(catalog, ids, query)) {
-        setError(`"${query.trim()}" is already on this element.`);
+        setError(editorText('"{name}" is already on this element.', { name: query.trim() }));
         return;
       }
       choose(current);
@@ -238,14 +251,14 @@ export function ClassChipInput({
   return (
     <div className="emvb-class-field" data-emvb-class-picker="">
       <label className="emvb-field-label" htmlFor={`${baseId}-input`}>
-        Classes
+        {editorText("Classes")}
       </label>
       <div className="emvb-chip-anchor">
         <div
           className="emvb-chip-box"
           data-emvb-chip-box=""
           role="group"
-          aria-label="Classes on this element"
+          aria-label={editorText("Classes on this element")}
           onMouseDown={(event) => {
             if (event.target === event.currentTarget) {
               event.preventDefault();
@@ -265,12 +278,12 @@ export function ClassChipInput({
               }}
               className="emvb-chip-main"
               aria-pressed={editing === null}
-              title="Local styles: this element only"
+              title={editorText("Local styles: this element only")}
               onClick={() => onEdit(null)}
               onKeyDown={(event) => onChipKey(event, 0)}
             >
               <MapPinIcon size={12} weight="fill" aria-hidden="true" />
-              <span className="emvb-chip-label">Local</span>
+              <span className="emvb-chip-label">{editorText("Local")}</span>
             </button>
           </span>
           {ids.map((id, index) => (
@@ -309,7 +322,7 @@ export function ClassChipInput({
             autoComplete="off"
             spellCheck={false}
             disabled={full}
-            placeholder={full ? "" : "Add class…"}
+            placeholder={full ? "" : editorText("Add class…")}
             value={query}
             onChange={(event) => {
               setQuery(event.target.value);
@@ -326,17 +339,19 @@ export function ClassChipInput({
           <ul
             id={listId}
             role="listbox"
-            aria-label="Class suggestions"
+            aria-label={editorText("Class suggestions")}
             className="emvb-chip-listbox"
             data-emvb-class-options=""
           >
             {options.length === 0 && (
               <li role="presentation" className="emvb-chip-option-hint">
-                {catalog.length === 0
-                  ? "No classes yet. Type a name to create one."
-                  : query.trim()
-                    ? "That class is already on this element."
-                    : "Every class is already on this element."}
+                {editorText(
+                  catalog.length === 0
+                    ? "No classes yet. Type a name to create one."
+                    : query.trim()
+                      ? "That class is already on this element."
+                      : "Every class is already on this element.",
+                )}
               </li>
             )}
             {options.map((option, index) => (
@@ -363,7 +378,7 @@ export function ClassChipInput({
                   <>
                     <PlusIcon size={14} aria-hidden="true" />
                     <span className="emvb-chip-option-name">
-                      Create class &quot;{option.name}&quot;
+                      {editorText('Create class "{name}"', { name: option.name })}
                     </span>
                   </>
                 )}
@@ -374,10 +389,11 @@ export function ClassChipInput({
       </div>
       {editing !== null && (
         <p className="emvb-helper emvb-class-scope" data-emvb-class-scope="">
-          Editing class &quot;{byId.get(editing)?.name ?? editing}&quot;. Changes apply to every
-          element that uses it.{" "}
+          {editorText('Editing class "{name}". Changes apply to every element that uses it.', {
+            name: byId.get(editing)?.name ?? editing,
+          })}{" "}
           <button type="button" className="emvb-link-button" onClick={() => onEdit(null)}>
-            Back to local styles
+            {editorText("Back to local styles")}
           </button>
         </p>
       )}
@@ -392,7 +408,7 @@ export function ClassChipInput({
             setError(null);
           }}
         >
-          Save local styles as class
+          {editorText("Save local styles as class")}
         </button>
       )}
       {naming && (
@@ -402,7 +418,7 @@ export function ClassChipInput({
           onKeyDown={stopEditorShortcuts}
         >
           <Input
-            label="New class name"
+            label={editorText("New class name")}
             className={FIELD}
             value={localName}
             maxLength={60}
@@ -422,7 +438,7 @@ export function ClassChipInput({
           {/* UX-064: Cancel, then the action, right-aligned, like New variable and dialogs. */}
           <div className="emvb-dialog-actions emvb-save-local-actions">
             <Button type="button" variant="secondary" className={BUTTON} onClick={closeNaming}>
-              Cancel
+              {editorText("Cancel")}
             </Button>
             <Button
               type="button"
@@ -431,7 +447,7 @@ export function ClassChipInput({
               disabled={localName.trim() === ""}
               onClick={() => void saveLocal()}
             >
-              Save as class
+              {editorText("Save as class")}
             </Button>
           </div>
         </div>
@@ -450,8 +466,12 @@ export function ClassChipInput({
       {(full || ids.length >= 2) && (
         <p className="emvb-helper" data-emvb-cascade-caption="">
           {full
-            ? `${MAX_ELEMENT_CLASSES} classes is the most one element can have.`
-            : "When two classes set the same property, the one lower in Site styles wins. Local styles still win."}
+            ? editorText("{max} classes is the most one element can have.", {
+                max: MAX_ELEMENT_CLASSES,
+              })
+            : editorText(
+                "When two classes set the same property, the one lower in Site styles wins. Local styles still win.",
+              )}
         </p>
       )}
     </div>

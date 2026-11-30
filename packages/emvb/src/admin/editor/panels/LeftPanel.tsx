@@ -1,4 +1,4 @@
-import { editorText } from "../editor-language.ts";
+import { editorText, tabScrollLabels } from "../editor-language.ts";
 import { Tabs } from "@cloudflare/kumo";
 import * as React from "react";
 import type { DesignSystem, ElementType, Layout } from "../../../core/index.ts";
@@ -163,6 +163,7 @@ export function LeftPanel({
       {templates && (
         <div ref={addSwitch} className="emvb-add-switch" data-emvb-add-view={addView}>
           <Tabs
+            labels={tabScrollLabels()}
             variant="segmented"
             size="sm"
             className="emvb-add-switch-tabs"
@@ -194,6 +195,7 @@ export function LeftPanel({
     <div className="emvb-panel-body emvb-left-panel">
       <div className="emvb-left-tabs" data-emvb-left-tabs="" {...springProps}>
         <Tabs
+          labels={tabScrollLabels()}
           variant="underline"
           className="emvb-tabs"
           tabs={[
@@ -205,8 +207,8 @@ export function LeftPanel({
                     value: "agent",
                     label:
                       coDesign.proposals.items.length > 0
-                        ? `Agent (${coDesign.proposals.items.length})`
-                        : "Agent",
+                        ? `${editorText("Agent")} (${coDesign.proposals.items.length})`
+                        : editorText("Agent"),
                   },
                 ]
               : []),

@@ -1,3 +1,4 @@
+import { editorText } from "../editor/editor-language.ts";
 import { Button } from "@cloudflare/kumo";
 import {
   ArrowsClockwiseIcon,
@@ -10,6 +11,7 @@ import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import type { Fetcher } from "../api.ts";
 import { checkAgentSetup, type AgentSetup } from "../agents-api.ts";
+import { slotted } from "./list-kit.tsx";
 import { SectionHead } from "./section-head.tsx";
 
 type Step = { key: string; state: "done" | "todo" | "unknown"; title: string; detail: ReactNode };
@@ -29,56 +31,58 @@ function setupSteps(setup: AgentSetup | null, agentsOn: boolean): Step[] {
     {
       key: "endpoint",
       state: endpoint === "on" ? "done" : endpoint === "off" ? "todo" : "unknown",
-      title: "EmDash's MCP endpoint is on",
+      title: editorText("EmDash's MCP endpoint is on"),
       detail:
-        endpoint === "off" ? (
-          <>
-            Add <code>mcp: true</code> to <code>emdash()</code> in <code>astro.config.mjs</code> and
-            redeploy.
-          </>
-        ) : (
-          "Agents connect to EmDash's own endpoint; EmVB adds its tools there."
-        ),
+        endpoint === "off"
+          ? slotted(editorText("Add {option} to {fn} in {file} and redeploy."), {
+              option: <code>mcp: true</code>,
+              fn: <code>emdash()</code>,
+              file: <code>astro.config.mjs</code>,
+            })
+          : editorText("Agents connect to EmDash's own endpoint; EmVB adds its tools there."),
     },
     {
       key: "tools",
       state: tools === "served" ? "done" : tools === "off" ? "todo" : "unknown",
-      title: "EmVB's tools are approved",
+      title: editorText("EmVB's tools are approved"),
       detail:
-        tools === "approved" ? (
-          <>
-            Approved, but no agent has used this version's tools yet. EmDash hides them again
-            whenever an EmVB update changes them: if your agent doesn't see EmVB's tools, approve
-            them again in <a href="/_emdash/admin/plugins-manager">Plugins</a>.
-          </>
-        ) : tools === "off" ? (
-          <>
-            Approve them for Pages VisualBuilder in{" "}
-            <a href="/_emdash/admin/plugins-manager">Plugins</a>.
-          </>
-        ) : tools === "served" ? (
-          "An agent has used this version's tools."
-        ) : (
-          "EmDash lists EmVB's tools to agents only after an admin approves them."
-        ),
+        tools === "approved"
+          ? slotted(
+              editorText(
+                "Approved, but no agent has used this version's tools yet. EmDash hides them again whenever an EmVB update changes them: if your agent doesn't see EmVB's tools, approve them again in {plugins}.",
+              ),
+              { plugins: <a href="/_emdash/admin/plugins-manager">{editorText("Plugins")}</a> },
+            )
+          : tools === "off"
+            ? slotted(editorText("Approve them for Pages VisualBuilder in {plugins}."), {
+                plugins: <a href="/_emdash/admin/plugins-manager">{editorText("Plugins")}</a>,
+              })
+            : tools === "served"
+              ? editorText("An agent has used this version's tools.")
+              : editorText(
+                  "EmDash lists EmVB's tools to agents only after an admin approves them.",
+                ),
     },
     {
       key: "access",
       state: agentsOn ? "done" : "todo",
-      title: "Agent access is on",
+      title: editorText("Agent access is on"),
       detail: agentsOn
-        ? "Turn it off below to refuse every agent call at once."
-        : "Turn on “Let AI agents edit EmVB pages” below.",
+        ? editorText("Turn it off below to refuse every agent call at once.")
+        : editorText("Turn on “Let AI agents edit EmVB pages” below."),
     },
     {
       key: "token",
       state: "unknown",
-      title: "A token for the agent",
-      detail: (
-        <>
-          In <a href="/_emdash/admin/settings/api-tokens">API tokens</a>, create one with the scope{" "}
-          <code>mcp:tools:emvb</code> for an editor, not an admin. EmVB never sees or stores it.
-        </>
+      title: editorText("A token for the agent"),
+      detail: slotted(
+        editorText(
+          "In {tokens}, create one with the scope {scope} for an editor, not an admin. EmVB never sees or stores it.",
+        ),
+        {
+          tokens: <a href="/_emdash/admin/settings/api-tokens">{editorText("API tokens")}</a>,
+          scope: <code>mcp:tools:emvb</code>,
+        },
       ),
     },
   ];
@@ -114,9 +118,10 @@ export function AgentSetupCard({
       aria-busy={setup === null || undefined}
       data-emvb-agent-setup={setup === null ? "checking" : "ready"}
     >
-      <SectionHead id="emvb-agents-setup" icon={ListChecksIcon} title="Setup">
-        What this site needs before an agent can connect. People then ask their agent from the
-        editor's Agent tab and review what it proposes.
+      <SectionHead id="emvb-agents-setup" icon={ListChecksIcon} title={editorText("Setup")}>
+        {editorText(
+          "What this site needs before an agent can connect. People then ask their agent from the editor's Agent tab and review what it proposes.",
+        )}
       </SectionHead>
       <ol className="emvb-agents-steps">
         {steps.map((step) => (
@@ -125,7 +130,9 @@ export function AgentSetupCard({
             <div>
               <h3>
                 {step.title}
-                <span className="emvb-sr-only">: {STATUS[step.state]}</span>
+                <span className="emvb-sr-only">
+                  {editorText(": {status}", { status: editorText(STATUS[step.state]) })}
+                </span>
               </h3>
               <p>{step.detail}</p>
             </div>
@@ -140,7 +147,7 @@ export function AgentSetupCard({
           onClick={() => setAttempt((n) => n + 1)}
           data-emvb-setup-recheck=""
         >
-          Check again
+          {editorText("Check again")}
         </Button>
       </div>
     </section>

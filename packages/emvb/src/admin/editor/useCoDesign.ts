@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "./editor-language.ts";
 import * as React from "react";
 import type { DesignSystem } from "../../core/schema/design.ts";
 import {
@@ -102,7 +103,7 @@ export function useCoDesign({
     const current = latest.current;
     const result = acceptOps(editorBase(current), p.proposal, indexes);
     if (!result.ok) {
-      setError(result.code === "STALE_BASE" ? stalePage : result.reason);
+      setError(editorMessage(result.code === "STALE_BASE" ? stalePage : result.reason));
       return;
     }
     setError(null);
@@ -113,7 +114,9 @@ export function useCoDesign({
     });
     if (result.designChanged) {
       changeDesign(result.design).catch((e: unknown) =>
-        onError(e instanceof Error ? e.message : "Couldn't save the accepted site styles."),
+        onError(
+          e instanceof Error ? e.message : editorText("Couldn't save the accepted site styles."),
+        ),
       );
     }
     setUnsaved((n) => n + indexes.length);
@@ -151,7 +154,9 @@ export function useCoDesign({
       proposals.refresh();
       return null;
     } catch (e) {
-      return e instanceof ApiError ? e.message : "Couldn't send the request. Try again.";
+      return e instanceof ApiError
+        ? e.message
+        : editorText("Couldn't send the request. Try again.");
     }
   };
   const cancel = async (requestId: string) => {

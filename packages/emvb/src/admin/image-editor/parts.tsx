@@ -27,6 +27,7 @@ import * as React from "react";
 import { useImageEditor } from "./engine.ts";
 import { IMAGE_EDITOR_TOOLS, type ImageEditorToolId } from "./tools.ts";
 import { isCommitEnter } from "../editor/ime.ts";
+import { editorLocale, editorText, tabScrollLabels } from "../editor/editor-language.ts";
 
 export const TOOL_ICONS: Record<ImageEditorToolId, Icon> = {
   adjust: SlidersHorizontalIcon,
@@ -134,7 +135,7 @@ export function UndoButton(props: { className?: string }) {
   const editor = useImageEditor();
   return (
     <IconButton
-      label="Undo"
+      label={editorText("Undo")}
       icon={<ArrowUUpLeftIcon aria-hidden="true" />}
       disabled={editor.disabled || !editor.history.canUndo}
       onClick={() => editor.history.undo()}
@@ -148,7 +149,7 @@ export function RedoButton(props: { className?: string }) {
   const editor = useImageEditor();
   return (
     <IconButton
-      label="Redo"
+      label={editorText("Redo")}
       icon={<ArrowUUpRightIcon aria-hidden="true" />}
       disabled={editor.disabled || !editor.history.canRedo}
       onClick={() => editor.history.redo()}
@@ -162,7 +163,7 @@ export function ResetAllButton() {
   const editor = useImageEditor();
   return (
     <IconButton
-      label="Reset"
+      label={editorText("Reset")}
       showLabel
       variant="outline"
       icon={<ArrowCounterClockwiseIcon aria-hidden="true" />}
@@ -179,7 +180,7 @@ export function CompareButton({ showLabel = true }: { showLabel?: boolean }) {
   const release = () => editor.compare.setActive(false);
   return (
     <IconButton
-      label="Original"
+      label={editorText("Original")}
       showLabel={showLabel}
       variant={showLabel ? "outline" : "ghost"}
       icon={<EyeIcon aria-hidden="true" />}
@@ -229,7 +230,7 @@ export function ToolSwitcher() {
     <div
       className="emvb-ie-switcher"
       role="toolbar"
-      aria-label="Editor tools"
+      aria-label={editorText("Editor tools")}
       onKeyDown={onKeyDown}
       data-slot="editor-toolbar"
     >
@@ -238,14 +239,14 @@ export function ToolSwitcher() {
         const active = tool.id === editor.tool;
         // W-860 (IE-3): a Kumo tooltip names each tool, as photocn's ToggleGroup does.
         return (
-          <Tooltip key={tool.id} content={tool.label} side="bottom" asChild>
+          <Tooltip key={tool.id} content={editorText(tool.label)} side="bottom" asChild>
             <button
               ref={(el) => {
                 buttons.current[i] = el;
               }}
               type="button"
               className="emvb-ie-switch"
-              aria-label={tool.label}
+              aria-label={editorText(tool.label)}
               aria-pressed={active}
               tabIndex={active || (index < 0 && i === 0) ? 0 : -1}
               disabled={disabled}
@@ -275,7 +276,7 @@ export function CompactToolBar({
   return (
     <nav
       className={`emvb-ie-compact-tools${className ? ` ${className}` : ""}`}
-      aria-label="Editor tools"
+      aria-label={editorText("Editor tools")}
     >
       {IMAGE_EDITOR_TOOLS.map((tool) => {
         const ToolIcon = TOOL_ICONS[tool.id];
@@ -291,7 +292,7 @@ export function CompactToolBar({
             onClick={() => onSelect(tool.id)}
           >
             <ToolIcon aria-hidden="true" />
-            {tool.label}
+            {editorText(tool.label)}
           </button>
         );
       })}
@@ -318,7 +319,7 @@ export function PanelHeader({
         {description ? <p>{description}</p> : null}
       </div>
       <IconButton
-        label="Reset"
+        label={editorText("Reset")}
         showLabel
         variant="outline"
         icon={<ArrowCounterClockwiseIcon aria-hidden="true" />}
@@ -368,7 +369,7 @@ export function CenteredSlider({
           type="button"
           className="emvb-ie-slider-value"
           disabled={disabled || value === 0}
-          title="Reset"
+          title={editorText("Reset")}
           onClick={() => {
             onChange(0);
             onCommit?.();
@@ -457,7 +458,7 @@ export function ValueSlider({
           type="text"
           inputMode="decimal"
           className="emvb-ie-number"
-          aria-label={`${label} value`}
+          aria-label={editorText("{label} value", { label })}
           disabled={disabled}
           data-emvb-image-number={name}
           value={draft ?? format(value)}
@@ -536,6 +537,7 @@ export function SectionTabs<T extends string>({
         size="sm"
         value={value}
         tabs={items.map((item) => ({ value: item.value, label: item.label }))}
+        labels={tabScrollLabels()}
         onValueChange={(next) => {
           const match = items.find((item) => item.value === next);
           if (match) onChange(match.value);
@@ -552,8 +554,8 @@ export function Histogram() {
   return (
     <div className="emvb-ie-histogram" data-slot="image-editor-histogram">
       <div className="emvb-ie-histogram-head">
-        <span>Histogram</span>
-        <span className="emvb-ie-mono">{pixels ? pixels.toLocaleString() : "—"}</span>
+        <span>{editorText("Histogram")}</span>
+        <span className="emvb-ie-mono">{pixels ? pixels.toLocaleString(editorLocale()) : "—"}</span>
       </div>
       <canvas aria-hidden="true" height={64} width={256} ref={editor.histogram.canvasRef} />
     </div>

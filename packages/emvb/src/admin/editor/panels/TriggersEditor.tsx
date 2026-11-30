@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Button, Input, Select } from "@cloudflare/kumo";
 import { PlusIcon, TrashIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -78,12 +79,14 @@ function ShowTimesField({
   };
   return (
     <Input
-      label="Show at most (times)"
+      label={editorText("Show at most (times)")}
       className={FIELD}
       type="number"
       min={1}
       max={100}
-      description="Leave empty for no limit. Counted per visitor's browser, up to 100. A click trigger always opens."
+      description={editorText(
+        "Leave empty for no limit. Counted per visitor's browser, up to 100. A click trigger always opens.",
+      )}
       value={draft}
       onChange={(event) => setDraft(event.target.value)}
       onBlur={commit}
@@ -126,12 +129,12 @@ function ShowDateField({
         advanced: { from: raw },
       }).ok
     ) {
-      setError("Use a date, time and UTC offset such as 2026-12-01T09:00-05:00.");
+      setError(editorText("Use a date, time and UTC offset such as 2026-12-01T09:00-05:00."));
       return;
     }
     const dates = { from: raw, until: raw, ...pair };
     if (dates.from && dates.until && Date.parse(dates.until) <= Date.parse(dates.from)) {
-      setError("The end must come after the start.");
+      setError(editorText("The end must come after the start."));
       return;
     }
     setError(null);
@@ -178,7 +181,7 @@ function UrlRulesField({
   return (
     <div className="emvb-field-group" data-emvb-url-rules="">
       <label className="emvb-field-label" htmlFor={id}>
-        Only when the page address has
+        {editorText("Only when the page address has")}
       </label>
       <textarea
         id={id}
@@ -191,8 +194,9 @@ function UrlRulesField({
         onBlur={commit}
       />
       <p className="emvb-helper" id={`${id}-hint`}>
-        One rule per line: utm_source=newsletter (that value), coupon (any value), or !preview (not
-        there). Every rule must hold. Empty: every address.
+        {editorText(
+          "One rule per line: utm_source=newsletter (that value), coupon (any value), or !preview (not there). Every rule must hold. Empty: every address.",
+        )}
       </p>
       {error && (
         <p className="emvb-inline-error" role="alert" id={`${id}-error`}>
@@ -226,20 +230,25 @@ export function TriggersEditor({ triggers, onChange }: Props) {
   const onlyDefault = doc.open.length === 1 && doc.open[0]?.type === "page_load";
   /** W-280: a popup saves with at most this many triggers; one more would make the save fail. */
   const full = doc.open.length >= MAX_POPUP_TRIGGERS;
-  const fullReason = `${MAX_POPUP_TRIGGERS} triggers is the most one popup can have. Remove one to add another.`;
+  const fullReason = editorText(
+    "{max} triggers is the most one popup can have. Remove one to add another.",
+    { max: MAX_POPUP_TRIGGERS },
+  );
 
   return (
     <div className="emvb-triggers" data-emvb-panel="triggers">
-      <h3 className="emvb-section-label">Triggers</h3>
+      <h3 className="emvb-section-label">{editorText("Triggers")}</h3>
       <p className="emvb-helper">
-        When this popup opens. Display conditions still decide which pages include it.
+        {editorText(
+          "When this popup opens. Display conditions still decide which pages include it.",
+        )}
       </p>
       <ul className="emvb-trigger-list">
         {doc.open.map((trigger, index) => (
           <li key={index} className="emvb-trigger-row" data-emvb-trigger={trigger.type}>
             <div className="emvb-trigger-head">
               <Select
-                label={index === 0 ? "Open when" : "Or when"}
+                label={editorText(index === 0 ? "Open when" : "Or when")}
                 className={FIELD}
                 value={trigger.type}
                 onValueChange={(value) => {
@@ -248,12 +257,12 @@ export function TriggersEditor({ triggers, onChange }: Props) {
                   updateAt(index, blankTrigger(type));
                 }}
                 renderValue={(value: unknown) =>
-                  TRIGGER_TYPES.find((o) => o.value === value)?.label ?? String(value)
+                  editorText(TRIGGER_TYPES.find((o) => o.value === value)?.label ?? String(value))
                 }
               >
                 {TRIGGER_TYPES.map((option) => (
                   <Select.Option key={option.value} value={option.value}>
-                    {option.label}
+                    {editorText(option.label)}
                   </Select.Option>
                 ))}
               </Select>
@@ -261,8 +270,10 @@ export function TriggersEditor({ triggers, onChange }: Props) {
                 type="button"
                 variant="ghost"
                 className={BUTTON}
-                aria-label="Remove trigger"
-                title={onlyDefault ? "The popup needs at least one trigger" : "Remove trigger"}
+                aria-label={editorText("Remove trigger")}
+                title={editorText(
+                  onlyDefault ? "The popup needs at least one trigger" : "Remove trigger",
+                )}
                 disabled={onlyDefault}
                 icon={<TrashIcon aria-hidden="true" />}
                 onClick={() => removeAt(index)}
@@ -283,7 +294,7 @@ export function TriggersEditor({ triggers, onChange }: Props) {
           if (!full) setOpen([...doc.open, blankTrigger("page_load")]);
         }}
       >
-        Add trigger
+        {editorText("Add trigger")}
       </Button>
       {full && (
         <p className="emvb-helper" data-emvb-triggers-full="">
@@ -291,9 +302,9 @@ export function TriggersEditor({ triggers, onChange }: Props) {
         </p>
       )}
 
-      <h3 className="emvb-section-label">Show as</h3>
+      <h3 className="emvb-section-label">{editorText("Show as")}</h3>
       <Select
-        label="Shape"
+        label={editorText("Shape")}
         className={FIELD}
         value={doc.panel?.edge ?? "centre"}
         onValueChange={(value) => {
@@ -303,18 +314,18 @@ export function TriggersEditor({ triggers, onChange }: Props) {
           else onChange(rest);
         }}
         renderValue={(value: unknown) =>
-          SHAPES.find((o) => o.value === value)?.label ?? String(value)
+          editorText(SHAPES.find((o) => o.value === value)?.label ?? String(value))
         }
       >
         {SHAPES.map((option) => (
           <Select.Option key={option.value} value={option.value}>
-            {option.label}
+            {editorText(option.label)}
           </Select.Option>
         ))}
       </Select>
       {doc.panel && (
         <Select
-          label="Panel width"
+          label={editorText("Panel width")}
           className={FIELD}
           value={doc.panel.size ?? "medium"}
           onValueChange={(value) => {
@@ -326,24 +337,27 @@ export function TriggersEditor({ triggers, onChange }: Props) {
             });
           }}
           renderValue={(value: unknown) =>
-            WIDTHS.find((o) => o.value === value)?.label ?? String(value)
+            editorText(WIDTHS.find((o) => o.value === value)?.label ?? String(value))
           }
         >
           {WIDTHS.map((option) => (
             <Select.Option key={option.value} value={option.value}>
-              {option.label}
+              {editorText(option.label)}
             </Select.Option>
           ))}
         </Select>
       )}
       <p className="emvb-helper">
-        A panel slides in from the edge and fills the screen's height: use it for a mobile menu,
-        filters or a cart, opened by a click trigger on a button.
+        {editorText(
+          "A panel slides in from the edge and fills the screen's height: use it for a mobile menu, filters or a cart, opened by a click trigger on a button.",
+        )}
       </p>
 
-      <h3 className="emvb-section-label">Advanced</h3>
+      <h3 className="emvb-section-label">{editorText("Advanced")}</h3>
       <p className="emvb-helper">
-        Limit how often the popup shows, on which devices, on which addresses and when.
+        {editorText(
+          "Limit how often the popup shows, on which devices, on which addresses and when.",
+        )}
       </p>
       <ShowTimesField
         key={String(advanced.showTimes ?? "")}
@@ -351,8 +365,8 @@ export function TriggersEditor({ triggers, onChange }: Props) {
         onCommit={(showTimes) => onChange({ ...doc, advanced: { ...advanced, showTimes } })}
       />
       <fieldset className="emvb-device-fieldset">
-        <legend className="emvb-field-label">Devices</legend>
-        <p className="emvb-helper">All devices when none are checked.</p>
+        <legend className="emvb-field-label">{editorText("Devices")}</legend>
+        <p className="emvb-helper">{editorText("All devices when none are checked.")}</p>
         {(
           [
             ["desktop", "Desktop"],
@@ -380,7 +394,7 @@ export function TriggersEditor({ triggers, onChange }: Props) {
                   });
                 }}
               />{" "}
-              {label}
+              {editorText(label)}
             </label>
           );
         })}
@@ -392,14 +406,14 @@ export function TriggersEditor({ triggers, onChange }: Props) {
       />
       <ShowDateField
         key={`from:${advanced.from ?? ""}`}
-        label="Show from"
+        label={editorText("Show from")}
         value={advanced.from ?? null}
         pair={{ until: advanced.until ?? null }}
         onCommit={(from) => onChange({ ...doc, advanced: { ...advanced, from } })}
       />
       <ShowDateField
         key={`until:${advanced.until ?? ""}`}
-        label="Show until"
+        label={editorText("Show until")}
         value={advanced.until ?? null}
         pair={{ from: advanced.from ?? null }}
         onCommit={(until) => onChange({ ...doc, advanced: { ...advanced, until } })}

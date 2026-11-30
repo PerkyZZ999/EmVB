@@ -1,5 +1,6 @@
 import * as React from "react";
 import { Select } from "@cloudflare/kumo";
+import { editorField, editorText } from "../../editor-language.ts";
 import type { FieldDescriptor, LayoutNode } from "../../../../core/index.ts";
 import type { Fetcher } from "../../../api.ts";
 import { FIELD } from "../../../ui.ts";
@@ -22,7 +23,7 @@ const LOOP_PICKERS = new Set(["excerptField", "permalink", "filter"]);
 
 /** Content-tab control driven by a FieldDescriptor (W-021 / W-024). */
 export function FieldControl({
-  field,
+  field: source,
   node,
   onChange,
   fetcher,
@@ -42,6 +43,7 @@ export function FieldControl({
   /** Another control in the same form uses this field name (W-194). */
   duplicateName?: boolean;
 }) {
+  const field = editorField(source);
   const props = propsOf(node);
   const raw = props[field.key];
 
@@ -121,8 +123,8 @@ export function FieldControl({
         value={typeof raw === "string" ? raw : ""}
         fetcher={fetcher}
         partType="section"
-        label="Section part"
-        emptyLabel="Inline section"
+        label={editorText("Section part")}
+        emptyLabel={editorText("Inline section")}
         marker="section"
         onChange={(partId) => onChange(withProp(node, "partId", partId || undefined))}
       />
@@ -137,11 +139,13 @@ export function FieldControl({
         value={typeof raw === "string" ? raw : ""}
         fetcher={fetcher}
         partType="section"
-        label="Mega panel"
-        emptyLabel="No mega panel"
+        label={editorText("Mega panel")}
+        emptyLabel={editorText("No mega panel")}
         marker="mega-panel"
-        partName="Section"
-        helper="Optional published Section theme part. Its layout fills this item's panel in place of the items under it."
+        partName={editorText("Section")}
+        helper={editorText(
+          "Optional published Section theme part. Its layout fills this item's panel in place of the items under it.",
+        )}
         onChange={(partId) => onChange(withProp(node, "panelPartId", partId || undefined))}
       />
     );
@@ -162,8 +166,9 @@ export function FieldControl({
         />
         {duplicateName && (
           <p className="emvb-inline-error" role="alert" data-emvb-duplicate-field>
-            Another field in this form uses this name, so only one value is submitted. Give each
-            field its own name.
+            {editorText(
+              "Another field in this form uses this name, so only one value is submitted. Give each field its own name.",
+            )}
           </p>
         )}
       </React.Fragment>
@@ -194,7 +199,7 @@ export function FieldControl({
     if (!fetcher) {
       return (
         <p key={field.key} className="emvb-helper" data-emvb-field={field.key}>
-          Media library needs a signed-in session.
+          {editorText("Media library needs a signed-in session.")}
         </p>
       );
     }
@@ -215,7 +220,7 @@ export function FieldControl({
         label={field.label}
         checked={Boolean(raw)}
         onCheckedChange={(checked) => onChange(withProp(node, field.key, checked || undefined))}
-        hint={SWITCH_HINTS[`${node.type}.${field.key}`]}
+        hint={hintOf(SWITCH_HINTS[`${node.type}.${field.key}`])}
         data={{ "data-emvb-field": field.key }}
         hintData={{ "data-emvb-field-hint": "" }}
       />
@@ -264,6 +269,8 @@ export function FieldControl({
   return <DraftTextField field={field} node={node} onChange={onChange} />;
 }
 
+const hintOf = (hint: string | undefined) => (hint ? editorText(hint) : undefined);
+
 /** UX-042, UX-043: switches whose label alone doesn't say when to turn them on. */
 const SWITCH_HINTS: Readonly<Record<string, string>> = {
   "image.decorative": "For images that add nothing to the text. Screen readers skip them.",
@@ -273,8 +280,6 @@ const SWITCH_HINTS: Readonly<Record<string, string>> = {
   "svg.decorative": "For graphics that add nothing to the text. Screen readers skip them.",
   "menu-item.wide": "The dropdown spans the width of the menu.",
 };
-
-const DEVICE_NAMES = { tablet: "tablet", mobile: "mobile" } as const;
 
 /**
  * A select with tablet and mobile values (W-139): on Desktop it edits the field and lists the
@@ -303,8 +308,8 @@ function DeviceSelectField({
   const mobile = props[devices.mobile];
   if (device === "desktop") {
     const notes = [
-      tablet !== undefined ? `Tablet ${labelOf(tablet)}` : null,
-      mobile !== undefined ? `Mobile ${labelOf(mobile)}` : null,
+      tablet !== undefined ? editorText("Tablet {value}", { value: labelOf(tablet) }) : null,
+      mobile !== undefined ? editorText("Mobile {value}", { value: labelOf(mobile) }) : null,
     ].filter((note): note is string => note !== null);
     return (
       <div data-emvb-field={field.key}>
@@ -326,7 +331,9 @@ function DeviceSelectField({
         </Select>
         {notes.length > 0 && (
           <p className="emvb-helper" data-emvb-device-values={field.key}>
-            {notes.join(" · ")}. Switch the canvas to Tablet or Mobile to change them.
+            {editorText("{values}. Switch the canvas to Tablet or Mobile to change them.", {
+              values: notes.join(" · "),
+            })}
           </p>
         )}
       </div>
@@ -336,11 +343,18 @@ function DeviceSelectField({
   const own = props[key];
   const wider = device === "mobile" && tablet !== undefined ? tablet : desktop;
   const SAME = "same";
-  const sameLabel = `Same as ${device === "mobile" && tablet !== undefined ? "tablet" : "desktop"} (${labelOf(wider)})`;
+  const sameLabel = editorText(
+    device === "mobile" && tablet !== undefined
+      ? "Same as tablet ({value})"
+      : "Same as desktop ({value})",
+    { value: labelOf(wider) },
+  );
   return (
     <div data-emvb-field={key}>
       <Select
-        label={`${field.label} on ${DEVICE_NAMES[device]}`}
+        label={editorText(device === "tablet" ? "{label} on tablet" : "{label} on mobile", {
+          label: field.label,
+        })}
         className={FIELD}
         value={own === undefined ? SAME : String(own)}
         onValueChange={(next) => {

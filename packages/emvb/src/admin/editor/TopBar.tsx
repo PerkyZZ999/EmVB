@@ -1,4 +1,4 @@
-import { editorText } from "./editor-language.ts";
+import { editorMessage, editorText } from "./editor-language.ts";
 import { Button, DropdownMenu, Loader } from "@cloudflare/kumo";
 import * as React from "react";
 import {
@@ -63,7 +63,7 @@ function SaveStatusText({
     content = (
       <>
         <WarningCircleIcon size={16} aria-hidden="true" className="emvb-danger-icon" />
-        {editorText(status.message)}
+        {editorMessage(status.message)}
         {status.retry && (
           <button type="button" className="emvb-link-button" onClick={onRetry}>
             {editorText("Retry")}
@@ -287,7 +287,10 @@ export function TopBar({
                         disabled={tooNarrow}
                         title={
                           tooNarrow
-                            ? `Needs a screen at least ${WIDE_MIN_PX} px wide; the canvas shows Wide screen at any size`
+                            ? editorText(
+                                "Needs a screen at least {n} px wide; the canvas shows Wide screen at any size",
+                                { n: WIDE_MIN_PX },
+                              )
                             : undefined
                         }
                         onClick={() => onPreview(device)}

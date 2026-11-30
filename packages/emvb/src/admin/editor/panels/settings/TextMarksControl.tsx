@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { Button, Checkbox, Input } from "@cloudflare/kumo";
 import { LinkSimpleIcon, TextBIcon, TextItalicIcon, XIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -30,10 +31,16 @@ const keep = (event: React.MouseEvent) => event.preventDefault();
 
 const describe = (mark: TextMark): string =>
   [
-    mark.bold ? "Bold" : null,
-    mark.italic ? "Italic" : null,
-    typeof mark.color === "string" ? `Color ${mark.color}` : mark.color ? "Color" : null,
-    mark.href ? `Link ${mark.href}${mark.newTab ? " (new tab)" : ""}` : null,
+    mark.bold ? editorText("Bold") : null,
+    mark.italic ? editorText("Italic") : null,
+    typeof mark.color === "string"
+      ? editorText("Color {color}", { color: mark.color })
+      : mark.color
+        ? editorText("Color")
+        : null,
+    mark.href
+      ? editorText(mark.newTab ? "Link {href} (new tab)" : "Link {href}", { href: mark.href })
+      : null,
   ]
     .filter(Boolean)
     .join(", ");
@@ -65,13 +72,13 @@ export function TextMarksControl({
     const field = textField(ref.current);
     if (!field) return undefined;
     if (field.value !== text) {
-      setMessage("Finish editing the text first (press Enter or leave the field).");
+      setMessage(editorText("Finish editing the text first (press Enter or leave the field)."));
       return undefined;
     }
     const start = field.selectionStart ?? 0;
     const end = field.selectionEnd ?? 0;
     if (end <= start) {
-      setMessage("Select some words in the Text field first.");
+      setMessage(editorText("Select some words in the Text field first."));
       return undefined;
     }
     setMessage(undefined);
@@ -80,7 +87,9 @@ export function TextMarksControl({
 
   const save = (next: TextMark[]) => {
     if (next.length > MAX_TEXT_MARKS) {
-      setMessage(`A text can have up to ${MAX_TEXT_MARKS} formatted parts.`);
+      setMessage(
+        editorText("A text can have up to {max} formatted parts.", { max: MAX_TEXT_MARKS }),
+      );
       return;
     }
     onChange(withProp(node, "marks", next.length > 0 ? next : undefined));
@@ -112,7 +121,7 @@ export function TextMarksControl({
     if (!linkFor) return;
     const safe = sanitizeHref(href.trim());
     if (!safe) {
-      setMessage("Enter a link such as /contact or https://example.com.");
+      setMessage(editorText("Enter a link such as /contact or https://example.com."));
       return;
     }
     save(
@@ -135,13 +144,13 @@ export function TextMarksControl({
 
   return (
     <div ref={ref} className="emvb-marks" data-emvb-field="marks">
-      <span className="emvb-import-label">Formatting</span>
-      <div className="emvb-marks-bar" role="toolbar" aria-label="Formatting">
+      <span className="emvb-import-label">{editorText("Formatting")}</span>
+      <div className="emvb-marks-bar" role="toolbar" aria-label={editorText("Formatting")}>
         <Button
           type="button"
           variant="secondary"
           className={BUTTON}
-          aria-label="Bold"
+          aria-label={editorText("Bold")}
           icon={<TextBIcon aria-hidden="true" />}
           onMouseDown={keep}
           onClick={() => toggle("bold")}
@@ -150,17 +159,17 @@ export function TextMarksControl({
           type="button"
           variant="secondary"
           className={BUTTON}
-          aria-label="Italic"
+          aria-label={editorText("Italic")}
           icon={<TextItalicIcon aria-hidden="true" />}
           onMouseDown={keep}
           onClick={() => toggle("italic")}
         />
         <label className="emvb-marks-color">
-          <span className="emvb-helper">Color</span>
+          <span className="emvb-helper">{editorText("Color")}</span>
           <input
             ref={colorRef}
             type="color"
-            aria-label="Color of selected words"
+            aria-label={editorText("Color of selected words")}
             defaultValue="#000000"
           />
         </label>
@@ -169,7 +178,7 @@ export function TextMarksControl({
             type="button"
             variant="secondary"
             className={BUTTON}
-            aria-label="Link selected words"
+            aria-label={editorText("Link selected words")}
             icon={<LinkSimpleIcon aria-hidden="true" />}
             onMouseDown={keep}
             onClick={() => {
@@ -188,26 +197,28 @@ export function TextMarksControl({
           onMouseDown={keep}
           onClick={clear}
         >
-          Clear
+          {editorText("Clear")}
         </Button>
       </div>
       {linkFor && (
         <div className="emvb-marks-link" data-emvb-marks-link="">
           <Input
-            label={`Link for "${text.slice(linkFor.start, linkFor.end)}"`}
+            label={editorText('Link for "{words}"', {
+              words: text.slice(linkFor.start, linkFor.end),
+            })}
             className={FIELD}
             value={href}
             placeholder="/contact"
             onChange={(event) => setHref(event.target.value)}
           />
           <Checkbox
-            label="Open in a new tab"
+            label={editorText("Open in a new tab")}
             checked={newTab}
             onCheckedChange={(checked: boolean) => setNewTab(checked)}
           />
           <div className="emvb-marks-bar">
             <Button type="button" variant="primary" className={BUTTON} onClick={applyLink}>
-              Apply link
+              {editorText("Apply link")}
             </Button>
             <Button
               type="button"
@@ -215,16 +226,16 @@ export function TextMarksControl({
               className={BUTTON}
               onClick={() => setLinkFor(undefined)}
             >
-              Cancel
+              {editorText("Cancel")}
             </Button>
           </div>
         </div>
       )}
       <p className="emvb-helper" role="status">
-        {message ?? "Select words in the Text field, then choose a format."}
+        {message ?? editorText("Select words in the Text field, then choose a format.")}
       </p>
       {marks.length > 0 && (
-        <ul className="emvb-marks-list" aria-label="Formatted words">
+        <ul className="emvb-marks-list" aria-label={editorText("Formatted words")}>
           {marks.map((mark, index) => (
             <li key={`${mark.start}-${mark.end}-${index}`}>
               <span>
@@ -234,7 +245,9 @@ export function TextMarksControl({
                 type="button"
                 variant="ghost"
                 className={BUTTON}
-                aria-label={`Remove formatting from "${text.slice(mark.start, mark.end)}"`}
+                aria-label={editorText('Remove formatting from "{words}"', {
+                  words: text.slice(mark.start, mark.end),
+                })}
                 icon={<XIcon aria-hidden="true" />}
                 onClick={() => save(marks.filter((_, i) => i !== index))}
               />

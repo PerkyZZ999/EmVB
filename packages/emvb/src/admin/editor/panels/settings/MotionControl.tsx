@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { Button, DropdownMenu } from "@cloudflare/kumo";
 import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import type * as React from "react";
@@ -135,10 +136,10 @@ export function MotionControl({
       data-set={value ? "true" : undefined}
     >
       <div className="emvb-field-group emvb-transition emvb-motion">
-        <span className="emvb-var-field-label">Scroll motion</span>
+        <span className="emvb-var-field-label">{editorText("Scroll motion")}</span>
         {value && !playing && (
           <p className="emvb-helper" data-emvb-motion-off="">
-            Off on this screen.
+            {editorText("Off on this screen.")}
           </p>
         )}
         {playing && (
@@ -160,10 +161,12 @@ export function MotionControl({
             />
             {playing.effects.map((effect, index) => (
               <div className="emvb-motion-effect" key={effect.type} data-emvb-motion={effect.type}>
-                <span className="emvb-motion-name">{EFFECT_LABELS[effect.type].label}</span>
+                <span className="emvb-motion-name">
+                  {editorText(EFFECT_LABELS[effect.type].label)}
+                </span>
                 <NumberField
                   fieldKey={`scrollMotion.${effect.type}.from`}
-                  label="From"
+                  label={editorText("From")}
                   value={effect.from}
                   spec={specFor(effect.type)}
                   onCommit={(n) =>
@@ -177,7 +180,7 @@ export function MotionControl({
                 />
                 <NumberField
                   fieldKey={`scrollMotion.${effect.type}.to`}
-                  label="To"
+                  label={editorText("To")}
                   value={effect.to}
                   spec={specFor(effect.type)}
                   onCommit={(n) =>
@@ -194,7 +197,9 @@ export function MotionControl({
                   variant="ghost"
                   shape="square"
                   className={BUTTON}
-                  aria-label={`Remove ${EFFECT_LABELS[effect.type].label}`}
+                  aria-label={editorText("Remove {name}", {
+                    name: editorText(EFFECT_LABELS[effect.type].label),
+                  })}
                   icon={<XIcon aria-hidden="true" />}
                   onClick={() => setEffects(playing.effects.filter((_, i) => i !== index))}
                 />
@@ -210,7 +215,7 @@ export function MotionControl({
                     className={`${BUTTON} emvb-add-effect`}
                     icon={<PlusIcon aria-hidden="true" />}
                   >
-                    Add effect
+                    {editorText("Add effect")}
                   </Button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Content data-emvb-add-effect="">
@@ -222,15 +227,16 @@ export function MotionControl({
                         setEffects([...playing.effects, { type, from: n, to: n }]);
                       }}
                     >
-                      {EFFECT_LABELS[type].label}
+                      {editorText(EFFECT_LABELS[type].label)}
                     </DropdownMenu.Item>
                   ))}
                 </DropdownMenu.Content>
               </DropdownMenu>
             )}
             <p className="emvb-helper">
-              Plays as visitors scroll, in browsers that support scroll-driven animations. Visitors
-              who ask for reduced motion see it still.
+              {editorText(
+                "Plays as visitors scroll, in browsers that support scroll-driven animations. Visitors who ask for reduced motion see it still.",
+              )}
             </p>
           </>
         )}
@@ -246,7 +252,7 @@ export function MotionControl({
               )
             }
           >
-            Add scroll motion
+            {editorText("Add scroll motion")}
           </Button>
         )}
         {playing && (
@@ -256,7 +262,7 @@ export function MotionControl({
             className={BUTTON}
             onClick={() => onChange({ type: "none" })}
           >
-            Turn off scroll motion
+            {editorText("Turn off scroll motion")}
           </Button>
         )}
       </div>

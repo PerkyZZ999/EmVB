@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { Dialog } from "@cloudflare/kumo";
 import * as React from "react";
 import { filterPalette, type PaletteItem } from "./palette.ts";
@@ -103,7 +104,7 @@ export function CommandPalette({
     <Dialog.Root open={open} onOpenChange={close}>
       <Dialog size="base" className="emvb-palette" data-emvb-palette="">
         <Dialog.Title className="sr-only" data-emvb-dialog="palette">
-          Command palette
+          {editorText("Command palette")}
         </Dialog.Title>
         <input
           className="emvb-palette-input"
@@ -111,8 +112,8 @@ export function CommandPalette({
           aria-expanded="true"
           aria-controls="emvb-palette-list"
           aria-activedescendant={shown[current] ? `emvb-palette-${current}` : undefined}
-          aria-label="Type a command, an element, a layer or a class"
-          placeholder="Insert, jump to a layer, apply a class, or run an action…"
+          aria-label={editorText("Type a command, an element, a layer or a class")}
+          placeholder={editorText("Insert, jump to a layer, apply a class, or run an action…")}
           autoFocus
           value={query}
           data-emvb-palette-input=""
@@ -130,7 +131,7 @@ export function CommandPalette({
         >
           {shown.length === 0 && (
             <li className="emvb-palette-empty" role="presentation">
-              Nothing matches “{query}”.
+              {editorText("Nothing matches “{query}”.", { query })}
             </li>
           )}
           {shown.map((item, index) => {
@@ -140,7 +141,7 @@ export function CommandPalette({
               <React.Fragment key={item.id}>
                 {heading && (
                   <li className="emvb-palette-group" role="presentation">
-                    {heading}
+                    {editorText(heading)}
                   </li>
                 )}
                 <li
@@ -156,7 +157,9 @@ export function CommandPalette({
                 >
                   <span className="emvb-palette-label">{item.label}</span>
                   <span className="emvb-palette-hint">
-                    {query.trim() ? <span className="emvb-palette-kind">{item.group}</span> : null}
+                    {query.trim() ? (
+                      <span className="emvb-palette-kind">{editorText(item.group)}</span>
+                    ) : null}
                     {query.trim() && item.hint ? " " : null}
                     {item.hint ? <span className="emvb-palette-detail">{item.hint}</span> : null}
                   </span>
@@ -166,8 +169,9 @@ export function CommandPalette({
           })}
         </ul>
         <p className="emvb-palette-tips">
-          ↑↓ choose · Enter run · Esc close · <kbd>&gt;</kbd> actions · <kbd>+</kbd> insert ·{" "}
-          <kbd>@</kbd> layers · <kbd>.</kbd> classes
+          {editorText("↑↓ choose · Enter run · Esc close ·")} <kbd>&gt;</kbd>{" "}
+          {editorText("actions")} · <kbd>+</kbd> {editorText("insert")} · <kbd>@</kbd>{" "}
+          {editorText("layers")} · <kbd>.</kbd> {editorText("classes")}
         </p>
       </Dialog>
     </Dialog.Root>

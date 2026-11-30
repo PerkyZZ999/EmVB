@@ -1,3 +1,5 @@
+import { editorText } from "../editor/editor-language.ts";
+
 /**
  * The image editor's tools, in photocn's order (W-483). The ids are photocn's tool ids, so the
  * crop tool is "compose" (its crop view) and the panels can come straight from its hook.
@@ -29,7 +31,7 @@ const STORAGE_KEY = /^[0-9A-HJKMNP-TV-Z]{26}\.[a-z0-9]+$/i;
 /** The name shown in the editor: the file name, unless it is a storage key. */
 export function displayName(fileName: string, alt: unknown): string {
   if (!STORAGE_KEY.test(fileName)) return fileName;
-  return typeof alt === "string" && alt.trim() ? alt.trim() : "Library picture";
+  return typeof alt === "string" && alt.trim() ? alt.trim() : editorText("Library picture");
 }
 
 /** The widest aspect ratio the edit record accepts (core/image-edit/schema.ts). */

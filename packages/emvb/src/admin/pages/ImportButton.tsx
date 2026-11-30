@@ -1,6 +1,7 @@
 import { Button } from "@cloudflare/kumo";
 import { FileArrowUpIcon } from "@phosphor-icons/react";
 import { BUTTON } from "../ui.ts";
+import { editorText } from "../editor/editor-language.ts";
 
 /**
  * Opens an import dialog, next to the list's New button: Import from Elementor (W-945) or
@@ -23,7 +24,7 @@ export function ImportButton({
         ? { "data-emvb-import-html": "" }
         : { "data-emvb-import-elementor": "" })}
     >
-      {source === "html" ? "Import HTML" : "Import from Elementor"}
+      {editorText(source === "html" ? "Import HTML" : "Import from Elementor")}
     </Button>
   );
 }

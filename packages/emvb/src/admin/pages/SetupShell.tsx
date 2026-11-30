@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "../editor/editor-language.ts";
 import { Banner, Button, Empty, Loader } from "@cloudflare/kumo";
 import { LayoutIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -38,11 +39,11 @@ export function SetupShell({
         <style data-emvb-ui="">{UI_CSS}</style>
         <h1 className="emvb-page-title">{title}</h1>
         {status.state === "loading" ? (
-          <ListLoading label={`Loading ${title}…`} />
+          <ListLoading label={editorText("Loading {title}…", { title })} />
         ) : (
           <ListError
-            title={`Couldn't load ${title}`}
-            message={status.message}
+            title={editorText("Couldn't load {title}", { title })}
+            message={editorMessage(status.message)}
             onRetry={() => void retry()}
           />
         )}
@@ -76,28 +77,30 @@ export function SetupShell({
         <div className="emvb-surface-card emvb-empty-shell">
           <Empty
             icon={<LayoutIcon size={32} aria-hidden="true" />}
-            title="EmVB isn't set up yet"
+            title={editorText("EmVB isn't set up yet")}
             description={
               status.isAdmin
-                ? "Setup creates the collections EmVB stores its pages and theme parts in."
-                : "Ask an administrator to set up EmVB."
+                ? editorText(
+                    "Setup creates the collections EmVB stores its pages and theme parts in.",
+                  )
+                : editorText("Ask an administrator to set up EmVB.")
             }
-            contents={action("Set up EmVB")}
+            contents={action(editorText("Set up EmVB"))}
           />
         </div>
       )}
       {status.state === "outdated" && (
         <Banner
           variant="alert"
-          title="EmVB needs to update its collections"
+          title={editorText("EmVB needs to update its collections")}
           description={
             status.conflicts.length > 0
-              ? status.conflicts.join(" ")
+              ? status.conflicts.map(editorMessage).join(" ")
               : status.isAdmin
-                ? `Upgrading adds or corrects EmVB's fields. ${keptNote}`
-                : "Ask an administrator to upgrade EmVB."
+                ? editorText("Upgrading adds or corrects EmVB's fields. {kept}", { kept: keptNote })
+                : editorText("Ask an administrator to upgrade EmVB.")
           }
-          action={status.conflicts.length > 0 ? undefined : action("Upgrade EmVB")}
+          action={status.conflicts.length > 0 ? undefined : action(editorText("Upgrade EmVB"))}
         />
       )}
       {status.state === "ready" && children}

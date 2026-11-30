@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import type { LayoutNode } from "../../../../core/index.ts";
 
 /** Alt text that names the file or the element rather than the picture (W-265). */
@@ -16,10 +17,17 @@ export function imageAltNote(node: LayoutNode): string | undefined {
   if (props.decorative === true || !props.src?.trim()) return undefined;
   const alt = (props.alt ?? "").trim();
   if (!alt) {
-    return "This image has no alt text, so screen readers skip it. Describe it, or turn on Decorative if it only decorates.";
+    return editorText(
+      "This image has no alt text, so screen readers skip it. Describe it, or turn on Decorative if it only decorates.",
+    );
   }
   if (PLACEHOLDER.test(alt) || FILE_NAME.test(alt)) {
-    return `“${alt}” doesn't say what the image shows. Describe it for people who can't see it.`;
+    return editorText(
+      "“{alt}” doesn't say what the image shows. Describe it for people who can't see it.",
+      {
+        alt,
+      },
+    );
   }
   return undefined;
 }

@@ -3,6 +3,7 @@ import { PlusIcon, XIcon } from "@phosphor-icons/react";
 import type * as React from "react";
 import { MOTION_EFFECTS, type FlatStyleProps } from "../../../../core/index.ts";
 import { BUTTON } from "../../../ui.ts";
+import { editorText } from "../../editor-language.ts";
 import { TransitionSelect } from "./EffectsControls.tsx";
 import { HintedSwitch } from "./HintedSwitch.tsx";
 import { EFFECT_LABELS, specFor } from "./MotionControl.tsx";
@@ -109,10 +110,10 @@ export function LoopControl({
       data-set={value ? "true" : undefined}
     >
       <div className="emvb-field-group emvb-transition emvb-motion">
-        <span className="emvb-var-field-label">Loop</span>
+        <span className="emvb-var-field-label">{editorText("Loop")}</span>
         {value && !playing && (
           <p className="emvb-helper" data-emvb-loop-off="">
-            Off on this screen.
+            {editorText("Off on this screen.")}
           </p>
         )}
         {playing && (
@@ -144,21 +145,23 @@ export function LoopControl({
               onChange={(easing) => update({ easing })}
             />
             <HintedSwitch
-              label="Back and forth"
+              label={editorText("Back and forth")}
               checked={playing.alternate !== false}
               onCheckedChange={(on) => {
                 const { alternate: _a, ...rest } = playing;
                 onChange(on ? rest : { ...rest, alternate: false });
               }}
               data={{ "data-emvb-loop-alternate": "" }}
-              hint="Off: it jumps back to the start each time, as a spin does."
+              hint={editorText("Off: it jumps back to the start each time, as a spin does.")}
             />
             {playing.effects.map((effect, index) => (
               <div className="emvb-motion-effect" key={effect.type} data-emvb-loop={effect.type}>
-                <span className="emvb-motion-name">{EFFECT_LABELS[effect.type].label}</span>
+                <span className="emvb-motion-name">
+                  {editorText(EFFECT_LABELS[effect.type].label)}
+                </span>
                 <NumberField
                   fieldKey={`loopMotion.${effect.type}.from`}
-                  label="From"
+                  label={editorText("From")}
                   value={effect.from}
                   spec={specFor(effect.type)}
                   onCommit={(n) =>
@@ -172,7 +175,7 @@ export function LoopControl({
                 />
                 <NumberField
                   fieldKey={`loopMotion.${effect.type}.to`}
-                  label="To"
+                  label={editorText("To")}
                   value={effect.to}
                   spec={specFor(effect.type)}
                   onCommit={(n) =>
@@ -189,7 +192,9 @@ export function LoopControl({
                   variant="ghost"
                   shape="square"
                   className={BUTTON}
-                  aria-label={`Remove ${EFFECT_LABELS[effect.type].label}`}
+                  aria-label={editorText("Remove {name}", {
+                    name: editorText(EFFECT_LABELS[effect.type].label),
+                  })}
                   icon={<XIcon aria-hidden="true" />}
                   onClick={() => setEffects(playing.effects.filter((_, i) => i !== index))}
                 />
@@ -204,7 +209,7 @@ export function LoopControl({
                     className={`${BUTTON} emvb-add-effect`}
                     icon={<PlusIcon aria-hidden="true" />}
                   >
-                    Add effect
+                    {editorText("Add effect")}
                   </Button>
                 </DropdownMenu.Trigger>
                 <DropdownMenu.Content data-emvb-add-loop-effect="">
@@ -216,25 +221,25 @@ export function LoopControl({
                         setEffects([...playing.effects, { type, from: n, to: n }]);
                       }}
                     >
-                      {EFFECT_LABELS[type].label}
+                      {editorText(EFFECT_LABELS[type].label)}
                     </DropdownMenu.Item>
                   ))}
                 </DropdownMenu.Content>
               </DropdownMenu>
             )}
             <HintedSwitch
-              label="Loop forever"
+              label={editorText("Loop forever")}
               checked={playing.loop === true}
               onCheckedChange={(loop) => {
                 const { loop: _old, ...rest } = playing;
                 onChange(loop ? { ...rest, loop: true } : rest);
               }}
               data={{ "data-emvb-loop-forever": "" }}
-              hint={
+              hint={editorText(
                 playing.loop
                   ? "Keeps going. Moving content that never stops can distract; the accessibility check flags it. Off for visitors who prefer reduced motion."
-                  : "Stops on its own after about 5 seconds. Off for visitors who prefer reduced motion."
-              }
+                  : "Stops on its own after about 5 seconds. Off for visitors who prefer reduced motion.",
+              )}
             />
           </>
         )}
@@ -249,7 +254,7 @@ export function LoopControl({
               onChange(structuredClone((LOOP_PRESETS[0] as (typeof LOOP_PRESETS)[number]).value))
             }
           >
-            Add loop
+            {editorText("Add loop")}
           </Button>
         )}
         {playing && (
@@ -259,7 +264,7 @@ export function LoopControl({
             className={BUTTON}
             onClick={() => onChange({ type: "none" })}
           >
-            Turn off loop
+            {editorText("Turn off loop")}
           </Button>
         )}
       </div>

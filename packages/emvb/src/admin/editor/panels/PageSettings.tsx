@@ -1,11 +1,10 @@
-import { editorText } from "../editor-language.ts";
+import { editorMessage, editorText } from "../editor-language.ts";
 import { Button, Collapsible, Input, Select } from "@cloudflare/kumo";
 import { CaretDownIcon, CaretRightIcon } from "@phosphor-icons/react";
 import * as React from "react";
 import {
   defaultFloatSettings,
   FLOAT_EDGES,
-  THEME_PART_TYPE_LABELS,
   type ThemePartType,
   type FloatEdge,
   type LayoutNode,
@@ -18,6 +17,7 @@ import { ConditionsEditor } from "./ConditionsEditor.tsx";
 import { HintedSwitch } from "./settings/HintedSwitch.tsx";
 import { MediaPicker } from "./settings/MediaPicker.tsx";
 import { TriggersEditor } from "./TriggersEditor.tsx";
+import { partTypeLabel } from "../../theme-api.ts";
 
 const LAYOUTS = [
   { value: "site-layout", label: "Site layout" },
@@ -68,17 +68,15 @@ export function PageSettings({
         {/* UX-092: the type is fixed, so it reads as a fact, not a field that won't take input. */}
         <div className="emvb-field-group" data-emvb-part-type="">
           <p className="emvb-part-type">
-            <span className="emvb-field-label">Type</span>
-            <span className="emvb-part-type-value">
-              {editorText(THEME_PART_TYPE_LABELS[page.partType ?? "header"])}
-            </span>
+            <span className="emvb-field-label">{editorText("Type")}</span>
+            <span className="emvb-part-type-value">{partTypeLabel(page.partType ?? "header")}</span>
           </p>
           <p className="emvb-helper">{editorText("Chosen when the part was created.")}</p>
         </div>
         {ITEM_PART_USE[page.partType ?? "header"] ? (
           // UX-061: item parts never match a page location, so conditions would change nothing.
           <p className="emvb-helper" data-emvb-item-part-note="">
-            {ITEM_PART_USE[page.partType ?? "header"]}
+            {editorText(ITEM_PART_USE[page.partType ?? "header"] ?? "")}
           </p>
         ) : (
           <ConditionsEditor
@@ -123,7 +121,7 @@ export function PageSettings({
         label={editorText("Slug")}
         className={`${FIELD} emvb-mono`}
         value={page.slug}
-        error={slugError ?? undefined}
+        error={slugError ? editorMessage(slugError) : undefined}
         onChange={(event) => onChange({ slug: event.target.value })}
       />
       <Select
@@ -179,7 +177,9 @@ export function PageSettings({
               onChange={(event) => onChange({ seoDescription: event.target.value })}
             />
             <p className="emvb-helper" id={`${descriptionId}-count`} data-emvb-seo-count="">
-              {page.seoDescription.length} characters. Search results show about 150.
+              {editorText("{count} characters. Search results show about 150.", {
+                count: page.seoDescription.length,
+              })}
             </p>
           </div>
           {/* W-284: EmDash stores these; the public page prints them (W-274). */}
@@ -190,11 +190,13 @@ export function PageSettings({
             maxLength={500}
             value={page.seoCanonical ?? ""}
             placeholder="https://"
-            error={canonicalError ?? undefined}
+            error={canonicalError ? editorText(canonicalError) : undefined}
             onChange={(event) => onChange({ seoCanonical: event.target.value })}
           />
           <p className="emvb-helper">
-            Only if this page copies another one: the address search engines should list instead.
+            {editorText(
+              "Only if this page copies another one: the address search engines should list instead.",
+            )}
           </p>
           {fetcher && (
             <div data-emvb-seo-image="">
@@ -215,7 +217,9 @@ export function PageSettings({
                 }}
               />
               <p className="emvb-helper">
-                Shown when the page is shared on social sites. 1200 × 630 px works best.
+                {editorText(
+                  "Shown when the page is shared on social sites. 1200 × 630 px works best.",
+                )}
               </p>
               {page.seoImage?.trim() && (
                 <Button
@@ -224,7 +228,7 @@ export function PageSettings({
                   className={BUTTON}
                   onClick={() => onChange({ seoImage: "" })}
                 >
-                  Remove social image
+                  {editorText("Remove social image")}
                 </Button>
               )}
             </div>
@@ -233,7 +237,9 @@ export function PageSettings({
             label={editorText("Hide from search engines")}
             checked={page.seoNoIndex === true}
             onCheckedChange={(checked) => onChange({ seoNoIndex: checked })}
-            hint="Search engines are asked not to list this page or follow its links (noindex, nofollow)."
+            hint={editorText(
+              "Search engines are asked not to list this page or follow its links (noindex, nofollow).",
+            )}
             hintData={{ "data-emvb-noindex-help": "" }}
           />
         </Collapsible.Panel>
@@ -267,16 +273,20 @@ function FloatSettingsFields({
         label={editorText("Place")}
         className={FIELD}
         value={settings.edge}
-        description="A bar stays on that edge and leaves room for the page. A corner sits over the page."
+        description={editorText(
+          "A bar stays on that edge and leaves room for the page. A corner sits over the page.",
+        )}
         onValueChange={(value) => {
           const edge = FLOAT_EDGES.find((item) => item === value);
           if (edge) onChange({ ...settings, edge });
         }}
-        renderValue={(value: unknown) => FLOAT_EDGE_LABELS[value as FloatEdge] ?? String(value)}
+        renderValue={(value: unknown) =>
+          editorText(FLOAT_EDGE_LABELS[value as FloatEdge] ?? String(value))
+        }
       >
         {FLOAT_EDGES.map((edge) => (
           <Select.Option key={edge} value={edge}>
-            {FLOAT_EDGE_LABELS[edge]}
+            {editorText(FLOAT_EDGE_LABELS[edge])}
           </Select.Option>
         ))}
       </Select>
@@ -284,7 +294,7 @@ function FloatSettingsFields({
         label={editorText("Close button")}
         checked={settings.dismiss}
         onCheckedChange={(checked) => onChange({ ...settings, dismiss: checked })}
-        hint="Closing hides it until the next visit. Nothing is stored in a cookie."
+        hint={editorText("Closing hides it until the next visit. Nothing is stored in a cookie.")}
       />
     </div>
   );

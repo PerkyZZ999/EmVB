@@ -1,3 +1,4 @@
+import { editorText, editorTextIn } from "../editor-language.ts";
 import { Button, Dialog } from "@cloudflare/kumo";
 import {
   MagnifyingGlassIcon,
@@ -96,7 +97,9 @@ const optionId = (base: string, index: number) => `${base}-${index}`;
 
 /** "Font Awesome Solid", or just "Lucide" for a set with one style. */
 const iconSource = (icon: LibraryIcon) =>
-  icon.styleLabel === icon.setLabel ? icon.setLabel : `${icon.setLabel} ${icon.styleLabel}`;
+  icon.styleLabel === icon.setLabel
+    ? icon.setLabel
+    : `${icon.setLabel} ${editorTextIn("icon style", icon.styleLabel)}`;
 
 /** What a screen reader hears for a tile: "Rocket, Font Awesome Solid". */
 const iconSpokenName = (icon: LibraryIcon) => `${icon.label}, ${iconSource(icon)}`;
@@ -296,10 +299,13 @@ function IconLibrary({
     <div className="emvb-icon-library" data-emvb-dialog="icon-library">
       <header className="emvb-icon-library-head">
         <div>
-          <Dialog.Title className="emvb-icon-library-title">Icon library</Dialog.Title>
+          <Dialog.Title className="emvb-icon-library-title">
+            {editorText("Icon library")}
+          </Dialog.Title>
           <Dialog.Description className="emvb-helper">
-            Lucide, Font Awesome Free, Tabler and Remix. The icon you insert is saved into the page
-            as SVG, so visitors never download an icon set.
+            {editorText(
+              "Lucide, Font Awesome Free, Tabler and Remix. The icon you insert is saved into the page as SVG, so visitors never download an icon set.",
+            )}
           </Dialog.Description>
         </div>
         <Dialog.Close
@@ -309,7 +315,7 @@ function IconLibrary({
               variant="ghost"
               shape="square"
               size="sm"
-              aria-label="Close icon library"
+              aria-label={editorText("Close icon library")}
               className="emvb-icon-btn"
             >
               <XIcon size={16} aria-hidden="true" />
@@ -318,7 +324,7 @@ function IconLibrary({
         />
       </header>
 
-      <nav className="emvb-icon-library-nav" aria-label="Icon sets">
+      <nav className="emvb-icon-library-nav" aria-label={editorText("Icon sets")}>
         <ul>
           {categories.map((item) => {
             const count = counts.get(item.id);
@@ -334,7 +340,7 @@ function IconLibrary({
                   aria-current={current ? "true" : undefined}
                   onClick={() => setCategoryId(item.id)}
                 >
-                  <span>{item.label}</span>
+                  <span>{editorTextIn("icon style", item.label)}</span>
                   {count !== undefined ? (
                     <span className="emvb-icon-library-count">{fmt(count)}</span>
                   ) : null}
@@ -351,7 +357,7 @@ function IconLibrary({
       <div className="emvb-icon-library-main">
         <div className="emvb-icon-library-search">
           <label htmlFor={searchId} className="emvb-sr-only">
-            Search icons
+            {editorText("Search icons")}
           </label>
           <MagnifyingGlassIcon
             size={16}
@@ -365,7 +371,12 @@ function IconLibrary({
             // The dialog opens straight into the search, like a command palette.
             autoFocus
             value={query}
-            placeholder={`Search ${category.id === ALL_ICONS ? "all icons" : category.label}…`}
+            placeholder={editorText("Search {category}…", {
+              category:
+                category.id === ALL_ICONS
+                  ? editorText("all icons")
+                  : editorTextIn("icon style", category.label),
+            })}
             onChange={(event) => setQuery(event.target.value)}
             onKeyDown={(event) => {
               // W-682: not the Enter that confirms an IME word (W-606).
@@ -396,8 +407,8 @@ function IconLibrary({
               }}
             >
               <span className="emvb-icon-upload-label">
-                <span aria-hidden={uploading}>Upload SVG</span>
-                <span aria-hidden={!uploading}>Uploading…</span>
+                <span aria-hidden={uploading}>{editorText("Upload SVG")}</span>
+                <span aria-hidden={!uploading}>{editorText("Uploading…")}</span>
               </span>
             </Button>
             <input
@@ -417,13 +428,15 @@ function IconLibrary({
               aria-live={uploadNote?.error ? "assertive" : "polite"}
             >
               {uploadNote?.text ??
-                "Up to 256 KB. Scripts, event handlers and outside images are removed or refused; the icon is saved with the page."}
+                editorText(
+                  "Up to 256 KB. Scripts, event handlers and outside images are removed or refused; the icon is saved with the page.",
+                )}
             </span>
           </div>
         )}
         {inUploads && uploadsFailed ? (
           <div className="emvb-icon-library-empty">
-            <p>Your uploads didn&apos;t load: {uploadsFailed}</p>
+            <p>{editorText("Your uploads didn't load: {reason}", { reason: uploadsFailed })}</p>
             <Button
               variant="secondary"
               size="sm"
@@ -435,12 +448,16 @@ function IconLibrary({
                 setAttempt((n) => n + 1);
               }}
             >
-              Try again
+              {editorText("Try again")}
             </Button>
           </div>
         ) : failed ? (
           <div className="emvb-icon-library-empty">
-            <p>The {failed} icons didn&apos;t load. Check the connection and try again.</p>
+            <p>
+              {editorText("The {name} icons didn't load. Check the connection and try again.", {
+                name: failed,
+              })}
+            </p>
             <Button
               variant="secondary"
               size="sm"
@@ -451,7 +468,7 @@ function IconLibrary({
                 setAttempt((n) => n + 1);
               }}
             >
-              Try again
+              {editorText("Try again")}
             </Button>
           </div>
         ) : !ready ? (
@@ -471,7 +488,7 @@ function IconLibrary({
                   searchRef.current?.focus();
                 }}
               >
-                Clear search
+                {editorText("Clear search")}
               </Button>
             )}
           </div>
@@ -480,7 +497,9 @@ function IconLibrary({
             icons={filtered}
             selectedId={selectedId}
             active={active}
-            label={`${category.label} icons`}
+            label={editorText("{category} icons", {
+              category: editorTextIn("icon style", category.label),
+            })}
             gridRef={gridRef}
             onActive={activate}
             onCursor={setActive}
@@ -507,7 +526,7 @@ function IconLibrary({
             </>
           ) : (
             <span className="emvb-helper">
-              Pick an icon, then Insert. Double-click or Enter inserts at once.
+              {editorText("Pick an icon, then Insert. Double-click or Enter inserts at once.")}
             </span>
           )}
         </div>
@@ -522,7 +541,7 @@ function IconLibrary({
                 data-emvb-icon-rename=""
                 onClick={renameUpload}
               >
-                Rename
+                {editorText("Rename")}
               </Button>
               <Button
                 type="button"
@@ -532,11 +551,11 @@ function IconLibrary({
                 data-emvb-icon-delete=""
                 onClick={deleteUpload}
               >
-                Delete
+                {editorText("Delete")}
               </Button>
             </>
           )}
-          <DialogCloseButton>Close</DialogCloseButton>
+          <DialogCloseButton>{editorText("Close")}</DialogCloseButton>
           <Button
             variant="primary"
             className={`${BUTTON} ${SOLID_PRIMARY}`}
@@ -546,7 +565,7 @@ function IconLibrary({
               if (selected) onInsert(selected);
             }}
           >
-            Insert
+            {editorText("Insert")}
           </Button>
         </div>
       </footer>

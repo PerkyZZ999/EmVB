@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import * as React from "react";
 import { flattenMotion, nestMotion, type LayoutNode } from "../../../../core/index.ts";
 import { FIELD } from "../../../ui.ts";
@@ -14,17 +15,19 @@ type QueryStyle = NonNullable<LayoutNode["query"]>["style"];
 /** Store `style` as the node's query style, or say why it can't be saved. */
 function withQueryStyle(node: LayoutNode, style: Record<string, unknown>): LayoutNode | string {
   const query = node.query;
-  if (!query) return "Set a container width first.";
+  if (!query) return editorText("Set a container width first.");
   const next = {
     ...node,
     query: { ...query, style: nestMotion(style) as QueryStyle },
   } as LayoutNode;
-  return savableNode(next) || !savableNode(node) ? next : "That value can't be saved here.";
+  return savableNode(next) || !savableNode(node)
+    ? next
+    : editorText("That value can't be saved here.");
 }
 
 /** One stored property: its value commits on blur or Enter; Remove deletes it. */
 const styleName = (key: string): string =>
-  (STYLE_LABELS as Record<string, string | undefined>)[key] ?? key;
+  editorText((STYLE_LABELS as Record<string, string | undefined>)[key] ?? key);
 
 function QueryStyleRow({
   node,
@@ -82,14 +85,14 @@ function QueryStyleRow({
       <button
         type="button"
         className="emvb-link-button"
-        aria-label={`Remove ${styleKey}`}
+        aria-label={editorText("Remove {name}", { name: styleKey })}
         onClick={() => {
           const { [styleKey]: _gone, ...rest } = style;
           const next = withQueryStyle(node, rest);
           if (typeof next !== "string") onChange(next);
         }}
       >
-        Remove
+        {editorText("Remove")}
       </button>
       {error && (
         <span className="emvb-helper" id={`${id}-error`} data-emvb-query-error="">
@@ -119,7 +122,7 @@ export function QueryStyleRows({
   if (!node.query) return null;
   const add = () => {
     if (!newKey) {
-      setError("Choose a property.");
+      setError(editorText("Choose a property."));
       return;
     }
     const parsed = parseStyleValue(newKey, newValue);
@@ -139,19 +142,21 @@ export function QueryStyleRows({
   };
   return (
     <div className="emvb-query-style" data-emvb-query-style="">
-      {keys.length === 0 && <p className="emvb-helper">No styles at this width yet.</p>}
+      {keys.length === 0 && (
+        <p className="emvb-helper">{editorText("No styles at this width yet.")}</p>
+      )}
       {keys.map((key) => (
         <QueryStyleRow key={key} node={node} styleKey={key} onChange={onChange} />
       ))}
       <div className="emvb-query-add" data-emvb-query-add="">
         <span className="emvb-field-label" id={`${keyId}-label`}>
-          Property
+          {editorText("Property")}
         </span>
         <PanelSelect
           labelledBy={`${keyId}-label`}
           value={newKey || CHOOSE}
           options={[
-            { value: CHOOSE, label: "Choose…" },
+            { value: CHOOSE, label: editorText("Choose…") },
             // UX-079: the Style tab's names ("Padding top"), not the raw keys.
             ...free
               .map((key) => ({ value: key, label: styleName(key) }))
@@ -160,12 +165,12 @@ export function QueryStyleRows({
           onChange={(value) => setNewKey(value === CHOOSE ? "" : value)}
         />
         <label className="emvb-field-label" htmlFor={valueId}>
-          Value
+          {editorText("Value")}
         </label>
         <input
           id={valueId}
           className={FIELD}
-          placeholder="16px, auto, #112233, var(--space-4)"
+          placeholder={editorText("16px, auto, #112233, var(--space-4)")}
           value={newValue}
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? `${valueId}-error` : undefined}
@@ -175,7 +180,7 @@ export function QueryStyleRows({
           }}
         />
         <button type="button" className="emvb-link-button" onClick={add}>
-          Add style
+          {editorText("Add style")}
         </button>
         {error && (
           <span className="emvb-helper" id={`${valueId}-error`} data-emvb-query-error="">

@@ -1,4 +1,5 @@
 import { Input, Select } from "@cloudflare/kumo";
+import { editorText, editorTextIn } from "../../editor-language.ts";
 import { MotionControl } from "./MotionControl.tsx";
 import { LoopControl } from "./LoopControl.tsx";
 import { StickyControl } from "./StickyControl.tsx";
@@ -281,7 +282,7 @@ export function StyleRow({
 }) {
   const value = style?.[styleKey];
   const set = value !== undefined;
-  const label = STYLE_LABELS[styleKey];
+  const label = editorText(STYLE_LABELS[styleKey]);
   const normalValue = inherited?.[styleKey];
   const placeholder = set ? undefined : placeholderOf(normalValue, design);
   const inheriting = !set && normalValue !== undefined ? "true" : undefined;
@@ -384,13 +385,16 @@ export function StyleRow({
           }}
           renderValue={(v: unknown) =>
             v === UNSET
-              ? "Default"
-              : (options.find((o) => o.value === String(v))?.label ?? String(v))
+              ? editorText("Default")
+              : editorTextIn(
+                  styleKey,
+                  options.find((o) => o.value === String(v))?.label ?? String(v),
+                )
           }
         >
           {options.map((option) => (
             <Select.Option key={option.value} value={option.value}>
-              {option.label}
+              {editorTextIn(styleKey, option.label)}
             </Select.Option>
           ))}
         </Select>

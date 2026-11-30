@@ -1,3 +1,4 @@
+import { editorText } from "../../editor-language.ts";
 import { DropdownMenu } from "@cloudflare/kumo";
 import {
   ArrowLeftIcon,
@@ -44,8 +45,8 @@ type Props = {
 export function ClassChip(props: Props) {
   const { id, active, missing } = props;
   // The visible label reads "Missing (id)"; names read "Remove missing class id".
-  const name = missing ? `missing class ${id}` : props.name;
-  const label = missing ? `Missing (${id})` : props.name;
+  const name = missing ? editorText("missing class {id}", { id }) : props.name;
+  const label = missing ? editorText("Missing ({id})", { id }) : props.name;
   const [renaming, setRenaming] = React.useState(false);
   const main = React.useRef<HTMLButtonElement | null>(null);
   /** Enter, Escape and the blur that can follow them must end one rename only once. */
@@ -78,7 +79,7 @@ export function ClassChip(props: Props) {
       {renaming ? (
         <input
           className="emvb-chip-rename"
-          aria-label={`Rename ${name}`}
+          aria-label={editorText("Rename {name}", { name })}
           defaultValue={name}
           maxLength={60}
           // oxlint-disable-next-line jsx-a11y/no-autofocus -- the user asked to rename; focus moves into the field
@@ -101,7 +102,7 @@ export function ClassChip(props: Props) {
           aria-pressed={active}
           title={
             missing
-              ? "This class isn't in Site styles any more. Remove it from the element."
+              ? editorText("This class isn't in Site styles any more. Remove it from the element.")
               : `${name} · .emvb-k-${id}`
           }
           onClick={missing ? undefined : props.onEdit}
@@ -125,13 +126,17 @@ export function ClassChip(props: Props) {
         }}
       >
         <DropdownMenu.Trigger>
-          <button type="button" className="emvb-chip-icon" aria-label={`Actions for ${name}`}>
+          <button
+            type="button"
+            className="emvb-chip-icon"
+            aria-label={editorText("Actions for {name}", { name })}
+          >
             <DotsThreeVerticalIcon size={12} weight="bold" aria-hidden="true" />
           </button>
         </DropdownMenu.Trigger>
         <DropdownMenu.Content data-emvb-chip-menu={id}>
           <DropdownMenu.Item icon={PaintBrushIcon} disabled={missing} onClick={props.onEdit}>
-            Edit class styles
+            {editorText("Edit class styles")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             icon={PencilSimpleLineIcon}
@@ -140,28 +145,28 @@ export function ClassChip(props: Props) {
               renameAfterMenu.current = true;
             }}
           >
-            Rename
+            {editorText("Rename")}
           </DropdownMenu.Item>
           <DropdownMenu.Item icon={CopySimpleIcon} disabled={missing} onClick={props.onDuplicate}>
-            Duplicate
+            {editorText("Duplicate")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             icon={ArrowLeftIcon}
             disabled={props.first}
             onClick={() => props.onMove(-1)}
           >
-            Move earlier
+            {editorText("Move earlier")}
           </DropdownMenu.Item>
           <DropdownMenu.Item
             icon={ArrowRightIcon}
             disabled={props.last}
             onClick={() => props.onMove(1)}
           >
-            Move later
+            {editorText("Move later")}
           </DropdownMenu.Item>
           <DropdownMenu.Separator />
           <DropdownMenu.Item icon={XIcon} onClick={props.onRemove}>
-            Remove from element
+            {editorText("Remove from element")}
           </DropdownMenu.Item>
         </DropdownMenu.Content>
       </DropdownMenu>
@@ -169,7 +174,7 @@ export function ClassChip(props: Props) {
         type="button"
         className="emvb-chip-icon"
         tabIndex={-1}
-        aria-label={`Remove ${name}`}
+        aria-label={editorText("Remove {name}", { name })}
         onClick={props.onRemove}
       >
         <XIcon size={12} aria-hidden="true" />

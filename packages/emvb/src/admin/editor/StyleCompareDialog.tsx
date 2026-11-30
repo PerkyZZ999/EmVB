@@ -1,3 +1,4 @@
+import { editorText } from "./editor-language.ts";
 import { Button, Dialog } from "@cloudflare/kumo";
 import * as React from "react";
 import type { EditorDevice } from "../../core/index.ts";
@@ -22,20 +23,20 @@ export function StyleCompareDialog({
         <style>{COMPARE_CSS}</style>
         <div className="emvb-style-compare-head">
           <div>
-            <Dialog.Title>Compare Site styles</Dialog.Title>
+            <Dialog.Title>{editorText("Compare Site styles")}</Dialog.Title>
             <Dialog.Description>
-              Both previews use the layout currently open in the editor.
+              {editorText("Both previews use the layout currently open in the editor.")}
             </Dialog.Description>
           </div>
           <Button variant="secondary" onClick={onClose}>
-            Back to editing
+            {editorText("Back to editing")}
           </Button>
         </div>
         <StylePreviews
           device={device}
           panes={[
-            { label: "Published styles", doc: published },
-            { label: "Draft styles", doc: draft },
+            { label: editorText("Published styles"), doc: published },
+            { label: editorText("Draft styles"), doc: draft },
           ]}
         />
       </Dialog>

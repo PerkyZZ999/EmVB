@@ -2,6 +2,7 @@ import * as React from "react";
 import type { FieldDescriptor, LayoutNode } from "../../../../core/index.ts";
 import { PLUGIN_ID } from "../../../../constants.ts";
 import { requestJson, type Fetcher } from "../../../api.ts";
+import { editorText } from "../../editor-language.ts";
 import { PickOrType } from "./PickOrType.tsx";
 
 type Collection = { slug: string; label: string };
@@ -63,9 +64,9 @@ export function CollectionControl({
       field={field}
       node={node}
       options={collections?.map((c) => ({ value: c.slug, label: c.label })) ?? null}
-      emptyLabel="No collection"
-      notListed={(value) => `${value} (not in the list)`}
-      typedLabel={`${field.label} slug`}
+      emptyLabel={editorText("No collection")}
+      notListed={(value) => editorText("{value} (not in the list)", { value })}
+      typedLabel={editorText("{label} slug", { label: field.label })}
       marker="collection-picker"
       onChange={onChange}
     />

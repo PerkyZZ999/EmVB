@@ -1,3 +1,4 @@
+import { editorText } from "../editor-language.ts";
 import { Badge, Button } from "@cloudflare/kumo";
 import { PaperPlaneRightIcon } from "@phosphor-icons/react";
 import * as React from "react";
@@ -10,11 +11,11 @@ const CONNECTED_MS = 2 * 60_000;
 
 const ago = (iso: string, now: number) => {
   const seconds = Math.max(0, Math.round((now - Date.parse(iso)) / 1000));
-  if (seconds < 60) return "just now";
+  if (seconds < 60) return editorText("just now");
   const minutes = Math.round(seconds / 60);
-  if (minutes < 60) return `${minutes} min ago`;
+  if (minutes < 60) return editorText("{minutes} min ago", { minutes });
   const hours = Math.round(minutes / 60);
-  return hours < 48 ? `${hours} h ago` : "days ago";
+  return hours < 48 ? editorText("{hours} h ago", { hours }) : editorText("days ago");
 };
 
 /**
@@ -39,10 +40,14 @@ export function AgentRequestBox({ co, now = Date.now() }: { co: CoDesign; now?: 
     if (!failed) setPrompt("");
   };
   return (
-    <section className="emvb-codesign-ask" aria-label="Ask your agent" data-emvb-agent-ask="">
+    <section
+      className="emvb-codesign-ask"
+      aria-label={editorText("Ask your agent")}
+      data-emvb-agent-ask=""
+    >
       <form onSubmit={send} className="emvb-codesign-ask-form">
         <label htmlFor="emvb-agent-prompt" className="emvb-codesign-group-title">
-          Ask your agent
+          {editorText("Ask your agent")}
         </label>
         <textarea
           id="emvb-agent-prompt"
@@ -51,7 +56,7 @@ export function AgentRequestBox({ co, now = Date.now() }: { co: CoDesign; now?: 
           rows={3}
           maxLength={MAX_REQUEST_PROMPT}
           value={prompt}
-          placeholder="For example: tighten the hero copy and add a pricing section"
+          placeholder={editorText("For example: tighten the hero copy and add a pricing section")}
           aria-invalid={error ? true : undefined}
           aria-describedby="emvb-agent-prompt-status"
           readOnly={sending}
@@ -67,7 +72,7 @@ export function AgentRequestBox({ co, now = Date.now() }: { co: CoDesign; now?: 
             icon={<PaperPlaneRightIcon aria-hidden="true" />}
             data-emvb-agent-send=""
           >
-            Send to agent
+            {editorText("Send to agent")}
           </Button>
         </div>
         <p
@@ -78,31 +83,40 @@ export function AgentRequestBox({ co, now = Date.now() }: { co: CoDesign; now?: 
         >
           {error ??
             (agentSeenAt === null
-              ? "No agent has checked for requests yet. An admin sets one up in Pages VisualBuilder → AI agents; it answers with a proposal you review here."
+              ? editorText(
+                  "No agent has checked for requests yet. An admin sets one up in Pages VisualBuilder → AI agents; it answers with a proposal you review here.",
+                )
               : connected
-                ? `An agent is connected (checked ${ago(agentSeenAt, now)}).`
-                : `An agent last checked ${ago(agentSeenAt, now)}. It may not see new requests until it checks again.`)}
+                ? editorText("An agent is connected (checked {ago}).", {
+                    ago: ago(agentSeenAt, now),
+                  })
+                : editorText(
+                    "An agent last checked {ago}. It may not see new requests until it checks again.",
+                    { ago: ago(agentSeenAt, now) },
+                  ))}
         </p>
       </form>
       {shown.length > 0 && (
-        <ul className="emvb-codesign-ops" aria-label="Your requests">
+        <ul className="emvb-codesign-ops" aria-label={editorText("Your requests")}>
           {shown.map((r) => (
             <li key={r.id} className="emvb-codesign-op" data-emvb-agent-request={r.status}>
               <span className="emvb-codesign-op-text">{r.prompt}</span>
               <span className="emvb-codesign-op-actions">
                 {r.status === "answered" ? (
-                  <Badge variant="blue">Answered</Badge>
+                  <Badge variant="blue">{editorText("Answered")}</Badge>
                 ) : (
                   <>
-                    <Badge variant="neutral">Waiting</Badge>
+                    <Badge variant="neutral">{editorText("Waiting")}</Badge>
                     <Button
                       size="sm"
                       variant="ghost"
-                      aria-label={`Cancel request: ${r.prompt.slice(0, 60)}`}
+                      aria-label={editorText("Cancel request: {prompt}", {
+                        prompt: r.prompt.slice(0, 60),
+                      })}
                       data-emvb-agent-cancel=""
                       onClick={() => void co.cancel(r.id)}
                     >
-                      Cancel
+                      {editorText("Cancel")}
                     </Button>
                   </>
                 )}

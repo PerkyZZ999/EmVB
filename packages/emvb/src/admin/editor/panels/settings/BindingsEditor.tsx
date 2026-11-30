@@ -31,6 +31,14 @@ function suggestions(source: BindSource, site: Readonly<Record<string, string>>)
   return [];
 }
 
+/** "Text source" as W-1116 named it, else the general template. */
+const sourceLabel = (label: string) => {
+  const named = editorText(`${label} source`);
+  return named === `${label} source`
+    ? editorText("{label} source", { label: editorText(label) })
+    : named;
+};
+
 const firstKey = (source: BindSource) =>
   source === "post" ? "title" : source === "site" ? "title" : "ref";
 
@@ -81,7 +89,7 @@ export function BindingsEditor({
           <div className="emvb-bind-row" key={field.key} data-emvb-bind-field={field.key}>
             {/* "Text source", not "Text": the field's own input is already named "Text". */}
             <label className="emvb-bind-label" id={`${selectId}-label`}>
-              {editorText(`${field.label} source`)}
+              {sourceLabel(field.label)}
             </label>
             <PanelSelect
               labelledBy={`${selectId}-label`}
@@ -105,7 +113,7 @@ export function BindingsEditor({
             {/* UX-039: unbound, the source select is the row's last child and spans it. */}
             {binding && (
               <BindKeyInput
-                fieldLabel={field.label}
+                fieldLabel={editorText(field.label)}
                 binding={binding}
                 listId={`${selectId}-keys`}
                 options={suggestions(binding.source, live.site)}
@@ -143,17 +151,21 @@ export function BindingsEditor({
                       onChange(withBinding(node, field.key, next));
                     }}
                   />
-                  {`Allow outside sites for ${field.label}`}
+                  {editorText("Allow outside sites for {label}", {
+                    label: editorText(field.label),
+                  })}
                 </label>
                 {binding.outside ? (
                   <p className="emvb-bind-warning" role="note">
-                    Phishing risk: anyone can share a link to this page that sends visitors to any
-                    site or shows any image under your address. Only allow this if you trust where
-                    those links come from.
+                    {editorText(
+                      "Phishing risk: anyone can share a link to this page that sends visitors to any site or shows any image under your address. Only allow this if you trust where those links come from.",
+                    )}
                   </p>
                 ) : (
                   <p className="emvb-helper">
-                    Only links and images on this site are used. Others show the typed value.
+                    {editorText(
+                      "Only links and images on this site are used. Others show the typed value.",
+                    )}
                   </p>
                 )}
               </div>
@@ -190,7 +202,10 @@ function BindKeyInput({
     <>
       <input
         className="emvb-native-input"
-        aria-label={`${fieldLabel} ${binding.source === "param" ? "parameter name" : "field name"}`}
+        aria-label={editorText(
+          binding.source === "param" ? "{label} parameter name" : "{label} field name",
+          { label: fieldLabel },
+        )}
         aria-invalid={valid ? undefined : true}
         list={options.length > 0 ? listId : undefined}
         value={draft}
@@ -216,11 +231,11 @@ function PreviewQuery() {
   const live = useLiveData();
   return (
     <label className="emvb-bind-row" data-emvb-preview-query="">
-      <span className="emvb-bind-label">Preview URL parameters (editor only)</span>
+      <span className="emvb-bind-label">{editorText("Preview URL parameters (editor only)")}</span>
       <input
         className="emvb-native-input"
         style={{ gridColumn: "1 / -1" }}
-        placeholder="plan=pro&name=Ada"
+        placeholder={editorText("plan=pro&name=Ada")}
         value={live.query}
         onChange={(event) => live.setQuery(event.target.value)}
       />

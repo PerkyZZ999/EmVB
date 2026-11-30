@@ -1,4 +1,5 @@
 import * as React from "react";
+import { editorText } from "../../editor-language.ts";
 import { Button, Select } from "@cloudflare/kumo";
 import { PencilSimpleIcon, PlusIcon } from "@phosphor-icons/react";
 import type { DesignSystem, FlatStyleProps } from "../../../../core/index.ts";
@@ -29,7 +30,7 @@ export function InheritedStart({
   return (
     <>
       <p className="emvb-helper" data-emvb-inherited-note="">
-        Inherited: {summary}.
+        {editorText("Inherited: {summary}.", { summary })}
       </p>
       <Button
         type="button"
@@ -37,9 +38,9 @@ export function InheritedStart({
         className={`${BUTTON} emvb-add-shadow`}
         icon={<PencilSimpleIcon aria-hidden="true" />}
         onClick={onEdit}
-        aria-label={`Edit ${label} here`}
+        aria-label={editorText(`Edit ${label} here`)}
       >
-        Edit here
+        {editorText("Edit here")}
       </Button>
     </>
   );
@@ -105,29 +106,29 @@ export function ShadowControl({
       data-inherited={!value && inherited ? "true" : undefined}
     >
       <div className="emvb-field-group emvb-shadow">
-        <span className="emvb-var-field-label">Box shadow</span>
+        <span className="emvb-var-field-label">{editorText("Box shadow")}</span>
         {value ? (
           <>
             <ColorControl
-              label="Shadow color"
+              label={editorText("Shadow color")}
               value={value.color}
               design={design}
               onChange={(color) => patch({ color })}
               onDesignChange={onDesignChange}
             />
             <Select
-              label="Position"
+              label={editorText("Position")}
               className={FIELD}
               value={value.inset === true ? "inset" : "outset"}
               // W-306: Kumo's Select shows the raw value ("inset") without a renderValue.
-              renderValue={(v: unknown) => (v === "inset" ? "Inset" : "Outset")}
+              renderValue={(v: unknown) => editorText(v === "inset" ? "Inset" : "Outset")}
               onValueChange={(next) => {
                 const checked = next === "inset";
                 patch({ inset: checked === true ? true : undefined });
               }}
             >
-              <Select.Option value="outset">Outset</Select.Option>
-              <Select.Option value="inset">Inset</Select.Option>
+              <Select.Option value="outset">{editorText("Outset")}</Select.Option>
+              <Select.Option value="inset">{editorText("Inset")}</Select.Option>
             </Select>
             <div className="emvb-shadow-grid">
               {SHADOW_FIELDS.map(([key, label, spec]) => (
@@ -156,7 +157,7 @@ export function ShadowControl({
             icon={<PlusIcon aria-hidden="true" />}
             onClick={() => onChange(NEW_SHADOW)}
           >
-            Add shadow
+            {editorText("Add shadow")}
           </Button>
         )}
       </div>
@@ -238,7 +239,7 @@ export function TransformControl({
       data-set={value ? "true" : undefined}
       ref={rows}
     >
-      <p className="emvb-sub-label">Transform</p>
+      <p className="emvb-sub-label">{editorText("Transform")}</p>
       {value || inherited || open ? (
         TRANSFORM_ROWS.map(([key, label, spec]) => (
           <NumberRow
@@ -262,7 +263,7 @@ export function TransformControl({
             requestAnimationFrame(() => rows.current?.querySelector<HTMLElement>("input")?.focus());
           }}
         >
-          Add transform
+          {editorText("Add transform")}
         </Button>
       )}
     </div>
@@ -301,7 +302,7 @@ export function FiltersControl({
       data-set={value ? "true" : undefined}
       ref={rows}
     >
-      <p className="emvb-sub-label">{heading}</p>
+      <p className="emvb-sub-label">{editorText(heading)}</p>
       {open || value || inherited ? (
         FILTER_ROWS.map(([key, label, spec]) => (
           <NumberRow
@@ -325,7 +326,7 @@ export function FiltersControl({
             requestAnimationFrame(() => rows.current?.querySelector<HTMLElement>("input")?.focus());
           }}
         >
-          {`Add ${heading.toLowerCase()}`}
+          {editorText(`Add ${heading.toLowerCase()}`)}
         </Button>
       )}
     </div>
@@ -365,18 +366,20 @@ export function TransitionSelect<T extends string>({
 }) {
   return (
     <Select
-      label={label}
+      label={editorText(label)}
       className={FIELD}
       value={value}
       onValueChange={(next) => {
         const option = options.find((o) => o.value === next);
         if (option) onChange(option.value);
       }}
-      renderValue={(v: unknown) => options.find((o) => o.value === v)?.label ?? String(v)}
+      renderValue={(v: unknown) =>
+        editorText(options.find((o) => o.value === v)?.label ?? String(v))
+      }
     >
       {options.map((option) => (
         <Select.Option key={option.value} value={option.value}>
-          {option.label}
+          {editorText(option.label)}
         </Select.Option>
       ))}
     </Select>
@@ -412,7 +415,7 @@ export function EntranceControl({
       data-inherited={!value && inherited ? "true" : undefined}
     >
       <div className="emvb-field-group emvb-transition">
-        <span className="emvb-var-field-label">Entrance</span>
+        <span className="emvb-var-field-label">{editorText("Entrance")}</span>
         {value ? (
           <>
             {/* UX-077: the group is already "Entrance"; the select names its own part. */}
@@ -437,7 +440,7 @@ export function EntranceControl({
               onCommit={(n) => onChange({ ...value, delay: n && n > 0 ? n : undefined })}
             />
             <TransitionSelect
-              label="Start"
+              label={editorText("Start")}
               value={value.trigger ?? "load"}
               options={[
                 { value: "load", label: "On load" },
@@ -450,7 +453,7 @@ export function EntranceControl({
           </>
         ) : inherited ? (
           <InheritedStart
-            summary={`${ENTRANCE_TYPES.find((t) => t.value === inherited.type)?.label ?? inherited.type}, ${inherited.duration} ms`}
+            summary={`${editorText(ENTRANCE_TYPES.find((t) => t.value === inherited.type)?.label ?? inherited.type)}, ${inherited.duration} ms`}
             label="entrance"
             onEdit={() => onChange({ ...inherited })}
           />
@@ -462,7 +465,7 @@ export function EntranceControl({
             icon={<PlusIcon aria-hidden="true" />}
             onClick={() => onChange({ type: "fade", duration: 400 })}
           >
-            Add entrance
+            {editorText("Add entrance")}
           </Button>
         )}
       </div>
@@ -497,7 +500,7 @@ export function TransitionControl({
       data-inherited={!value && inherited ? "true" : undefined}
     >
       <div className="emvb-field-group emvb-transition">
-        <span className="emvb-var-field-label">Transition</span>
+        <span className="emvb-var-field-label">{editorText("Transition")}</span>
         {value ? (
           <>
             <div className="emvb-shadow-grid">
@@ -523,7 +526,7 @@ export function TransitionControl({
               onChange={(easing) => patch({ easing })}
             />
             <TransitionSelect
-              label="Applies to"
+              label={editorText("Applies to")}
               value={value.property}
               options={APPLIES_TO}
               onChange={(property) => patch({ property })}
@@ -531,7 +534,7 @@ export function TransitionControl({
           </>
         ) : inherited ? (
           <InheritedStart
-            summary={`${inherited.duration} ms, ${EASINGS.find((e) => e.value === inherited.easing)?.label ?? inherited.easing}`}
+            summary={`${inherited.duration} ms, ${editorText(EASINGS.find((e) => e.value === inherited.easing)?.label ?? inherited.easing)}`}
             label="transition"
             onEdit={() => onChange({ ...inherited })}
           />
@@ -543,7 +546,7 @@ export function TransitionControl({
             icon={<PlusIcon aria-hidden="true" />}
             onClick={() => onChange(NEW_TRANSITION)}
           >
-            Add transition
+            {editorText("Add transition")}
           </Button>
         )}
       </div>

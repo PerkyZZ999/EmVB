@@ -1,3 +1,4 @@
+import { editorMessage, editorText } from "./editor-language.ts";
 import type { createKumoToastManager } from "@cloudflare/kumo";
 import * as React from "react";
 import {
@@ -45,7 +46,39 @@ export type ClipboardActions = {
 };
 
 const nameOf = (node: LayoutNode | undefined) =>
-  node ? (ELEMENT_NAMES[node.type] ?? node.type) : "Element";
+  node ? editorText(ELEMENT_NAMES[node.type] ?? node.type) : editorText("Element");
+
+/** W-1125: core's droppedNotice, in the editor's language. */
+export function droppedText(dropped: Parameters<typeof droppedNotice>[0]): string | null {
+  if (!droppedNotice(dropped)) return null;
+  const counts = [
+    [dropped.classes, "{n} class", "{n} classes"],
+    [dropped.variables, "{n} variable", "{n} variables"],
+    [
+      dropped.htmlIds,
+      "{n} CSS id already used on this page",
+      "{n} CSS ids already used on this page",
+    ],
+    [
+      dropped.unsafe,
+      "{n} link, image or SVG that isn't allowed",
+      "{n} links, images or SVGs that aren't allowed",
+    ],
+    [dropped.images ?? 0, "{n} external image", "{n} external images"],
+  ] as const;
+  const parts = counts
+    .filter(([n]) => n > 0)
+    .map(([n, one, many]) => editorText(n === 1 ? one : many, { n }));
+  const last = parts.pop() ?? "";
+  const list = parts.length
+    ? editorText("{list} and {last}", { list: parts.join(", "), last })
+    : last;
+  const missing =
+    dropped.classes + dropped.variables > 0
+      ? editorText(" Classes and variables this site doesn't have were removed.")
+      : "";
+  return editorText("Left out {list}.{missing}", { list, missing });
+}
 
 /** Copy, paste, copy style and paste style for the editor (W-093, D-033). */
 export function useClipboardActions({
@@ -79,16 +112,17 @@ export function useClipboardActions({
     const node = layout ? findNode(layout, id) : undefined;
     if (!node) return;
     if (!writeClipboardText(encodeClip(make(node)))) {
-      announce(CLIPBOARD_HINTS.storageBlocked);
-      notify("Couldn't copy", CLIPBOARD_HINTS.storageBlocked);
+      announce(editorText(CLIPBOARD_HINTS.storageBlocked));
+      notify(editorText("Couldn't copy"), editorText(CLIPBOARD_HINTS.storageBlocked));
       return;
     }
-    const message = `${what(nameOf(node))} copied`;
+    const message = editorText("{name} copied", { name: what(nameOf(node)) });
     announce(message);
     notify(message);
   };
 
-  const refuse = (id: string, reason: string) => {
+  const refuse = (id: string, english: string) => {
+    const reason = editorMessage(english);
     announce(reason);
     onRefuse({ id, reason });
   };
@@ -105,9 +139,9 @@ export function useClipboardActions({
     const result = pasteNode(layout, node, target, mode);
     if (!result.ok) return refuse(target, result.reason);
     dispatch({ type: "apply-arranged", layout: result.layout, selected: result.selected });
-    const message = `${nameOf(node)} pasted`;
+    const message = editorText("{name} pasted", { name: nameOf(node) });
     announce(message);
-    const notice = droppedNotice(dropped);
+    const notice = droppedText(dropped);
     if (notice) notify(message, notice);
   };
 
@@ -119,18 +153,18 @@ export function useClipboardActions({
     if (!read.ok) return refuse(id, read.reason);
     const { style, dropped } = prepareStyle(clipStyle(read.clip), state.design);
     dispatch({ type: "update-node", id, update: (node) => applyStyle(node, style) });
-    const message = `Style pasted on ${nameOf(findNode(layout, id))}`;
+    const message = editorText("Style pasted on {name}", { name: nameOf(findNode(layout, id)) });
     announce(message);
-    const notice = droppedNotice(dropped);
+    const notice = droppedText(dropped);
     if (notice) notify(message, notice);
   };
 
   return {
     copy: (id) => store(id, elementClip, (name) => name),
-    copyStyle: (id) => store(id, styleClip, (name) => `${name} style`),
+    copyStyle: (id) => store(id, styleClip, (name) => editorText("{name} style", { name })),
     paste,
     pasteStyle,
-    pasteBlocked: kind === "element" ? null : CLIPBOARD_HINTS.pasteEmpty,
-    pasteStyleBlocked: kind ? null : CLIPBOARD_HINTS.pasteStyleEmpty,
+    pasteBlocked: kind === "element" ? null : editorText(CLIPBOARD_HINTS.pasteEmpty),
+    pasteStyleBlocked: kind ? null : editorText(CLIPBOARD_HINTS.pasteStyleEmpty),
   };
 }
