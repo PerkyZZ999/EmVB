@@ -339,7 +339,7 @@ export function AgentsPage({ fetcher = defaultFetcher }: { fetcher?: Fetcher }) 
                         {entry.userId ?? editorText("unknown")}
                       </span>
                     </Table.Cell>
-                    <Table.Cell>{entry.summary}</Table.Cell>
+                    <Table.Cell>{editorMessage(entry.summary)}</Table.Cell>
                     <Table.Cell>
                       {entry.pageId ? (
                         <a className="emvb-agents-link" href={editorUrl(entry.pageId)}>

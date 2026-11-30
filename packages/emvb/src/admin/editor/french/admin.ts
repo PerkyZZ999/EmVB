@@ -41,4 +41,53 @@ export const FRENCH_ADMIN: Record<string, string> = {
   "Version names are unavailable.": "Les noms de version ne sont pas disponibles.",
   "No such EmVB entry.": "Cette entrée EmVB n’existe pas.",
   "No such saved version of this entry.": "Cette version enregistrée de l’entrée n’existe pas.",
+  // Agent activity summaries the server stores in English; the AI agents page and the timeline
+  // show them through `editorMessage`.
+  "Agent settings: access on, publish pages on, publish styles on":
+    "Réglages des agents : accès activé, publication des pages activé, publication des styles activé",
+  "Agent settings: access on, publish pages on, publish styles off":
+    "Réglages des agents : accès activé, publication des pages activé, publication des styles désactivé",
+  "Agent settings: access on, publish pages off, publish styles on":
+    "Réglages des agents : accès activé, publication des pages désactivé, publication des styles activé",
+  "Agent settings: access on, publish pages off, publish styles off":
+    "Réglages des agents : accès activé, publication des pages désactivé, publication des styles désactivé",
+  "Agent settings: access off, publish pages on, publish styles on":
+    "Réglages des agents : accès désactivé, publication des pages activé, publication des styles activé",
+  "Agent settings: access off, publish pages on, publish styles off":
+    "Réglages des agents : accès désactivé, publication des pages activé, publication des styles désactivé",
+  "Agent settings: access off, publish pages off, publish styles on":
+    "Réglages des agents : accès désactivé, publication des pages désactivé, publication des styles activé",
+  "Agent settings: access off, publish pages off, publish styles off":
+    "Réglages des agents : accès désactivé, publication des pages désactivé, publication des styles désactivé",
+  "Proposed {n} change for review": "{n} modification proposée pour relecture",
+  "Proposed {n} changes for review": "{n} modifications proposées pour relecture",
+  "Withdrew a proposal": "Proposition retirée",
+  "Reviewed a proposal: {accepted} accepted, {rejected} rejected":
+    "Proposition relue : {accepted} acceptée(s), {rejected} refusée(s)",
+  "Saved {n} change accepted from an agent proposal":
+    "{n} modification acceptée d’une proposition d’agent enregistrée",
+  "Saved {n} changes accepted from an agent proposal":
+    "{n} modifications acceptées d’une proposition d’agent enregistrées",
+  "Published page {id}": "Page {id} publiée",
+  "Published the site styles": "Styles du site publiés",
+  'Saved {id} as the section "{name}"': "{id} enregistré comme section « {name} »",
+  'Added the saved section "{name}" as {id}':
+    "Section enregistrée « {name} » ajoutée en tant que {id}",
+  "Deleted the saved section. Pages that already use a copy keep it.":
+    "Section enregistrée supprimée. Les pages qui en utilisent déjà une copie la gardent.",
+  "Nothing changed ({tool})": "Aucune modification ({tool})",
+  'Created page "{title}"': "Page « {title} » créée",
+  "Added {type} {id}": "{type} {id} ajouté",
+  "Added {type} {id}; removed the page's title heading {removed} (the new element has the page's H1)":
+    "{type} {id} ajouté ; titre de la page {removed} retiré (le nouvel élément porte le H1 de la page)",
+  "Moved {id}": "{id} déplacé",
+  "Updated {id}": "{id} modifié",
+  "Updated {id}; removed the page's title heading {removed} (this element is now the page's H1)":
+    "{id} modifié ; titre de la page {removed} retiré (cet élément porte désormais le H1 de la page)",
+  "Removed {type} {id}": "{type} {id} supprimé",
+  "Added the {recipe} section {id}": "Section {recipe} {id} ajoutée",
+  "Added the {template} template {id}": "Modèle {template} {id} ajouté",
+  "Restored version {id}": "Version {id} restaurée",
+  "Nothing changed in the site styles draft": "Aucune modification du brouillon des styles du site",
+  "Site styles draft: {changes}": "Brouillon des styles du site : {changes}",
 };

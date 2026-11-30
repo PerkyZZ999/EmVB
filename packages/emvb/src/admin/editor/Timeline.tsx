@@ -514,7 +514,7 @@ export function TimelineDialog({
                         <span
                           className="emvb-timeline-agent"
                           data-emvb-agent-version=""
-                          title={v.agent.summary}
+                          title={editorMessage(v.agent.summary)}
                         >
                           <RobotIcon aria-hidden="true" size={12} />
                           {/* W-930: a person's save of changes accepted from a proposal. */}
