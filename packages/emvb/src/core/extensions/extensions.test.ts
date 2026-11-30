@@ -314,14 +314,14 @@ describe("radio groups are scoped per element (#60)", () => {
     type: "markup" as const,
     props: { tag: "input", attrs: { type, name: "plan", id } },
   });
-  const tabs = () =>
+  const picker = () =>
     defineExtension({
-      id: "emvb-ext-tabs",
-      label: "Tabs",
+      id: "emvb-ext-picker",
+      label: "Picker",
       elements: [
         {
-          name: "tabs",
-          label: "Tabs",
+          name: "plan-picker",
+          label: "Plan picker",
           schema: { type: "object", properties: {} },
           fields: [],
           defaults: () => ({}),
@@ -329,8 +329,8 @@ describe("radio groups are scoped per element (#60)", () => {
         },
       ],
     });
-  test("two Tabs on one page each get their own radio group, and a text input keeps its name", () => {
-    rememberExtensions([tabs()]);
+  test("two copies on one page (two Tabs) each get their own radio group, and a text input keeps its name", () => {
+    rememberExtensions([picker()]);
     const layout: Layout = {
       schemaVersion: LAYOUT_SCHEMA_VERSION,
       root: {
@@ -338,8 +338,8 @@ describe("radio groups are scoped per element (#60)", () => {
         type: "container",
         props: {},
         children: [
-          { id: "tabs0001", type: "ext:emvb-ext-tabs/tabs", props: {} },
-          { id: "tabs0002", type: "ext:emvb-ext-tabs/tabs", props: {} },
+          { id: "tabs0001", type: "ext:emvb-ext-picker/plan-picker", props: {} },
+          { id: "tabs0002", type: "ext:emvb-ext-picker/plan-picker", props: {} },
         ],
       },
     };
