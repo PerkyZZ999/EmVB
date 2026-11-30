@@ -516,6 +516,10 @@ test("W-744: compact sheet grip resizes by keyboard and a drag dismiss returns f
   await expect(tool).toBeFocused();
   await page.keyboard.press("Enter");
   await expect(sheet).toHaveAttribute("data-emvb-image-sheet", "open");
+  // The sheet slides in; measure the grip where it comes to rest, not mid-transition.
+  await sheet.evaluate(async (element) => {
+    await Promise.all(element.getAnimations().map((animation) => animation.finished));
+  });
   const box = await grip.boundingBox();
   if (!box) throw new Error("Compact sheet grip has no geometry");
   await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
