@@ -45,7 +45,7 @@ import { useCanvasStyles, useEditorHost } from "./host.ts";
 import { LiveDataProvider, siteOrigin, useLiveData } from "./live-data.tsx";
 import { newElement, templateIdOf } from "./dnd/new-element.ts";
 import { editorCommands } from "./editor-commands.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { LeftPanel } from "./panels/LeftPanel.tsx";
 import { useExtensionManifests } from "./useExtensions.ts";
 import { adminExtensionDefaults } from "./extension-manifests.ts";
@@ -442,7 +442,7 @@ function EditorApp({
     labelFor: (id) => {
       const node = layoutIndex?.byId.get(id);
       if (!node) return "Element";
-      const name = node.editorLabel ?? ELEMENT_NAMES[node.type] ?? node.type;
+      const name = node.editorLabel ?? elementName(node.type) ?? node.type;
       // W-970: a synced section or Loop item drawn from unpublished changes says so on the canvas.
       const props = node.props as { partId?: unknown; panelPartId?: unknown } | undefined;
       const partId = props?.partId ?? props?.panelPartId;
@@ -879,5 +879,5 @@ function LoadBody({ data }: { data: EditorData }) {
 function sectionNameFor(layout: Layout | null, id: string | null): string {
   const node = layout && id ? findNode(layout, id) : undefined;
   if (!node) return "";
-  return node.editorLabel || (ELEMENT_NAMES[node.type] ?? "Section");
+  return node.editorLabel || (elementName(node.type) ?? "Section");
 }

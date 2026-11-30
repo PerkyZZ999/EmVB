@@ -29,7 +29,7 @@ import {
 } from "../../core/index.ts";
 import { adminExtensionDefaults } from "./extension-manifests.ts";
 import { newElement, withLoopPostTitleLevel, withPageHeadingLevel } from "./dnd/new-element.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import type { ItemActions } from "./panels/settings/ItemList.tsx";
 import { isSharedPart } from "./panels/settings/heading-warning.ts";
 import type { EditorAction, EditorState } from "./store.ts";
@@ -44,8 +44,8 @@ function movedTo(layout: Layout, id: string): string {
   const siblings: LayoutNode[] =
     parent && "children" in parent && Array.isArray(parent.children) ? parent.children : [];
   const index = siblings.findIndex((child) => child.id === id);
-  const name = ELEMENT_NAMES[node?.type ?? "container"] ?? "Element";
-  const where = ELEMENT_NAMES[parent?.type ?? "container"] ?? "its container";
+  const name = elementName(node?.type ?? "container") ?? "Element";
+  const where = elementName(parent?.type ?? "container") ?? "its container";
   return `Moved. ${name} is ${index + 1} of ${siblings.length} in ${where}.`;
 }
 
@@ -105,7 +105,7 @@ export function useNodeActions({
     // UX-062: the toast names what went, as the confirm button does ("Delete 3 elements").
     const layout = latest.current.page.layout;
     const count = layout ? subtreeSize(layout, id) : 1;
-    const name = ELEMENT_NAMES[(layout && findNode(layout, id)?.type) || "container"] ?? "Element";
+    const name = elementName((layout && findNode(layout, id)?.type) || "container") ?? "Element";
     const title = count > 1 ? `${count} elements deleted` : `${name} deleted`;
     dispatch({ type: "delete-node", id });
     // UX-070: the deleted row or canvas element took focus with it; keep the keyboard in Layers.
@@ -141,7 +141,7 @@ export function useNodeActions({
       const node = findNode(layout, id);
       setDeleteAsk({
         id,
-        label: ELEMENT_NAMES[node?.type ?? "container"] ?? "Element",
+        label: elementName(node?.type ?? "container") ?? "Element",
         count,
       });
       return;
@@ -190,7 +190,7 @@ export function useNodeActions({
         return;
       }
       dispatch({ type: "apply-arranged", layout: result.layout, selected: parentId });
-      announce(`${ELEMENT_NAMES[node.type] ?? "Item"} added`);
+      announce(`${elementName(node.type) ?? "Item"} added`);
     },
     remove: (id) => remove(id),
     move: (id, direction) => {
@@ -229,7 +229,7 @@ export function useNodeActions({
     // W-968: a Post title placed inside a Loop starts as an H2.
     const placed = withLoopPostTitleLevel(result.layout, node.id, latest.current.page.partType);
     dispatch({ type: "apply-arranged", layout: placed, selected: result.selected });
-    const nameOf = (id: string) => ELEMENT_NAMES[findNode(layout, id)?.type ?? "container"];
+    const nameOf = (id: string) => elementName(findNode(layout, id)?.type ?? "container");
     if (result.fallback) {
       // Added next to the nearest ancestor that takes it, rather than refused (W-175).
       const after = nameOf(result.fallback.after) ?? "the selection";
@@ -297,8 +297,8 @@ export function useNodeActions({
       }
       dispatch({ type: "add-node", node, parentId, index });
       const parent = findNode(layout, parentId);
-      const where = parentId === layout.root.id ? "Page" : ELEMENT_NAMES[parent?.type ?? ""];
-      announce(`${ELEMENT_NAMES[node.type] ?? "Element"} added inside ${where ?? "Container"}`);
+      const where = parentId === layout.root.id ? "Page" : elementName(parent?.type ?? "");
+      announce(`${elementName(node.type) ?? "Element"} added inside ${where ?? "Container"}`);
     },
   };
 

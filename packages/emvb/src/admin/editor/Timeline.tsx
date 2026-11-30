@@ -15,7 +15,7 @@ import {
 } from "../../core/index.ts";
 import { ApiError, requestJson, type Fetcher } from "../api.ts";
 import { MAX_VERSION_NAME_LENGTH, PLUGIN_ID } from "../../constants.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import { BUTTON } from "../ui.ts";
 import { editedNounOf, type EditedNoun } from "./edited-noun.ts";
 import { DialogCloseButton } from "./DialogCloseButton.tsx";
@@ -549,7 +549,7 @@ export function TimelineDialog({
                       {changes.map((change) => (
                         <li key={`${change.kind}:${change.id}`} data-kind={change.kind}>
                           <span className="emvb-timeline-kind">{KIND_LABELS[change.kind]}</span>{" "}
-                          {change.label || ELEMENT_NAMES[change.type] || change.type}
+                          {change.label || elementName(change.type) || change.type}
                           {change.kind === "changed" &&
                             !change.page &&
                             ` · ${change.edits} element${change.edits === 1 ? "" : "s"}`}

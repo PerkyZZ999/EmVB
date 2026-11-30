@@ -8,7 +8,7 @@ import {
   type Layout,
   type LayoutNode,
 } from "../../core/index.ts";
-import { ELEMENT_NAMES } from "./element-chrome.ts";
+import { elementName } from "./element-chrome.ts";
 import type { PaletteItem } from "./palette.ts";
 
 export type PaletteActions = {
@@ -132,7 +132,7 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
     const walk = (node: LayoutNode, depth: number): void => {
       if (count >= MAX_LAYERS) return;
       count += 1;
-      const name = node.editorLabel || ELEMENT_NAMES[node.type] || node.type;
+      const name = node.editorLabel || elementName(node.type) || node.type;
       const text = textOf(node);
       items.push({
         id: `layer:${node.id}`,
@@ -166,7 +166,7 @@ export function paletteItems(ctx: PaletteActions): PaletteItem[] {
         id: `class:${cls.id}`,
         group: "Apply class",
         label: `Apply .${cls.name}`,
-        hint: `to ${selected.editorLabel || ELEMENT_NAMES[selected.type] || selected.type}`,
+        hint: `to ${selected.editorLabel || elementName(selected.type) || selected.type}`,
         keywords: cls.id,
         run: () => ctx.applyClass(selected.id, cls.id),
       });
