@@ -37,9 +37,7 @@ function Outline({ layout }: { layout: Layout }) {
         return (
           <li key={node.id}>
             <Icon size={14} aria-hidden="true" />
-            <span className="emvb-canvas-outline-name">
-              {elementName(node.type) ?? "Element"}
-            </span>
+            <span className="emvb-canvas-outline-name">{elementName(node.type) ?? "Element"}</span>
             {preview && <span className="emvb-canvas-outline-text">{clipText(preview, 60)}</span>}
           </li>
         );
