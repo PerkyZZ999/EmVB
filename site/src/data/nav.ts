@@ -16,7 +16,9 @@ export const footerNav = [
   { href: "/#styles", label: "Styling" },
   ...nav.slice(2, 3),
   { href: "/#under-the-hood", label: "Under the hood" },
-  ...nav.slice(3),
+  ...nav.slice(3, 5),
+  { href: "/extensions/", label: "Extensions" },
+  ...nav.slice(5),
 ] as const;
 
 export const externalLinks = [

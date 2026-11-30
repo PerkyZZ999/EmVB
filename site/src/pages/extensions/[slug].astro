@@ -1,0 +1,233 @@
+---
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { listings, type Listing } from "../../data/extensions";
+import { reviewNote } from "../../../../scripts/registry.ts";
+import Base from "../../layouts/Base.astro";
+
+export function getStaticPaths() {
+  return listings.map((entry) => ({ params: { slug: entry.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props as { entry: Listing };
+const review = reviewNote(entry);
+const register = [
+  'import { emvb } from "@perkyzz/emvb";',
+  `import ${entry.importName} from "${entry.package ?? entry.extensionId}";`,
+  "",
+  `emvb({ extensions: [${entry.importName}] });`,
+].join("\n");
+const author = entry.author.github
+  ? { label: `${entry.author.name} (@${entry.author.github})`, href: `https://github.com/${entry.author.github}` }
+  : { label: entry.author.name };
+---
+
+<Base title={`${entry.name} · EmVB extensions`} description={entry.description}>
+  <SiteHeader />
+  <main id="content">
+    <section class="section blueprint intro">
+      <div class="wrap">
+        <a class="all" href="/extensions/">
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true" focusable="false">
+            <path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+          All extensions
+        </a>
+        <p class="eyebrow">{entry.kind === "official" ? "Official extension" : "Community extension"}</p>
+        <h1>{entry.name}</h1>
+        <p class="lede">{entry.description}</p>
+      </div>
+    </section>
+
+    <div class="wrap layout">
+      <article class="body">
+        {
+          entry.kind === "community" && (
+            <aside class="trust" aria-label="Before you install">
+              <h2>Before you install</h2>
+              <p>
+                This extension's code runs in your site with full access: in the editor, on the
+                server while pages render, and in visitors' browsers when it has a script. Install
+                it only if you trust its author.
+              </p>
+              <p data-review>{review}</p>
+              <p>We delist an extension if a later version breaks the registry's rules.</p>
+            </aside>
+          )
+        }
+
+        <h2>Install</h2>
+        {
+          entry.package ? (
+            <pre class="terminal"><code>npm i {entry.package}</code></pre>
+          ) : (
+            <>
+              <p>
+                Not published on npm: it is an example to start your own extension from. Copy{" "}
+                <a href={entry.repository}>its folder</a> next to your site, change it, then add it
+                as a local package:
+              </p>
+              <pre class="terminal"><code>npm i ../{entry.extensionId}</code></pre>
+            </>
+          )
+        }
+
+        <h2>Register it</h2>
+        <p>In <code>astro.config.mjs</code>, then restart your site:</p>
+        <pre class="terminal"><code>{register}</code></pre>
+        <p>
+          Its elements appear in the editor's Add panel. Pages store them as{" "}
+          <code>ext:{entry.extensionId}/&lt;element&gt;</code>, so a page keeps them across versions
+          of the package.
+        </p>
+      </article>
+
+      <dl class="facts">
+        <dt>Package</dt>
+        <dd>
+          {
+            entry.package ? (
+              <a href={`https://www.npmjs.com/package/${entry.package}`}><code>{entry.package}</code></a>
+            ) : (
+              "Not on npm"
+            )
+          }
+        </dd>
+        <dt>Extension id</dt>
+        <dd><code>{entry.extensionId}</code></dd>
+        {entry.elements !== undefined && (<><dt>Elements</dt><dd>{entry.elements}</dd></>)}
+        <dt>EmVB</dt>
+        <dd><code>{entry.emvb}</code></dd>
+        {
+          entry.kind === "community" && (
+            <>
+              <dt>Reviewed at</dt>
+              <dd>{entry.reviewedAt ?? "Pending"}</dd>
+            </>
+          )
+        }
+        <dt>Author</dt>
+        <dd>{author.href ? <a href={author.href}>{author.label}</a> : author.label}</dd>
+        <dt>License</dt>
+        <dd>{entry.license}</dd>
+        <dt>Source</dt>
+        <dd><a href={entry.repository}>Repository</a></dd>
+      </dl>
+    </div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .intro {
+    padding-block: var(--space-8) var(--space-7);
+  }
+
+  h1 {
+    margin-block: var(--space-3);
+    font-size: var(--text-display);
+  }
+
+  .all {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 2.75rem;
+    margin-bottom: var(--space-5);
+    padding: var(--space-1) var(--space-4);
+    border: 1px solid var(--rule-strong);
+    border-radius: 999px;
+    color: var(--ink-soft);
+    text-decoration: none;
+  }
+
+  .all:hover {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 18rem;
+    gap: var(--space-8);
+    padding-block: var(--space-7) var(--space-9);
+  }
+
+  .body {
+    max-width: 78ch;
+    line-height: 1.65;
+  }
+
+  .body h2 {
+    margin: var(--space-7) 0 var(--space-3);
+    font-size: var(--text-h3);
+  }
+
+  .body > h2:first-child,
+  .trust h2 {
+    margin-top: 0;
+  }
+
+  .body p {
+    color: var(--ink-soft);
+  }
+
+  .trust {
+    padding: var(--space-5);
+    border: 1px solid var(--rule-strong);
+    border-inline-start: 4px solid var(--accent);
+    border-radius: var(--radius-m);
+    background: var(--paper-sunk);
+  }
+
+  .trust p {
+    margin: var(--space-2) 0 0;
+    color: var(--ink);
+  }
+
+  .terminal {
+    overflow-x: auto;
+    padding: var(--space-4) var(--space-5);
+    border-radius: var(--radius-s);
+    background: var(--night);
+    color: var(--night-ink);
+    font-size: var(--text-sm);
+    line-height: 1.55;
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-2) var(--space-4);
+    align-self: start;
+    margin: 0;
+    padding: var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+  }
+
+  .facts dt {
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding-top: 0.2em;
+  }
+
+  .facts dd {
+    margin: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .facts a {
+    color: var(--accent);
+  }
+
+  @media (max-width: 800px) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

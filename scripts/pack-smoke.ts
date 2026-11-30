@@ -5,6 +5,7 @@
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { KITS } from "./release.ts";
 
 const ROOT = join(import.meta.dirname, "..");
 const PKG = join(ROOT, "packages/emvb");
@@ -29,6 +30,15 @@ type PackedPackage = {
   exports?: Record<string, string | { import?: string; default?: string }>;
 } & { [field in (typeof DEP_FIELDS)[number]]?: Record<string, string> };
 
+/** Dependency ranges only a workspace understands; npm fails to install them. */
+function rangeProblems(pkg: PackedPackage): string[] {
+  return DEP_FIELDS.flatMap((field) =>
+    Object.entries(pkg[field] ?? {})
+      .filter(([, range]) => /^(workspace|catalog):/.test(range))
+      .map(([dep, range]) => `${field}.${dep} uses ${range}`),
+  );
+}
+
 /**
  * What is wrong with a packed package.json and tarball file list; empty when it can be published
  * as is: the right name, not private, TS source exports, no tests and no workspace-only ranges.
@@ -37,11 +47,7 @@ export function packProblems(pkg: PackedPackage, names: string): string[] {
   const problems: string[] = [];
   if (pkg.name !== PACKAGE) problems.push(`expected name ${PACKAGE}, got ${pkg.name}`);
   if (pkg.private) problems.push("the package is marked private");
-  for (const field of DEP_FIELDS) {
-    for (const [dep, range] of Object.entries(pkg[field] ?? {})) {
-      if (/^(workspace|catalog):/.test(range)) problems.push(`${field}.${dep} uses ${range}`);
-    }
-  }
+  problems.push(...rangeProblems(pkg));
   for (const key of EXPORTS) {
     const entry = pkg.exports?.[key];
     const path = typeof entry === "string" ? entry : (entry?.import ?? entry?.default ?? "");
@@ -52,6 +58,44 @@ export function packProblems(pkg: PackedPackage, names: string): string[] {
   for (const need of FILES) if (!names.includes(need)) problems.push(`tarball missing ${need}`);
   for (const name of names.split("\n")) {
     if (/\.test\.tsx?$|\/__snapshots__\//.test(name)) problems.push(`tarball ships ${name}`);
+  }
+  return problems;
+}
+
+type KitPackage = PackedPackage & { version?: string; emvb?: { extension?: unknown } };
+
+/**
+ * W-1155: what is wrong with a packed kit, given the extension its source exports: the kit's npm
+ * name, publishable, its entry and every file the extension reads (css, runtime) in the tarball,
+ * the extension id claimed in package.json (EmVB ignores the kit's css otherwise), no tests.
+ */
+export function kitProblems(
+  name: string,
+  pkg: KitPackage,
+  names: string,
+  ext: { id: string; css?: string; runtime?: string },
+): string[] {
+  const problems: string[] = [];
+  if (pkg.name !== name) problems.push(`expected name ${name}, got ${pkg.name}`);
+  if (pkg.private) problems.push(`${name} is marked private`);
+  problems.push(...rangeProblems(pkg));
+  if (pkg.emvb?.extension !== ext.id) {
+    problems.push(`${name}: package.json must set "emvb": { "extension": "${ext.id}" }`);
+  }
+  const entry = pkg.exports?.["."];
+  const entryFile = typeof entry === "string" ? entry : (entry?.import ?? entry?.default ?? "");
+  const files = names.split("\n");
+  const need = [
+    entryFile,
+    "./README.md",
+    ...[ext.css, ext.runtime].map((f) => f && `./src/${f.slice(2)}`),
+  ];
+  for (const file of need) {
+    if (file && !files.includes(`package/${file.slice(2)}`))
+      problems.push(`${name}: tarball missing ${file}`);
+  }
+  for (const file of files) {
+    if (/\.test\.tsx?$/.test(file)) problems.push(`${name}: tarball ships ${file}`);
   }
   return problems;
 }
@@ -87,10 +131,37 @@ export async function packSmoke(): Promise<string[]> {
   }
 }
 
+/** Packs each kit and returns what is wrong with the tarballs; empty when they can be published. */
+export async function kitPackSmoke(): Promise<string[]> {
+  const staging = await mkdtemp(join(tmpdir(), "emvb-kit-pack-"));
+  try {
+    const problems = await Promise.all(
+      KITS.map(async (kit) => {
+        const dir = join(ROOT, kit.dir);
+        const out = join(staging, kit.dir.split("/").at(-1) ?? "kit");
+        await run(["bun", "pm", "pack", "--destination", out, "--quiet"], dir);
+        const [tarball] = await Array.fromAsync(
+          new Bun.Glob("*.tgz").scan({ cwd: out, absolute: true }),
+        );
+        if (!tarball) return [`${kit.name}: no tarball`];
+        const pkg = JSON.parse(await run(["tar", "-xOf", tarball, "package/package.json"]));
+        const ext = ((await import(join(dir, "src/index.ts"))) as { default: { id: string } })
+          .default;
+        return kitProblems(kit.name, pkg as KitPackage, await run(["tar", "-tzf", tarball]), ext);
+      }),
+    );
+    return problems.flat();
+  } finally {
+    await rm(staging, { recursive: true, force: true });
+  }
+}
+
 async function main() {
-  const problems = await packSmoke();
+  const problems = [...(await packSmoke()), ...(await kitPackSmoke())];
   if (problems.length > 0) throw new Error(problems.join("\n"));
-  process.stdout.write("pack-smoke ok: the tarball exports TS source\n");
+  process.stdout.write(
+    "pack-smoke ok: the tarballs export TS source and the kits ship their files\n",
+  );
 }
 
 if (import.meta.main) {

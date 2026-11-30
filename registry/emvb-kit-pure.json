@@ -1,0 +1,16 @@
+{
+  "$schema": "./schema.json",
+  "name": "Pure.css",
+  "package": "@perkyzz/emvb-kit-pure",
+  "extensionId": "emvb-ext-pure",
+  "kind": "official",
+  "author": {
+    "name": "EmVB",
+    "github": "PerkyZZ999"
+  },
+  "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-pure",
+  "license": "MIT AND BSD-3-Clause",
+  "description": "Pure.css elements for the EmVB page builder: Link Button, Table, Horizontal Menu and Grid.",
+  "emvb": "^1.5",
+  "elements": 5
+}

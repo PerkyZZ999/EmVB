@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "The name shown on emvb.dev, e.g. Bulma."
+        },
+        "package": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 214,
+              "pattern": "^(?:@[a-z0-9][a-z0-9._-]*\\/)?[a-z0-9][a-z0-9._-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The npm package; null for an example you copy from its repository."
+        },
+        "extensionId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "description": "The id in defineExtension({ id }); stored in pages as ext:<id>/<element>."
+        },
+        "author": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "github": {
+              "description": "GitHub user name, without the @.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "description": "The source repository (https)."
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "SPDX license expression, as in package.json."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "emvb": {
+          "type": "string",
+          "pattern": "^[\\d^~<>=|.\\sx*-]*\\d[\\d^~<>=|.\\sx*-]*$",
+          "description": "The EmVB versions it works with, as a semver range, e.g. ^1.6."
+        },
+        "elements": {
+          "description": "How many elements it adds.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "kind": {
+          "type": "string",
+          "const": "official",
+          "description": "Built and checked in EmVB's repo."
+        }
+      },
+      "required": [
+        "name",
+        "package",
+        "extensionId",
+        "author",
+        "repository",
+        "license",
+        "description",
+        "emvb",
+        "kind"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "$schema": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "The name shown on emvb.dev, e.g. Bulma."
+        },
+        "package": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 214,
+              "pattern": "^(?:@[a-z0-9][a-z0-9._-]*\\/)?[a-z0-9][a-z0-9._-]*$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The npm package; null for an example you copy from its repository."
+        },
+        "extensionId": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]{0,63}$",
+          "description": "The id in defineExtension({ id }); stored in pages as ext:<id>/<element>."
+        },
+        "author": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 100
+            },
+            "github": {
+              "description": "GitHub user name, without the @.",
+              "type": "string",
+              "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9-]{0,38})$"
+            }
+          },
+          "required": [
+            "name"
+          ],
+          "additionalProperties": false
+        },
+        "repository": {
+          "type": "string",
+          "format": "uri",
+          "description": "The source repository (https)."
+        },
+        "license": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100,
+          "description": "SPDX license expression, as in package.json."
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "emvb": {
+          "type": "string",
+          "pattern": "^[\\d^~<>=|.\\sx*-]*\\d[\\d^~<>=|.\\sx*-]*$",
+          "description": "The EmVB versions it works with, as a semver range, e.g. ^1.6."
+        },
+        "elements": {
+          "description": "How many elements it adds.",
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 1000
+        },
+        "kind": {
+          "type": "string",
+          "const": "community"
+        },
+        "reviewedAt": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?$"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "The version EmVB's maintainers reviewed; null until the review is done."
+        }
+      },
+      "required": [
+        "name",
+        "package",
+        "extensionId",
+        "author",
+        "repository",
+        "license",
+        "description",
+        "emvb",
+        "kind",
+        "reviewedAt"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "title": "EmVB Extension Registry entry"
+}

@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **The five UI kits on npm (W-1155).** Install them like any package: `npm i @perkyzz/emvb-kit-bulma` (and `-carbon`, `-uikit`, `-pure`, `-spectrum`), versioned with EmVB. Only the package name is new: the extension ids stay `emvb-ext-<kit>`, so pages built with a 1.5 kit open and render unchanged. An extension package can now claim an id other than its name with `"emvb": { "extension": "<id>" }` in its `package.json`. See [UI kits](docs/guides/ui-kits.md).
+- **Extension Registry (W-1106).** [emvb.dev/extensions](https://emvb.dev/extensions/) lists the official UI kits and community extensions, each with its install and register lines. Community pages say plainly that extension code runs in your site with full access and which version EmVB's maintainers reviewed. daisyUI by Shahriar Robbani is the first community entry. To list your own, open a pull request with an entry in [`registry/`](registry/README.md); CI loads the published package with the same checks a site build runs.
+
 ### Changed
 
 - **For contributors (W-1141, #55).** Dev tools are on their latest compatible versions (axe-core Playwright 4.14.1, Vitest 5.1.2, Wrangler 4.168.0, Cloudflare Workers types, React types); Lucide 1.81 and Tabler 3.53 bring the Icon library to 15,070 icons. Oxlint is on 1.95; each place its new React rules flagged was reviewed (W-1149). Nothing changes on sites.

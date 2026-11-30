@@ -9,23 +9,35 @@ package and is registered on its own.
 
 | Kit | Package | Elements |
 | --- | --- | --- |
-| Bulma 1.0.4 | `emvb-ext-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification |
-| Carbon (`@carbon/styles` 1.120.0) | `emvb-ext-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification |
-| UIkit 3.25.31 | `emvb-ext-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
-| Pure.css 3.1.0 | `emvb-ext-pure` | Link Button, Table, Horizontal Menu, Grid with Grid Units |
-| Spectrum CSS (Button 14.2, Badge 6.2, Divider 5.2) | `emvb-ext-spectrum` | Button, Badge, Divider |
+| Bulma 1.0.4 | `@perkyzz/emvb-kit-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification |
+| Carbon (`@carbon/styles` 1.120.0) | `@perkyzz/emvb-kit-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification |
+| UIkit 3.25.31 | `@perkyzz/emvb-kit-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
+| Pure.css 3.1.0 | `@perkyzz/emvb-kit-pure` | Link Button, Table, Horizontal Menu, Grid with Grid Units |
+| Spectrum CSS (Button 14.2, Badge 6.2, Divider 5.2) | `@perkyzz/emvb-kit-spectrum` | Button, Badge, Divider |
 
-The packages live in the repository's [`examples/`](../../examples) folder. Each has a README with
-its elements, settings and the command that rebuilds its stylesheet.
+The kits are on npm, listed in the [Extension Registry](https://emvb.dev/extensions/), versioned
+with EmVB (kit 1.6.x works with EmVB 1.6 and later 1.x). Their source is in the repository's
+[`examples/`](../../examples) folder. Each has a README with its elements, settings and the command
+that rebuilds its stylesheet.
+
+Up to 1.5 the kits were not published, and the demos imported them as `emvb-ext-bulma` and so on.
+Only the package name changed: the elements keep their stored type (`ext:emvb-ext-bulma/card`), so
+pages built with a 1.5 kit open and render unchanged with the npm package.
 
 ## Register a kit
 
-Add the kits you want to `emvb({ extensions })` in `astro.config.mjs`:
+Install the kits you want next to EmVB:
+
+```bash
+npm i @perkyzz/emvb-kit-bulma @perkyzz/emvb-kit-uikit
+```
+
+Then add them to `emvb({ extensions })` in `astro.config.mjs`:
 
 ```js
 import { emvb } from "@perkyzz/emvb";
-import bulma from "emvb-ext-bulma";
-import uikit from "emvb-ext-uikit";
+import bulma from "@perkyzz/emvb-kit-bulma";
+import uikit from "@perkyzz/emvb-kit-uikit";
 
 emvb({ extensions: [bulma, uikit] });
 ```

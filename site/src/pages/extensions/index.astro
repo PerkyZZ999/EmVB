@@ -1,0 +1,160 @@
+---
+import SiteFooter from "../../components/SiteFooter.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { listings } from "../../data/extensions";
+import Base from "../../layouts/Base.astro";
+
+const groups = [
+  {
+    title: "Official",
+    intro: "Built and maintained in the EmVB repository and checked against every EmVB release.",
+    entries: listings.filter((entry) => entry.kind === "official"),
+  },
+  {
+    title: "Community",
+    intro:
+      "Made by other people. EmVB's maintainers review a package once before listing it; its code runs in your site with full access.",
+    entries: listings.filter((entry) => entry.kind === "community"),
+  },
+];
+---
+
+<Base
+  title="Extensions · EmVB"
+  description="The EmVB Extension Registry: official UI kits and community extensions that add elements to the EmVB editor."
+>
+  <SiteHeader />
+  <main id="content">
+    <section class="section blueprint intro">
+      <div class="wrap">
+        <p class="eyebrow">Extension Registry</p>
+        <h1>Extensions</h1>
+        <p class="lede">
+          Packages that add elements to the EmVB editor. Install one with npm, add it to{" "}
+          <code>emvb(&#123; extensions &#125;)</code> in your <code>astro.config.mjs</code> and
+          restart your site. To list your own, see{" "}
+          <a href="https://github.com/PerkyZZ999/EmVB/tree/main/registry">how to submit an entry</a>.
+        </p>
+      </div>
+    </section>
+
+    <div class="wrap groups">
+      {
+        groups.map((group) => (
+          <section class="group" aria-labelledby={`group-${group.title.toLowerCase()}`}>
+            <h2 id={`group-${group.title.toLowerCase()}`}>{group.title}</h2>
+            <p class="group-intro">{group.intro}</p>
+            <ul>
+              {group.entries.map((entry) => (
+                <li>
+                  <a href={`/extensions/${entry.slug}/`}>
+                    <span class="title">{entry.name}</span>
+                    <code class="package">{entry.package ?? "Example to copy, not on npm"}</code>
+                    <span class="summary">{entry.description}</span>
+                    <span class="meta">
+                      {entry.elements !== undefined && (
+                        <span>
+                          {entry.elements} {entry.elements === 1 ? "element" : "elements"}
+                        </span>
+                      )}
+                      <span>EmVB {entry.emvb}</span>
+                      {entry.kind === "community" && (
+                        <span>
+                          {entry.reviewedAt ? `Reviewed at ${entry.reviewedAt}` : "Review pending"}
+                        </span>
+                      )}
+                    </span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </main>
+  <SiteFooter />
+</Base>
+
+<style>
+  .intro {
+    padding-block: var(--space-9) var(--space-7);
+  }
+
+  h1 {
+    margin-block: var(--space-3);
+    font-size: var(--text-display);
+  }
+
+  .groups {
+    display: grid;
+    gap: var(--space-8);
+    padding-block: var(--space-7) var(--space-9);
+  }
+
+  .group h2 {
+    margin: 0 0 var(--space-2);
+    font-size: var(--text-h3);
+  }
+
+  .group-intro {
+    max-width: 70ch;
+    margin: 0 0 var(--space-4);
+    color: var(--ink-soft);
+  }
+
+  .group ul {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+    gap: var(--space-4);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .group a {
+    display: grid;
+    align-content: start;
+    gap: var(--space-2);
+    height: 100%;
+    padding: var(--space-5);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .group a:hover {
+    border-color: var(--accent);
+  }
+
+  .group a:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .title {
+    font-weight: 600;
+  }
+
+  .package {
+    color: var(--ink-soft);
+    font-size: var(--text-xs);
+    overflow-wrap: anywhere;
+  }
+
+  .summary {
+    color: var(--ink-soft);
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+    margin-top: var(--space-2);
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+  }
+</style>

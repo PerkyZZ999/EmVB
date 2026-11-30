@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { packProblems, packSmoke } from "./pack-smoke.ts";
+import { kitPackSmoke, kitProblems, packProblems, packSmoke } from "./pack-smoke.ts";
 
 describe("pack smoke (W-044, R-052)", () => {
   test("packed emvb tarball exports TypeScript source entrypoints", async () => {
@@ -64,6 +64,42 @@ describe("pack smoke (W-044, R-052)", () => {
       "the package is marked private",
       "dependencies.zod uses catalog:",
       "peerDependencies.emdash uses workspace:*",
+    ]);
+  });
+});
+
+describe("W-1155: the kit tarballs", () => {
+  test("each packed kit is publishable and ships the files its extension reads", async () => {
+    expect(await kitPackSmoke()).toEqual([]);
+  }, 120_000);
+
+  const name = "@perkyzz/emvb-kit-x";
+  const ext = { id: "emvb-ext-x", css: "./x.css", runtime: "./x.js" };
+  const good = {
+    name,
+    exports: { ".": "./src/index.ts" },
+    emvb: { extension: "emvb-ext-x" },
+    peerDependencies: { "@perkyzz/emvb": "^1.6" },
+  };
+  const files = [
+    "package/README.md",
+    "package/src/index.ts",
+    "package/src/x.css",
+    "package/src/x.js",
+  ];
+
+  test("a kit with its entry, README, css, runtime and claimed id has no problems", () => {
+    expect(kitProblems(name, good, files.join("\n"), ext)).toEqual([]);
+  });
+
+  test("a missing asset, an unclaimed id, a workspace peer and a test file are each reported", () => {
+    const pkg = { ...good, emvb: {}, peerDependencies: { "@perkyzz/emvb": "workspace:*" } };
+    const shipped = [...files.filter((f) => !f.endsWith(".js")), "package/src/index.test.ts"];
+    expect(kitProblems(name, pkg, shipped.join("\n"), ext)).toEqual([
+      "peerDependencies.@perkyzz/emvb uses workspace:*",
+      `${name}: package.json must set "emvb": { "extension": "emvb-ext-x" }`,
+      `${name}: tarball missing ./src/x.js`,
+      `${name}: tarball ships package/src/index.test.ts`,
     ]);
   });
 });

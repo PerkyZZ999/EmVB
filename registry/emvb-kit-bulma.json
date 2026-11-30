@@ -1,0 +1,16 @@
+{
+  "$schema": "./schema.json",
+  "name": "Bulma",
+  "package": "@perkyzz/emvb-kit-bulma",
+  "extensionId": "emvb-ext-bulma",
+  "kind": "official",
+  "author": {
+    "name": "EmVB",
+    "github": "PerkyZZ999"
+  },
+  "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-bulma",
+  "license": "MIT",
+  "description": "Bulma 1.0.4 elements for the EmVB page builder: Card, Button, Tag and Notification.",
+  "emvb": "^1.5",
+  "elements": 4
+}

@@ -1,13 +1,16 @@
 import type { APIRoute } from "astro";
 import { ALL_DOCS } from "../data/docs";
+import { listings } from "../data/extensions";
 
-/** The site's pages (home, playground, changelog, docs), on the site's own domain. */
+/** The site's pages (home, playground, changelog, docs, extensions), on the site's own domain. */
 const PATHS = [
   "/",
   "/playground/",
   "/changelog/",
   "/docs/",
   ...ALL_DOCS.map((doc) => `/docs/${doc.slug}/`),
+  "/extensions/",
+  ...listings.map((entry) => `/extensions/${entry.slug}/`),
 ];
 
 export const GET: APIRoute = ({ site }) => {

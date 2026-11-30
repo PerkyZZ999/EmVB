@@ -28,11 +28,11 @@ afterAll(() => rmSync(root, { recursive: true, force: true }));
 
 let n = 0;
 /** A fake extension package on disk; returns its module URL and site folder. */
-function pkg(name: string, files: Record<string, string>) {
+function pkg(name: string, files: Record<string, string>, manifest: object = { name }) {
   n += 1;
   const dir = join(root, `p${n}`, "node_modules", name);
   mkdirSync(join(dir, "src"), { recursive: true });
-  writeFileSync(join(dir, "package.json"), JSON.stringify({ name }));
+  writeFileSync(join(dir, "package.json"), JSON.stringify(manifest));
   writeFileSync(join(dir, "src", "index.ts"), "export default {};\n");
   for (const [file, text] of Object.entries(files)) {
     mkdirSync(join(dir, file, ".."), { recursive: true });
@@ -95,6 +95,27 @@ describe("prepareExtensionBuild (W-1086)", () => {
       expect(build.warnings.join("\n")).toContain(`emvb-ext-kit: css "${css}" ${why}`);
       expect(extensionAssets("emvb-ext-kit")).toBeUndefined();
     }
+  });
+
+  test("W-1155: a scoped package that declares the extension id in package.json owns it", () => {
+    const name = "@perkyzz/emvb-kit-x";
+    const { module, site } = pkg(
+      name,
+      { "src/kit.css": ".kit-a{}" },
+      { name, emvb: { extension: "emvb-ext-kit" } },
+    );
+    const build = prepareExtensionBuild(
+      rememberExtensions([ext("emvb-ext-kit", { module, css: "./kit.css" })]),
+      { root: site },
+    );
+    expect(build.warnings).toEqual([]);
+    expect(extensionAssets("emvb-ext-kit")?.css).toBe(".kit-a{}");
+    clearExtensions();
+    const other = prepareExtensionBuild(
+      rememberExtensions([ext("emvb-ext-other", { module, css: "./kit.css" })]),
+      { root: site },
+    );
+    expect(other.warnings.join()).toContain('belong to the package named "emvb-ext-other"');
   });
 
   test("refuses a module of another package, or no file: URL", () => {

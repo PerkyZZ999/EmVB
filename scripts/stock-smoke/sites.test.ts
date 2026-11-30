@@ -39,7 +39,9 @@ test("W-1096: each config adds EmVB with the hello extension, as the install gui
     const config = astroConfig(s);
     expect(config).toContain('import { emvb } from "@perkyzz/emvb";');
     expect(config).toContain('import hello from "emvb-ext-hello";');
-    expect(config).toContain("emvb({ extensions: [hello]");
+    // W-1155: and the five kits, from their npm package names.
+    expect(config).toContain('import uikit from "@perkyzz/emvb-kit-uikit";');
+    expect(config).toContain("emvb({ extensions: [hello, bulma, carbon, uikit, pure, spectrum]");
     expect(config.includes('visitorCookie: "never"')).toBe(s.cookie === "never");
     // The forms plugin only on Node (it pins Kumo, which the 1.4 Workers sites don't want).
     expect(config.includes("formsPlugin()")).toBe(s.platform === "node");

@@ -46,26 +46,27 @@ function nodeApis(): NodeApis | undefined {
 /** A relative file path inside the package: `./x.css`, `../styles/x.css`; no scheme, no `\`. */
 const RELATIVE = /^\.{1,2}\/[^\\:?#]+$/;
 
-function packageName(text: string): string | undefined {
+/** The extension ids a package.json claims: its unscoped name, and W-1155's `emvb.extension`. */
+function packageIds(text: string): string[] | undefined {
   try {
-    const name = (JSON.parse(text) as { name?: unknown } | null)?.name;
-    return typeof name === "string" && name !== "" ? name : undefined;
+    const pkg = JSON.parse(text) as { name?: unknown; emvb?: { extension?: unknown } } | null;
+    if (typeof pkg?.name !== "string" || pkg.name === "") return undefined;
+    const declared = pkg.emvb?.extension;
+    return [pkg.name.replace(/^@[^/]+\//, ""), ...(typeof declared === "string" ? [declared] : [])];
   } catch {
     return undefined;
   }
 }
 
-/** The package an extension module belongs to: its folder and unscoped name. */
-function packageOf(apis: NodeApis, file: string): { root: string; name: string } | undefined {
+/** The package an extension module belongs to: its folder and the extension ids it claims. */
+function packageOf(apis: NodeApis, file: string): { root: string; ids: string[] } | undefined {
   const { fs, path } = apis;
   let dir = path.dirname(file);
   for (let i = 0; i < 32; i += 1) {
     const manifest = path.join(dir, "package.json");
     // A package.json without a name (dist/esm's `{"type":"module"}`) isn't the package root.
-    const name = fs.existsSync(manifest)
-      ? packageName(fs.readFileSync(manifest, "utf8"))
-      : undefined;
-    if (name !== undefined) return { root: dir, name: name.replace(/^@[^/]+\//, "") };
+    const ids = fs.existsSync(manifest) ? packageIds(fs.readFileSync(manifest, "utf8")) : undefined;
+    if (ids !== undefined) return { root: dir, ids };
     const up = path.dirname(dir);
     if (up === dir) return undefined;
     dir = up;
@@ -217,8 +218,10 @@ export function prepareExtensionBuild(
       continue;
     }
     const pkg = packageOf(apis, moduleFile);
-    if (!pkg || pkg.name !== ext.id) {
-      say(`module must belong to the package named "${ext.id}"`);
+    if (!pkg?.ids.includes(ext.id)) {
+      say(
+        `module must belong to the package named "${ext.id}", or to one whose package.json sets "emvb": { "extension": "${ext.id}" }`,
+      );
       continue;
     }
     modules.push({ id: ext.id, file: moduleFile });

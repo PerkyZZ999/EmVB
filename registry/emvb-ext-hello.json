@@ -1,0 +1,16 @@
+{
+  "$schema": "./schema.json",
+  "name": "Hello (example)",
+  "package": null,
+  "extensionId": "emvb-ext-hello",
+  "kind": "official",
+  "author": {
+    "name": "EmVB",
+    "github": "PerkyZZ999"
+  },
+  "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-hello",
+  "license": "MIT",
+  "description": "The sample extension the Extensions guide builds step by step: one element, an editor panel, a data source, a stylesheet and a script. Not on npm: copy it to start your own.",
+  "emvb": "^1.4",
+  "elements": 1
+}

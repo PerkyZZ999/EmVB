@@ -1,8 +1,23 @@
 {
-  "name": "emvb-ext-carbon",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@perkyzz/emvb-kit-carbon",
+  "version": "1.5.1",
+  "description": "Carbon Design System elements for the EmVB page builder: Link Button, Tag, Tile and Inline Notification.",
+  "keywords": [
+    "carbon",
+    "emdash",
+    "emvb",
+    "emvb-extension"
+  ],
+  "homepage": "https://emvb.dev/extensions/emvb-kit-carbon/",
+  "bugs": {
+    "url": "https://github.com/PerkyZZ999/EmVB/issues"
+  },
   "license": "MIT AND Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerkyZZ999/EmVB.git",
+    "directory": "examples/emvb-ext-carbon"
+  },
   "files": [
     "src/index.ts",
     "src/carbon.css",
@@ -11,6 +26,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build:css": "bun build-css.ts && oxfmt src/carbon.css"
@@ -21,5 +39,8 @@
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.5"
+  },
+  "emvb": {
+    "extension": "emvb-ext-carbon"
   }
 }

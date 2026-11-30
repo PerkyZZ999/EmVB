@@ -2,13 +2,13 @@
  * W-1016: cut a release.
  *
  *   bun scripts/release.ts prepare <version> [--date YYYY-MM-DD]
- *     Bumps the three packages, their exact cross-dependencies, PLUGIN_VERSION, BRIDGE_VERSION,
- *     the smoke test and the seeds that name them, cuts the CHANGELOG's Unreleased section and,
+ *     Bumps the packages (W-1155: the kits too, with their peer range), their exact
+ *     cross-dependencies, PLUGIN_VERSION, BRIDGE_VERSION, the smoke test and the seeds that name them, cuts the CHANGELOG's Unreleased section and,
  *     for a minor release, adds its pages to the compatibility corpus (W-1017).
  *     Review the diff, update the README's release line by hand, run the release gate, commit.
  *
  *   bun scripts/release.ts pack <version> [--out <dir>]
- *     Runs pack:smoke, packs the three packages into <dir> (default dist/release-<version>),
+ *     Runs pack:smoke, packs the packages (the kits too) into <dir> (default dist/release-<version>),
  *     writes release-notes.md from the CHANGELOG, and prints checksums, the npm publish lines and
  *     the tag and GitHub release commands. It publishes, tags and pushes nothing.
  */
@@ -20,12 +20,21 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dirname, "..");
 const REPO = "https://github.com/PerkyZZ999/EmVB";
 
+/** W-1155 (D-076): the official UI kits, versioned with EmVB, peer `@perkyzz/emvb` `^<minor>`. */
+export const KITS = ["bulma", "carbon", "uikit", "pure", "spectrum"].map((kit) => ({
+  dir: `examples/emvb-ext-${kit}`,
+  name: `@perkyzz/emvb-kit-${kit}`,
+}));
+
 /** Publish order: each package after the ones it depends on. */
 export const PACKAGES = [
   { dir: "packages/emvb-icons", name: "@perkyzz/emvb-icons" },
   { dir: "packages/emvb", name: "@perkyzz/emvb" },
+  ...KITS,
   { dir: "packages/emvb-mcp", name: "@perkyzz/emvb-mcp" },
-] as const;
+];
+
+const minor = (v: string) => v.split(".").slice(0, 2).join(".");
 
 /** Files whose text names the current version, and the exact strings that do. */
 export const VERSIONED: { file: string; patterns: ((v: string) => string)[] }[] = [
@@ -34,7 +43,14 @@ export const VERSIONED: { file: string; patterns: ((v: string) => string)[] }[] 
     patterns: [
       (v: string) => `"version": "${v}"`,
       ...PACKAGES.map((dep) => (v: string) => `"${dep.name}": "${v}"`),
+      // A kit's peer range follows EmVB's minor: kit 1.6.x needs EmVB ^1.6.
+      ...(KITS.includes(p) ? [(v: string) => `"@perkyzz/emvb": "^${minor(v)}"`] : []),
     ],
+  })),
+  // W-1106: the kits' registry entries list the same EmVB range as the kits' peer dependency.
+  ...KITS.map((kit) => ({
+    file: `registry/${kit.name.replace("@perkyzz/", "")}.json`,
+    patterns: [(v: string) => `"emvb": "^${minor(v)}"`],
   })),
   {
     file: "packages/emvb/src/constants.ts",

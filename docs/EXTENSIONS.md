@@ -68,7 +68,7 @@ These keys are additive and optional. An extension without them works exactly as
 import { defineExtension } from "@perkyzz/emvb";
 
 export default defineExtension({
-  id: "emvb-ext-hello",            // must equal the package name (unscoped)
+  id: "emvb-ext-hello",            // the package name (unscoped), or package.json "emvb.extension"
   module: import.meta.url,         // this module; needed for css, runtime and server bundling
   classes: { prefix: "hello-", allow: ["hello-card", "hello-title", "hello-wave"] },
   css: "./hello.css",              // relative to `module`, inside the package

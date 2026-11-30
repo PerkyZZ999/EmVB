@@ -201,7 +201,7 @@ export type ExtensionSource = {
   resolve: () => Readonly<Record<string, string>> | Promise<Readonly<Record<string, string>>>;
 };
 
-/** One extension package. `id` is the package name (unscoped), e.g. `emvb-ext-hello`. */
+/** One extension package. `id` is usually the package name (unscoped), e.g. `emvb-ext-hello`. */
 export type EmVBExtension = {
   extensionApi: ExtensionApiVersion;
   id: string;

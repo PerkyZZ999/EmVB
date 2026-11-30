@@ -1,8 +1,23 @@
 {
-  "name": "emvb-ext-bulma",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@perkyzz/emvb-kit-bulma",
+  "version": "1.5.1",
+  "description": "Bulma 1.0.4 elements for the EmVB page builder: Card, Button, Tag and Notification.",
+  "keywords": [
+    "bulma",
+    "emdash",
+    "emvb",
+    "emvb-extension"
+  ],
+  "homepage": "https://emvb.dev/extensions/emvb-kit-bulma/",
+  "bugs": {
+    "url": "https://github.com/PerkyZZ999/EmVB/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerkyZZ999/EmVB.git",
+    "directory": "examples/emvb-ext-bulma"
+  },
   "files": [
     "src/index.ts",
     "src/bulma.css",
@@ -11,6 +26,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build:css": "bun build-css.ts && oxfmt src/bulma.css"
@@ -21,5 +39,8 @@
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.5"
+  },
+  "emvb": {
+    "extension": "emvb-ext-bulma"
   }
 }

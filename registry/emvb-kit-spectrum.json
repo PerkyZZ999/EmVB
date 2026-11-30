@@ -1,0 +1,16 @@
+{
+  "$schema": "./schema.json",
+  "name": "Spectrum CSS",
+  "package": "@perkyzz/emvb-kit-spectrum",
+  "extensionId": "emvb-ext-spectrum",
+  "kind": "official",
+  "author": {
+    "name": "EmVB",
+    "github": "PerkyZZ999"
+  },
+  "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-spectrum",
+  "license": "MIT AND Apache-2.0",
+  "description": "Adobe Spectrum CSS elements for the EmVB page builder: Button, Badge and Divider.",
+  "emvb": "^1.5",
+  "elements": 3
+}

@@ -1,4 +1,4 @@
-# emvb-ext-uikit
+# @perkyzz/emvb-kit-uikit
 
 UIkit 3.25.31 elements for EmVB, with UIkit's own class names and markup:
 
@@ -19,14 +19,20 @@ so their text meets WCAG AA contrast.
 UIkit's styles are compiled from Less with fixed values, so they don't follow the Site styles
 colours or fonts.
 
-Register it in `astro.config`:
+Install it next to [EmVB](https://emvb.dev) (`@perkyzz/emvb`):
+
+```bash
+npm i @perkyzz/emvb-kit-uikit
+```
+
+Then register it in `astro.config`:
 
 ```js
 import { emvb } from "@perkyzz/emvb";
-import uikit from "emvb-ext-uikit";
+import uikit from "@perkyzz/emvb-kit-uikit";
 
 emvb({ extensions: [uikit] });
 ```
 
-Run `bun run build:css` in this package to rebuild the stylesheet and copy UIkit's JavaScript.
+In the [EmVB repository](https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-uikit), run `bun run build:css` in this package to rebuild the stylesheet and copy UIkit's JavaScript.
 The [upstream license](LICENSE-UIkit.md) applies to the compiled component styles and the script.

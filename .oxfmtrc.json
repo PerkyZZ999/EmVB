@@ -8,6 +8,7 @@
     "**/dist/**",
     "**/.astro/**",
     "packages/emvb-icons/**",
-    "**/*.generated.ts"
+    "**/*.generated.ts",
+    "registry/schema.json"
   ]
 }

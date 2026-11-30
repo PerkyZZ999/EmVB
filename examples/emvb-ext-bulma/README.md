@@ -1,4 +1,4 @@
-# emvb-ext-bulma
+# @perkyzz/emvb-kit-bulma
 
 Bulma 1.0.4 components for EmVB, with Bulma's native (prefixed) class names:
 
@@ -19,15 +19,21 @@ extension's wrapper, so the rest of the page keeps its own look. The button adds
 for keyboard focus. Bulma's colours come from its own `--bulma-*` variables; they are not linked to
 the site's styles (Bulma reads colours as separate hue, saturation and lightness variables).
 
-Register it in `astro.config`:
+Install it next to [EmVB](https://emvb.dev) (`@perkyzz/emvb`):
+
+```bash
+npm i @perkyzz/emvb-kit-bulma
+```
+
+Then register it in `astro.config`:
 
 ```js
 import { emvb } from "@perkyzz/emvb";
-import bulma from "emvb-ext-bulma";
+import bulma from "@perkyzz/emvb-kit-bulma";
 
 emvb({ extensions: [bulma] });
 ```
 
-Run `bun run build:css` in this package to rebuild `src/bulma.css` from the pinned `bulma`
+In the [EmVB repository](https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-bulma), run `bun run build:css` in this package to rebuild `src/bulma.css` from the pinned `bulma`
 package (`src/bulma.scss`, `build-css.ts`). The [upstream license](LICENSE-Bulma.txt) applies to
 the compiled component styles.

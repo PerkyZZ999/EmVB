@@ -1,4 +1,4 @@
-# emvb-ext-pure
+# @perkyzz/emvb-kit-pure
 
 Pure.css 3.1.0 elements for EmVB, with Pure's own class names:
 
@@ -14,16 +14,22 @@ Pure.css 3.1.0 elements for EmVB, with Pure's own class names:
   `pure-u-2-3`, `pure-u-1-4`, `pure-u-3-4`): a row that takes only Grid Units, each with a width
   and a slot for your own content.
 
-Register it in `astro.config`:
+Install it next to [EmVB](https://emvb.dev) (`@perkyzz/emvb`):
+
+```bash
+npm i @perkyzz/emvb-kit-pure
+```
+
+Then register it in `astro.config`:
 
 ```js
 import { emvb } from "@perkyzz/emvb";
-import pure from "emvb-ext-pure";
+import pure from "@perkyzz/emvb-kit-pure";
 
 emvb({ extensions: [pure] });
 ```
 
-Run `bun run build:css` in this package to rebuild the bundled stylesheet from the pinned
+In the [EmVB repository](https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-pure), run `bun run build:css` in this package to rebuild the bundled stylesheet from the pinned
 `purecss` package. It takes the Buttons, Tables, Grids (core and units) and Menus (core,
 horizontal and skin) modules, leaves out Base (Pure's global reset) and the legacy `opera-only`
 selector, and appends `src/overrides.css` (focus rings, contrast fixes and grid unit widths).

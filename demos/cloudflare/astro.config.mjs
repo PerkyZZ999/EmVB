@@ -4,12 +4,12 @@ import { d1, r2 } from "@emdash-cms/cloudflare";
 import { defineConfig } from "astro/config";
 import { formsPlugin } from "@emdash-cms/plugin-forms";
 import { emvb } from "@perkyzz/emvb";
-import bulma from "emvb-ext-bulma";
-import carbon from "emvb-ext-carbon";
+import bulma from "@perkyzz/emvb-kit-bulma";
+import carbon from "@perkyzz/emvb-kit-carbon";
 import hello from "emvb-ext-hello";
-import pure from "emvb-ext-pure";
-import spectrum from "emvb-ext-spectrum";
-import uikit from "emvb-ext-uikit";
+import pure from "@perkyzz/emvb-kit-pure";
+import spectrum from "@perkyzz/emvb-kit-spectrum";
+import uikit from "@perkyzz/emvb-kit-uikit";
 import emdash from "emdash/astro";
 
 /** W-1035: e2e runs give the demo a fresh folder for local D1 and R2 (default .wrangler/state). */

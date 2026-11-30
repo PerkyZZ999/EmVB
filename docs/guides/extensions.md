@@ -33,6 +33,11 @@ This guide explains how extensions work and walks through writing one. The
 
 ## Install an extension
 
+Find one in the [Extension Registry](https://emvb.dev/extensions/): the official UI kits and
+community extensions, each with its install line. Extension code runs in your site with full
+access, so install only what you trust. Community entries say which version EmVB's maintainers
+reviewed.
+
 Install the package, then list it in `emvb()`:
 
 ```js
@@ -70,7 +75,7 @@ script. This walk-through builds the same thing step by step.
 ### 1. The package
 
 An extension is an ES module that default-exports `defineExtension({ ... })`. Its `id` must be
-the package name, without a scope:
+the package name, without a scope (`@you/emvb-ext-hello` can use `emvb-ext-hello`):
 
 ```text
 emvb-ext-hello/
@@ -79,6 +84,12 @@ emvb-ext-hello/
   src/hello.css       the stylesheet (optional)
   src/hello-runtime.js  the browser script (optional)
 ```
+
+A package whose name differs from the id can claim it in `package.json` instead, the way the
+official kits do (`@perkyzz/emvb-kit-bulma` keeps the id `emvb-ext-bulma`):
+`"emvb": { "extension": "emvb-ext-bulma" }`. Without one of the two, EmVB ignores the extension's
+`css` and `runtime` and leaves it out of the server build. The id is stored in every page that
+uses the extension's elements (`ext:emvb-ext-hello/greeting`), so never change it once published.
 
 List `@perkyzz/emvb` as a peer dependency (`"^1.4.0"` if you use classes, `css`, `runtime` or
 `module`, which arrived in 1.4).
@@ -314,6 +325,13 @@ Sources are read-only. They are not a place to store content; use EmDash collect
    without the element: none of them are.
 4. Build for production (`astro build`) and check the same on the built site, on Node or
    Cloudflare, whichever you deploy to.
+
+### 8. List it in the registry
+
+Publish the package on npm, then open a pull request that adds its entry to
+[`registry/`](../../registry/README.md). CI loads the published package with the same checks as a
+site build, and a maintainer reviews it once before it appears on
+[emvb.dev/extensions](https://emvb.dev/extensions/).
 
 ## Remove an extension
 

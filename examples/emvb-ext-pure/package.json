@@ -1,8 +1,23 @@
 {
-  "name": "emvb-ext-pure",
-  "version": "0.1.0",
-  "private": true,
-  "license": "MIT",
+  "name": "@perkyzz/emvb-kit-pure",
+  "version": "1.5.1",
+  "description": "Pure.css elements for the EmVB page builder: Link Button, Table, Horizontal Menu and Grid.",
+  "keywords": [
+    "emdash",
+    "emvb",
+    "emvb-extension",
+    "pure"
+  ],
+  "homepage": "https://emvb.dev/extensions/emvb-kit-pure/",
+  "bugs": {
+    "url": "https://github.com/PerkyZZ999/EmVB/issues"
+  },
+  "license": "MIT AND BSD-3-Clause",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerkyZZ999/EmVB.git",
+    "directory": "examples/emvb-ext-pure"
+  },
   "files": [
     "src/index.ts",
     "src/pure.css",
@@ -12,6 +27,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build:css": "bun build-css.ts && oxfmt src/pure.css"
   },
@@ -20,5 +38,8 @@
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.5"
+  },
+  "emvb": {
+    "extension": "emvb-ext-pure"
   }
 }

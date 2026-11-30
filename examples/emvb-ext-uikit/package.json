@@ -1,8 +1,23 @@
 {
-  "name": "emvb-ext-uikit",
-  "version": "0.1.0",
-  "private": true,
+  "name": "@perkyzz/emvb-kit-uikit",
+  "version": "1.5.1",
+  "description": "UIkit 3 elements for the EmVB page builder: Badge, Button, Card, Alert and Accordion.",
+  "keywords": [
+    "emdash",
+    "emvb",
+    "emvb-extension",
+    "uikit"
+  ],
+  "homepage": "https://emvb.dev/extensions/emvb-kit-uikit/",
+  "bugs": {
+    "url": "https://github.com/PerkyZZ999/EmVB/issues"
+  },
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PerkyZZ999/EmVB.git",
+    "directory": "examples/emvb-ext-uikit"
+  },
   "files": [
     "src/index.ts",
     "src/uikit.css",
@@ -13,6 +28,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "build:css": "bun build-css.mjs && oxfmt src/uikit.css"
   },
@@ -22,5 +40,8 @@
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.5"
+  },
+  "emvb": {
+    "extension": "emvb-ext-uikit"
   }
 }

@@ -7,11 +7,11 @@
  *
  * dev: sign in (dev-bypass), Set up EmVB, publish a page with the 1.4 elements (a Menu whose item
  * opens a published Section as a mega panel, a Theme toggle, a Search form, a Form with two steps,
- * the hello extension's Greeting), a plain page and a page made from the Landing starter template
- * in the editor; check the public HTML, the canvas and the public page in a browser. 1.4.1: a
- * missing extension renders nothing for visitors, the site's visitorCookie mode, a Loop's Post
- * image stored the way EmDash's admin stores a picked upload, a link Button takes the site-wide
- * `button` default. prod: read the same pages back from the production server (same database).
+ * the hello extension's Greeting, W-1155's four CSS kits), a plain page and a page made from the
+ * Landing starter template in the editor; check the public HTML, the canvas and the public page
+ * in a browser. 1.4.1: a missing extension renders nothing for visitors, the site's visitorCookie
+ * mode, a Loop's Post image stored the way EmDash's admin stores a picked upload, a link Button
+ * takes the site-wide `button` default. prod: read the same pages back from the production server (same database).
  * Add each release's new checks here.
  */
 import { chromium } from "@playwright/test";
@@ -31,6 +31,13 @@ const check = (name: string, ok: boolean, detail = "") => {
   say(`${ok ? "ok  " : "FAIL"} ${name}${detail ? `  (${detail})` : ""}`);
 };
 const count = (text: string, part: string) => text.split(part).length - 1;
+/** W-1155: kit, a class its element renders (its CSS has a rule for it), the element's text. */
+const KIT_CHECKS = [
+  ["Bulma", "bulma-tag", "Bulma kit tag"],
+  ["Carbon", "cds--tag", "Carbon kit tag"],
+  ["Pure", "pure-button", "Pure kit button"],
+  ["Spectrum", "spectrum-Badge", "Spectrum kit badge"],
+] as const;
 /** Scripts on the page, without the dev server's own Vite client (dev only, never built). */
 const scripts = (html: string) =>
   (html.match(/<script\b[^>]*>/g) ?? []).filter((tag) => !tag.includes("/@vite/client")).length;
@@ -174,6 +181,13 @@ function checkFeaturePage(html: string, where: string) {
       count(html, ".hello-card") >= 1 && rules <= 1,
       `${rules}`,
     );
+    // W-1155: each CSS kit renders its element from the npm package, with its stylesheet.
+    for (const [kit, className, label] of KIT_CHECKS) {
+      check(
+        `${where}: ${kit} kit renders with its CSS`,
+        html.includes(label) && html.includes(className) && html.includes(`.${className}`),
+      );
+    }
   }
 }
 
@@ -391,6 +405,26 @@ const children = [
           id: "greet001",
           type: "ext:emvb-ext-hello/greeting",
           props: { text: "Hello from the stock smoke" },
+        },
+        {
+          id: "kitb0001",
+          type: "ext:emvb-ext-bulma/tag",
+          props: { text: "Bulma kit tag", color: "primary" },
+        },
+        {
+          id: "kitc0001",
+          type: "ext:emvb-ext-carbon/tag",
+          props: { label: "Carbon kit tag", type: "blue" },
+        },
+        {
+          id: "kitp0001",
+          type: "ext:emvb-ext-pure/link-button",
+          props: { text: "Pure kit button", href: "/", variant: "primary" },
+        },
+        {
+          id: "kits0001",
+          type: "ext:emvb-ext-spectrum/badge",
+          props: { text: "Spectrum kit badge", variant: "neutral" },
         },
       ]
     : []),

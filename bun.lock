@@ -19,6 +19,7 @@
         "oxlint": "1.95.0",
         "remixicon": "4.8.0",
         "typescript": "7.0.2",
+        "zod": "4.6.7",
       },
     },
     "demos/cloudflare": {
@@ -30,14 +31,14 @@
         "@emdash-cms/cloudflare": "1.6.0",
         "@emdash-cms/plugin-forms": "0.2.14",
         "@perkyzz/emvb": "workspace:*",
+        "@perkyzz/emvb-kit-bulma": "workspace:*",
+        "@perkyzz/emvb-kit-carbon": "workspace:*",
+        "@perkyzz/emvb-kit-pure": "workspace:*",
+        "@perkyzz/emvb-kit-spectrum": "workspace:*",
+        "@perkyzz/emvb-kit-uikit": "workspace:*",
         "astro": "7.4.13",
         "emdash": "1.6.0",
-        "emvb-ext-bulma": "workspace:*",
-        "emvb-ext-carbon": "workspace:*",
         "emvb-ext-hello": "workspace:*",
-        "emvb-ext-pure": "workspace:*",
-        "emvb-ext-spectrum": "workspace:*",
-        "emvb-ext-uikit": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
       },
@@ -54,22 +55,22 @@
         "@astrojs/react": "^7.1.9",
         "@emdash-cms/plugin-forms": "0.2.14",
         "@perkyzz/emvb": "workspace:*",
+        "@perkyzz/emvb-kit-bulma": "workspace:*",
+        "@perkyzz/emvb-kit-carbon": "workspace:*",
+        "@perkyzz/emvb-kit-pure": "workspace:*",
+        "@perkyzz/emvb-kit-spectrum": "workspace:*",
+        "@perkyzz/emvb-kit-uikit": "workspace:*",
         "astro": "7.4.13",
         "emdash": "1.6.0",
-        "emvb-ext-bulma": "workspace:*",
-        "emvb-ext-carbon": "workspace:*",
         "emvb-ext-hello": "workspace:*",
-        "emvb-ext-pure": "workspace:*",
-        "emvb-ext-spectrum": "workspace:*",
-        "emvb-ext-uikit": "workspace:*",
         "react": "19.3.1",
         "react-dom": "19.3.1",
         "sharp": "0.35.5",
       },
     },
     "examples/emvb-ext-bulma": {
-      "name": "emvb-ext-bulma",
-      "version": "0.1.0",
+      "name": "@perkyzz/emvb-kit-bulma",
+      "version": "1.5.1",
       "devDependencies": {
         "bulma": "1.0.4",
         "sass": "1.108.2",
@@ -79,8 +80,8 @@
       },
     },
     "examples/emvb-ext-carbon": {
-      "name": "emvb-ext-carbon",
-      "version": "0.1.0",
+      "name": "@perkyzz/emvb-kit-carbon",
+      "version": "1.5.1",
       "devDependencies": {
         "@carbon/styles": "1.120.0",
         "sass": "1.108.2",
@@ -97,8 +98,8 @@
       },
     },
     "examples/emvb-ext-pure": {
-      "name": "emvb-ext-pure",
-      "version": "0.1.0",
+      "name": "@perkyzz/emvb-kit-pure",
+      "version": "1.5.1",
       "devDependencies": {
         "purecss": "3.1.0",
       },
@@ -107,8 +108,8 @@
       },
     },
     "examples/emvb-ext-spectrum": {
-      "name": "emvb-ext-spectrum",
-      "version": "0.1.0",
+      "name": "@perkyzz/emvb-kit-spectrum",
+      "version": "1.5.1",
       "devDependencies": {
         "@spectrum-css/badge": "6.2.0",
         "@spectrum-css/button": "14.2.0",
@@ -120,8 +121,8 @@
       },
     },
     "examples/emvb-ext-uikit": {
-      "name": "emvb-ext-uikit",
-      "version": "0.1.0",
+      "name": "@perkyzz/emvb-kit-uikit",
+      "version": "1.5.1",
       "devDependencies": {
         "less": "4.9.1",
         "uikit": "3.25.31",
@@ -791,6 +792,16 @@
 
     "@perkyzz/emvb-icons": ["@perkyzz/emvb-icons@workspace:packages/emvb-icons"],
 
+    "@perkyzz/emvb-kit-bulma": ["@perkyzz/emvb-kit-bulma@workspace:examples/emvb-ext-bulma"],
+
+    "@perkyzz/emvb-kit-carbon": ["@perkyzz/emvb-kit-carbon@workspace:examples/emvb-ext-carbon"],
+
+    "@perkyzz/emvb-kit-pure": ["@perkyzz/emvb-kit-pure@workspace:examples/emvb-ext-pure"],
+
+    "@perkyzz/emvb-kit-spectrum": ["@perkyzz/emvb-kit-spectrum@workspace:examples/emvb-ext-spectrum"],
+
+    "@perkyzz/emvb-kit-uikit": ["@perkyzz/emvb-kit-uikit@workspace:examples/emvb-ext-uikit"],
+
     "@perkyzz/emvb-mcp": ["@perkyzz/emvb-mcp@workspace:packages/emvb-mcp"],
 
     "@phosphor-icons/react": ["@phosphor-icons/react@2.1.10", "", { "peerDependencies": { "react": ">= 16.8", "react-dom": ">= 16.8" } }, "sha512-vt8Tvq8GLjheAZZYa+YG/pW7HDbov8El/MANW8pOAz4eGxrwhnbfrQZq0Cp4q8zBEu8NIhHdnr+r8thnfRSNYA=="],
@@ -1257,17 +1268,7 @@
 
     "emdash": ["emdash@1.6.0", "", { "dependencies": { "@atcute/client": "^5.0.0", "@atcute/identity-resolver": "^2.0.0", "@atcute/lexicons": "^2.0.0", "@atcute/multibase": "^1.2.0", "@emdash-cms/admin": "1.6.0", "@emdash-cms/auth": "1.6.0", "@emdash-cms/blocks": "1.6.0", "@emdash-cms/gutenberg-to-portable-text": "1.6.0", "@emdash-cms/plugin-types": "0.6.1", "@emdash-cms/registry-client": "0.7.3", "@emdash-cms/registry-lexicons": "0.7.1", "@emdash-cms/registry-verification": "0.4.0", "@floating-ui/react": "^0.27.16", "@modelcontextprotocol/sdk": "^1.26.0", "@oslojs/crypto": "^1.0.1", "@oslojs/encoding": "^1.1.0", "@phosphor-icons/react": "^2.1.10", "@portabletext/toolkit": "^5.0.1", "@portabletext/types": "^2.0.15", "@tiptap/core": "3.32.0", "@tiptap/extension-code": "3.32.0", "@tiptap/extension-code-block": "3.32.0", "@tiptap/extension-code-block-lowlight": "3.20.0", "@tiptap/extension-focus": "3.32.0", "@tiptap/extension-image": "3.32.0", "@tiptap/extension-link": "3.32.0", "@tiptap/extension-list": "3.32.0", "@tiptap/extension-placeholder": "3.32.0", "@tiptap/extension-subscript": "3.32.0", "@tiptap/extension-superscript": "3.32.0", "@tiptap/extension-text-align": "3.32.0", "@tiptap/extension-typography": "3.32.0", "@tiptap/extension-underline": "3.32.0", "@tiptap/pm": "3.32.0", "@tiptap/react": "3.32.0", "@tiptap/starter-kit": "3.32.0", "@tiptap/suggestion": "3.32.0", "@tiptap/y-tiptap": "3.2.0", "@unpic/placeholder": "^0.1.2", "arctic": "^3.7.0", "astro-portabletext": "^0.11.0", "blurhash": "^2.0.5", "citty": "^0.2.2", "consola": "^3.4.2", "croner": "^10.0.1", "highlight.js": "11.11.2", "htmlparser2": "^8.0.2", "jose": "^6.1.3", "jpeg-js": "^0.4.4", "jsonc-parser": "^3.3.1", "kysely": "^0.29.0", "lib0": "^0.2.117", "lowlight": "^3.3.0", "marked": "^17.0.3", "mime": "^4.1.0", "modern-tar": "^0.7.5", "picocolors": "^1.1.1", "proper-lockfile": "^4.1.2", "sanitize-html": "^2.17.1", "sax": "^1.4.1", "smol-toml": "^1.6.0", "ulidx": "^2.4.1", "upng-js": "^2.1.0", "ws": "^8.21.3", "y-protocols": "^1.0.7", "yjs": "^13.6.0", "zod": "4.6.7" }, "optionalDependencies": { "@libsql/kysely-libsql": "^0.4.0", "pg": "^8.0.0" }, "peerDependencies": { "@astrojs/react": ">=5.0.0-beta.0", "@emdash-cms/auth-atproto": ">=0.2.8", "astro": ">=6.0.0-beta.0", "react": ">=18.0.0", "react-dom": ">=18.0.0" }, "optionalPeers": ["@emdash-cms/auth-atproto"], "bin": { "em": "./dist/cli/index.mjs", "emdash": "./dist/cli/index.mjs" } }, "sha512-AbHLzp8gbH9H7oJAjeDB3ULth3/BjC04tFuB70EjuF7KXgFI7IF93UeyCvkojlHO/0I8tqgbjH+35Fg/9zYNeQ=="],
 
-    "emvb-ext-bulma": ["emvb-ext-bulma@workspace:examples/emvb-ext-bulma"],
-
-    "emvb-ext-carbon": ["emvb-ext-carbon@workspace:examples/emvb-ext-carbon"],
-
     "emvb-ext-hello": ["emvb-ext-hello@workspace:examples/emvb-ext-hello"],
-
-    "emvb-ext-pure": ["emvb-ext-pure@workspace:examples/emvb-ext-pure"],
-
-    "emvb-ext-spectrum": ["emvb-ext-spectrum@workspace:examples/emvb-ext-spectrum"],
-
-    "emvb-ext-uikit": ["emvb-ext-uikit@workspace:examples/emvb-ext-uikit"],
 
     "encodeurl": ["encodeurl@2.0.0", "", {}, "sha512-Q0n9HRi4m6JuGIV1eFlmvJB7ZEVxu93IrMyiMsGC0lrMJMWzRgx6WGquyfQgZVb31vhGgXnfmPNNXmxnOkRBrg=="],
 

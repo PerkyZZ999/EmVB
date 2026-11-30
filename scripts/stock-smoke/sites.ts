@@ -157,9 +157,13 @@ const LIGHT_DARK = `	vite: {
 	},
 `;
 
-/** The site's astro.config.mjs: its template's, with EmVB and the extension added as the guide says. */
+/** W-1155: the official UI kits, installed from their packed tarballs like any npm package. */
+const KITS = ["bulma", "carbon", "uikit", "pure", "spectrum"];
+const kitImports = KITS.map((kit) => `import ${kit} from "@perkyzz/emvb-kit-${kit}";\n`).join("");
+
+/** The site's astro.config.mjs: its template's, with EmVB and the extensions added as the guides say. */
 export function astroConfig(site: StockSite): string {
-  const options = `{ extensions: [hello]${site.cookie === "never" ? ', visitorCookie: "never"' : ""} }`;
+  const options = `{ extensions: [hello, ${KITS.join(", ")}]${site.cookie === "never" ? ', visitorCookie: "never"' : ""} }`;
   const lightDark = site.emdash !== "1.4.0";
   const head =
     site.platform === "node"
@@ -168,7 +172,7 @@ import react from "@astrojs/react";
 import { defineConfig, fontProviders } from "astro/config";
 import { emvb } from "@perkyzz/emvb";
 import hello from "emvb-ext-hello";
-import { formsPlugin } from "@emdash-cms/plugin-forms";
+${kitImports}import { formsPlugin } from "@emdash-cms/plugin-forms";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
 `
@@ -178,7 +182,7 @@ import { d1, r2 } from "@emdash-cms/cloudflare";
 import { defineConfig, fontProviders } from "astro/config";
 import { emvb } from "@perkyzz/emvb";
 import hello from "emvb-ext-hello";
-import emdash from "emdash/astro";
+${kitImports}import emdash from "emdash/astro";
 `;
   const emdash =
     site.platform === "node"

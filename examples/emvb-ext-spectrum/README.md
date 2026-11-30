@@ -1,4 +1,4 @@
-# emvb-ext-spectrum
+# @perkyzz/emvb-kit-spectrum
 
 The Spectrum CSS extension provides three elements in the Add panel's Content group, each with
 Adobe Spectrum's own class names:
@@ -10,11 +10,17 @@ Adobe Spectrum's own class names:
   Notice and Negative variants.
 - **Spectrum Divider**: an `<hr class="spectrum-Divider">` in the Small, Medium or Large size.
 
-Register it in `astro.config`:
+Install it next to [EmVB](https://emvb.dev) (`@perkyzz/emvb`):
+
+```bash
+npm i @perkyzz/emvb-kit-spectrum
+```
+
+Then register it in `astro.config`:
 
 ```js
 import { emvb } from "@perkyzz/emvb";
-import spectrum from "emvb-ext-spectrum";
+import spectrum from "@perkyzz/emvb-kit-spectrum";
 
 emvb({ extensions: [spectrum] });
 ```
@@ -25,6 +31,6 @@ Button, Badge and Divider components. The tokens are declared on the extension's
 for Spectrum's `is-*` state classes are dropped, since those classes are set by Spectrum's scripts
 and EmVB never emits them.
 
-Run `bun run build:css` in this package to rebuild the stylesheet from the pinned
+In the [EmVB repository](https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-spectrum), run `bun run build:css` in this package to rebuild the stylesheet from the pinned
 `@spectrum-css/*` packages. The upstream [Spectrum CSS license](LICENSE-Spectrum.txt) (Apache-2.0)
 applies to the bundled CSS.

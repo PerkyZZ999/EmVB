@@ -1,13 +1,13 @@
 /**
  * The stock install smoke a release runs (W-1084, W-1095; one command since W-1096): EmVB's packed
  * tarballs installed on six stock EmDash sites (1.4.0, 1.5.0 and 1.6.0, Node and Cloudflare, with
- * the hello extension), `astro check`, then scripts/stock-smoke/checks.ts on the dev server and on
+ * the hello extension and, since W-1155, the five packed UI kits), `astro check`, then scripts/stock-smoke/checks.ts on the dev server and on
  * the production build of each. The sites run side by side, each on its own ports.
  *
  *   bun scripts/stock-smoke.ts --tarballs <dir> [--logs <dir>] [--sites <dir>] [--only a,b]
  *                              [--parallel n] [--port-base 7711] [--refresh] [--keep]
  *
- *   --tarballs  where `bun scripts/release.ts pack` put perkyzz-emvb(-icons)-<version>.tgz
+ *   --tarballs  where `bun scripts/release.ts pack` put perkyzz-emvb(-icons|-kit-*)-<version>.tgz
  *   --sites     where the sites go (default EMVB_STOCK_SITES, else .verify/stock-sites); several GB
  *   --refresh   make the cached templates again (they need the network: create-emdash, npm)
  *   --keep      keep the sites afterwards (they are removed; the templates stay)
@@ -212,13 +212,16 @@ async function smoke(site: StockSite, index: number, tarballs: string[]): Promis
 await mkdir(logs, { recursive: true });
 await mkdir(templates, { recursive: true });
 const sites = STOCK_SITES.filter((s) => only.length === 0 || only.includes(s.name));
-const tgz = (await readdir(resolve(tarballDir))).filter((f) =>
-  /^perkyzz-emvb(-icons)?-[\d.]+\.tgz$/.test(f),
-);
+const packed = await readdir(resolve(tarballDir));
+const tgz = packed.filter((f) => /^perkyzz-emvb(-icons)?-[\d.]+\.tgz$/.test(f));
 if (tgz.length !== 2)
   throw new Error(
     `expected the emvb and emvb-icons tarballs in ${tarballDir}, found ${tgz.join(", ")}`,
   );
+// W-1155: the five official kits, packed by the release script next to EmVB.
+const kits = packed.filter((f) => /^perkyzz-emvb-kit-[a-z]+-[\d.]+\.tgz$/.test(f));
+if (kits.length !== 5)
+  throw new Error(`expected the five kit tarballs in ${tarballDir}, found ${kits.join(", ")}`);
 // The hello extension, packed as a user would get it.
 const extDir = join(logs, "ext");
 await mkdir(extDir, { recursive: true });
@@ -237,6 +240,7 @@ const tarballs = [
     .toSorted()
     .toReversed()
     .map((f) => join(resolve(tarballDir), f)),
+  ...kits.map((f) => join(resolve(tarballDir), f)),
   ...ext,
 ];
 
