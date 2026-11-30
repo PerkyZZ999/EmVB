@@ -1,16 +1,29 @@
 /*! Bulma 1.0.4, copyright Jeremy Thomas, MIT. See LICENSE-Bulma.txt. */
-// Only the starter components and the themes; Bulma's base (reset and generic) is left out.
+// Only the kit's components and the themes; Bulma's base (reset and generic) is left out.
 // `:root` is the default variables host; EmVB declares it on the extension wrapper (D-074).
 @use "bulma/sass/utilities" with (
   $class-prefix: "bulma-"
 );
+@use "bulma/sass/elements/box";
 @use "bulma/sass/elements/button";
-@use "bulma/sass/elements/tag";
+@use "bulma/sass/elements/image";
 @use "bulma/sass/elements/notification";
+@use "bulma/sass/elements/progress";
+@use "bulma/sass/elements/table";
+@use "bulma/sass/elements/tag";
+@use "bulma/sass/elements/title";
+@use "bulma/sass/components/breadcrumb";
 @use "bulma/sass/components/card";
+@use "bulma/sass/components/message";
+@use "bulma/sass/components/pagination";
+@use "bulma/sass/grid/columns";
+@use "bulma/sass/layout/hero";
+@use "bulma/sass/layout/level";
+@use "bulma/sass/layout/media";
 @use "bulma/sass/themes/light";
 @use "bulma/sass/themes/dark";
 @use "bulma/sass/themes/setup";
+@use "bulma/sass/utilities/mixins" as mx;
 
 :root {
   @include light.light-theme;
@@ -24,7 +37,9 @@
   }
 }
 
+.bulma-box,
 .bulma-card,
+.bulma-message,
 .bulma-notification,
 .bulma-tag {
   overflow-wrap: anywhere;
@@ -37,7 +52,67 @@
 }
 
 // Bulma's own focus ring is a faint shadow; keyboard focus needs a clear outline.
-.bulma-button:focus-visible {
+.bulma-button:focus-visible,
+.bulma-breadcrumb a:focus-visible,
+.bulma-pagination-link:focus-visible,
+.bulma-pagination-previous:focus-visible,
+.bulma-pagination-next:focus-visible {
   outline: 2px solid hsl(var(--bulma-focus-h), var(--bulma-focus-s), var(--bulma-focus-l));
   outline-offset: 2px;
+}
+
+// Level items are label and value pairs; Bulma's docs centre them with a helper class.
+.bulma-level-item {
+  text-align: center;
+}
+
+// EmVB has no <progress> tag, so the bar is a div with role="progressbar". It keeps Bulma's
+// track and colour variables; the filled part is drawn from the width the element sets.
+div.bulma-progress {
+  background-color: var(--bulma-progress-bar-background-color);
+}
+
+div.bulma-progress::before {
+  content: "";
+  display: block;
+  height: 100%;
+  width: var(--bulma-progress-fill, 0%);
+  background-color: var(--bulma-progress-value-background-color);
+}
+
+// EmVB wraps each Column element in its own div, so that div is the row's flex item: it takes
+// the column's flex sizing, and the column fills it.
+.bulma-columns > [data-emvb-ext] {
+  display: block;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.bulma-columns > [data-emvb-ext] > .bulma-column {
+  width: auto;
+}
+
+$column-widths: (
+  "narrow": auto,
+  "full": 100%,
+  "three-quarters": 75%,
+  "two-thirds": 66.6666%,
+  "half": 50%,
+  "one-third": 33.3333%,
+  "one-quarter": 25%,
+);
+
+// Like Bulma's own sizes, they apply from tablet width up, or on phones with "is-mobile".
+@each $name, $width in $column-widths {
+  .bulma-columns.bulma-is-mobile > [data-emvb-ext]:has(> .bulma-is-#{$name}) {
+    flex: none;
+    width: $width;
+  }
+
+  @include mx.tablet {
+    .bulma-columns > [data-emvb-ext]:has(> .bulma-is-#{$name}) {
+      flex: none;
+      width: $width;
+    }
+  }
 }

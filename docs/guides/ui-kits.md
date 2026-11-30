@@ -9,7 +9,7 @@ package and is registered on its own.
 
 | Kit | Package | Elements |
 | --- | --- | --- |
-| Bulma 1.0.4 | `@perkyzz/emvb-kit-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification |
+| Bulma 1.0.4 | `@perkyzz/emvb-kit-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification, Box, Hero, Message, Columns (each Column holds your own elements), Media Object, Level, Breadcrumb, Pagination, Progress, Table |
 | Carbon (`@carbon/styles` 1.120.0) | `@perkyzz/emvb-kit-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification |
 | UIkit 3.25.31 | `@perkyzz/emvb-kit-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
 | Pure.css 3.1.0 | `@perkyzz/emvb-kit-pure` | Link Button, Table, Horizontal Menu, Grid with Grid Units |

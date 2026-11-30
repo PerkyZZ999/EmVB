@@ -34,6 +34,7 @@ const layoutWith = (children: unknown[]) => ({
   schemaVersion: 18,
   root: { id: "root0001", type: "container", props: {}, children },
 });
+const textEl = (id: string, copy: string) => ({ id, type: "text", props: { text: copy } });
 const count = (text: string, part: string) => text.split(part).length - 1;
 
 test("W-1101: Bulma starter elements render natively, focus visibly and pass axe", async ({
@@ -111,6 +112,143 @@ test("W-1101: Bulma starter elements render natively, focus visibly and pass axe
   const note = page.locator("div.bulma-notification.bulma-is-warning");
   await expect(note).toHaveText("Notice warning");
   await expect(note).not.toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+
+  const result = await new AxeBuilder({ page }).include(".emvb-root").analyze();
+  expect(
+    result.violations
+      .filter((v) => v.impact === "serious" || v.impact === "critical")
+      .map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(" ")).join(", ")}`),
+  ).toEqual([]);
+});
+
+test("W-1142: the Bulma catalog renders natively, lays out, works by keyboard and passes axe", async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 900 });
+  const slug = `kit-bulma-catalog-${unique()}`;
+  await publishPage(
+    author,
+    await createPage(
+      author,
+      "Bulma catalog",
+      layoutWith([
+        el(
+          "hero0001",
+          "hero-banner",
+          {
+            title: "Hero title",
+            subtitle: "Hero line",
+            level: "1",
+            color: "primary",
+            size: "small",
+          },
+          [textEl("text0001", "Hero slot")],
+        ),
+        el("boxx0001", "box", {}, [textEl("text0002", "Boxed copy")]),
+        el("mess0001", "message", { title: "Careful", text: "Message text", color: "danger" }),
+        el("cols0001", "columns", { mobile: false, multiline: false, vcentered: false }, [
+          el("colm0001", "column", { size: "one-third" }, [textEl("text0003", "Left column")]),
+          el("colm0002", "column", { size: "auto" }, [textEl("text0004", "Right column")]),
+        ]),
+        el("medi0001", "media-object", { image: "/favicon.svg", alt: "Logo", imageSize: "64" }, [
+          textEl("text0005", "Media copy"),
+        ]),
+        el("levl0001", "level", { items: "Posts | 3,456\nFollowers | 456K" }),
+        el("brea0001", "breadcrumb", {
+          label: "Breadcrumb",
+          items: "Home | /\nGuides | /guides\nInstall",
+          separator: "arrow",
+        }),
+        { id: "link0001", type: "link", props: { text: "Before pages", href: "/" } },
+        el("page0001", "kit-pagination", {
+          label: "Pagination",
+          pages: 12,
+          current: 6,
+          url: "/page/{n}",
+          previous: "Previous",
+          next: "Next",
+          align: "left",
+        }),
+        el("prog0001", "kit-progress", { label: "Upload", value: 40, color: "link" }),
+        el("tabl0001", "table", {
+          caption: "Plans",
+          rows: "Plan | Price\nStarter | Free\nTeam | $8\nScale | $20",
+          bordered: false,
+          striped: true,
+          narrow: false,
+          hoverable: false,
+          fullwidth: true,
+        }),
+      ]),
+      slug,
+    ),
+  );
+
+  const response = await page.goto(`/${slug}`);
+  const html = (await response?.text()) ?? "";
+  expect(html).not.toMatch(/class="[^"]*emvb-ext-missing/);
+  expect(count(html, "/* emvb-ext-bulma */")).toBe(1);
+
+  const hero = page.locator("section.bulma-hero.bulma-is-primary");
+  await expect(hero.getByRole("heading", { name: "Hero title", level: 1 })).toBeVisible();
+  await expect(hero).toContainText("Hero slot");
+  await expect(hero).toHaveCSS("background-color", "rgb(0, 209, 178)");
+  await expect(page.locator(".bulma-box")).toContainText("Boxed copy");
+  await expect(page.locator(".bulma-box")).not.toHaveCSS("box-shadow", "none");
+  const message = page.locator("article.bulma-message.bulma-is-danger");
+  await expect(message.locator(".bulma-message-header")).toHaveText("Careful");
+  await expect(message.locator(".bulma-message-body")).toContainText("Message text");
+
+  // A one-third column and an auto column sit side by side and share the row.
+  const left = await page.locator(".bulma-column.bulma-is-one-third").boundingBox();
+  const right = await page.locator(".bulma-column", { hasText: "Right column" }).boundingBox();
+  const row = await page.locator(".bulma-columns").boundingBox();
+  expect(left && right && row).toBeTruthy();
+  if (left && right && row) {
+    expect(Math.abs(left.y - right.y)).toBeLessThan(2);
+    expect(right.x).toBeGreaterThan(left.x + left.width - 2);
+    expect(left.width / row.width).toBeGreaterThan(0.3);
+    expect(left.width / row.width).toBeLessThan(0.37);
+  }
+
+  const media = page.locator("article.bulma-media");
+  await expect(media.getByRole("img", { name: "Logo" })).toHaveJSProperty("width", 64);
+  await expect(media.locator(".bulma-media-content")).toContainText("Media copy");
+  const stats = page.locator(".bulma-level-item");
+  await expect(stats).toHaveCount(2);
+  const [first, second] = [await stats.nth(0).boundingBox(), await stats.nth(1).boundingBox()];
+  expect(Math.abs((first?.y ?? 0) - (second?.y ?? 1))).toBeLessThan(2);
+
+  const crumbs = page.getByRole("navigation", { name: "Breadcrumb" });
+  await expect(crumbs.getByRole("link", { name: "Guides" })).toHaveAttribute("href", "/guides");
+  await expect(crumbs.locator("[aria-current=page]")).toHaveText("Install");
+
+  const pages = page.getByRole("navigation", { name: "Pagination" });
+  await expect(pages.locator("[aria-current=page]")).toHaveText("6");
+  await expect(pages.locator(".bulma-pagination-ellipsis")).toHaveCount(2);
+  await page.getByRole("link", { name: "Before pages" }).focus();
+  await page.keyboard.press("Tab");
+  const previous = pages.getByRole("link", { name: "Previous" });
+  await expect(previous).toBeFocused();
+  await expect(previous).toHaveAttribute("href", "/page/5");
+  await expect(previous).toHaveCSS("outline-style", "solid");
+
+  const bar = page.getByRole("progressbar", { name: "Upload" });
+  await expect(bar).toHaveAttribute("aria-valuenow", "40");
+  const fill = await bar.evaluate((node) => {
+    const width = Number.parseFloat(getComputedStyle(node, "::before").width);
+    return width / node.getBoundingClientRect().width;
+  });
+  expect(fill).toBeGreaterThan(0.38);
+  expect(fill).toBeLessThan(0.42);
+
+  const table = page.locator("table.bulma-table.bulma-is-striped");
+  await expect(table.getByRole("columnheader", { name: "Price" })).toBeVisible();
+  await expect(table.locator("caption")).toHaveText("Plans");
+  await expect(table.locator("tbody tr").nth(1)).not.toHaveCSS(
+    "background-color",
+    "rgba(0, 0, 0, 0)",
+  );
 
   const result = await new AxeBuilder({ page }).include(".emvb-root").analyze();
   expect(

@@ -1,7 +1,7 @@
 {
   "name": "@perkyzz/emvb-kit-bulma",
   "version": "1.5.1",
-  "description": "Bulma 1.0.4 elements for the EmVB page builder: Card, Button, Tag and Notification.",
+  "description": "Bulma 1.0.4 elements for the EmVB page builder: Card, Button, Tag, Notification, Box, Hero, Message, Columns, Media object, Level, Breadcrumb, Pagination, Progress and Table.",
   "keywords": [
     "bulma",
     "emdash",
