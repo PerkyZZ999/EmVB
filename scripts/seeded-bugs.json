@@ -56238,8 +56238,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/server/extension-routes.ts",
-          "search": "      const nodes = liveExtensionOutput(node);\n",
-          "replace": "      const nodes = liveExtension(node.type.slice(4).split(\"/\")[0] ?? \"\")?.module\n        ? liveExtensionOutput(node)\n        : undefined;\n"
+          "search": "      const nodes = liveExtensionOutput(node, mode, node.childCount ?? 0);\n",
+          "replace": "      const nodes = liveExtension(node.type.slice(4).split(\"/\")[0] ?? \"\")?.module\n        ? liveExtensionOutput(node, mode, node.childCount ?? 0)\n        : undefined;\n"
         },
         {
           "file": "packages/emvb/src/server/extension-routes.ts",
