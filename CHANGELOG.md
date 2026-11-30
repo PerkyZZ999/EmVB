@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.6.0] - 2026-11-30
+
+EmVB 1.6 grows the five official UI kits into catalogs and publishes them on npm, opens the Extension Registry on emvb.dev, and finishes the French admin. Extensions now know whether they draw in the editor or on the public page and how many children they hold. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and the MCP tools are unchanged, so admins don't need to approve them again.
+
 ### Added
 
 - **The five UI kits on npm (W-1155).** Install them like any package: `npm i @perkyzz/emvb-kit-bulma` (and `-carbon`, `-uikit`, `-pure`, `-spectrum`), versioned with EmVB. Only the package name is new: the extension ids stay `emvb-ext-<kit>`, so pages built with a 1.5 kit open and render unchanged. An extension package can now claim an id other than its name with `"emvb": { "extension": "<id>" }` in its `package.json`. See [UI kits](docs/guides/ui-kits.md).
@@ -31,8 +35,6 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **Extension elements are named by their label in the editor (#61).** Layers, the breadcrumb, the command palette, History, the accessibility and page weight reports, the delete and move messages and the field outline named an extension element by its stored type (`ext:my-kit/card`). They now use the element's `label` from its extension, as the Add panel does; the Layers tooltip keeps the type, so two extensions with the same label can be told apart. Fixes [#58](https://github.com/PerkyZZ999/EmVB/issues/58). Implemented by Shahriar Robbani ([@minemeraj](https://github.com/minemeraj)) in [#61](https://github.com/PerkyZZ999/EmVB/pull/61). Thank you!
 - **Radio buttons in two copies of an extension element stay apart (#62).** An extension that outputs radio buttons (`<input type="radio" name="plan">`) shared one group across every copy of the element on a page, so picking an option in one copy (two Tabs, say) cleared the other. The `name` of a radio now goes through the same per-instance scoping as ids, so each copy keeps a group of its own and the radios within one copy stay together; a `name` on any other element is left as written. Fixes [#60](https://github.com/PerkyZZ999/EmVB/issues/60). Implemented by Shahriar Robbani ([@minemeraj](https://github.com/minemeraj)) in [#62](https://github.com/PerkyZZ999/EmVB/pull/62). Thank you!
 - **Two identical extension elements each get their own output on the canvas (#63).** The editor canvas and the HTML export asked the server for an extension element's output by type and props, so two elements with the same props (a duplicate, a paste) shared one cached output. The node id is now part of the request, so each element is asked about and drawn on its own, and a pasted copy asks for its own. Fixes [#59](https://github.com/PerkyZZ999/EmVB/issues/59). Implemented by Shahriar Robbani ([@minemeraj](https://github.com/minemeraj)) in [#63](https://github.com/PerkyZZ999/EmVB/pull/63). Thank you!
-
-- **For contributors (W-1141, #55).** Dev tools are on their latest compatible versions (axe-core Playwright 4.14.1, Vitest 5.1.2, Wrangler 4.168.0, Cloudflare Workers types, React types); Lucide 1.81 and Tabler 3.53 bring the Icon library to 15,070 icons. Oxlint stays at 1.94: 1.95's new React rules flag 11 places to review first. Nothing changes on sites.
 
 ## [1.5.1] - 2026-11-29
 
@@ -997,7 +999,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.1...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.6.0...HEAD
+[1.6.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.2...v1.5.0
 [1.4.2]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.1...v1.4.2

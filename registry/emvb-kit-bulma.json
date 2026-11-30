@@ -11,6 +11,6 @@
   "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-bulma",
   "license": "MIT",
   "description": "Bulma 1.0.4 elements for the EmVB page builder: Card, Button, Tag, Notification, Box, Hero, Message, Columns, Media object, Level, Breadcrumb, Pagination, Progress and Table.",
-  "emvb": "^1.5",
+  "emvb": "^1.6",
   "elements": 15
 }
