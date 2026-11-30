@@ -12,7 +12,7 @@ package and is registered on its own.
 | Bulma 1.0.4 | `@perkyzz/emvb-kit-bulma` | Card (with a Body slot for your own elements), Button, Tag, Notification, Box, Hero, Message, Columns (each Column holds your own elements), Media Object, Level, Breadcrumb, Pagination, Progress, Table |
 | Carbon (`@carbon/styles` 1.120.0) | `@perkyzz/emvb-kit-carbon` | Link Button, Tag, Tile (holds your own elements), Inline Notification, Accordion with Accordion Panels (each holds your own elements), Breadcrumb, Link, Progress Bar, Structured List, Data Table, Code Snippet |
 | UIkit 3.25.31 | `@perkyzz/emvb-kit-uikit` | Badge, Button, Card (with a body slot), Alert, Accordion with Accordion Items |
-| Pure.css 3.1.0 | `@perkyzz/emvb-kit-pure` | Link Button, Table, Horizontal Menu, Grid with Grid Units |
+| Pure.css 3.1.0 | `@perkyzz/emvb-kit-pure` | Link Button (Primary, Active, Disabled look; five sizes), Table, Horizontal, Vertical and Dropdown Menus, Grid with responsive Grid Units, Image Grid |
 | Spectrum CSS (`@spectrum-css/*` with tokens 16.0) | `@perkyzz/emvb-kit-spectrum` | Button, Action Button, Link, Badge, Tag, Status Light, Avatar, Heading (pick its level), Body, Detail, Divider, Well and Card (both hold your own elements), Breadcrumbs, Progress Bar |
 
 The kits are on npm, listed in the [Extension Registry](https://emvb.dev/extensions/), versioned

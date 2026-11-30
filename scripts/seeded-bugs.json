@@ -54725,8 +54725,8 @@
       "edits": [
         {
           "file": "examples/emvb-ext-pure/src/index.ts",
-          "search": "props.variant === \"primary\" ? [\"pure-button\", \"pure-button-primary\"] : [\"pure-button\"]",
-          "replace": "[\"pure-button\"]"
+          "search": "...(variant === \"default\" ? [] : [`pure-button-${variant}`]),",
+          "replace": "...(variant === \"primary\" ? [] : [`pure-button-${variant}`]),"
         }
       ],
       "command": [
@@ -60182,6 +60182,70 @@
       ],
       "command": ["bun", "test", "examples/emvb-ext-spectrum/src/index.test.ts"],
       "expect": "\\(fail\\).*the informative Status Light keeps its text label"
+    },
+    {
+      "id": "W-1145/pure-dropdown-links-flattened",
+      "requirement": "W-1145",
+      "description": "The Pure Dropdown Menu ignores the - lines under a label, so its dropdown links land in the top bar and the dropdown is dropped.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/index.ts",
+          "search": "const child = group !== undefined && label.startsWith(\"-\");",
+          "replace": "const child = false;"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-pure/src/index.test.ts"],
+      "expect": "\\(fail\\).*Pure Vertical and Dropdown Menus \\(W-1145\\) > a label-only line opens"
+    },
+    {
+      "id": "W-1145/pure-dropdown-never-opens",
+      "requirement": "W-1145",
+      "description": "An open Pure dropdown's <details> no longer shows its list, so keyboard users can't reach its links.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/pure.css",
+          "search": ".pure-menu-has-children[open] > .pure-menu-children {",
+          "replace": ".pure-menu-has-children[open] > .pure-menu-never {"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-pure.prod.ts",
+        "--project=node-public",
+        "-g",
+        "W-1145: Pure menus, button variants, responsive units and image grid"
+      ],
+      "env": {
+        "CI": "1"
+      },
+      "expect": "✘.*\\[node-public\\].*W-1145: Pure menus, button variants"
+    },
+    {
+      "id": "W-1145/pure-md-unit-wrapper-unsized",
+      "requirement": "W-1145",
+      "description": "A Pure Grid Unit's md width no longer sizes the EmVB wrapper that is the row's flex item, so it stays full width on wide screens.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/pure.css",
+          "search": ".pure-g > [data-emvb-ext]:has(> .pure-u-md-1-2) {",
+          "replace": ".pure-g > [data-emvb-ext]:has(> .pure-u-md-x) {"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-pure.prod.ts",
+        "--project=node-public",
+        "-g",
+        "W-1145: Pure menus, button variants, responsive units and image grid"
+      ],
+      "env": {
+        "CI": "1"
+      },
+      "expect": "✘.*\\[node-public\\].*W-1145: Pure menus, button variants"
     }
   ]
 }

@@ -126,8 +126,8 @@ describe("W-1106: the registry check loads the package like a site build", () =>
     const found = (await packageProblems(entry("pure"), broken)).join("\n");
     expect(found).toContain("license is MIT in package.json");
     expect(found).toContain('module must belong to the package named "emvb-ext-pure"');
-    expect(found).toContain("1 of 5 elements were refused");
-    expect(found).toContain("it has 4 elements, the entry says 5");
+    expect(found).toContain("1 of 8 elements were refused");
+    expect(found).toContain("it has 7 elements, the entry says 8");
   }, 60_000);
 });
 

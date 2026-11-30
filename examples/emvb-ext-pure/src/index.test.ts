@@ -116,6 +116,97 @@ describe("Pure Grid", () => {
   });
 });
 
+describe("Pure Link Button (W-1145)", () => {
+  const button = (props: Record<string, unknown>) =>
+    html({ id: "butn0001", type: T("link-button"), props: { text: "Go", href: "/go", ...props } });
+
+  test("a 1.5 button (no size) renders as before; variants and sizes add Pure's classes", () => {
+    expect(button({ variant: "primary" })).toContain(
+      '<a class="emvb-link pure-button pure-button-primary" href="/go">Go</a>',
+    );
+    expect(button({ variant: "active", size: "large" })).toMatch(
+      /class="[^"]*pure-button pure-button-active pure-button-large"/,
+    );
+    expect(button({ variant: "default", size: "xsmall" })).toMatch(
+      /class="[^"]*emvb-link pure-button pure-button-xsmall"/,
+    );
+  });
+
+  test("the disabled look is a link without href, marked aria-disabled", () => {
+    const out = button({ variant: "disabled", size: "small" });
+    expect(out).toContain(
+      '<a role="link" aria-disabled="true" class="pure-button pure-button-disabled pure-button-small">Go</a>',
+    );
+    expect(out).not.toContain('href="/go"');
+  });
+});
+
+describe("Pure Vertical and Dropdown Menus (W-1145)", () => {
+  test("the vertical menu is a pure-menu without the horizontal class", () => {
+    const out = html({
+      id: "menu0001",
+      type: T("vertical-menu"),
+      props: { label: "Docs", items: "Start | /start\nGuide | /guide", current: 1 },
+    });
+    expect(out).toContain('<nav aria-label="Docs" class="pure-menu">');
+    expect(out).toContain('<a href="/start" aria-current="page" class="pure-menu-link">Start</a>');
+  });
+
+  test("a label-only line opens a <details> dropdown of the - lines under it", () => {
+    const out = html({
+      id: "menu0001",
+      type: T("dropdown-menu"),
+      props: {
+        label: "Main",
+        items:
+          "Home | /\nProducts\n- Widgets | /widgets\n- Gadgets | /gadgets\nEmpty\nContact | /contact",
+        current: 4,
+      },
+    });
+    expect(out).toContain('<nav aria-label="Main" class="pure-menu pure-menu-horizontal">');
+    expect(out).toMatch(
+      /<li class="pure-menu-item"><details class="pure-menu-has-children"><summary class="pure-menu-link">Products<\/summary><ul class="pure-menu-children"><li class="pure-menu-item"><a href="\/widgets" class="pure-menu-link">Widgets<\/a><\/li><li class="pure-menu-item pure-menu-selected"><a href="\/gadgets" aria-current="page" class="pure-menu-link">Gadgets<\/a><\/li><\/ul><\/details><\/li>/,
+    );
+    // A dropdown with no links is left out; the link after it is back at the top level.
+    expect(out).not.toContain(">Empty<");
+    expect(out).toMatch(/<\/details><\/li><li class="pure-menu-item"><a href="\/contact"/);
+  });
+});
+
+describe("responsive widths and Image Grid (W-1145)", () => {
+  test("a grid unit adds a pure-u-<bp>-<width> class per breakpoint set; a 1.5 unit adds none", () => {
+    const unit = (props: Record<string, unknown>) =>
+      html({
+        id: "grid0001",
+        type: T("grid-row"),
+        props: {},
+        children: [{ id: "unit0001", type: T("grid-unit"), props, children: [] }],
+      });
+    expect(unit({ width: "1", md: "1-2", lg: "same", xl: "1-4" })).toMatch(
+      /class="[^"]*pure-u-1 pure-u-md-1-2 pure-u-xl-1-4">/,
+    );
+    expect(unit({ width: "1-3" })).toMatch(/class="pure-u-1-3">/);
+  });
+
+  test("each image is a pure-img in its own responsive unit; bad URLs are skipped", () => {
+    const out = html({
+      id: "imgs0001",
+      type: T("image-grid"),
+      props: {
+        images: "/a.jpg | First\njavascript:alert(1) | Bad\n/b.jpg",
+        width: "1-2",
+        md: "1-3",
+      },
+    });
+    expect(out).toMatch(/<div class="[^"]*pure-g">/);
+    expect(out).toContain(
+      '<div class="pure-u-1-2 pure-u-md-1-3"><img src="/a.jpg" alt="First" loading="lazy" decoding="async" class="pure-img"></div>',
+    );
+    expect(out).toContain('<img src="/b.jpg" alt=""');
+    expect(out.match(/pure-img/g)?.length).toBe(2);
+  });
+});
+
 describe("stylesheet", () => {
   test("names only pure- classes; the scoper only prefixes the wrapper to descendant rules", async () => {
     const css = await Bun.file(new URL("./pure.css", import.meta.url)).text();

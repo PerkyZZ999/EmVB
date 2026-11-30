@@ -51,3 +51,42 @@
   display: block;
   width: 100%;
 }
+
+/* Pure's docs size buttons with their own `button-*` classes; these carry the kit's prefix. */
+.pure-button-xsmall {
+  font-size: 70%;
+}
+.pure-button-small {
+  font-size: 85%;
+}
+.pure-button-large {
+  font-size: 110%;
+}
+.pure-button-xlarge {
+  font-size: 125%;
+}
+
+/* From Pure's Base module, which the kit leaves out. */
+.pure-img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+/*
+ * The Dropdown Menu is a <details>: its <summary> is the menu link and opens the list without
+ * Pure's example script. Pure's own arrow replaces the browser's disclosure marker.
+ */
+.pure-menu-has-children > .pure-menu-link {
+  cursor: pointer;
+  list-style: none;
+}
+.pure-menu-has-children > .pure-menu-link::-webkit-details-marker {
+  display: none;
+}
+.pure-menu-has-children[open] > .pure-menu-children {
+  display: block;
+}
+.pure-menu-children {
+  border: 1px solid #ccc;
+}
