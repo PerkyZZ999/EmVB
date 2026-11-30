@@ -59532,6 +59532,34 @@
         "./packages/emvb/src/admin/editor/panels/settings/collection-control.test.tsx"
       ],
       "expect": "\\(fail\\) W-1138"
+    },
+    {
+      "id": "ext15-key/node-id-not-in-key",
+      "requirement": "extension output key (#59)",
+      "description": "The output key leaves out the node id, so two elements with the same props share one output.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "  return `${node.type}\\n${id}\\n${stableJson(propsOf(node))}`;",
+          "replace": "  return `${node.type}\\n${stableJson(propsOf(node))}`;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/extension-outputs.test.ts"],
+      "expect": "\\(fail\\).*two elements with the same props are two"
+    },
+    {
+      "id": "ext15-key/node-id-not-asked",
+      "requirement": "extension output key (#59)",
+      "description": "The admin drops the node id when it lists the elements to ask the server about.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/extension-outputs.ts",
+          "search": "        ...(typeof node.id === \"string\" ? { id: node.id } : {}),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/extension-outputs.test.ts"],
+      "expect": "\\(fail\\).*finds each extension element once by id, type and props"
     }
   ]
 }
