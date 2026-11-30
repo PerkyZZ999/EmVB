@@ -205,3 +205,83 @@ test("W-1105: a built page without Spectrum elements gets no Spectrum CSS", asyn
   expect(html).not.toContain("/* emvb-ext-spectrum */");
   expect(html).not.toMatch(/\.spectrum-|--spectrum-/);
 });
+
+test("W-1146: on a dark page the Spectrum elements switch to Spectrum's dark tokens and keep contrast", async ({
+  page,
+}) => {
+  const slug = `kit-spectrum-dark-${unique()}`;
+  await publishPage(
+    author,
+    await createPage(
+      author,
+      "Spectrum dark",
+      {
+        schemaVersion: 18,
+        root: {
+          id: "root0001",
+          type: "container",
+          props: {},
+          // A dark host page: the root paints Spectrum's own dark background.
+          style: { backgroundColor: "#1d1d1d" },
+          children: [
+            ext("sphd0001", "kit-heading", { text: "Dark plans", level: "1", size: "XL" }),
+            ext("spbd0001", "body-text", { text: "Pick the plan that fits.", size: "M" }),
+            ext("spdt0001", "detail", { text: "Updated today", size: "M" }),
+            ext("spln0001", "text-link", {
+              text: "Read the docs",
+              href: "/docs",
+              variant: "primary",
+            }),
+            ext("spcr0001", "kit-breadcrumbs", {
+              items: "Home | /\nCatalog",
+              label: "Breadcrumbs",
+            }),
+            ext("spab0001", "action-button", {
+              text: "Edit page",
+              href: "/edit",
+              size: "M",
+              quiet: false,
+            }),
+            ext("spbt0001", "link-button", {
+              text: "Read the guide",
+              href: "/guide",
+              variant: "accent",
+              treatment: "fill",
+            }),
+            ext("spbg0001", "badge", { text: "Live", variant: "positive" }),
+            ext("sptg0001", "tag", { text: "Design", size: "M" }),
+            ext("spsl0001", "status-light", { text: "Approved", variant: "positive", size: "M" }),
+            ext("spwl0001", "well", {}, [text("text0001", "Inside the well")]),
+            ext("spcd0001", "card", { title: "Pro plan", level: "2" }, [
+              text("text0002", "Inside the card"),
+            ]),
+            ext("sppb0001", "progress-bar", { label: "Upload", value: 70, size: "M" }),
+          ],
+        },
+      },
+      slug,
+    ),
+  );
+
+  const headingColor = () =>
+    page
+      .getByRole("heading", { level: 1, name: "Dark plans" })
+      .evaluate((el) => getComputedStyle(el).color);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(`/${slug}`);
+  // Contrast first: Spectrum's light-theme text on this page fails it.
+  const axe = await new AxeBuilder({ page }).include(".emvb-ext--emvb-ext-spectrum").analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual(
+    [],
+  );
+  // Spectrum's dark gray 900 (light text), not the light theme's near-black.
+  await expect.poll(headingColor).toBe("rgb(242, 242, 242)");
+
+  // A Theme toggle's light choice beats the system's dark, as it does for Site styles colours.
+  await page.evaluate(() => document.documentElement.setAttribute("data-emvb-theme", "light"));
+  await expect.poll(headingColor).toBe("rgb(19, 19, 19)");
+  // And its dark choice applies without the system's.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => document.documentElement.setAttribute("data-emvb-theme", "dark"));
+  await expect.poll(headingColor).toBe("rgb(242, 242, 242)");
+});

@@ -94,6 +94,22 @@ describe("emvb-ext-spectrum", () => {
     ).toBe(3);
     expect(scoped).not.toMatch(/^:root \{/m);
   });
+
+  test("the dark tokens apply under EmVB's dark condition, on the wrapper only", async () => {
+    const css = await Bun.file(new URL("./spectrum.css", import.meta.url)).text();
+    const scoped = scopeExtensionCss(css, "emvb-ext-spectrum");
+    const wrapper = ":where(.emvb-ext--emvb-ext-spectrum)";
+    // The system's dark, unless a host or Theme toggle theme is set.
+    expect(scoped).toContain(
+      `@media (prefers-color-scheme: dark) {\n  :where(:root:not([data-theme]):not([data-emvb-theme])) ${wrapper} {`,
+    );
+    // A host theme or Theme toggle choice of dark.
+    expect(scoped).toContain(`[data-theme="dark"] ${wrapper},[data-emvb-theme="dark"] ${wrapper},`);
+    // Text in the dark set is light: Spectrum's gray 800 is light there.
+    const dark = css.slice(css.indexOf("@media (prefers-color-scheme: dark)"));
+    expect(dark).toMatch(/--spectrum-gray-800-rgb: 219, 219, 219;/);
+    expect(css.length).toBeLessThan(512 * 1024);
+  });
 });
 
 describe("emvb-ext-spectrum catalog (W-1146)", () => {

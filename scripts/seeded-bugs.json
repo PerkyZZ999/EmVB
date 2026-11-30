@@ -60246,6 +60246,31 @@
         "CI": "1"
       },
       "expect": "✘.*\\[node-public\\].*W-1145: Pure menus, button variants"
+    },
+    {
+      "id": "W-1146/spectrum-dark-tokens-wrong-scheme",
+      "requirement": "W-1146",
+      "description": "The Spectrum kit's dark tokens follow the light system scheme, so on a dark page its Heading, Body and Link keep Spectrum's dark text and fail contrast.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-spectrum/src/spectrum.css",
+          "search": "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]) {",
+          "replace": "@media (prefers-color-scheme: light) {\n  :root:not([data-theme]) {"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-spectrum.prod.ts",
+        "--project=node-public",
+        "-g",
+        "on a dark page the Spectrum elements"
+      ],
+      "expect": "✘.*\\[node-public\\].*on a dark page the Spectrum elements",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }
