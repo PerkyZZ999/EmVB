@@ -8,10 +8,12 @@
  */
 import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { extensionIdIssue } from "../packages/emvb/src/core/extensions/index.ts";
 
-export const REGISTRY_DIR = join(import.meta.dir, "..", "registry");
+// `import.meta.dir` is Bun-only; the site dev server loads this through Vite, which lacks it.
+export const REGISTRY_DIR = fileURLToPath(new URL("../registry", import.meta.url));
 export const SCHEMA_FILE = "schema.json";
 
 const SEMVER = /^\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?$/;
@@ -49,6 +51,11 @@ const common = {
     .regex(/^[\d^~<>=|.\sx*-]*\d[\d^~<>=|.\sx*-]*$/)
     .describe("The EmVB versions it works with, as a semver range, e.g. ^1.6."),
   elements: z.int().min(1).max(1000).optional().describe("How many elements it adds."),
+  exportName: z
+    .string()
+    .regex(/^[A-Za-z_$][\w$]{0,63}$/)
+    .optional()
+    .describe("The named export to import, when the package has no default export."),
 };
 
 export const registryEntry = z.discriminatedUnion("kind", [

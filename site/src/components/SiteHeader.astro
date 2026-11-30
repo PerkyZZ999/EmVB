@@ -1,5 +1,5 @@
 ---
-import { externalLinks, nav } from "../data/nav";
+import { externalLinks, isGroup, nav } from "../data/nav";
 import Wordmark from "./Wordmark.astro";
 import OutlineIcon from "./OutlineIcon.astro";
 
@@ -13,7 +13,34 @@ const github = externalLinks[0];
     </a>
 
     <nav class="links" aria-label="Sections">
-      {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+      {
+        nav.map((entry) =>
+          isGroup(entry) ? (
+            <details class="group" data-nav-group>
+              <summary>
+                {entry.label}
+                <svg class="chevron" viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
+                  <path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.5" />
+                </svg>
+              </summary>
+              <ul class="panel">
+                {entry.items.map((item) => (
+                  <li>
+                    <a href={item.href}>
+                      <span class="item-label">{item.label}</span>
+                      {item.note && <span class="item-note">{item.note}</span>}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </details>
+          ) : (
+            <a class="top" href={entry.href}>
+              {entry.label}
+            </a>
+          ),
+        )
+      }
     </nav>
 
     <div class="tools">
@@ -44,7 +71,22 @@ const github = externalLinks[0];
           <span class="burger" aria-hidden="true"></span>
         </summary>
         <nav class="sheet" aria-label="Sections">
-          {nav.map((item) => <a href={item.href}>{item.label}</a>)}
+          {
+            nav.map((entry) =>
+              isGroup(entry) ? (
+                <section class="sheet-group" aria-label={entry.label}>
+                  <p class="sheet-heading" aria-hidden="true">
+                    {entry.label}
+                  </p>
+                  {entry.items.map((item) => (
+                    <a href={item.href}>{item.label}</a>
+                  ))}
+                </section>
+              ) : (
+                <a href={entry.href}>{entry.label}</a>
+              ),
+            )
+          }
           <a href={github.href}>{github.label}</a>
           <a href="/#get-started">Get started</a>
         </nav>
@@ -59,6 +101,30 @@ const github = externalLinks[0];
   const menu = document.querySelector<HTMLDetailsElement>(".header .menu");
   menu?.querySelector(".sheet")?.addEventListener("click", (event) => {
     if ((event.target as Element).closest("a")) menu.open = false;
+  });
+
+  // The top-bar menus are <details>, so they work without script. With it: one open at a time,
+  // Escape closes and returns focus, and a click or focus outside closes them.
+  const groups = [...document.querySelectorAll<HTMLDetailsElement>(".header [data-nav-group]")];
+  const closeAll = (except?: HTMLDetailsElement) => {
+    for (const group of groups) if (group !== except) group.open = false;
+  };
+  for (const group of groups) {
+    group.addEventListener("toggle", () => group.open && closeAll(group));
+    group.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape" || !group.open) return;
+      group.open = false;
+      group.querySelector("summary")?.focus();
+    });
+    group.addEventListener("focusout", (event) => {
+      if (!group.contains(event.relatedTarget as Node | null)) group.open = false;
+    });
+    group.querySelector(".panel")?.addEventListener("click", (event) => {
+      if ((event.target as Element).closest("a")) group.open = false;
+    });
+  }
+  document.addEventListener("click", (event) => {
+    if (!(event.target as Element).closest("[data-nav-group]")) closeAll();
   });
 </script>
 
@@ -97,7 +163,13 @@ const github = externalLinks[0];
     margin-inline-start: auto;
   }
 
-  .links a {
+  .links {
+    align-items: center;
+    gap: var(--space-1);
+  }
+
+  .links .top,
+  .group summary {
     display: inline-flex;
     align-items: center;
     min-height: 2.75rem;
@@ -111,8 +183,89 @@ const github = externalLinks[0];
     transition: color var(--dur-fast) var(--ease-in-out);
   }
 
-  .links a:hover {
+  .links .top:hover,
+  .group summary:hover,
+  .group[open] summary {
     color: var(--ink);
+  }
+
+  .group {
+    position: relative;
+  }
+
+  .group summary {
+    gap: var(--space-1);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .group summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .chevron {
+    transition: transform var(--dur-fast) var(--ease-out);
+  }
+
+  .group[open] .chevron {
+    transform: rotate(180deg);
+  }
+
+  .panel {
+    position: absolute;
+    top: calc(100% + var(--space-2));
+    left: calc(-1 * var(--space-2));
+    display: grid;
+    gap: 2px;
+    min-width: 18rem;
+    margin: 0;
+    padding: var(--space-2);
+    border: 1px solid var(--rule);
+    border-radius: var(--radius-m);
+    background: var(--paper-raised);
+    box-shadow: var(--shadow-float);
+    list-style: none;
+  }
+
+  .group[open] .panel {
+    animation: panel-in var(--dur-base) var(--ease-out);
+  }
+
+  @keyframes panel-in {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .group[open] .panel {
+      animation: none;
+    }
+  }
+
+  .panel a {
+    display: grid;
+    gap: 2px;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-s);
+    color: var(--ink);
+    text-decoration: none;
+  }
+
+  .panel a:hover,
+  .panel a:focus-visible {
+    background: var(--paper-sunk);
+  }
+
+  .item-label {
+    font-family: var(--font-mono);
+    font-size: var(--text-sm);
+  }
+
+  .item-note {
+    color: var(--ink-faint);
+    font-size: var(--text-xs);
   }
 
   .tools {
@@ -258,7 +411,9 @@ const github = externalLinks[0];
     top: calc(100% + var(--space-3));
     right: 0;
     display: grid;
-    min-width: 14rem;
+    min-width: 16rem;
+    max-height: calc(100dvh - var(--header-h) - var(--space-6));
+    overflow-y: auto;
     padding: var(--space-2);
     border: 1px solid var(--rule);
     border-radius: var(--radius-m);
@@ -281,6 +436,21 @@ const github = externalLinks[0];
   .sheet a:hover {
     background: var(--paper-sunk);
     color: var(--ink);
+  }
+
+  .sheet-group {
+    display: grid;
+    padding-block: var(--space-1);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .sheet-group .sheet-heading {
+    margin: var(--space-2) var(--space-4) var(--space-1);
+    color: var(--ink-faint);
+    font-family: var(--font-mono);
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
   }
 
   /* A reading-progress hairline, driven by the page scroll where the browser supports it. */
@@ -309,12 +479,13 @@ const github = externalLinks[0];
   }
 
   @media (max-width: 1280px) {
-    .links a {
+    .links .top,
+    .group summary {
       padding-inline: var(--space-2);
     }
   }
 
-  /* Below this width the seven links and the tools don't fit on one row: the menu takes over. */
+  /* Below this width the menus, links and tools don't fit on one row: the sheet takes over. */
   @media (max-width: 1100px) {
     .links,
     .cta {

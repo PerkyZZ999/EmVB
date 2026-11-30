@@ -77,6 +77,11 @@
           "minimum": 1,
           "maximum": 1000
         },
+        "exportName": {
+          "description": "The named export to import, when the package has no default export.",
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]{0,63}$"
+        },
         "kind": {
           "type": "string",
           "const": "official",
@@ -171,6 +176,11 @@
           "type": "integer",
           "minimum": 1,
           "maximum": 1000
+        },
+        "exportName": {
+          "description": "The named export to import, when the package has no default export.",
+          "type": "string",
+          "pattern": "^[A-Za-z_$][\\w$]{0,63}$"
         },
         "kind": {
           "type": "string",

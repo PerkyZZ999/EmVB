@@ -13,9 +13,11 @@ const { entry } = Astro.props as { entry: Listing };
 const review = reviewNote(entry);
 const register = [
   'import { emvb } from "@perkyzz/emvb";',
-  `import ${entry.importName} from "${entry.package ?? entry.extensionId}";`,
+  entry.exportName
+    ? `import { ${entry.exportName} } from "${entry.package ?? entry.extensionId}";`
+    : `import ${entry.importName} from "${entry.package ?? entry.extensionId}";`,
   "",
-  `emvb({ extensions: [${entry.importName}] });`,
+  `emvb({ extensions: [${entry.exportName ?? entry.importName}] });`,
 ].join("\n");
 const author = entry.author.github
   ? { label: `${entry.author.name} (@${entry.author.github})`, href: `https://github.com/${entry.author.github}` }

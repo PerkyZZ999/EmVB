@@ -12,6 +12,7 @@
   "repository": "https://github.com/theweekendprojects/emvb-daisyui",
   "license": "MIT",
   "description": "daisyUI components for EmVB: 70 elements with daisyUI's own class names.",
-  "emvb": "^1.5",
-  "elements": 70
+  "emvb": "^1.5.1",
+  "elements": 70,
+  "exportName": "daisyUIExtension"
 }

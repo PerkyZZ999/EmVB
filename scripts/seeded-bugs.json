@@ -27124,8 +27124,8 @@
       "edits": [
         {
           "file": "site/src/data/nav.ts",
-          "search": "  { href: \"/changelog/\", label: \"Changelog\" },\n",
-          "replace": ""
+          "search": "  { href: \"/changelog/\", label: \"Changelog\" },\n];",
+          "replace": "];"
         }
       ],
       "command": ["bun", "test", "./test/site/changelog.test.ts"],
@@ -27138,8 +27138,8 @@
       "edits": [
         {
           "file": "site/src/data/nav.ts",
-          "search": "href: \"/#faq\"",
-          "replace": "href: \"#faq\""
+          "search": "        href: \"/#faq\",",
+          "replace": "        href: \"#faq\","
         }
       ],
       "command": ["bun", "test", "./test/site/changelog.test.ts"],
@@ -45265,18 +45265,18 @@
       "expect": "\\(fail\\).*every listed doc"
     },
     {
-      "id": "W-965/styling-back",
-      "requirement": "W-965",
-      "description": "Styling is back in the top bar.",
+      "id": "W-1157/menu-title-shortened",
+      "requirement": "W-1157",
+      "description": "A top-bar menu title is shortened again (\"Docs\").",
       "edits": [
         {
           "file": "site/src/data/nav.ts",
-          "search": "  { href: \"/#features\", label: \"Features\" },\n  { href: \"/#theme-builder\"",
-          "replace": "  { href: \"/#features\", label: \"Features\" },\n  { href: \"/#styles\", label: \"Styling\" },\n  { href: \"/#theme-builder\""
+          "search": "    label: \"Documentation\",",
+          "replace": "    label: \"Docs\","
         }
       ],
       "command": ["bun", "test", "test/site/nav.test.ts"],
-      "expect": "\\(fail\\).*seven items"
+      "expect": "\\(fail\\).*full titles"
     },
     {
       "id": "W-965/styling-unreachable",
@@ -60430,6 +60430,39 @@
       "env": {
         "CI": "1"
       }
+    },
+    {
+      "id": "W-1157/menu-escape-ignored",
+      "requirement": "W-1157",
+      "description": "Escape no longer closes an open top-bar menu.",
+      "edits": [
+        {
+          "file": "site/src/components/SiteHeader.astro",
+          "search": "if (event.key !== \"Escape\" || !group.open) return;",
+          "replace": "if (event.key !== \"Esc\" || !group.open) return;"
+        }
+      ],
+      "command": ["bun", "test", "test/site/nav.test.ts"],
+      "expect": "\\(fail\\).*Escape closes them"
+    },
+    {
+      "id": "W-1106/export-name-ignored",
+      "requirement": "W-1106",
+      "description": "The registry check ignores exportName, so a page can show an import that doesn't exist.",
+      "edits": [
+        {
+          "file": "scripts/registry-check.ts",
+          "search": "const shown = entry.exportName ? mod[entry.exportName] : mod[\"default\"];",
+          "replace": "const shown = mod[\"default\"] ?? Object.values(mod)[0];"
+        },
+        {
+          "file": "scripts/registry-check.ts",
+          "search": "    if (entry.exportName && shown === undefined) {",
+          "replace": "    if (false) {"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/registry.test.ts"],
+      "expect": "\\(fail\\).*exportName, else a default export"
     }
   ]
 }

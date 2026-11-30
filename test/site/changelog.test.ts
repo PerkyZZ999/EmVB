@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
 import { releaseLabel, releasesWithEntries } from "../../site/src/data/changelog";
-import { nav } from "../../site/src/data/nav";
+import { navLinks } from "../../site/src/data/nav";
 
 // emvb.dev/changelog/ renders the repository's CHANGELOG.md at build time, so it can't drift.
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
@@ -17,10 +17,10 @@ describe("emvb.dev changelog page (W-322)", () => {
   });
 
   test("the header and footer link to it, and their section links work from any page", () => {
-    expect(nav.some((item) => item.href === "/changelog/" && item.label === "Changelog")).toBe(
+    expect(navLinks.some((item) => item.href === "/changelog/" && item.label === "Changelog")).toBe(
       true,
     );
-    for (const item of nav) expect(item.href.startsWith("/")).toBe(true);
+    for (const item of navLinks) expect(item.href.startsWith("/")).toBe(true);
     const header = read("site/src/components/SiteHeader.astro");
     expect(header).not.toMatch(/href="#/);
   });

@@ -129,6 +129,21 @@ describe("W-1106: the registry check loads the package like a site build", () =>
     expect(found).toContain("1 of 8 elements were refused");
     expect(found).toContain("it has 7 elements, the entry says 8");
   }, 60_000);
+
+  test("the import the page shows must exist: exportName, else a default export", async () => {
+    const tarball = await pack("pure");
+    expect(await packageProblems({ ...entry("pure"), exportName: "nope" }, tarball)).toContain(
+      "@perkyzz/emvb-kit-pure has no export named nope",
+    );
+  }, 60_000);
+});
+
+test("W-1106: an entry with exportName gets a named import on its page", () => {
+  const page = readFileSync(join(ROOT, "site/src/pages/extensions/[slug].astro"), "utf8");
+  expect(page).toContain("import { ${entry.exportName} }");
+  expect(registryEntry.parse(JSON.parse(read("emvb-daisyui.json"))).exportName).toBe(
+    "daisyUIExtension",
+  );
 });
 
 test("W-1106: CI checks the changed entries of a pull request, with no secrets", () => {

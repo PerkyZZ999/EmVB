@@ -89,7 +89,14 @@ export async function packageProblems(entry: RegistryEntry, tarball: string): Pr
       problems.push(`license is ${pkg.license} in package.json, ${entry.license} in the entry`);
     }
     const mod = (await import(Bun.resolveSync(name, site))) as Record<string, unknown>;
-    const ext = [mod["default"], ...Object.values(mod)].find(
+    // The page shows `import { exportName }` when it is set, else a default import: check that one.
+    const shown = entry.exportName ? mod[entry.exportName] : mod["default"];
+    if (entry.exportName && shown === undefined) {
+      problems.push(`${name} has no export named ${entry.exportName}`);
+    } else if (!entry.exportName && shown === undefined) {
+      problems.push(`${name} has no default export; set exportName to its named export`);
+    }
+    const ext = [shown, mod["default"], ...Object.values(mod)].find(
       (value): value is Live =>
         !!value && typeof value === "object" && (value as Live).extensionApi !== undefined,
     );

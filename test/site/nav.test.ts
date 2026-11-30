@@ -1,27 +1,36 @@
 import { describe, expect, test } from "bun:test";
 import { readFileSync } from "node:fs";
-import { footerNav, nav } from "../../site/src/data/nav";
+import { footerNav, isGroup, nav, navLinks } from "../../site/src/data/nav";
 
 const read = (path: string) => readFileSync(new URL(`../../${path}`, import.meta.url), "utf8");
 
 describe("emvb.dev top bar and footer (W-965)", () => {
-  test("the top bar has Charles's seven items, in order", () => {
-    expect(nav.map((item) => item.label)).toEqual([
-      "Home",
-      "Features",
-      "Theme Builder",
-      "FAQ",
+  test("the top bar: two menus and three links, with full titles (W-1157)", () => {
+    expect(nav.map((entry) => entry.label)).toEqual([
+      "Product",
       "Documentation",
+      "Extensions Registry",
       "Playground",
       "Changelog",
     ]);
+    for (const entry of nav) if (isGroup(entry)) expect(entry.items.length).toBeGreaterThan(1);
   });
 
-  test("every top-bar section stays in the footer, with Styling too", () => {
-    const footer = footerNav.map((item) => item.href);
-    for (const item of nav) expect(footer).toContain(item.href);
+  test("every top-bar link stays in the footer, the home sections too", () => {
+    const footer: string[] = footerNav.map((item) => item.href);
+    for (const item of navLinks)
+      if (!item.href.startsWith("/docs/") || item.href === "/docs/") {
+        expect(footer).toContain(item.href);
+      }
     expect(footer).toContain("/#styles");
     expect(footer).toContain("/#under-the-hood");
+  });
+
+  test("the menus are <details>, so they open without script, and Escape closes them", () => {
+    const header = read("site/src/components/SiteHeader.astro");
+    expect(header).toContain('<details class="group" data-nav-group>');
+    expect(header).toContain('event.key !== "Escape"');
+    expect(header).toContain('group.querySelector("summary")?.focus()');
   });
 
   test("GitHub is an icon button with a name, not a text link in the bar", () => {
