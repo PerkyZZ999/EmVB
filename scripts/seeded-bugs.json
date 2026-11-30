@@ -59532,6 +59532,34 @@
         "./packages/emvb/src/admin/editor/panels/settings/collection-control.test.tsx"
       ],
       "expect": "\\(fail\\) W-1138"
+    },
+    {
+      "id": "ext15-names/manifest-label-ignored",
+      "requirement": "extension element names (#58)",
+      "description": "The editor names an extension element by its raw type, not its manifest label.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/element-chrome.ts",
+          "search": "  ELEMENT_NAMES[type] ?? adminExtensionLabel(type);",
+          "replace": "  ELEMENT_NAMES[type];"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/element-chrome.test.ts"],
+      "expect": "\\(fail\\).*an installed extension element is named by its label"
+    },
+    {
+      "id": "ext15-names/palette-ignores-manifest-label",
+      "requirement": "extension element names (#58)",
+      "description": "The command palette's Jump to lists an extension element by its raw type.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/palette-items.ts",
+          "search": "      const name = node.editorLabel || elementName(node.type) || node.type;",
+          "replace": "      const name = node.editorLabel || node.type;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/palette-list-text.test.ts"],
+      "expect": "\\(fail\\).*Jump to lists the manifest label"
     }
   ]
 }
