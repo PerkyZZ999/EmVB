@@ -59532,6 +59532,24 @@
         "./packages/emvb/src/admin/editor/panels/settings/collection-control.test.tsx"
       ],
       "expect": "\\(fail\\) W-1138"
+    },
+    {
+      "id": "ext15-radios/radio-name-not-scoped",
+      "requirement": "extensionApi 1.5 radio groups (#60)",
+      "description": "A radio group name is left as the author wrote it, so two copies of one element share a group and picking a radio in one clears the other.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "    if (group !== undefined) attrs.name = group;",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/extensions/scope-ids.test.ts"
+      ],
+      "expect": "\\(fail\\).*two copies of one element get a group each"
     }
   ]
 }

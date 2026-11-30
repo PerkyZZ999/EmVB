@@ -309,3 +309,50 @@ describe("source values (W-1088, #36)", () => {
     expect(values?.["tab"]).toBe("a b");
   });
 });
+describe("radio groups are scoped per element (#60)", () => {
+  const radio = (id: string, type = "radio") => ({
+    type: "markup" as const,
+    props: { tag: "input", attrs: { type, name: "plan", id } },
+  });
+  const tabs = () =>
+    defineExtension({
+      id: "emvb-ext-tabs",
+      label: "Tabs",
+      elements: [
+        {
+          name: "tabs",
+          label: "Tabs",
+          schema: { type: "object", properties: {} },
+          fields: [],
+          defaults: () => ({}),
+          render: () => [radio("one"), radio("two"), radio("note", "text")],
+        },
+      ],
+    });
+  test("two Tabs on one page each get their own radio group, and a text input keeps its name", () => {
+    rememberExtensions([tabs()]);
+    const layout: Layout = {
+      schemaVersion: LAYOUT_SCHEMA_VERSION,
+      root: {
+        id: "root0001",
+        type: "container",
+        props: {},
+        children: [
+          { id: "tabs0001", type: "ext:emvb-ext-tabs/tabs", props: {} },
+          { id: "tabs0002", type: "ext:emvb-ext-tabs/tabs", props: {} },
+        ],
+      },
+    };
+    const { html } = renderPage(layout, emptyDesign(), { mode: "public" });
+    const inputs = [...html.matchAll(/<input[^>]*>/g)].map((m) => m[0]);
+    const nameOf = (tag: string) => /name="([^"]*)"/.exec(tag)?.[1];
+    const radios = inputs.filter((tag) => tag.includes('type="radio"')).map(nameOf);
+    expect(radios).toHaveLength(4);
+    expect(radios[0]).toBe(radios[1]);
+    expect(radios[2]).toBe(radios[3]);
+    expect(radios[0]).not.toBe(radios[2]);
+    expect(radios).not.toContain("plan");
+    const texts = inputs.filter((tag) => tag.includes('type="text"')).map(nameOf);
+    expect(texts).toEqual(["plan", "plan"]);
+  });
+});
