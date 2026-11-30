@@ -74,7 +74,7 @@ import { ELEMENT_DESCRIPTORS } from "../../core/index.ts";
 import { adminExtensionLabel } from "./extension-manifests.ts";
 
 /** Labels for element types. One list, from the descriptors (W-361). */
-export const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(
+const ELEMENT_NAMES: Record<string, string> = Object.fromEntries(
   ELEMENT_DESCRIPTORS.map((descriptor) => [descriptor.type, descriptor.name]),
 );
 /**
