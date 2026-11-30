@@ -71,6 +71,9 @@ with no children (`ctx.mode === "editor" && ctx.childCount === 0`). The public p
 same links, the same behaviour, only the editor's own help differs. EmVB asks for and caches the
 output of each mode and child count separately.
 
+Both fields are required on `ExtensionRenderContext`. When you call `render()` yourself in a test,
+pass `{ sources, mode: "public", childCount: 0 }` as the second argument.
+
 ## Classes, stylesheet and runtime (W-1086, extensionApi 1.x)
 
 These keys are additive and optional. An extension without them works exactly as before.
