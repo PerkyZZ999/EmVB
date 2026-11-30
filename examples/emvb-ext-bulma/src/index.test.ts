@@ -6,6 +6,8 @@ import {
   rememberExtensions,
   renderPage,
 } from "@perkyzz/emvb/core";
+// The scoper is internal to EmVB; this test pins how it treats Bulma's theme roots.
+import { scopeExtensionCss } from "../../../packages/emvb/src/core/css/scope.ts";
 import bulma from "./index.ts";
 
 const node = (id: string, name: string, props: Record<string, unknown>, children?: unknown[]) => ({
@@ -298,5 +300,23 @@ describe("W-1142 Bulma navigation and data", () => {
     expect(html).toMatch(/<caption[^>]*>Plans<\/caption>/);
     expect(html).toMatch(/<th [^>]*scope="col"[^>]*>Price<\/th>/);
     expect(html).toMatch(/<td[^>]*>Free<\/td>/);
+  });
+});
+
+describe("W-1156 Bulma dark mode", () => {
+  test("the dark theme applies under EmVB's dark condition, on the wrapper only", async () => {
+    const css = await Bun.file(new URL("./bulma.css", import.meta.url)).text();
+    const scoped = scopeExtensionCss(css, "emvb-ext-bulma");
+    const wrapper = ":where(.emvb-ext--emvb-ext-bulma)";
+    // The system's dark, unless a host or Theme toggle theme is set.
+    expect(scoped).toContain(
+      `@media (prefers-color-scheme: dark) {\n  :where(:root:not([data-theme]):not([data-emvb-theme])) ${wrapper} {`,
+    );
+    // A host theme or Theme toggle choice of dark.
+    expect(scoped).toContain(`[data-theme="dark"] ${wrapper},[data-emvb-theme="dark"] ${wrapper},`);
+    // Bulma's dark scheme: a dark background and light strong text.
+    const dark = css.slice(css.indexOf('[data-theme="dark"]'));
+    expect(dark).toMatch(/--bulma-scheme-main-l: 9%;[\s\S]*--bulma-text-strong-l: 93%;/);
+    expect(css.length).toBeLessThan(512 * 1024);
   });
 });

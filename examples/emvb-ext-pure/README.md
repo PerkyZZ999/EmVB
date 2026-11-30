@@ -45,3 +45,12 @@ six widths the elements offer are needed. The stylesheet is 13.0 KB (8.8 KB in 1
 Pure.css reads no CSS custom properties, so there is nothing to map Site styles onto: the elements
 keep Pure's own colours and inherit the page's font. Where Pure's shades are under 4.5:1 for text
 (the menu link grey, the primary button blue), the kit uses a darker one.
+
+Pure has no dark theme, and its menu and table text is a fixed dark grey on a transparent
+background. In dark mode the kit switches those to light shades with at least 4.5:1 contrast on a
+background of `#1d1d1d` or darker: menu links and headings, the selected link, the hover and
+dropdown backgrounds, the table caption, text, header and stripes. Dark mode follows EmVB's own Site
+styles colours: the visitor's system prefers dark and no Theme toggle chose light, a Theme toggle
+chose dark, or the host page's root has `data-theme="dark"`. The kit doesn't paint the page, so give
+the page (or a Site styles colour named Background, with a dark value) a dark background. Buttons
+keep Pure's colours, which carry their own background.

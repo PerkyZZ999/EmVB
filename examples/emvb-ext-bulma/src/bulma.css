@@ -8275,7 +8275,7 @@ button.bulma-tag:active,
 }
 
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     --bulma-white-on-scheme-l: 100%;
     --bulma-white-on-scheme: hsla(
       var(--bulma-white-h),
@@ -8473,8 +8473,202 @@ button.bulma-tag:active,
       0 0.5em 1em -0.125em
         hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.1),
       0 0px 0 1px hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.02);
+    color: var(--bulma-text);
   }
 }
+[data-theme="dark"] {
+  --bulma-white-on-scheme-l: 100%;
+  --bulma-white-on-scheme: hsla(
+    var(--bulma-white-h),
+    var(--bulma-white-s),
+    var(--bulma-white-on-scheme-l),
+    1
+  );
+  --bulma-black-on-scheme-l: -51%;
+  --bulma-black-on-scheme: hsla(
+    var(--bulma-black-h),
+    var(--bulma-black-s),
+    var(--bulma-black-on-scheme-l),
+    1
+  );
+  --bulma-light-on-scheme-l: 96%;
+  --bulma-light-on-scheme: hsla(
+    var(--bulma-light-h),
+    var(--bulma-light-s),
+    var(--bulma-light-on-scheme-l),
+    1
+  );
+  --bulma-dark-on-scheme-l: 56%;
+  --bulma-dark-on-scheme: hsla(
+    var(--bulma-dark-h),
+    var(--bulma-dark-s),
+    var(--bulma-dark-on-scheme-l),
+    1
+  );
+  --bulma-text-on-scheme-l: 54%;
+  --bulma-text-on-scheme: hsla(
+    var(--bulma-text-h),
+    var(--bulma-text-s),
+    var(--bulma-text-on-scheme-l),
+    1
+  );
+  --bulma-primary-on-scheme-l: 41%;
+  --bulma-primary-on-scheme: hsla(
+    var(--bulma-primary-h),
+    var(--bulma-primary-s),
+    var(--bulma-primary-on-scheme-l),
+    1
+  );
+  --bulma-link-on-scheme-l: 73%;
+  --bulma-link-on-scheme: hsla(
+    var(--bulma-link-h),
+    var(--bulma-link-s),
+    var(--bulma-link-on-scheme-l),
+    1
+  );
+  --bulma-info-on-scheme-l: 70%;
+  --bulma-info-on-scheme: hsla(
+    var(--bulma-info-h),
+    var(--bulma-info-s),
+    var(--bulma-info-on-scheme-l),
+    1
+  );
+  --bulma-success-on-scheme-l: 53%;
+  --bulma-success-on-scheme: hsla(
+    var(--bulma-success-h),
+    var(--bulma-success-s),
+    var(--bulma-success-on-scheme-l),
+    1
+  );
+  --bulma-warning-on-scheme-l: 53%;
+  --bulma-warning-on-scheme: hsla(
+    var(--bulma-warning-h),
+    var(--bulma-warning-s),
+    var(--bulma-warning-on-scheme-l),
+    1
+  );
+  --bulma-danger-on-scheme-l: 70%;
+  --bulma-danger-on-scheme: hsla(
+    var(--bulma-danger-h),
+    var(--bulma-danger-s),
+    var(--bulma-danger-on-scheme-l),
+    1
+  );
+  --bulma-scheme-brightness: dark;
+  --bulma-scheme-main-l: 9%;
+  --bulma-scheme-main-bis-l: 11%;
+  --bulma-scheme-main-ter-l: 13%;
+  --bulma-soft-l: 20%;
+  --bulma-bold-l: 90%;
+  --bulma-soft-invert-l: 90%;
+  --bulma-bold-invert-l: 20%;
+  --bulma-background-l: 14%;
+  --bulma-border-weak-l: 21%;
+  --bulma-border-l: 24%;
+  --bulma-text-weak-l: 53%;
+  --bulma-text-l: 71%;
+  --bulma-text-strong-l: 93%;
+  --bulma-text-title-l: 100%;
+  --bulma-hover-background-l-delta: 5%;
+  --bulma-active-background-l-delta: 10%;
+  --bulma-hover-border-l-delta: 10%;
+  --bulma-active-border-l-delta: 20%;
+  --bulma-hover-color-l-delta: 5%;
+  --bulma-active-color-l-delta: 10%;
+  --bulma-shadow-h: 0deg;
+  --bulma-shadow-s: 0%;
+  --bulma-shadow-l: 100%;
+  --bulma-scheme-main: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-scheme-main-l)
+  );
+  --bulma-scheme-main-bis: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-scheme-main-bis-l)
+  );
+  --bulma-scheme-main-ter: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-scheme-main-ter-l)
+  );
+  --bulma-background: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-background-l));
+  --bulma-background-hover: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    calc(var(--bulma-background-l) + var(--bulma-hover-background-l-delta))
+  );
+  --bulma-background-active: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    calc(var(--bulma-background-l) + var(--bulma-active-background-l-delta))
+  );
+  --bulma-border-weak: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-border-weak-l)
+  );
+  --bulma-border: hsl(var(--bulma-scheme-h), var(--bulma-scheme-s), var(--bulma-border-l));
+  --bulma-border-hover: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    calc(var(--bulma-border-l) + var(--bulma-hover-border-l-delta))
+  );
+  --bulma-border-active: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    calc(var(--bulma-border-l) + var(--bulma-active-border-l-delta))
+  );
+  --bulma-text-weak: hsl(var(--bulma-text-h), var(--bulma-text-s), var(--bulma-text-weak-l));
+  --bulma-text: hsl(var(--bulma-text-h), var(--bulma-text-s), var(--bulma-text-l));
+  --bulma-text-strong: hsl(var(--bulma-text-h), var(--bulma-text-s), var(--bulma-text-strong-l));
+  --bulma-scheme-invert-ter: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-scheme-invert-ter-l)
+  );
+  --bulma-scheme-invert-bis: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-scheme-invert-bis-l)
+  );
+  --bulma-scheme-invert: hsl(
+    var(--bulma-scheme-h),
+    var(--bulma-scheme-s),
+    var(--bulma-scheme-invert-l)
+  );
+  --bulma-link: hsl(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-l));
+  --bulma-link-text: hsl(var(--bulma-link-h), var(--bulma-link-s), var(--bulma-link-on-scheme-l));
+  --bulma-link-text-hover: hsl(
+    var(--bulma-link-h),
+    var(--bulma-link-s),
+    calc(var(--bulma-link-on-scheme-l) + var(--bulma-hover-color-l-delta))
+  );
+  --bulma-link-text-active: hsl(
+    var(--bulma-link-h),
+    var(--bulma-link-s),
+    calc(var(--bulma-link-on-scheme-l) + var(--bulma-active-color-l-delta))
+  );
+  --bulma-focus-h: var(--bulma-link-h);
+  --bulma-focus-s: var(--bulma-link-s);
+  --bulma-focus-l: var(--bulma-link-l);
+  --bulma-focus-offset: 1px;
+  --bulma-focus-style: solid;
+  --bulma-focus-width: 2px;
+  --bulma-focus-shadow-size: 0 0 0 0.1875em;
+  --bulma-focus-shadow-alpha: 0.25;
+  --bulma-code: hsl(var(--bulma-danger-h), var(--bulma-danger-s), var(--bulma-danger-on-scheme-l));
+  --bulma-code-background: var(--bulma-background);
+  --bulma-pre: var(--bulma-text);
+  --bulma-pre-background: var(--bulma-background);
+  --bulma-shadow:
+    0 0.5em 1em -0.125em
+      hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.1),
+    0 0px 0 1px hsla(var(--bulma-shadow-h), var(--bulma-shadow-s), var(--bulma-shadow-l), 0.02);
+  color: var(--bulma-text);
+}
+
 .bulma-box,
 .bulma-card,
 .bulma-message,

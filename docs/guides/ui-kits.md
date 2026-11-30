@@ -67,6 +67,12 @@ The kits keep their frameworks' own colours, fonts and radius. They don't follow
 because each framework stores its theme differently. Where a kit's colours didn't meet text
 contrast guidelines, the kit uses a darker shade.
 
+The Bulma, Carbon, Pure and Spectrum kits follow dark mode the way Site styles colours do: their
+dark colours apply when the visitor's system prefers dark and no Theme toggle chose light, or when a
+Theme toggle chose dark. Some elements (links, breadcrumbs, menus) have no background of their own,
+so give a dark page a dark background, for example with a Site styles colour named Background. Each
+kit's README says which colours change.
+
 ## Write your own kit
 
 The kits are ordinary extensions. To build one for another framework, see

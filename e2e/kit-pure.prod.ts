@@ -238,3 +238,76 @@ test("W-1104: a built page without Pure elements gets none of Pure's CSS", async
   expect(html).not.toContain("/* emvb-ext-pure */");
   expect(html).not.toContain(".pure-");
 });
+
+test("W-1156: on a dark page Pure's menu and table text switches to light shades and keeps contrast", async ({
+  page,
+}) => {
+  const slug = `kit-pure-dark-${unique()}`;
+  const children = [
+    {
+      id: "menu0001",
+      type: T("horizontal-menu"),
+      props: { label: "Main", items: "Home | /\nGuide | /guide\nContact | /contact", current: 2 },
+    },
+    {
+      id: "drop0001",
+      type: T("dropdown-menu"),
+      props: {
+        label: "Shop",
+        items: "Home | /\nProducts\n- Widgets | /widgets\n- Gadgets | /gadgets\nContact | /contact",
+        current: 0,
+      },
+    },
+    {
+      id: "vert0001",
+      type: T("vertical-menu"),
+      props: { label: "Docs", items: "Start | /start\nGuide | /guide", current: 1 },
+    },
+    {
+      id: "tabl0001",
+      type: T("table"),
+      props: {
+        caption: "Plans",
+        rows: "Plan | Price\nStarter | Free\nTeam | $8\nScale | $20",
+        variant: "striped",
+      },
+    },
+    {
+      id: "butn0001",
+      type: T("link-button"),
+      props: { text: "Read more", href: "/a", variant: "primary", size: "default" },
+    },
+  ];
+  // A dark host page.
+  const layout = {
+    schemaVersion: 18,
+    root: {
+      id: "root0001",
+      type: "container",
+      props: {},
+      style: { backgroundColor: "#1d1d1d" },
+      children,
+    },
+  };
+  await publishPage(author, await createPage(author, "Pure dark", layout, slug));
+
+  const link = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Home" });
+  const linkColor = () => link.evaluate((el) => getComputedStyle(el).color);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(`/${slug}`);
+  // Open the dropdown so its list is checked too.
+  await page.locator("summary", { hasText: "Products" }).click();
+  const axe = await new AxeBuilder({ page }).include(".emvb-ext--emvb-ext-pure").analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual(
+    [],
+  );
+  await expect.poll(linkColor).toBe("rgb(200, 200, 200)");
+
+  // A Theme toggle's light choice beats the system's dark, as it does for Site styles colours.
+  await page.evaluate(() => document.documentElement.setAttribute("data-emvb-theme", "light"));
+  await expect.poll(linkColor).toBe("rgb(89, 89, 89)");
+  // And its dark choice applies without the system's.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => document.documentElement.setAttribute("data-emvb-theme", "dark"));
+  await expect.poll(linkColor).toBe("rgb(200, 200, 200)");
+});

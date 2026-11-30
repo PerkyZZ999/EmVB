@@ -18,7 +18,72 @@
 
 /* Pure's #777 is 4.48:1 on white, under the 4.5:1 WCAG AA minimum. */
 .pure-menu-link {
-  color: #595959;
+  color: var(--pure-menu-link-color, #595959);
+}
+
+/*
+ * Dark mode: Pure's menu and table text is fixed dark grey on a transparent background, so on a
+ * dark page it switches to light shades (at least 4.5:1 on #1d1d1d or darker) under EmVB's dark
+ * condition: the system's dark unless the host root or a Theme toggle set a theme, or a host or
+ * Theme toggle dark. EmVB's scoping leaves a rule that ends in a class as written, so the
+ * selectors name EmVB's `data-emvb-theme` themselves. Unset, the table's text inherits the page's.
+ */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-emvb-theme]) .pure-menu,
+  :root:not([data-theme]):not([data-emvb-theme]) .pure-table {
+    --pure-menu-heading-color: #b4bcc4;
+    --pure-menu-link-color: #c8c8c8;
+    --pure-menu-selected-color: #fff;
+    --pure-menu-hover-background: #333;
+    --pure-menu-children-background: #222;
+    --pure-table-color: #e6e6e6;
+    --pure-table-head-background: #333;
+    --pure-table-head-color: #fff;
+    --pure-table-stripe-background: #2b2b2b;
+  }
+}
+[data-theme="dark"] .pure-menu,
+[data-theme="dark"] .pure-table,
+[data-emvb-theme="dark"] .pure-menu,
+[data-emvb-theme="dark"] .pure-table {
+  --pure-menu-heading-color: #b4bcc4;
+  --pure-menu-link-color: #c8c8c8;
+  --pure-menu-selected-color: #fff;
+  --pure-menu-hover-background: #333;
+  --pure-menu-children-background: #222;
+  --pure-table-color: #e6e6e6;
+  --pure-table-head-background: #333;
+  --pure-table-head-color: #fff;
+  --pure-table-stripe-background: #2b2b2b;
+}
+.pure-menu-heading {
+  color: var(--pure-menu-heading-color, #565d64);
+}
+.pure-menu-selected > .pure-menu-link,
+.pure-menu-selected > .pure-menu-link:visited {
+  color: var(--pure-menu-selected-color, #000);
+}
+.pure-menu-active > .pure-menu-link,
+.pure-menu-link:focus,
+.pure-menu-link:hover {
+  background-color: var(--pure-menu-hover-background, #eee);
+}
+.pure-menu-children {
+  background-color: var(--pure-menu-children-background, #fff);
+}
+.pure-table {
+  color: var(--pure-table-color);
+}
+.pure-table caption {
+  color: var(--pure-table-color, #000);
+}
+.pure-table thead {
+  background-color: var(--pure-table-head-background, #e0e0e0);
+  color: var(--pure-table-head-color, #000);
+}
+.pure-table-odd td,
+.pure-table-striped tr:nth-child(2n-1) td {
+  background-color: var(--pure-table-stripe-background, #f2f2f2);
 }
 
 .pure-menu-link:focus-visible {

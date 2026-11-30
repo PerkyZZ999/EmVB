@@ -218,3 +218,23 @@ describe("stylesheet", () => {
     expect(css).not.toContain("opera-only");
   });
 });
+
+describe("dark mode (W-1156)", () => {
+  test("menu and table shades switch to light under EmVB's dark condition", async () => {
+    const css = await Bun.file(new URL("./pure.css", import.meta.url)).text();
+    const scoped = scopeExtensionCss(css, "emvb-ext-pure");
+    // The system's dark, unless a host or Theme toggle theme is set; then a host or toggle dark.
+    expect(scoped).toContain(
+      "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]):not([data-emvb-theme]) .pure-menu,",
+    );
+    expect(scoped).toContain(
+      '[data-emvb-theme="dark"] .pure-menu,\n[data-emvb-theme="dark"] .pure-table {',
+    );
+    const dark = css.slice(css.indexOf('[data-theme="dark"] .pure-menu'));
+    expect(dark).toContain("--pure-menu-link-color: #c8c8c8;");
+    expect(dark).toContain("--pure-table-color: #e6e6e6;");
+    // Light keeps Pure's shades (the link darkened for contrast) as the fallback.
+    expect(css).toContain("color: var(--pure-menu-link-color, #595959);");
+    expect(css).toContain("color: var(--pure-menu-heading-color, #565d64);");
+  });
+});

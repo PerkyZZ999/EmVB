@@ -51,7 +51,15 @@ not mapped to your Site styles:
   Site styles colour put in its place could fail the 4.5:1 text contrast without any warning.
 - Carbon's font stacks are written in its CSS, not read from a custom property.
 
+In dark mode the elements switch to Carbon's Gray 100 theme, the way EmVB's own Site styles colours
+follow it: when the visitor's system prefers dark and no Theme toggle chose light, when a Theme
+toggle chose dark, and when the host page's root has `data-theme="dark"`. Tiles, notifications,
+buttons and tables paint their own backgrounds; links, breadcrumbs, accordions and lists don't, so
+on a dark page give the page (or a Site styles colour named Background, with a dark value) a dark
+background such as Gray 100's `#161616`. A host theme that stays light while the system is dark
+gets the White theme only if it sets `data-theme="light"` on its root.
+
 In the [EmVB repository](https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-carbon), run `bun run build:css` in this package to rebuild `src/carbon.css` from the pinned
 `@carbon/styles` (Button, Tag, Tile, Inline Notification, Accordion, Breadcrumb, Link, Progress Bar,
 Structured List, Data Table, Code Snippet and the theme, without Carbon's global reset). The
-stylesheet is about 297 KB. The [upstream license](LICENSE-Carbon.txt) applies to the compiled component styles.
+stylesheet is about 347 KB. The [upstream license](LICENSE-Carbon.txt) applies to the compiled component styles.

@@ -277,3 +277,86 @@ test("W-1101: a built page without Bulma elements gets none of the Bulma stylesh
   expect(html).not.toContain("/* emvb-ext-bulma */");
   expect(html).not.toContain("--bulma-");
 });
+
+test("W-1156: on a dark page the Bulma elements switch to Bulma's dark theme and keep contrast", async ({
+  page,
+}) => {
+  const slug = `kit-bulma-dark-${unique()}`;
+  await publishPage(
+    author,
+    await createPage(
+      author,
+      "Bulma dark",
+      {
+        schemaVersion: 18,
+        root: {
+          id: "root0001",
+          type: "container",
+          props: {},
+          // A dark host page: the root paints Bulma's own dark scheme background.
+          style: { backgroundColor: "#14161a" },
+          children: [
+            el("card0001", "card", { title: "Dark card", body: "", level: "2" }, [
+              textEl("text0001", "Card copy"),
+            ]),
+            el("boxx0001", "box", {}, [textEl("text0002", "Boxed copy")]),
+            el("mess0001", "message", { title: "Careful", text: "Message text", color: "danger" }),
+            el("note0001", "notification", { text: "Saved", color: "success" }),
+            el("tagi0001", "tag", { text: "Beta", color: "info" }),
+            el("butn0001", "link-button", {
+              text: "Get started",
+              href: "/start",
+              color: "primary",
+              size: "normal",
+            }),
+            el("levl0001", "level", { items: "Posts | 3,456\nFollowers | 456K" }),
+            el("brea0001", "breadcrumb", {
+              label: "Breadcrumb",
+              items: "Home | /\nGuides | /guides\nInstall",
+              separator: "arrow",
+            }),
+            el("page0001", "kit-pagination", {
+              label: "Pagination",
+              pages: 5,
+              current: 2,
+              url: "/page/{n}",
+              previous: "Previous",
+              next: "Next",
+              align: "left",
+            }),
+            el("prog0001", "kit-progress", { label: "Upload", value: 40, color: "link" }),
+            el("tabl0001", "table", {
+              caption: "Plans",
+              rows: "Plan | Price\nStarter | Free\nTeam | $8",
+              bordered: false,
+              striped: true,
+              narrow: false,
+              hoverable: false,
+              fullwidth: true,
+            }),
+          ],
+        },
+      },
+      slug,
+    ),
+  );
+
+  const boxBackground = () =>
+    page.locator(".bulma-box").evaluate((box) => getComputedStyle(box).backgroundColor);
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto(`/${slug}`);
+  const axe = await new AxeBuilder({ page }).include(".emvb-ext--emvb-ext-bulma").analyze();
+  expect(axe.violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual(
+    [],
+  );
+  // Bulma's dark scheme main, not the light theme's white.
+  await expect.poll(boxBackground).toBe("rgb(20, 22, 26)");
+
+  // A Theme toggle's light choice beats the system's dark, as it does for Site styles colours.
+  await page.evaluate(() => document.documentElement.setAttribute("data-emvb-theme", "light"));
+  await expect.poll(boxBackground).toBe("rgb(255, 255, 255)");
+  // And its dark choice applies without the system's.
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.evaluate(() => document.documentElement.setAttribute("data-emvb-theme", "dark"));
+  await expect.poll(boxBackground).toBe("rgb(20, 22, 26)");
+});

@@ -30,11 +30,22 @@
   @include setup.setup-theme;
 }
 
+// EmVB's dark condition: the system's dark unless the host root or a Theme toggle set a theme
+// (EmVB's scoping adds `data-emvb-theme` to both selectors), or a host or Theme toggle dark.
+// Text with no Bulma class (the progress value) takes Bulma's text colour, as Bulma's base gives
+// `body`, rather than the host's dark text; light mode keeps inheriting the page's.
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme]) {
     @include dark.dark-theme;
     @include setup.setup-theme;
+    color: var(--bulma-text);
   }
+}
+
+[data-theme="dark"] {
+  @include dark.dark-theme;
+  @include setup.setup-theme;
+  color: var(--bulma-text);
 }
 
 .bulma-box,

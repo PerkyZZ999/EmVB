@@ -6,6 +6,8 @@ import {
   rememberExtensions,
   renderPage,
 } from "@perkyzz/emvb/core";
+// The scoper is internal to EmVB; this test pins that Carbon's theme rules pass through as written.
+import { scopeExtensionCss } from "../../../packages/emvb/src/core/css/scope.ts";
 import carbon from "./index.ts";
 
 type Child = { id: string; type: string; props: Record<string, unknown>; children?: Child[] };
@@ -218,5 +220,28 @@ describe("W-1143: Carbon catalog elements", () => {
     expect(single).toContain("cds--snippet--single");
     expect(single).toContain('aria-label="Install"');
     expect(single).toContain("<pre><code>npm i x</code></pre>");
+  });
+});
+
+describe("W-1156: Carbon dark mode", () => {
+  test("Carbon's Gray 100 tokens apply on each element's root under EmVB's dark condition", async () => {
+    const css = await Bun.file(new URL("./carbon.css", import.meta.url)).text();
+    const scoped = scopeExtensionCss(css, "emvb-ext-carbon");
+    // The system's dark, unless a host or Theme toggle theme is set; then a host or toggle dark.
+    const system =
+      "@media (prefers-color-scheme: dark) {\n  :root:not([data-theme]):not([data-emvb-theme]) .cds--emvb-theme {";
+    const chosen =
+      '[data-theme="dark"] .cds--emvb-theme,\n[data-emvb-theme="dark"] .cds--emvb-theme {';
+    for (const head of [system, chosen]) {
+      expect(scoped).toContain(head);
+      const block = css.slice(css.indexOf(head), css.indexOf("}", css.indexOf(head)));
+      expect(block).toContain("--cds-background: #161616;");
+      expect(block).toContain("--cds-text-primary: #f4f4f4;");
+    }
+    // The White theme stays the default.
+    expect(css).toMatch(
+      /^\.cds--emvb-theme \{\n  --cds-ai-aura-end[\s\S]*?--cds-background: #ffffff;/m,
+    );
+    expect(css.length).toBeLessThan(512 * 1024);
   });
 });

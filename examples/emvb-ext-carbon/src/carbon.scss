@@ -1,5 +1,6 @@
 /*! IBM Carbon Styles 1.120.0, copyright IBM Corp., Apache-2.0. See LICENSE-Carbon.txt. */
 @use "@carbon/styles/scss/theme";
+@use "@carbon/styles/scss/themes";
 @use "@carbon/styles/scss/components/button";
 @use "@carbon/styles/scss/components/tag";
 @use "@carbon/styles/scss/components/tile";
@@ -22,6 +23,23 @@
 // Each element's root carries Carbon's White theme, so nothing is declared on the page root.
 .cds--emvb-theme {
   @include theme.theme();
+}
+
+// Carbon's Gray 100 theme under EmVB's dark condition: the system's dark unless the host root or a
+// Theme toggle set a theme, or a host or Theme toggle dark. EmVB's scoping leaves a rule that ends
+// in a class as written, so the selectors name EmVB's `data-emvb-theme` themselves. Text Carbon
+// leaves to its body reset (tiles, panels, code) takes the theme's text colour, not the host's.
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-emvb-theme]) .cds--emvb-theme {
+    @include theme.theme(themes.$g100);
+    color: var(--cds-text-primary);
+  }
+}
+
+[data-theme="dark"] .cds--emvb-theme,
+[data-emvb-theme="dark"] .cds--emvb-theme {
+  @include theme.theme(themes.$g100);
+  color: var(--cds-text-primary);
 }
 
 .cds--btn.cds--emvb-link {

@@ -55,6 +55,14 @@ fed in without breaking Bulma's light, dark and hover shades. Fonts are not set 
 Bulma's font family lives in its base styles, which are left out, so the elements use your site's
 fonts.
 
+The elements follow dark mode the way EmVB's own Site styles colours do: Bulma's dark theme applies
+when the visitor's system prefers dark and no Theme toggle chose light, when a Theme toggle chose
+dark, and when the host page's root has `data-theme="dark"`. Boxes, cards, tables and messages paint
+their own dark backgrounds; breadcrumbs, levels and pagination don't, so on a dark page give the page
+(or a Site styles colour named Background, with a dark value) a dark background. A host theme that
+stays light while the system is dark gets Bulma's light theme only if it sets `data-theme="light"`
+on its root.
+
 ## Install
 
 Install it next to [EmVB](https://emvb.dev) (`@perkyzz/emvb`):

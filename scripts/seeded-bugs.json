@@ -60327,6 +60327,45 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/core/extensions/extensions.test.ts"],
       "expect": "\\(fail\\).*childCount counts before accepts filters"
+    },
+    {
+      "id": "W-1156/bulma-theme-toggle-light-ignored",
+      "requirement": "W-1156",
+      "description": "The Bulma kit's system dark theme ignores a Theme toggle, so a visitor who chose light on a dark system still gets Bulma's dark colours.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/bulma.css",
+          "search": ":root:not([data-theme]) {",
+          "replace": ":root {"
+        }
+      ],
+      "command": ["bun", "test", "examples/emvb-ext-bulma/src/index.test.ts"],
+      "expect": "\\(fail\\).*the dark theme applies under EmVB's dark condition"
+    },
+    {
+      "id": "W-1156/pure-dark-menu-link-unreadable",
+      "requirement": "W-1156",
+      "description": "The Pure kit's menu links keep their fixed dark grey on a dark page, under 4.5:1 contrast.",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-pure/src/pure.css",
+          "search": "color: var(--pure-menu-link-color, #595959);",
+          "replace": "color: #595959;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e:prod",
+        "e2e/kit-pure.prod.ts",
+        "--project=node-public",
+        "-g",
+        "on a dark page Pure's menu"
+      ],
+      "expect": "✘.*\\[node-public\\].*on a dark page Pure's menu",
+      "env": {
+        "CI": "1"
+      }
     }
   ]
 }
