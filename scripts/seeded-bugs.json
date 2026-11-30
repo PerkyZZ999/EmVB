@@ -60465,9 +60465,9 @@
       "expect": "\\(fail\\).*exportName, else a default export"
     },
     {
-      "id": "W-1152/extension-label-ignored",
-      "requirement": "W-1152",
-      "description": "Extension elements are named by their raw ext:pkg/name type again, not their manifest label (#58).",
+      "id": "ext15-names/manifest-label-ignored",
+      "requirement": "extension element names (#58)",
+      "description": "The editor names an extension element by its raw type, not its manifest label.",
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/element-chrome.ts",
@@ -60475,22 +60475,50 @@
           "replace": "  ELEMENT_NAMES[type];"
         }
       ],
-      "command": ["bun", "test", "./packages/emvb/src/admin/editor/element-chrome.test.ts"],
-      "expect": "\\(fail\\).*#58"
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/element-chrome.test.ts"],
+      "expect": "\\(fail\\).*an installed extension element is named by its label"
     },
     {
-      "id": "W-1153/output-key-ignores-node",
-      "requirement": "W-1153",
-      "description": "Two identical extension elements share one output again: the key leaves out the node id (#59).",
+      "id": "ext15-names/palette-ignores-manifest-label",
+      "requirement": "extension element names (#58)",
+      "description": "The command palette's Jump to lists an extension element by its raw type.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/palette-items.ts",
+          "search": "      const name = node.editorLabel || editorText(elementName(node.type) ?? node.type);",
+          "replace": "      const name = node.editorLabel || node.type;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/palette-list-text.test.ts"],
+      "expect": "\\(fail\\).*Jump to lists the manifest label"
+    },
+    {
+      "id": "ext15-key/node-id-not-in-key",
+      "requirement": "extension output key (#59)",
+      "description": "The output key leaves out the node id, so two elements with the same props share one output.",
       "edits": [
         {
           "file": "packages/emvb/src/core/extensions/render-ext.ts",
-          "search": "  const id = typeof node.id === \"string\" ? node.id : \"\";",
-          "replace": "  const id = \"\";"
+          "search": "  return `${node.type}\\n${id}\\n${mode}\\n${count}\\n${stableJson(propsOf(node))}`;",
+          "replace": "  return `${node.type}\\n${mode}\\n${count}\\n${stableJson(propsOf(node))}`;"
         }
       ],
-      "command": ["bun", "test", "./packages/emvb/src/admin/extension-outputs.test.ts"],
-      "expect": "\\(fail\\).*#59"
+      "command": ["bun", "test", "packages/emvb/src/admin/extension-outputs.test.ts"],
+      "expect": "\\(fail\\).*two elements with the same props are two"
+    },
+    {
+      "id": "ext15-key/node-id-not-asked",
+      "requirement": "extension output key (#59)",
+      "description": "The admin drops the node id when it lists the elements to ask the server about.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/extension-outputs.ts",
+          "search": "        ...(typeof node.id === \"string\" ? { id: node.id } : {}),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/extension-outputs.test.ts"],
+      "expect": "\\(fail\\).*finds each extension element once by id, type and props"
     }
   ]
 }
