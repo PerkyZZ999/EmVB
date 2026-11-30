@@ -152,8 +152,8 @@ const jobs: Job[] = [
       "--jobs",
       String(seedJobs),
     ],
-    // 1.6: folder-wide seeds also run the kits' tests; 0.5 GB a lane hit the OOM killer at 4 GB.
-    memGB: Math.ceil(seedJobs * 1 + 2),
+    // 1.6: folder-wide seeds also run the kits' tests; 0.5 GB a lane hit the OOM killer at 4 GB, and 1.6 peaked at 5.9.
+    memGB: Math.ceil(seedJobs * 1.5 + 2),
     // Its lanes, plus bun test --parallel=4 for a folder-wide seed.
     cpu: seedJobs + 4,
     short: true,
