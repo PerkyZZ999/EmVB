@@ -21040,8 +21040,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/render/extras.ts",
-          "search": "  name.startsWith(\"data-emvb\") || name.startsWith(\"data-ec-\") || FORMS_RUNTIME_ATTRS.has(name);",
-          "replace": "  name.startsWith(\"data-emvb\");"
+          "search": "  name.startsWith(\"data-ec-\") ||\n  FORMS_RUNTIME_ATTRS.has(name) ||\n",
+          "replace": ""
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/core/render/reserved-attrs.test.ts"],
@@ -60519,6 +60519,34 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/extension-outputs.test.ts"],
       "expect": "\\(fail\\).*finds each extension element once by id, type and props"
+    },
+    {
+      "id": "W-1175/kit-attribute-not-reserved",
+      "requirement": "S17-01 kit runtime attributes",
+      "description": "Custom data-* attributes under an installed extension's prefix are no longer reserved, so data-uk-svg reaches UIkit's runtime.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/extras.ts",
+          "search": "  FORMS_RUNTIME_ATTRS.has(name) ||\n  isExtensionAttribute(name);",
+          "replace": "  FORMS_RUNTIME_ATTRS.has(name);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/render/kit-attributes.test.ts"],
+      "expect": "\\(fail\\).*never reach the published page or the HTML export"
+    },
+    {
+      "id": "W-1175/agent-schedule-ungated",
+      "requirement": "S17-02 agent publish setting",
+      "description": "EmVB stops checking schedules, so an agent schedules a page through EmDash's MCP and the scheduler publishes it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/plugin.ts",
+          "search": "      \"content:beforeSchedule\": {",
+          "replace": "      \"content:beforeScheduleOff\": {"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/agent-schedule.test.ts"],
+      "expect": "\\(fail\\).*is refused while agents may not publish pages"
     }
   ]
 }

@@ -268,6 +268,10 @@ export default defineExtension({
   classic deferred script, so it must work as both. The build checks this and refuses a script
   that doesn't parse. Size limit: 256 KB.
 - Find your elements by your own classes, and don't assume they exist only once on a page.
+- Read only `data-` attributes under your prefix (`data-hello-…` for `hello-`). Editors can add
+  their own `data-` attributes to any element, so EmVB keeps names under an installed extension's
+  prefix out of them; a script that reads any other attribute name as settings can be steered by
+  an editor.
 - Sites with a Content Security Policy need to allow the inline script, as they already do for
   EmVB's page styles.
 

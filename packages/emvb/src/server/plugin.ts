@@ -123,6 +123,11 @@ export function createPlugin(
       "content:beforePublish": {
         handler: (event, ctx) => beforePublish(event, ctx, canvasCollections),
       },
+      // W-1175 (S17-02): the scheduler publishes with its own origin, so an agent's schedule is
+      // checked when it is made.
+      "content:beforeSchedule": {
+        handler: (event, ctx) => beforePublish(event, ctx, canvasCollections),
+      },
     },
     admin: {
       entry: ADMIN_ENTRY,

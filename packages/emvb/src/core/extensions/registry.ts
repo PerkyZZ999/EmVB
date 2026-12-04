@@ -160,6 +160,16 @@ export function extensionClassAllowlist(id: string): ReadonlySet<string> | undef
 export function extensionVarRule(id: string): ExtensionVarRule | undefined {
   return store().varRules?.get(id);
 }
+/**
+ * W-1175 (S17-01): true when `name` is a `data-` attribute under an installed extension's class
+ * prefix (`data-uk-…` with UIkit): a kit runtime may read those anywhere on the page.
+ */
+export function isExtensionAttribute(name: string): boolean {
+  for (const rule of store().varRules?.values() ?? []) {
+    if (name.startsWith(`data-${rule.prefix}`)) return true;
+  }
+  return false;
+}
 
 /**
  * W-1086: the admin has manifests (from editor/config) but no live extension code. Remembering

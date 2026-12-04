@@ -39,6 +39,8 @@ is still `npm i <package>` plus `emvb({ extensions })` in `astro.config.mjs`.
    loads it through `emvb({ extensions })` with the checks a site build runs. It fails on any build
    warning, a refused element, or a name, id, license or element count that differs from the
    entry. Run the same check locally with `bun scripts/registry-check.ts registry/<file>.json`.
+   The check imports the package, so its code runs: on someone else's package, run it only in a
+   throwaway container or VM with no tokens, never in your own shell.
 4. A maintainer reads your runtime script, stylesheet, license and source repository before
    merging.
 

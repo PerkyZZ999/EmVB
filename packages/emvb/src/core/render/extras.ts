@@ -2,6 +2,7 @@ import type { LayoutNode } from "../schema/layout.ts";
 import { sanitizeHref } from "../sanitize/href.ts";
 import { sanitizeMediaUrl } from "../sanitize/media-url.ts";
 import type { VNode } from "./vnode.ts";
+import { isExtensionAttribute } from "../extensions/registry.ts";
 
 const ATTR_NAME = /^(?:data|aria)-[a-z][a-z0-9-]{0,40}$/;
 const BOX = new Set(["container", "div-block", "flexbox", "grid"]);
@@ -21,9 +22,12 @@ const FORMS_RUNTIME_ATTRS = new Set([
   "data-was-required",
 ]);
 
-/** Custom attribute names EmVB keeps for itself: the editor's and the forms client's. */
+/** Custom attribute names EmVB keeps: the editor's, the forms client's and the kit runtimes'. */
 export const isReservedAttribute = (name: string): boolean =>
-  name.startsWith("data-emvb") || name.startsWith("data-ec-") || FORMS_RUNTIME_ATTRS.has(name);
+  name.startsWith("data-emvb") ||
+  name.startsWith("data-ec-") ||
+  FORMS_RUNTIME_ATTRS.has(name) ||
+  isExtensionAttribute(name);
 
 /** `data-*` and `aria-*` from Advanced, minus the reserved names (`isReservedAttribute`). */
 export function customAttributes(node: LayoutNode): Record<string, string> {
