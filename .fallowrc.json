@@ -8,10 +8,20 @@
     "examples/emvb-ext-hello/src/hello-runtime.js"
   ],
   "ignoreDependencies": [
+    "@spectrum-css/actionbutton",
+    "@spectrum-css/avatar",
     "@spectrum-css/badge",
+    "@spectrum-css/breadcrumb",
     "@spectrum-css/button",
+    "@spectrum-css/card",
     "@spectrum-css/divider",
+    "@spectrum-css/link",
+    "@spectrum-css/progressbar",
+    "@spectrum-css/statuslight",
+    "@spectrum-css/tag",
     "@spectrum-css/tokens",
+    "@spectrum-css/typography",
+    "@spectrum-css/well",
     "purecss",
     "@fortawesome/fontawesome-free",
     "@tabler/icons",
@@ -57,5 +67,8 @@
       }
     ]
   },
-  "ignoreBinaries": ["flock", "setsid"]
+  "ignoreBinaries": ["flock", "setsid"],
+  "ignoreExportsUsedInFile": {
+    "type": true
+  }
 }

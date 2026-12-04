@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies (W-1159, #65, #66).** Lucide 1.84 and Tabler 3.54 bring the Icon library to 15,117 icons. The lockfile picks up cross-spawn 7.1.2 and DOMPurify 3.5.1, and `ws` is held at 8.23.0 under Wrangler's local runtime, clearing four new high and critical advisories (all in dev tooling or the host's EmDash, not in EmVB's own code). For contributors: oxlint 1.96, oxfmt 0.81, fallow 3.51, evlog 2.38, Wrangler 4.169.1, and sharp 0.35.6 in the Node demo.
+
 ## [1.6.0] - 2026-11-30
 
 EmVB 1.6 grows the five official UI kits into catalogs and publishes them on npm, opens the Extension Registry on emvb.dev, and finishes the French admin. Extensions now know whether they draw in the editor or on the public page and how many children they hold. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and the MCP tools are unchanged, so admins don't need to approve them again.

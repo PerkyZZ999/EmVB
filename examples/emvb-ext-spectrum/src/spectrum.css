@@ -3420,7 +3420,7 @@
   inset-inline-start: 0;
   inset-inline-end: 0;
   display: block;
-  margin: calc(var(--mod-button-focus-indicator-gap, var(--spectrum-focus-indicator-gap))*-1);
+  margin: calc(var(--mod-button-focus-indicator-gap, var(--spectrum-focus-indicator-gap)) * -1);
   transition:
     opacity
       var(
@@ -3436,7 +3436,7 @@
       ease-out;
 }
 .spectrum-Button:focus-visible:after {
-  margin: calc(var(--mod-focus-indicator-gap, var(--spectrum-focus-indicator-gap))*-2);
+  margin: calc(var(--mod-focus-indicator-gap, var(--spectrum-focus-indicator-gap)) * -2);
 }
 a.spectrum-Button {
   -webkit-user-select: none;
@@ -3724,7 +3724,7 @@ a.spectrum-Button {
   --spectrum-button-height: var(--mod-button-height, var(--spectrum-button-sized-height));
   --spectrum-button-min-width: var(
     --mod-button-min-width,
-    calc(var(--spectrum-button-height)*var(--spectrum-button-minimum-width-multiplier))
+    calc(var(--spectrum-button-height) * var(--spectrum-button-minimum-width-multiplier))
   );
   --spectrum-button-line-height: var(--mod-button-line-height, 1.2);
   --spectrum-button-font-size: var(--mod-button-font-size, var(--spectrum-button-sized-font-size));
@@ -3775,7 +3775,7 @@ a.spectrum-Button {
   );
   --spectrum-button-border-radius: var(
     --mod-button-border-radius,
-    calc(var(--spectrum-button-height)/2)
+    calc(var(--spectrum-button-height) / 2)
   );
   --mod-progress-circle-position: absolute;
   border-radius: var(--spectrum-button-border-radius);
@@ -3818,7 +3818,7 @@ a.spectrum-Button {
   inset: 0;
   margin: var(
     --mod-button-focus-ring-border-radius,
-    calc((var(--spectrum-button-focus-ring-gap) + var(--spectrum-button-border-width))*-1)
+    calc((var(--spectrum-button-focus-ring-gap) + var(--spectrum-button-border-width)) * -1)
   );
   transition: box-shadow var(--spectrum-button-animation-duration) ease-in-out;
   pointer-events: none;
@@ -3904,7 +3904,7 @@ a.spectrum-Button {
       0px,
       var(--mod-button-top-to-icon, var(--spectrum-button-top-to-icon)) -
         var(--mod-button-border-width, var(--spectrum-button-border-width)) +
-        (var(--_icon-size-difference, 0px)/2)
+        (var(--_icon-size-difference, 0px) / 2)
     )
   );
   margin-inline-start: calc(
@@ -3961,7 +3961,7 @@ a.spectrum-Button {
       0px,
       calc(
         var(--spectrum-button-top-to-icon) - var(--spectrum-button-border-width) +
-          var(--_icon-size-difference, 0px)/2
+          var(--_icon-size-difference, 0px) / 2
       )
     )
   );
@@ -4968,8 +4968,8 @@ a.spectrum-ActionButton {
       var(
           --mod-actionbutton-edge-to-visual-only,
           var(--spectrum-actionbutton-sized-edge-to-visual-only)
-        )*2 +
-        var(--spectrum-actionbutton-icon-size)
+        ) *
+        2 + var(--spectrum-actionbutton-icon-size)
     )
   );
   block-size: var(--spectrum-actionbutton-height);
@@ -4990,9 +4990,8 @@ a.spectrum-ActionButton {
   position: absolute;
   inset: 0;
   margin: calc(
-    (
-      var(--spectrum-actionbutton-focus-indicator-gap) + var(--spectrum-actionbutton-border-width)
-    )*-1
+    (var(--spectrum-actionbutton-focus-indicator-gap) + var(--spectrum-actionbutton-border-width)) *
+      -1
   );
   border-radius: var(
     --mod-actionbutton-focus-indicator-border-radius,
@@ -5418,7 +5417,7 @@ a.spectrum-ActionButton {
         --mod-tag-clear-button-spacing-inline-start,
         var(--spectrum-tag-clear-button-spacing-inline-start)
       ) +
-      var(--mod-tag-label-spacing-inline-end, var(--spectrum-tag-label-spacing-inline-end))*-1
+      var(--mod-tag-label-spacing-inline-end, var(--spectrum-tag-label-spacing-inline-end)) * -1
   );
   margin-inline-end: calc(
     var(
@@ -5490,22 +5489,22 @@ a.spectrum-ActionButton {
   display: inline-block;
   position: absolute;
   inset-block-start: calc(
-    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap)) * -1 -
       var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
       var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
   );
   inset-block-end: calc(
-    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap)) * -1 -
       var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
       var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
   );
   inset-inline-start: calc(
-    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap)) * -1 -
       var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
       var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
   );
   inset-inline-end: calc(
-    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap))*-1 -
+    var(--mod-tag-focus-ring-gap, var(--spectrum-tag-focus-ring-gap)) * -1 -
       var(--mod-tag-border-width, var(--spectrum-tag-border-width)) -
       var(--mod-tag-focus-ring-thickness, var(--spectrum-tag-focus-ring-thickness))
   );
@@ -5935,31 +5934,28 @@ a.spectrum-ActionButton {
 }
 .spectrum-Typography .spectrum-Heading {
   --spectrum-heading-margin-start: calc(
-    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
-      --spectrum-heading-margin-top-multiplier
-    )
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size)) *
+      var(--spectrum-heading-margin-top-multiplier)
   );
   --spectrum-heading-margin-end: calc(
-    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
-      --spectrum-heading-margin-bottom-multiplier
-    )
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size)) *
+      var(--spectrum-heading-margin-bottom-multiplier)
   );
 }
 .spectrum-Typography .spectrum-Body {
   --spectrum-body-margin-end: calc(
-    var(--mod-body-font-size, var(--spectrum-body-font-size))*var(--spectrum-body-margin-multiplier)
+    var(--mod-body-font-size, var(--spectrum-body-font-size)) *
+      var(--spectrum-body-margin-multiplier)
   );
 }
 .spectrum-Typography .spectrum-Detail {
   --spectrum-detail-margin-start: calc(
-    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
-      --spectrum-detail-margin-top-multiplier
-    )
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size)) *
+      var(--spectrum-detail-margin-top-multiplier)
   );
   --spectrum-detail-margin-end: calc(
-    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
-      --spectrum-detail-margin-bottom-multiplier
-    )
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size)) *
+      var(--spectrum-detail-margin-bottom-multiplier)
   );
 }
 @media (forced-colors: active) {
@@ -6016,14 +6012,12 @@ a.spectrum-ActionButton {
   --spectrum-heading-cjk-letter-spacing: var(--spectrum-cjk-letter-spacing);
   --spectrum-heading-font-color: var(--spectrum-heading-color);
   --spectrum-heading-margin-start: calc(
-    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
-      --spectrum-heading-margin-top-multiplier
-    )
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size)) *
+      var(--spectrum-heading-margin-top-multiplier)
   );
   --spectrum-heading-margin-end: calc(
-    var(--mod-heading-font-size, var(--spectrum-heading-font-size))*var(
-      --spectrum-heading-margin-bottom-multiplier
-    )
+    var(--mod-heading-font-size, var(--spectrum-heading-font-size)) *
+      var(--spectrum-heading-margin-bottom-multiplier)
   );
   font-family: var(
     --mod-heading-sans-serif-font-family,
@@ -6651,14 +6645,12 @@ a.spectrum-ActionButton {
   --spectrum-detail-serif-font-family: var(--spectrum-serif-font-family-stack);
   --spectrum-detail-cjk-font-family: var(--spectrum-cjk-font-family-stack);
   --spectrum-detail-margin-start: calc(
-    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
-      --spectrum-detail-margin-top-multiplier
-    )
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size)) *
+      var(--spectrum-detail-margin-top-multiplier)
   );
   --spectrum-detail-margin-end: calc(
-    var(--mod-detail-font-size, var(--spectrum-detail-font-size))*var(
-      --spectrum-detail-margin-bottom-multiplier
-    )
+    var(--mod-detail-font-size, var(--spectrum-detail-font-size)) *
+      var(--spectrum-detail-margin-bottom-multiplier)
   );
   --spectrum-detail-font-color: var(--spectrum-detail-color);
   font-family: var(
@@ -7261,8 +7253,8 @@ a.spectrum-ActionButton {
   inset-inline-end: 0;
   border: 0 solid transparent;
   border-radius: var(--spectrum-card-corner-radius);
-  margin-block-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
-  margin-inline-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
+  margin-block-start: calc(var(--spectrum-card-focus-indicator-width) * -1);
+  margin-inline-start: calc(var(--spectrum-card-focus-indicator-width) * -1);
 }
 .spectrum-Card:focus-visible {
   outline: none;
@@ -7408,7 +7400,7 @@ a.spectrum-ActionButton {
 .spectrum-Card-footer {
   margin-block-start: var(
     --mod-card-footer-margin-block-start,
-    calc((var(--spectrum-card-body-spacing) - var(--spectrum-card-content-margin-bottom))*-1)
+    calc((var(--spectrum-card-body-spacing) - var(--spectrum-card-content-margin-bottom)) * -1)
   );
   margin-inline-start: var(
     --mod-card-footer-margin-inline-start,
@@ -7499,8 +7491,8 @@ a.spectrum-ActionButton {
   border-radius: calc(
     var(--spectrum-card-corner-radius) + var(--spectrum-card-focus-indicator-width)
   );
-  margin-block-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
-  margin-inline-start: calc(var(--spectrum-card-focus-indicator-width)*-1);
+  margin-block-start: calc(var(--spectrum-card-focus-indicator-width) * -1);
+  margin-inline-start: calc(var(--spectrum-card-focus-indicator-width) * -1);
 }
 .spectrum-Card--gallery .spectrum-Card-body,
 .spectrum-Card--quiet .spectrum-Card-body {
@@ -7994,45 +7986,51 @@ a.spectrum-ActionButton {
   position: absolute;
   margin-inline-start: calc(
     (
-      var(--mod-breadcrumbs-focus-indicator-gap, var(--spectrum-breadcrumbs-focus-indicator-gap)) +
         var(
-          --mod-breadcrumbs-focus-indicator-thickness,
-          var(--spectrum-breadcrumbs-focus-indicator-thickness)
-        )
-    )*-1
+            --mod-breadcrumbs-focus-indicator-gap,
+            var(--spectrum-breadcrumbs-focus-indicator-gap)
+          ) +
+          var(
+            --mod-breadcrumbs-focus-indicator-thickness,
+            var(--spectrum-breadcrumbs-focus-indicator-thickness)
+          )
+      ) *
+      -1
   );
   margin-block-start: calc(
     (
-      var(--mod-breadcrumbs-focus-indicator-gap, var(--spectrum-breadcrumbs-focus-indicator-gap)) +
         var(
-          --mod-breadcrumbs-focus-indicator-thickness,
-          var(--spectrum-breadcrumbs-focus-indicator-thickness)
-        )
-    )*-1
+            --mod-breadcrumbs-focus-indicator-gap,
+            var(--spectrum-breadcrumbs-focus-indicator-gap)
+          ) +
+          var(
+            --mod-breadcrumbs-focus-indicator-thickness,
+            var(--spectrum-breadcrumbs-focus-indicator-thickness)
+          )
+      ) *
+      -1
   );
   box-sizing: border-box;
   display: block;
   inline-size: calc(
     100% +
-      var(
-        --mod-breadcrumbs-focus-indicator-gap,
-        var(--spectrum-breadcrumbs-focus-indicator-gap)
-      )*2 +
+      var(--mod-breadcrumbs-focus-indicator-gap, var(--spectrum-breadcrumbs-focus-indicator-gap)) *
+      2 +
       var(
         --mod-breadcrumbs-focus-indicator-thickness,
         var(--spectrum-breadcrumbs-focus-indicator-thickness)
-      )*2
+      ) *
+      2
   );
   block-size: calc(
     100% +
-      var(
-        --mod-breadcrumbs-focus-indicator-gap,
-        var(--spectrum-breadcrumbs-focus-indicator-gap)
-      )*2 +
+      var(--mod-breadcrumbs-focus-indicator-gap, var(--spectrum-breadcrumbs-focus-indicator-gap)) *
+      2 +
       var(
         --mod-breadcrumbs-focus-indicator-thickness,
         var(--spectrum-breadcrumbs-focus-indicator-thickness)
-      )*2
+      ) *
+      2
   );
   border-width: var(
     --mod-breadcrumbs-focus-indicator-thickness,
@@ -8266,18 +8264,16 @@ a.spectrum-ActionButton {
   0% {
     transform: translate(
       calc(
-        var(--spectrum-progressbar-dir-indeterminate-multiplier)*-1*var(
-          --spectrum-progressbar-fill-size-indeterminate
-        )
+        var(--spectrum-progressbar-dir-indeterminate-multiplier) * -1 *
+          var(--spectrum-progressbar-fill-size-indeterminate)
       )
     );
   }
   to {
     transform: translate(
       calc(
-        var(--spectrum-progressbar-dir-indeterminate-multiplier)*var(
-          --spectrum-progressbar-size-default
-        )
+        var(--spectrum-progressbar-dir-indeterminate-multiplier) *
+          var(--spectrum-progressbar-size-default)
       )
     );
   }
