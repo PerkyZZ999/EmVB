@@ -27,6 +27,57 @@ export const userWithRole = (role: number): UserInfo => ({
   createdAt: "2026-09-26T00:00:00.000Z",
 });
 
+type Dialect = ReturnType<typeof createDialect>;
+type Driver = ReturnType<Dialect["createDriver"]>;
+
+/** Kysely's classes keep private fields: methods must run on the real object, not a proxy. */
+const bound = <T extends object>(target: T, key: PropertyKey) => {
+  const value = Reflect.get(target, key) as unknown;
+  return typeof value === "function" ? value.bind(target) : value;
+};
+
+/**
+ * The dialect, with `before()` awaited ahead of every connection its driver hands out: each query
+ * outside a transaction, and each transaction once. Kysely holds SQLite's one connection under a
+ * lock taken before the driver is asked; this driver takes that lock itself, after `before()`, so
+ * a gate can run another request's queries first without deadlocking.
+ */
+function gated(dialect: Dialect, before: () => Promise<void> | undefined): Dialect {
+  // One holder at a time; holders release in the order they acquired.
+  let held: Promise<void> = Promise.resolve();
+  const releases: (() => void)[] = [];
+  const wrapDriver = (driver: Driver): Driver =>
+    new Proxy(driver, {
+      get: (target, key) => {
+        if (key === "acquireConnection")
+          return async () => {
+            await before();
+            const previous = held;
+            held = new Promise((resolve) => releases.push(resolve));
+            await previous;
+            return target.acquireConnection();
+          };
+        if (key === "releaseConnection")
+          return async (connection: Parameters<Driver["releaseConnection"]>[0]) => {
+            await target.releaseConnection(connection);
+            releases.shift()?.();
+          };
+        return bound(target, key);
+      },
+    });
+  return new Proxy(dialect, {
+    get: (target, key) => {
+      if (key === "createDriver") return () => wrapDriver(target.createDriver());
+      if (key === "createAdapter")
+        return () =>
+          new Proxy(target.createAdapter(), {
+            get: (adapter, k) => (k === "supportsMultipleConnections" ? true : bound(adapter, k)),
+          });
+      return bound(target, key);
+    },
+  });
+}
+
 /** The pages collection "Set up EmVB" creates. */
 async function createPagesCollection(schema: SchemaRegistry) {
   await schema.createCollection({
@@ -43,20 +94,29 @@ async function createPagesCollection(schema: SchemaRegistry) {
 export async function createTestRuntime({
   setUp = true,
   canvasCollections,
-}: { setUp?: boolean; canvasCollections?: string[] } = {}) {
+  now,
+}: {
+  setUp?: boolean;
+  canvasCollections?: string[];
+  /** W-1165: the clock EmDash's scheduler publishes by. */
+  now?: () => Date;
+} = {}) {
+  // W-1168: races let `fc.scheduler` decide which pending database query runs next.
+  let gate: (() => Promise<void>) | null = null;
   const runtime = await EmDashRuntime.create({
     // The runtime caches its database per entrypoint, so each test runtime gets its own.
     config: {
       database: { entrypoint: `emvb-test-${crypto.randomUUID()}`, config: {}, type: "sqlite" },
     },
     plugins: [createPlugin(canvasCollections ? { canvasCollections } : {})],
-    createDialect: () => createDialect({ url: ":memory:" }),
+    createDialect: () => gated(createDialect({ url: ":memory:" }), () => gate?.()),
     createStorage: null,
     sandboxEnabled: false,
     sandboxedPluginEntries: [],
     createSandboxRunner: null,
     // S-05 (W-995): the site URL from configuration; EmVB never builds URLs from the Host header.
     siteInfo: { url: "http://site.test" },
+    ...(now ? { now } : {}),
   } as unknown as Parameters<typeof EmDashRuntime.create>[0]);
   const schema = new SchemaRegistry(runtime.db);
   // W-497: `setUp: false` is a site before "Set up EmVB" (no pages collection).
@@ -152,6 +212,10 @@ export async function createTestRuntime({
     createHostPages,
     mcp,
     agentSettings,
+    /** Every database connection hand-out first awaits `next` (null: none). */
+    gateQueries: (next: (() => Promise<void>) | null) => {
+      gate = next;
+    },
     dispose: () => runtime.shutdown(),
   };
 }

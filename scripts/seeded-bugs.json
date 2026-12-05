@@ -61103,6 +61103,54 @@
         "sends the site's revision"
       ],
       "expect": "\\(fail\\).*W-1168"
+    },
+    {
+      "id": "W-1165/design-save-writes-published",
+      "requirement": "W-1165",
+      "description": "design/save writes the published design instead of the style draft: a draft goes live without a publish.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "  const write = await store(ctx).compareAndSet(DESIGN_DRAFT_KEY, expectedRevision, design);",
+          "replace": "  const write = await store(ctx).compareAndSet(DESIGN_KEY, expectedRevision, design);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/server.model.test.ts"],
+      "expect": "\\(fail\\) the server matches its reference model"
+    },
+    {
+      "id": "W-1168/design-save-no-rev",
+      "requirement": "W-1168",
+      "description": "design/save drops its revision check: two editors saving from the same revision both win, one loses their change.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "    const write = await writeDesignDraft(ctx, result.design, ctx.input.revision, \"editor\");",
+          "replace": "    const write = await writeDesignDraft(\n      ctx,\n      result.design,\n      (await store(ctx).getVersioned(DESIGN_DRAFT_KEY))?.revision ?? null,\n      \"editor\",\n    );"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/races.model.test.ts",
+        "-t",
+        "two editors save the styles"
+      ],
+      "expect": "\\(fail\\) site styles.*two editors save the styles"
+    },
+    {
+      "id": "W-1165/proposal-closed-twice",
+      "requirement": "W-1165",
+      "description": "Withdrawing a proposal reports success even when it was already gone: a proposal accepted twice (another tab, a retried request) is closed twice.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/proposals.ts",
+          "search": "    withdraw: (id) => queued(\"proposals\", async () => ID.test(id) && (await store.delete(id))),",
+          "replace": "    withdraw: (id) => queued(\"proposals\", async () => ID.test(id) && (await store.delete(id), true)),"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/server.model.test.ts"],
+      "expect": "\\(fail\\) the server matches its reference model"
     }
   ]
 }

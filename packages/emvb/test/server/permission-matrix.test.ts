@@ -2,7 +2,7 @@
 import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { dirname } from "node:path";
 import { SchemaRegistry } from "emdash";
-import { dispatchPluginApiRequest, type UserInfo } from "emdash/internal/plugin-test-runtime";
+import type { UserInfo } from "emdash/internal/plugin-test-runtime";
 import { PUT as approvePluginTools } from "emdash/internal/routes/api/admin/plugins/_id_/mcp";
 import { POST as mcpEndpoint } from "emdash/internal/routes/api/mcp";
 import {
@@ -34,19 +34,25 @@ import {
   type RoleName,
   type SaveCase,
 } from "./permission-matrix.expected.ts";
+import {
+  callers,
+  changedTables,
+  dataOf,
+  MCP_BOOKKEEPING,
+  type Ignore,
+  next,
+  type Json,
+  type Res,
+} from "./callers.ts";
 import { createTestRuntime } from "./runtime.ts";
 
 // W-1176: every EmVB route and MCP tool, called by every kind of caller, against the expected
 // table in permission-matrix.expected.ts. Allowed writes must change what they say; refused calls
 // must answer the designed status and leave the whole database as it was.
 
-type Json = Record<string, unknown>;
-type Res = { status: number; body: Json | null; headers: Headers };
-
 let t: Awaited<ReturnType<typeof createTestRuntime>>;
-let tables: string[] = [];
-let n = 0;
-const next = () => ++n;
+const pm = callers(() => t.runtime);
+const { http, snapshot } = pm;
 
 const user = (role: RoleName, tag = `${role}-${next()}`): UserInfo => ({
   id: `pm-${tag}`,
@@ -60,65 +66,12 @@ const SETUP_ADMIN = user("admin", "setup-admin");
 
 // ------------------------------------------------------------------ calling the site
 
-async function http(
-  path: string,
-  o: { user?: UserInfo | null; body?: unknown; csrf?: boolean; scopes?: string[]; query?: string },
-): Promise<Res> {
-  const request = new Request(
-    `http://localhost/_emdash/api/plugins/${PLUGIN_ID}/${path}${o.query ?? ""}`,
-    {
-      method: o.body === undefined ? "GET" : "POST",
-      headers: {
-        ...(o.body === undefined ? {} : { "content-type": "application/json" }),
-        ...(o.csrf === false ? {} : { "X-EmDash-Request": "1" }),
-        ...(o.scopes ? { authorization: `Bearer ec_pat_pm${next()}` } : {}),
-      },
-      body: o.body === undefined ? undefined : JSON.stringify(o.body),
-    },
-  );
-  const response = await dispatchPluginApiRequest({
-    runtime: t.runtime,
-    pluginId: PLUGIN_ID,
-    path: `/${path}`,
-    request,
-    user: o.user ?? null,
-    ...(o.scopes ? { tokenScopes: o.scopes } : {}),
-  } as Parameters<typeof dispatchPluginApiRequest>[0]);
-  const json = (response.headers.get("content-type") ?? "").includes("json");
-  return {
-    status: response.status,
-    body: json ? ((await response.json()) as Json) : null,
-    headers: response.headers,
-  };
-}
-const dataOf = (res: Res) => (res.body?.["data"] ?? {}) as Json;
 const admin = (path: string, body?: unknown) => http(path, { user: SETUP_ADMIN, body });
 
 type ToolResult = { data?: Json; code?: string; message?: string; http?: number };
 
 /** A tool called in-process the way EmDash does after its checks; for setting cases up. */
-async function direct(name: string, input: unknown, as: UserInfo = SETUP): Promise<Json> {
-  const request = new Request("http://localhost/_emdash/api/plugins/emvb/setup", {
-    method: "POST",
-    headers: { authorization: `Bearer ec_pat_setup${next()}` },
-  });
-  const run = t.runtime as unknown as {
-    handlePluginMcpTool(
-      ...a: unknown[]
-    ): Promise<{ success: boolean; data?: Json; error?: unknown }>;
-  };
-  const result = await run.handlePluginMcpTool(
-    PLUGIN_ID,
-    name,
-    `mcp/${name}`,
-    input,
-    as.id,
-    request,
-    as,
-  );
-  if (!result.success) throw new Error(`setup ${name}: ${JSON.stringify(result.error)}`);
-  return result.data as Json;
-}
+const direct = (name: string, input: unknown, as: UserInfo = SETUP) => pm.direct(name, input, as);
 
 /** EmDash's real MCP endpoint (`/_emdash/api/mcp`): its scope and permission checks, then EmVB. */
 async function viaMcp(
@@ -168,41 +121,6 @@ async function viaMcp(
     };
   return { data: result.structuredContent ?? {} };
 }
-
-// ------------------------------------------------------------------ the database, before and after
-
-type Snapshot = Map<string, string[]>;
-type Ignore = (table: string, row: Json) => boolean;
-
-/** Every row of every table, as sorted JSON per table. */
-async function snapshot(ignore?: Ignore): Promise<Snapshot> {
-  const db = t.runtime.db as unknown as {
-    selectFrom(t: string): { selectAll(): { execute(): Promise<Json[]> } };
-  };
-  const snap: Snapshot = new Map();
-  for (const name of tables) {
-    const rows = await db.selectFrom(name).selectAll().execute();
-    snap.set(
-      name,
-      rows
-        .filter((row) => !ignore?.(name, row))
-        .map((row) => JSON.stringify(row))
-        .toSorted(),
-    );
-  }
-  return snap;
-}
-const changedTables = (a: Snapshot, b: Snapshot) =>
-  [...a.keys()].filter((k) => JSON.stringify(a.get(k)) !== JSON.stringify(b.get(k)));
-
-/**
- * EmDash's MCP endpoint audits every tool call and EmVB counts it against the caller's rate limit
- * and notes the tool list was served (W-932). That bookkeeping is the only write a refused agent
- * call may leave; refused plugin-route calls may leave none.
- */
-const MCP_BOOKKEEPING: Ignore = (table, row) =>
-  table === "audit_logs" ||
-  (table === "options" && /ratelimit:|mcp:served/.test(String(row["name"] ?? "")));
 
 // ------------------------------------------------------------------ fixtures
 
@@ -872,11 +790,6 @@ beforeAll(async () => {
       })),
     )
     .execute();
-  tables = (
-    await (
-      t.runtime.db as unknown as { introspection: { getTables(): Promise<{ name: string }[]> } }
-    ).introspection.getTables()
-  ).map((table) => table.name);
   // The admin approves EmVB's tools on EmDash's Plugins screen (W-932).
   const approved = await approvePluginTools({
     params: { id: PLUGIN_ID },
