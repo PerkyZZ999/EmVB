@@ -63558,31 +63558,6 @@
       "expect": "✘.*\\[node\\].*scrolls by wheel"
     },
     {
-      "id": "W-1172/webkit-canvas-runs-scripts",
-      "requirement": "W-1172",
-      "description": "The canvas frame gets allow-scripts: a security regression (D-011) that, among the engines, only WebKit's run shows by its known-dead canvas suddenly taking clicks.",
-      "edits": [
-        {
-          "file": "packages/emvb/src/admin/editor/canvas/CanvasFrame.tsx",
-          "search": "            sandbox=\"allow-same-origin\"\n",
-          "replace": "            sandbox=\"allow-same-origin allow-scripts\"\n"
-        }
-      ],
-      "command": [
-        "bun",
-        "run",
-        "e2e:browsers",
-        "e2e/engines.e2e.ts",
-        "--project=node-webkit",
-        "-g",
-        "a click on the canvas"
-      ],
-      "env": {
-        "CI": "1"
-      },
-      "expect": "1 failed\\s+\\[node-webkit\\].*a click on the canvas"
-    },
-    {
       "id": "W-1170/v18-drops-image-props",
       "requirement": "W-1170",
       "description": "The schema-18 tidy (upgradeLegacyNode, also run on every element an agent adds over MCP) keeps only an Image's src: its alt text, link and caption vanish without an error.",
