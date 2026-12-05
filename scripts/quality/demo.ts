@@ -29,13 +29,15 @@ async function answers(url: string, seconds: number): Promise<boolean> {
 
 /**
  * `dev`: `astro dev` on `port`; `prod`: the built server (`demos/node/dist`, built with the same
- * data folder). Both on `data` (EMVB_DEMO_DATA), output in `log`.
+ * data folder). Both on `data` (EMVB_DEMO_DATA), output in `log`. W-1174: `root` is the checkout
+ * to serve (the visual check's base worktree); this one by default.
  */
 export async function startNodeDemo(
   mode: "dev" | "prod",
   port: number,
   data: string,
   log: string,
+  root = ROOT,
 ): Promise<Demo> {
   await mkdir(data, { recursive: true });
   const command =
@@ -54,7 +56,7 @@ export async function startNodeDemo(
         ]
       : ["setsid", "bun", "./dist/server/entry.mjs"];
   const proc = Bun.spawn(command, {
-    cwd: join(ROOT, "demos/node"),
+    cwd: join(root, "demos/node"),
     env: {
       ...process.env,
       ASTRO_DEV_BACKGROUND: "1",

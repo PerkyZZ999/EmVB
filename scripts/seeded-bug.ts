@@ -239,6 +239,8 @@ function arg(name: string): string | undefined {
  */
 export function startsDemos(seed: Seed): boolean {
   const cmd = seed.command.join(" ");
+  // W-1174: the screens look check starts two node demos of its own (base and this checkout).
+  if (/\bcompat:look\b.*--screens\b/.test(cmd)) return true;
   return /\bbun run e2e(:[\w-]+)?(\s|$)/.test(cmd) || /\bplaywright test\b/.test(cmd);
 }
 

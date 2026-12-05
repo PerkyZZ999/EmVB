@@ -1,4 +1,6 @@
 {
   "$comment": "W-1075: compat cases whose look changes on purpose (D-065: bug fixes and accessibility). Each entry names the exact new output (sha256 of html, newline, css, printed by bun run compat:look) and the work item; scripts/compat-look.test.ts drops none silently: an entry must match the current render.",
-  "changes": []
+  "changes": [],
+  "$screens": "W-1174: editor and published screens whose look changes on purpose (bun run compat:look --screens). Each entry names the screen id and the sha256 of the exact new screenshot (size and pixels) the command prints; nothing is approved automatically.",
+  "screens": []
 }

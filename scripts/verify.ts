@@ -594,6 +594,31 @@ jobs.push(
 );
 
 /**
+ * W-1174: the editor and published screens compared by look (compat:look --screens), the base
+ * commit's node demo beside this checkout's in one browser: on a pull-request-size run only the
+ * screens the changed files draw, at night every screen. Two dev servers and Chromium.
+ */
+jobs.push({
+  name: "look",
+  title: `editor and published screens, base vs this checkout${nightly ? ", every screen" : ", changed areas"}`,
+  command: [
+    "bun",
+    "scripts/compat-look.ts",
+    "--screens",
+    ...(nightly ? ["--all"] : []),
+    "--out",
+    join(logs, "look"),
+  ],
+  env: { EMVB_VITE_CACHE: "node_modules/.vite-look" },
+  // Its head demo serves this checkout's demos/node: never beside a build of it.
+  excludes: ["e2e-prod-node", "lighthouse", "browsers-public"],
+  memGB: 11,
+  cpu: 3,
+  maxMinutes: nightly ? 45 : 30,
+  tags: ["quality"],
+});
+
+/**
  * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
  * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
  */

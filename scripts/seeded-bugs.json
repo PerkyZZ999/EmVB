@@ -63908,6 +63908,356 @@
       ],
       "command": ["bun", "test", "./packages/emvb/test/server/dast-findings.test.ts"],
       "expect": "\\(fail\\).*proposals/accepted answers 404"
+    },
+    {
+      "id": "W-1174/add-group-title-unstyled",
+      "requirement": "W-1174",
+      "description": "The Add panel's element group titles lose their class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/AddPanel.tsx",
+          "search": "<h3 className=\"emvb-add-group-title\">{editorText(group.label)}</h3>",
+          "replace": "<h3>{editorText(group.label)}</h3>"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-add"
+      ],
+      "expect": "look changed: panel-add\\b"
+    },
+    {
+      "id": "W-1174/add-switch-unstyled",
+      "requirement": "W-1174",
+      "description": "The Elements / Templates switch in the left panel loses its class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/LeftPanel.tsx",
+          "search": "className=\"emvb-add-switch-tabs\"",
+          "replace": "className=\"\""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-add"
+      ],
+      "expect": "look changed: panel-add\\b"
+    },
+    {
+      "id": "W-1174/layer-caret-unstyled",
+      "requirement": "W-1174",
+      "description": "The Layers rows' expand caret loses its class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/LayersPanel.tsx",
+          "search": "            className=\"emvb-layer-caret\"\n            onClick",
+          "replace": "            className=\"\"\n            onClick"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-layers"
+      ],
+      "expect": "look changed: panel-layers\\b"
+    },
+    {
+      "id": "W-1174/template-tile-unstyled",
+      "requirement": "W-1174",
+      "description": "The Templates panel's tiles lose their class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/TemplatesPanel.tsx",
+          "search": "<li key={template.id} className=\"emvb-template-tile\">",
+          "replace": "<li key={template.id}>"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-templates"
+      ],
+      "expect": "look changed: panel-templates\\b"
+    },
+    {
+      "id": "W-1174/agent-empty-card-unstyled",
+      "requirement": "W-1174",
+      "description": "The Agent panel's empty-state card loses its class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/CoDesignPanel.tsx",
+          "search": "<div className=\"emvb-site-empty-card\" data-emvb-codesign-empty=\"\">",
+          "replace": "<div data-emvb-codesign-empty=\"\">"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-agent"
+      ],
+      "expect": "look changed: panel-agent\\b"
+    },
+    {
+      "id": "W-1174/slug-not-mono",
+      "requirement": "W-1174",
+      "description": "Page settings' Slug field loses its monospace class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/PageSettings.tsx",
+          "search": "className={`${FIELD} emvb-mono`}",
+          "replace": "className={FIELD}"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-page-settings"
+      ],
+      "expect": "look changed: panel-page-settings\\b"
+    },
+    {
+      "id": "W-1174/element-header-unstyled",
+      "requirement": "W-1174",
+      "description": "The element panel's header (name and path) loses its class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/ElementPanel.tsx",
+          "search": "<div className=\"emvb-element-header\">",
+          "replace": "<div>"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-content"
+      ],
+      "expect": "look changed: panel-content\\b"
+    },
+    {
+      "id": "W-1174/site-styles-actions-unstyled",
+      "requirement": "W-1174",
+      "description": "Site styles' action row loses its class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/SiteStylesDrawer.tsx",
+          "search": "        className=\"emvb-site-styles-actions\"",
+          "replace": "        className=\"\""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "drawer-variables"
+      ],
+      "expect": "look changed: drawer-variables\\b"
+    },
+    {
+      "id": "W-1174/colour-select-unstyled",
+      "requirement": "W-1174",
+      "description": "The colour control's select loses its field class (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/ColorControl.tsx",
+          "search": "        label={label}\n        className={FIELD}\n        value={selectValue}",
+          "replace": "        label={label}\n        className=\"\"\n        value={selectValue}"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "color-picker"
+      ],
+      "expect": "look changed: color-picker\\b"
+    },
+    {
+      "id": "W-1174/state-tabs-32px",
+      "requirement": "W-1174",
+      "description": "As W-089/state-tabs-32px: the Style tab's state switcher is 32 px, not 28 (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-css.ts",
+          "search": ".emvb-state-tabs [role=\"tablist\"] { width: 100%; height: var(--emvb-control);",
+          "replace": ".emvb-state-tabs [role=\"tablist\"] { width: 100%; height: 32px;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-style"
+      ],
+      "expect": "look changed: panel-style\\b"
+    },
+    {
+      "id": "W-1174/panel-label-14px",
+      "requirement": "W-1174",
+      "description": "As UX-004/kumo-label-size: right-panel field labels are 14 px, not 13 (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-css.ts",
+          "search": ".emvb-panel-right .font-medium.select-none:not(button) { font-size: 13px;",
+          "replace": ".emvb-panel-right .font-medium.select-none:not(button) { font-size: 14px;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "panel-style-all"
+      ],
+      "expect": "look changed: panel-style-all\\b"
+    },
+    {
+      "id": "W-1174/device-switcher-fixed-width",
+      "requirement": "W-1174",
+      "description": "As W-127/device-switcher-fixed-width: the device switcher is 420 px wide (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-css.ts",
+          "search": ".emvb-device-tabs { width: max-content; }",
+          "replace": ".emvb-device-tabs { width: 420px; }"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "device-laptop"
+      ],
+      "expect": "look changed: device-laptop\\b"
+    },
+    {
+      "id": "W-1174/invalid-outline-solid-accent",
+      "requirement": "W-1174",
+      "description": "As W-019/invalid-outline-solid-accent: the invalid drop outline is the solid brand colour (style only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/editor-css.ts",
+          "search": ".emvb-outline-invalid { position: absolute; box-shadow: inset 0 0 0 1px var(--color-kumo-danger); outline: 1px dashed var(--color-kumo-danger);",
+          "replace": ".emvb-outline-invalid { position: absolute; box-shadow: inset 0 0 0 1px var(--color-kumo-brand); outline: 1px solid var(--color-kumo-brand);"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "dnd-invalid"
+      ],
+      "expect": "look changed: dnd-invalid\\b"
+    },
+    {
+      "id": "W-1174/bulma-card-square",
+      "requirement": "W-1174",
+      "description": "The Bulma kit's stylesheet loses the card's rounded corners (kit CSS only).",
+      "edits": [
+        {
+          "file": "examples/emvb-ext-bulma/src/bulma.css",
+          "search": "  --bulma-card-radius: 0.75rem;",
+          "replace": "  --bulma-card-radius: 0;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "compat:look",
+        "--screens",
+        "--base",
+        "HEAD",
+        "--screen",
+        "kit-bulma-light"
+      ],
+      "expect": "look changed: kit-bulma-light\\b"
+    },
+    {
+      "id": "W-1174/dependency-change-skips-screens",
+      "requirement": "W-1174",
+      "description": "The screens look check forgets the paths every screen depends on, so a dependency or demo change runs no screen.",
+      "edits": [
+        {
+          "file": "scripts/compat-look/screens.ts",
+          "search": "[...EVERYWHERE, ...screen.areas].some(",
+          "replace": "[...screen.areas].some("
+        }
+      ],
+      "command": ["bun", "test", "scripts/compat-look/screens.test.ts"],
+      "expect": "\\(fail\\) W-1174: a change runs only the screens it can draw > a dependency change reruns every screen"
+    },
+    {
+      "id": "W-1174/approval-ignores-screen",
+      "requirement": "W-1174",
+      "description": "A screen approval approves the same pixels on any screen.",
+      "edits": [
+        {
+          "file": "scripts/compat-look/screens.ts",
+          "search": "change.screen === screen && change.output === hash",
+          "replace": "change.output === hash"
+        }
+      ],
+      "command": ["bun", "test", "scripts/compat-look/screens.test.ts"],
+      "expect": "\\(fail\\) W-1174: a deliberate look change names its exact screenshot > an entry approves only its screen"
     }
   ]
 }

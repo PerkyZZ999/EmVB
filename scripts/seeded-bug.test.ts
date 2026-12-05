@@ -407,6 +407,9 @@ test("W-1096: only seeds that start the demos wait for demo ports; a unit test n
   expect(run(["bunx", "playwright", "test", "-c", "playwright.prod.config.ts"])).toBe(true);
   expect(run(["bun", "test", "./scripts/e2e-shards.test.ts"])).toBe(false);
   expect(run(["bun", "test", "test/e2e-demo-data.test.ts"])).toBe(false);
+  // W-1174: the screens look check runs its own demos; the compat corpus check runs none.
+  expect(run(["bun", "run", "compat:look", "--screens", "--screen", "panel-add"])).toBe(true);
+  expect(run(["bun", "run", "compat:look", "--all"])).toBe(false);
 });
 
 test("W-1096: --kind splits a selection into the seeds that start the demos and those that don't", () => {

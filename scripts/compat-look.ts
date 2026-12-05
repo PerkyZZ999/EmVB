@@ -12,6 +12,12 @@
  * with the look before it. A case whose output is byte-identical to its reference looks the same
  * and isn't rendered unless `--all` is given. A visible change that is a deliberate bug fix
  * (D-065) is listed in packages/emvb/test/compat/look-changes.json with the hash of the new output.
+ *
+ *   bun run compat:look --screens [--base <git ref>] [--screen <id>]... [--all] [--shots] [--out <dir>]
+ *
+ * W-1174: the editor and published pages instead (scripts/compat-look/screens.ts), on two node
+ * demos, the base commit's and this checkout's; `--all` takes every screen, not only those the
+ * changed files draw. The base defaults to main's merge-base or the last commit a day ago.
  */
 import type { Browser } from "@playwright/test";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -112,8 +118,23 @@ async function main() {
       case: { type: "string", multiple: true },
       all: { type: "boolean", default: false },
       out: { type: "string", default: join(ROOT, "test-results/compat-look") },
+      screens: { type: "boolean", default: false },
+      screen: { type: "string", multiple: true },
+      shots: { type: "boolean", default: false },
     },
   });
+  if (values.screens) {
+    const { defaultBase, runScreens } = await import("./compat-look/screens.ts");
+    const results = await runScreens({
+      base: values.base || process.env["EMVB_COMPAT_BASE"] || defaultBase(),
+      all: values.all,
+      only: values.screen ?? [],
+      shots: values.shots,
+      out: values.out,
+    });
+    if (results.some((r) => ["changed", "unstable", "error"].includes(r.status))) process.exit(1);
+    return;
+  }
   let base = values.base || process.env["EMVB_COMPAT_BASE"] || undefined;
   if (base && !knownCommit(base)) {
     // oxlint-disable-next-line no-console -- CLI output

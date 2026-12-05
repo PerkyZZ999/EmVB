@@ -48,6 +48,7 @@ const METHODS: Record<string, string> = {
   "browsers-editor": "cross-browser",
   "browsers-full": "cross-browser",
   differential: "differential",
+  look: "visual regression",
   properties: "property, model and fuzz tests",
   fuzz: "property, model and fuzz tests",
   mutation: "mutation testing",
