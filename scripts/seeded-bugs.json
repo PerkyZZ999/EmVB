@@ -63738,6 +63738,176 @@
       ],
       "command": ["bun", "scripts/upgrade-check.ts", "matrix", "--scenarios", "backup"],
       "expect": "import plugin storage: not in the import: \\S+"
+    },
+    {
+      "id": "W-1178/demo-page-drops-nosniff",
+      "requirement": "W-1178",
+      "description": "The host route overrides EmDash's X-Content-Type-Options with an empty value, so published pages go out without nosniff: only the DAST scan of the production demo sees it.",
+      "edits": [
+        {
+          "file": "demos/node/src/pages/[slug].astro",
+          "search": "const slug = decodeSlug(Astro.params.slug);\n",
+          "replace": "const slug = decodeSlug(Astro.params.slug);\nAstro.response.headers.set(\"X-Content-Type-Options\", \"\");\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/zap.ts",
+        "--quick",
+        "--out",
+        ".verify/seed-zap-nosniff",
+        "--port",
+        "6851"
+      ],
+      "expect": "FAIL 10021 Low: X-Content-Type-Options Header Missing at GET http://127.0.0.1:6852/zap-marketing"
+    },
+    {
+      "id": "W-1178/demo-csp-drops-frame-options",
+      "requirement": "W-1178",
+      "description": "The host route sends a CSP without frame-ancestors, so EmDash no longer adds X-Frame-Options (it only does when no CSP is set) and published pages can be framed.",
+      "edits": [
+        {
+          "file": "demos/node/src/pages/[slug].astro",
+          "search": "const slug = decodeSlug(Astro.params.slug);\n",
+          "replace": "const slug = decodeSlug(Astro.params.slug);\nAstro.response.headers.set(\"Content-Security-Policy\", \"upgrade-insecure-requests\");\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/zap.ts",
+        "--quick",
+        "--out",
+        ".verify/seed-zap-frame",
+        "--port",
+        "6861"
+      ],
+      "expect": "FAIL 10020 Medium: Missing Anti-clickjacking Header"
+    },
+    {
+      "id": "W-1178/zap-container-networked",
+      "requirement": "W-1178",
+      "description": "The ZAP container gets pasta's tap device, so the scanner can reach the network beyond the demo.",
+      "edits": [
+        {
+          "file": "scripts/quality/zap.ts",
+          "search": "    `pasta:--splice-only,-T,${o.demoPort}`,\n",
+          "replace": "    `pasta:-T,${o.demoPort}`,\n"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/zap.test.ts"],
+      "expect": "\\(fail\\).*reaches only the demo"
+    },
+    {
+      "id": "W-1178/triage-rule-covers-every-path",
+      "requirement": "W-1178",
+      "description": "A triage rule accepts its alert on every path, not only where it says, so a page losing nosniff passes as a static file would.",
+      "edits": [
+        {
+          "file": "scripts/quality/zap.ts",
+          "search": "      const rule = own.find((r) => new RegExp(r.where).test(path));\n",
+          "replace": "      const rule = own[0];\n"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/zap.test.ts"],
+      "expect": "\\(fail\\).*unless a rule accepts every instance"
+    },
+    {
+      "id": "W-1187/guide-option-renamed",
+      "requirement": "W-1187",
+      "description": "The install guide's canvasCollections example uses a name emvb() doesn't take (canvasCollection), so a host copying it gets no canvas on its pages.",
+      "edits": [
+        {
+          "file": "docs/guides/install-in-a-host-site.md",
+          "search": "emvb({ canvasCollections: [\"pages\"] });",
+          "replace": "emvb({ canvasCollection: [\"pages\"] });"
+        }
+      ],
+      "command": ["bun", "test", "./test/docs/guides-code.test.ts"],
+      "expect": "\\(fail\\).*type-check in a host site"
+    },
+    {
+      "id": "W-1187/guide-mcp-flag-renamed",
+      "requirement": "W-1187",
+      "description": "The README's bridge command passes --url, which emvb-mcp doesn't know, so an agent set up from it never starts.",
+      "edits": [
+        {
+          "file": "README.md",
+          "search": "EMVB_TOKEN=<token> npx -y @perkyzz/emvb-mcp --site https://your.site",
+          "replace": "EMVB_TOKEN=<token> npx -y @perkyzz/emvb-mcp --url https://your.site"
+        }
+      ],
+      "command": ["bun", "test", "./test/docs/guides-code.test.ts"],
+      "expect": "\\(fail\\).*shell commands, MCP client configs"
+    },
+    {
+      "id": "W-1187/mcp-input-changed-silently",
+      "requirement": "W-1187",
+      "description": "list_pages takes up to 100 pages without the contract recording it: agents and EmDash's tool consent see a schema the snapshot doesn't.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/mcp/read.ts",
+          "search": "  cursor: z.string().max(512).optional(),\n  limit: z.number().int().min(1).max(50).optional(),\n",
+          "replace": "  cursor: z.string().max(512).optional(),\n  limit: z.number().int().min(1).max(100).optional(),\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/mcp-contract.test.ts"],
+      "expect": "\\(fail\\).*matches mcp-contract/next\\.json"
+    },
+    {
+      "id": "W-1187/mcp-input-newly-required",
+      "requirement": "W-1187",
+      "description": "list_pages starts requiring limit: every agent written for a released contract that leaves it out now fails.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/mcp/read.ts",
+          "search": "  cursor: z.string().max(512).optional(),\n  limit: z.number().int().min(1).max(50).optional(),\n",
+          "replace": "  cursor: z.string().max(512).optional(),\n  limit: z.number().int().min(1).max(50),\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/mcp-contract.test.ts"],
+      "expect": "\\(fail\\).*every released contract still holds"
+    },
+    {
+      "id": "W-1187/json-schema-children-unchecked",
+      "requirement": "W-1187",
+      "description": "The layout JSON Schema export stops checking children, so a published schema accepts nested nodes EmVB refuses.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/json-schema.ts",
+          "search": "      properties[\"children\"] = { type: \"array\", items: { $ref: \"#/$defs/node\" } };\n",
+          "replace": "      properties[\"children\"] = { type: \"array\", items: {} };\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/json-schema.property.test.ts"],
+      "expect": "\\(fail\\).*broken at the schema level fails the layout schema"
+    },
+    {
+      "id": "W-1178/revision-unbounded",
+      "requirement": "W-1178",
+      "description": "Site styles and agent settings saves take any revision string again: an empty or 129-character one reaches EmDash's storage, which throws, and the route answers 500.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "export const StoredRevision = z.string().min(1).max(128).nullable();",
+          "replace": "export const StoredRevision = z.string().nullable();"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/dast-findings.test.ts"],
+      "expect": "\\(fail\\).*refuses a revision EmDash's storage can't take"
+    },
+    {
+      "id": "W-1178/accepted-any-collection",
+      "requirement": "W-1178",
+      "description": "proposals/accepted labels an entry of any collection: a collection that doesn't exist answers 500, and an editor can write agent-log entries for entries outside EmVB.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/proposals.ts",
+          "search": "    if (!(await isEmvbTarget(ctx, target)))\n      throw new PluginRouteError(\"NOT_FOUND\", \"No saved version to label.\", 404);\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/dast-findings.test.ts"],
+      "expect": "\\(fail\\).*proposals/accepted answers 404"
     }
   ]
 }

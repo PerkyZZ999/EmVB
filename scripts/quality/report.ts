@@ -60,6 +60,8 @@ const METHODS: Record<string, string> = {
   stock: "release packaging",
   box: "accessibility and layout round",
   upgrade: "historical upgrade and data integrity",
+  zap: "dynamic security scanning (DAST)",
+  contracts: "contracts and executable docs",
 };
 export const methodOf = (job: string): string => METHODS[job] ?? "other";
 

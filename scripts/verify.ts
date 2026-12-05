@@ -411,6 +411,28 @@ jobs.push({
 });
 
 /**
+ * W-1187: contracts and executable docs at pull-request size: the guides' code blocks against the
+ * real exports and CLIs, the MCP tool contract against every release, the JSON Schema exports
+ * against the zod validators. (Also in the unit run; here they report as their own method.)
+ */
+jobs.push({
+  name: "contracts",
+  title: "guides' code blocks, MCP contract across releases, JSON Schema vs zod",
+  command: [
+    "bun",
+    "test",
+    "test/docs/guides-code.test.ts",
+    "packages/emvb/test/server/mcp-contract.test.ts",
+    "packages/emvb/src/core/json-schema.property.test.ts",
+  ],
+  memGB: 2,
+  cpu: 1,
+  short: true,
+  maxMinutes: 5,
+  tags: ["quality"],
+});
+
+/**
  * W-1180: the performance budgets (scripts/quality/budgets.json) on every pull-request-size run,
  * the editor part on a node demo of its own (port 6611); Lighthouse on the node demo's production
  * build at night. Both run their node demo in this checkout: never beside a build of it.
@@ -647,6 +669,25 @@ jobs.push({
   maxMinutes: 115,
   tags: ["weekly"],
   part: 3,
+});
+/**
+ * W-1178: weekly part 1, the DAST scan: OWASP ZAP (container, no network but the demo's port)
+ * against the node demo's production build, signed in, baseline + EmVB route inventory + active
+ * scan (time box 40 min); an alert outside scripts/quality/zap-triage.json fails it. It builds
+ * the node demo in this checkout.
+ */
+jobs.push({
+  name: "zap",
+  title: "ZAP baseline, API and signed-in active scan of the node production demo",
+  command: ["bun", "scripts/quality/zap.ts", "--out", join(logs, "zap"), "--port", "6811"],
+  env: { EMVB_VITE_CACHE: "node_modules/.vite-zap" },
+  excludes: ["e2e-node", "e2e-prod-node", "box", "bench", "flaky-e2e", "lighthouse"],
+  // The 4 GB container, the production server and Chromium.
+  memGB: 7,
+  cpu: 4,
+  maxMinutes: 70,
+  tags: ["weekly"],
+  part: 1,
 });
 /**
  * W-1170: the historical upgrade matrix, in weekly part 2 (beside the e2e seeds: 12 + 10 GB) and

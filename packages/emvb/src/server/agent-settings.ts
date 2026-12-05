@@ -10,6 +10,7 @@ import {
 import { z } from "zod";
 import { PAGES_COLLECTION, THEME_PARTS_COLLECTION } from "../constants.ts";
 import { canvasFieldSlugs } from "./hooks.ts";
+import { StoredRevision } from "./design-routes.ts";
 import { AGENT_SETTINGS_KEY, AgentSettings, readAgentSettings } from "../mcp/settings.ts";
 import { TOOLS } from "../mcp/tools.ts";
 import { servedCurrent, toolListFingerprint } from "./tools-served.ts";
@@ -110,7 +111,7 @@ export const pageAgentVersionsRoute: PluginRoute<z.infer<typeof PageAgentsInput>
   },
 };
 
-const SaveInput = z.object({ settings: AgentSettings, revision: z.string().nullable() });
+const SaveInput = z.object({ settings: AgentSettings, revision: StoredRevision });
 
 /** Saves the agent settings (compare-and-set). Admins only; no MCP tool can reach this. */
 export const agentsSaveRoute: PluginRoute<z.infer<typeof SaveInput>> = {

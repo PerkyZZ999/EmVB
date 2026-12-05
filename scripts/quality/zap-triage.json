@@ -1,0 +1,47 @@
+{
+  "$comment": "W-1178: the ZAP alerts (risk Low and above) the weekly scan accepts, each with why. A rule accepts the alert of its pluginId on paths (relative to the demo's origin, query included) that match `where`; any other instance fails scripts/quality/zap.ts. `class` is the triage class: host configuration (the host site's or EmDash's to set, not EmVB's), false positive, or accepted risk. Add a rule only with evidence; a product defect gets fixed instead.",
+  "accepted": [
+    {
+      "pluginId": "10038",
+      "alert": "Content Security Policy (CSP) Header Not Set",
+      "where": "^/(?!_emdash/)",
+      "class": "host configuration",
+      "reason": "Public pages: EmDash sets no CSP outside its admin (finalizeResponse sets nosniff, Referrer-Policy, Permissions-Policy and X-Frame-Options only) and the node demo sets none. A CSP is the host site's to choose; EmVB's public output needs no script except its optional popups, tabs and forms runtimes, served as files. Ticketed as a docs item (a CSP example for hosts)."
+    },
+    {
+      "pluginId": "10021",
+      "alert": "X-Content-Type-Options Header Missing",
+      "where": "^/(_astro/|favicon\\.svg$|site\\.css$)",
+      "class": "host configuration",
+      "reason": "Static files: the Astro node adapter serves dist/client before any middleware runs, so EmDash's nosniff never reaches them. Each is served with its correct Content-Type, so sniffing has nothing to change. A host adds the header at its proxy or CDN. Pages and API routes must keep it: those still fail."
+    },
+    {
+      "pluginId": "10055",
+      "alert": "CSP: Wildcard Directive / script-src unsafe-inline / style-src unsafe-inline",
+      "where": "^/_emdash/admin/",
+      "class": "host configuration",
+      "reason": "EmDash's own admin CSP (set by its auth middleware for /_emdash/admin): EmVB's editor runs inside it and sets no header of its own. Tightening it is EmDash's; ticketed upstream with the alert detail."
+    },
+    {
+      "pluginId": "90022",
+      "alert": "Application Error Disclosure",
+      "where": "^/_emdash/admin/",
+      "class": "false positive",
+      "reason": "The admin pages' HTML is the EmDash SPA shell; the rule matched the words \"Type mismatch\" in bundled client code, not an error page. API routes answering 500 still fail (two did, fixed in W-1178)."
+    },
+    {
+      "pluginId": "90003",
+      "alert": "Sub Resource Integrity Attribute Missing",
+      "where": "^/_astro/",
+      "class": "false positive",
+      "reason": "The evidence is a template string inside the admin bundle (the editor canvas writing its canvasStyles <link> tags), not a tag served by the site. Those stylesheets are the host's choice (often Google Fonts, whose CSS differs per browser, so no fixed hash exists)."
+    },
+    {
+      "pluginId": "10096",
+      "alert": "Timestamp Disclosure - Unix",
+      "where": "^/_astro/",
+      "class": "false positive",
+      "reason": "Numeric constants in minified third-party client bundles (e.g. 1508970993) that happen to read as 2017-2019 dates; no server time is disclosed."
+    }
+  ]
+}

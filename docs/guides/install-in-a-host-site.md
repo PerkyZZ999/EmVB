@@ -114,8 +114,9 @@ import { EmVBMenuRuntime } from "@perkyzz/emvb/astro/menu";
 import { EmVBTabsRuntime } from "@perkyzz/emvb/astro/tabs";
 // …site layout…
 
+const slug = decodeSlug(Astro.params.slug);
 const emvb = await resolveEmVBPage(Astro);
-if (!emvb && !(await getEmDashEntry("pages", decodeSlug(Astro.params.slug)))) {
+if (!emvb && !(slug && (await getEmDashEntry("pages", slug)))) {
   return Astro.rewrite("/404");
 }
 ---

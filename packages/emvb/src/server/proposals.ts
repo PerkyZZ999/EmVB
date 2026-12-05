@@ -16,6 +16,7 @@ import type { ProposalsPort } from "../mcp/ports.ts";
 import { queued } from "../mcp/queue.ts";
 import { agentLog, appendAgentLog } from "./agent-settings.ts";
 import { readDesign } from "./design-routes.ts";
+import { isEmvbTarget } from "./targets.ts";
 
 const COLLECTION = "emvb_proposals";
 const ID = /^[0-9a-f]{16}$/;
@@ -253,6 +254,9 @@ export const proposalAcceptedRoute: PluginRoute<z.infer<typeof AcceptedInput>> =
   input: AcceptedInput,
   handler: async (ctx) => {
     const { target, accepted } = ctx.input;
+    // W-1178: only EmVB entries carry proposals; another collection's lookup threw (a 500).
+    if (!(await isEmvbTarget(ctx, target)))
+      throw new PluginRouteError("NOT_FOUND", "No saved version to label.", 404);
     const content = ctx.content as unknown as {
       listRevisions?(c: string, id: string, o: { limit?: number }): Promise<{ id: string }[]>;
     };

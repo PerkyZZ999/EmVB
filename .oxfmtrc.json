@@ -9,6 +9,7 @@
     "**/.astro/**",
     "packages/emvb-icons/**",
     "**/*.generated.ts",
-    "registry/schema.json"
+    "registry/schema.json",
+    "packages/emvb/test/server/mcp-contract/*.json"
   ]
 }

@@ -71,7 +71,10 @@ export const designDraftRoute: PluginRoute = {
   },
 };
 
-const SaveInput = z.object({ design: z.unknown(), revision: z.string().nullable() });
+/** W-1178: EmDash's storage throws (a 500) on a revision outside 1 to 128 characters. */
+export const StoredRevision = z.string().min(1).max(128).nullable();
+
+const SaveInput = z.object({ design: z.unknown(), revision: StoredRevision });
 
 /** Editors and above (D-020). Size is checked before CAS, which fails with a generic 500 above 1 MiB (S0-9). */
 export const designSaveRoute: PluginRoute<z.infer<typeof SaveInput>> = {
@@ -212,7 +215,7 @@ export async function writeDesignDraft(
   return write.revision;
 }
 
-const PublishInput = z.object({ publishedRevision: z.string().nullable() });
+const PublishInput = z.object({ publishedRevision: StoredRevision });
 
 /** Copies the style draft onto the published design. Pages are not republished (W-100). */
 export const designPublishRoute: PluginRoute<z.infer<typeof PublishInput>> = {

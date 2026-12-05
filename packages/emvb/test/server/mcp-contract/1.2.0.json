@@ -1,0 +1,2208 @@
+[
+  {
+    "name": "list_pages",
+    "title": "List EmVB pages",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "cursor": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "slug": {
+                "type": "string"
+              },
+              "status": {
+                "type": "string"
+              },
+              "hasDraft": {
+                "type": "boolean"
+              },
+              "updatedAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "title",
+              "slug",
+              "status",
+              "hasDraft",
+              "updatedAt"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "nextCursor": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pages"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_layout",
+    "title": "Get a page layout",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "format": {
+          "type": "string",
+          "enum": [
+            "full",
+            "outline"
+          ]
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        }
+      },
+      "required": [
+        "pageId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "schemaVersion": {
+          "type": "number"
+        },
+        "title": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "layout": {},
+        "outline": {},
+        "stats": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "bytes": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "nodes",
+            "depth",
+            "bytes"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "schemaVersion",
+        "title",
+        "slug",
+        "stats"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_element_types",
+    "title": "List element types",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "type": {
+          "type": "string",
+          "maxLength": 64
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "elements": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "group": {
+                "type": "string"
+              },
+              "container": {
+                "type": "boolean"
+              },
+              "allowedParents": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "props": {},
+              "example": {},
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "name",
+              "group",
+              "container",
+              "allowedParents",
+              "props",
+              "example"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "elements"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_site_styles",
+    "title": "Get site styles",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "publishedRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "unpublished": {
+          "type": "boolean"
+        },
+        "design": {},
+        "tokens": {}
+      },
+      "required": [
+        "revision",
+        "publishedRevision",
+        "unpublished",
+        "design",
+        "tokens"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_section_recipes",
+    "title": "List section recipes",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "recipes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "description"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "recipes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "describe_page",
+    "title": "Describe a page",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "pageId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        },
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string"
+              },
+              "headings": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "excerpt": {
+                "type": "string"
+              },
+              "media": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "type",
+              "headings",
+              "excerpt",
+              "media"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "headingOutline": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "warnings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "nodeId": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "nodeId",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "wordCount": {
+          "type": "number"
+        },
+        "images": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "alt": {
+                "type": "string"
+              },
+              "src": {
+                "type": "string"
+              },
+              "decorative": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "id",
+              "alt",
+              "src",
+              "decorative"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "pageId",
+        "title",
+        "summary",
+        "sections",
+        "headingOutline",
+        "wordCount"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_accessibility_findings",
+    "title": "Check accessibility",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "pageId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "score": {
+          "type": "number"
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "rule": {
+                "type": "string"
+              },
+              "severity": {
+                "type": "string",
+                "enum": [
+                  "error",
+                  "warning"
+                ]
+              },
+              "nodeId": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "fix": {}
+            },
+            "required": [
+              "rule",
+              "severity",
+              "nodeId",
+              "message"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "pageId",
+        "score",
+        "findings"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_versions",
+    "title": "List page versions",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "limit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        }
+      },
+      "required": [
+        "pageId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "versions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "revisionId": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string"
+              },
+              "authorId": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "revisionId",
+              "at",
+              "authorId"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "versions"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_saved_sections",
+    "title": "List saved sections",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {},
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "sections": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "updatedAt": {
+                "type": "string"
+              },
+              "classCount": {
+                "type": "number"
+              },
+              "damaged": {
+                "type": "boolean",
+                "const": true
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "updatedAt",
+              "classCount"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "sections"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "create_page",
+    "title": "Create a page",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "recipes": {
+          "maxItems": 12,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "hero",
+              "features",
+              "cta",
+              "testimonial",
+              "stats",
+              "faq"
+            ]
+          }
+        }
+      },
+      "required": [
+        "title"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "slug": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "slug",
+        "rev"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "add_element",
+    "title": "Add an element",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "parentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "element": {
+          "allOf": [
+            {
+              "$ref": "#/definitions/__schema0"
+            }
+          ]
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "parentId",
+        "element"
+      ],
+      "additionalProperties": false,
+      "definitions": {
+        "__schema0": {
+          "type": "object",
+          "properties": {
+            "type": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "props": {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {}
+            },
+            "children": {
+              "maxItems": 200,
+              "type": "array",
+              "items": {
+                "$ref": "#/definitions/__schema0"
+              }
+            }
+          },
+          "required": [
+            "type"
+          ],
+          "additionalProperties": {}
+        }
+      }
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "move_element",
+    "title": "Move an element",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "parentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "nodeId",
+        "parentId",
+        "index"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update_element",
+    "title": "Update an element",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "set": {
+          "type": "object",
+          "properties": {
+            "props": {},
+            "style": {},
+            "states": {},
+            "devices": {},
+            "attributes": {},
+            "hiddenOn": {},
+            "classes": {},
+            "htmlId": {},
+            "editorLabel": {},
+            "label": {},
+            "bind": {},
+            "audience": {},
+            "dir": {},
+            "container": {},
+            "query": {}
+          },
+          "additionalProperties": false
+        },
+        "unset": {
+          "maxItems": 50,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-zA-Z]+(\\.[a-zA-Z0-9_-]+)?$"
+          }
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "nodeId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "remove_element",
+    "title": "Remove an element",
+    "readOnly": false,
+    "destructive": true,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "nodeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "nodeId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "apply_section_recipe",
+    "title": "Add a ready-made section",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "recipeId": {
+          "type": "string",
+          "enum": [
+            "hero",
+            "features",
+            "cta",
+            "testimonial",
+            "stats",
+            "faq"
+          ]
+        },
+        "parentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "recipeId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "update_site_styles",
+    "title": "Update site styles (draft)",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "variables": {
+          "type": "object",
+          "properties": {
+            "colors": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "fonts": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "fontSizes": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": {}
+              }
+            },
+            "spacings": {
+              "maxItems": 100,
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 64
+                  }
+                },
+                "required": [
+                  "id"
+                ],
+                "additionalProperties": {}
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "removeVariables": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "colors",
+                  "fonts",
+                  "fontSizes",
+                  "spacings"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "classes": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 64
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "additionalProperties": {}
+          }
+        },
+        "removeClasses": {
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          }
+        },
+        "defaults": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {}
+        },
+        "direction": {
+          "type": "string",
+          "enum": [
+            "ltr",
+            "rtl",
+            "auto"
+          ]
+        },
+        "force": {
+          "type": "boolean"
+        },
+        "expectedRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "restore_version",
+    "title": "Restore a version",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revisionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "revisionId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "save_section",
+    "title": "Save an element as a section",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "elementId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 255
+        }
+      },
+      "required": [
+        "pageId",
+        "elementId",
+        "name"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "insert_saved_section",
+    "title": "Insert a saved section",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "sectionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        },
+        "parentId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64
+        },
+        "index": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 9007199254740991
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "required": [
+        "pageId",
+        "sectionId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "changed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "summary": {
+          "type": "string"
+        },
+        "classes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "changed",
+        "summary",
+        "classes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "delete_saved_section",
+    "title": "Delete a saved section",
+    "readOnly": false,
+    "destructive": true,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "sectionId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "sectionId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "publish_page",
+    "title": "Publish a page",
+    "readOnly": false,
+    "destructive": true,
+    "publish": "publishPages",
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expectedRev": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "pageId",
+        "expectedRev",
+        "confirm"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "rev": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "pageId",
+        "rev",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "publish_site_styles",
+    "title": "Publish the site styles",
+    "readOnly": false,
+    "destructive": true,
+    "publish": "publishStyles",
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "expectedPublishedRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "confirm": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "expectedPublishedRevision",
+        "confirm"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "revision": {
+          "type": "string"
+        },
+        "summary": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "revision",
+        "summary"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "list_page_outline",
+    "title": "Outline a page for a proposal",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "required": [
+        "pageId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string"
+        },
+        "title": {
+          "type": "string"
+        },
+        "baseRevision": {
+          "type": "string"
+        },
+        "baseDesignRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "outline": {},
+        "stats": {
+          "type": "object",
+          "properties": {
+            "nodes": {
+              "type": "number"
+            },
+            "depth": {
+              "type": "number"
+            },
+            "bytes": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "nodes",
+            "depth",
+            "bytes"
+          ],
+          "additionalProperties": false
+        },
+        "openInEditor": {
+          "type": "boolean"
+        },
+        "pendingProposals": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "proposalId": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              },
+              "changes": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "proposalId",
+              "createdAt",
+              "changes"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "pageId",
+        "title",
+        "baseRevision",
+        "baseDesignRevision",
+        "outline",
+        "stats",
+        "openInEditor",
+        "pendingProposals"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "propose_changes",
+    "title": "Propose changes for review",
+    "readOnly": false,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "baseRevision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "baseDesignRevision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "ops": {
+          "minItems": 1,
+          "maxItems": 100,
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "insert"
+                  },
+                  "parentId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{4,24}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  },
+                  "node": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "kind",
+                  "parentId",
+                  "index",
+                  "node"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "move"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{4,24}$"
+                  },
+                  "parentId": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{4,24}$"
+                  },
+                  "index": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2000
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "parentId",
+                  "index"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "update"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{4,24}$"
+                  },
+                  "set": {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {}
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "set"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "delete"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[A-Za-z0-9_-]{4,24}$"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "class"
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{1,40}$"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "value"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "const": "variable"
+                  },
+                  "group": {
+                    "type": "string",
+                    "enum": [
+                      "colors",
+                      "fonts",
+                      "fontSizes",
+                      "spacings"
+                    ]
+                  },
+                  "id": {
+                    "type": "string",
+                    "pattern": "^[a-z0-9-]{1,40}$"
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "propertyNames": {
+                          "type": "string"
+                        },
+                        "additionalProperties": {}
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "kind",
+                  "group",
+                  "id",
+                  "value"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "requestId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "pageId",
+        "baseRevision",
+        "baseDesignRevision",
+        "ops"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string"
+        },
+        "pageId": {
+          "type": "string"
+        },
+        "answered": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "changes": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "proposalId",
+        "pageId",
+        "createdAt",
+        "changes"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_proposal",
+    "title": "Get a proposal",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "proposalId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string"
+        },
+        "pageId": {
+          "type": "string"
+        },
+        "collection": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string"
+        },
+        "baseRevision": {
+          "type": "string"
+        },
+        "baseDesignRevision": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "ops": {
+          "type": "array",
+          "items": {}
+        },
+        "applies": {
+          "type": "boolean"
+        },
+        "problem": {
+          "type": "object",
+          "properties": {
+            "code": {
+              "type": "string"
+            },
+            "reason": {
+              "type": "string"
+            },
+            "opIndex": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "code",
+            "reason"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "proposalId",
+        "pageId",
+        "collection",
+        "createdAt",
+        "baseRevision",
+        "baseDesignRevision",
+        "ops",
+        "applies"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "get_requests",
+    "title": "Get requests from the editor",
+    "readOnly": true,
+    "destructive": false,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "pageId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      },
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "requests": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "requestId": {
+                "type": "string"
+              },
+              "pageId": {
+                "type": "string"
+              },
+              "prompt": {
+                "type": "string"
+              },
+              "createdAt": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "requestId",
+              "pageId",
+              "prompt",
+              "createdAt"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "requests"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "withdraw_proposal",
+    "title": "Withdraw a proposal",
+    "readOnly": false,
+    "destructive": true,
+    "publish": null,
+    "permission": "content:edit_any",
+    "input": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{16}$"
+        }
+      },
+      "required": [
+        "proposalId"
+      ],
+      "additionalProperties": false
+    },
+    "output": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "type": "object",
+      "properties": {
+        "proposalId": {
+          "type": "string"
+        },
+        "withdrawn": {
+          "type": "boolean",
+          "const": true
+        }
+      },
+      "required": [
+        "proposalId",
+        "withdrawn"
+      ],
+      "additionalProperties": false
+    }
+  }
+]
