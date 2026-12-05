@@ -297,6 +297,9 @@ function dragged(
   return { ok: true, node: moving.node };
 }
 
+/** Children whose form fields belong to the node's form: none for a form, which has its own. */
+const ownFields = (node: LayoutNode) => (isFormNode(node) ? [] : nodeChildren(node));
+
 /** Whether `source` may go into parent `parentId` (R-003 invalid drops). */
 export function canDrop(layout: Layout, source: DragSource, parentId: string): Allowed {
   const into = locate(layout, parentId);
@@ -318,6 +321,15 @@ export function canDrop(layout: Layout, source: DragSource, parentId: string): A
       const nested = someNode(inner, isFormNode);
       return refuse(nested ? REASONS.nestedForm : REASONS.searchInForm);
     }
+  }
+  // W-1161: nor can a box holding form fields go outside a form (a form brings its own).
+  if (
+    !inForm &&
+    ownFields(moving.node).some((child) =>
+      someNode(child, (n) => isFormFieldType(n.type), ownFields),
+    )
+  ) {
+    return refuse(REASONS.fieldOutsideForm);
   }
   const drop: Drop = { layout, node: moving.node, into, isNew: source.kind === "new" };
   const broken = DROP_RULES.find(([breaks]) => breaks(drop));
@@ -421,13 +433,12 @@ export function duplicateNode(
   const found = locate(layout, id);
   if (!found) return refuse(REASONS.missing);
   if (!found.parent) return refuse(REASONS.rootCopy);
-  if (size(layout.root) + size(found.node) > MAX_NODES) return refuse(REASONS.tooMany);
-  if (found.parent.type === "tabs" && nodeChildren(found.parent).length >= MAX_TABS) {
-    return refuse(REASONS.tooManyTabs);
-  }
   const { node: copy, dropped } = withoutHtmlIds(
     withNewIds(found.node, allIds(layout.root), random),
   );
+  // W-1161: the copy obeys the drop rules, so a full Tabs, Gallery or Price list takes no copy.
+  const allowed = canDrop(layout, { kind: "new", node: copy }, found.parent.id);
+  if (!allowed.ok) return allowed;
   return {
     ok: true,
     layout: insertNode(layout, found.parent.id, found.index + 1, copy),

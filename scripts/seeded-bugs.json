@@ -20850,8 +20850,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/arrange.ts",
-          "search": "  if (found.parent.type === \"tabs\" && nodeChildren(found.parent).length >= MAX_TABS) {",
-          "replace": "  if (found.parent.type === \"tabs\" && nodeChildren(found.parent).length > 99) {"
+          "search": "  const allowed = canDrop(layout, { kind: \"new\", node: copy }, found.parent.id);\n  if (!allowed.ok) return allowed;\n",
+          "replace": ""
         }
       ],
       "command": [
@@ -27524,7 +27524,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/theme/dynamic.ts",
-          "search": "    .replaceAll(\"{slug}\", encodeURIComponent(entry.slug))",
+          "search": "    .replaceAll(\"{slug}\", encodeURIComponent(entry.slug.replace(LONE_SURROGATE, \"\\uFFFD\")))",
           "replace": "    .replaceAll(\"{slug}\", entry.slug)"
         }
       ],
@@ -60793,6 +60793,202 @@
         "requests/cancel"
       ],
       "expect": "\\(fail\\) one person's.*requests/cancel"
+    },
+    {
+      "id": "W-1161/box-fields-leave-form",
+      "requirement": "W-1161",
+      "description": "A box holding form fields may be dragged or pasted outside its form, so the save refuses the page (W-225 nesting).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/arrange.ts",
+          "search": "    !inForm &&\n    ownFields(moving.node).some(",
+          "replace": "    false &&\n    ownFields(moving.node).some("
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/arrange.property.test.ts"],
+      "expect": "\\(fail\\) (tree edits against the reference model|defects the model found)"
+    },
+    {
+      "id": "W-1161/paste-keeps-variant",
+      "requirement": "W-1161",
+      "description": "A pasted element keeps its A/B test mark and joins the original's test as an extra arm (W-632).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/clipboard.ts",
+          "search": "  if (next.variant) {",
+          "replace": "  if (next.variant && next.id === \"\") {"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/clipboard.property.test.ts"],
+      "expect": "\\(fail\\) paste \\(W-1161\\)"
+    },
+    {
+      "id": "W-1161/undo-reuses-version",
+      "requirement": "W-1161",
+      "description": "An edit after Undo reuses a version number another page had, so the editor can call unsaved content saved (W-255).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/store.ts",
+          "search": "  const version = Math.max(state.version, state.lastVersion ?? 0) + 1;",
+          "replace": "  const version = state.version + 1;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/editor/history.property.test.ts"],
+      "expect": "\\(fail\\) undo and redo over random edits"
+    },
+    {
+      "id": "W-1162/permalink-lone-surrogate",
+      "requirement": "W-1162",
+      "description": "A Loop entry's slug holding half of a surrogate pair makes its link throw, so the page fails to render.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/theme/dynamic.ts",
+          "search": "    .replaceAll(\"{slug}\", encodeURIComponent(entry.slug.replace(LONE_SURROGATE, \"\\uFFFD\")))",
+          "replace": "    .replaceAll(\"{slug}\", encodeURIComponent(entry.slug))"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/render/render.property.test.ts"],
+      "expect": "\\(fail\\) host data in links"
+    },
+    {
+      "id": "W-1162/media-id-lone-surrogate",
+      "requirement": "W-1162",
+      "description": "A local media value's id holding half of a surrogate pair makes its URL throw.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/theme/media-value.ts",
+          "search": "encodeURIComponent(id.replace(LONE_SURROGATE, \"\\uFFFD\"))",
+          "replace": "encodeURIComponent(id)"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/render/render.property.test.ts"],
+      "expect": "\\(fail\\) host data in links"
+    },
+    {
+      "id": "W-1162/s02-mask-not-serialized",
+      "requirement": "W-1162",
+      "description": "S-02 re-seeded: the SVG sanitizer keeps <mask> but the serializer refuses it, so the Image or SVG holding it renders empty (or, strict, throws).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/vnode.ts",
+          "search": "  \"mask\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/render/render.property.test.ts"],
+      "expect": "\\(fail\\) SVG markup"
+    },
+    {
+      "id": "W-1162/attr-quote-unescaped",
+      "requirement": "W-1162",
+      "description": "The serializer stops escaping double quotes in attribute values, so hostile text in an alt, title or link closes the attribute and adds a handler.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/escape.ts",
+          "search": "  return value.replace(/[&<>\"']/g, (ch) => ATTR_ENTITIES[ch] ?? ch);",
+          "replace": "  return value.replace(/[&<>']/g, (ch) => ATTR_ENTITIES[ch] ?? ch);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/render/render.property.test.ts"],
+      "expect": "\\(fail\\) renderPage over generated pages \\(W-1162\\) > hostile text"
+    },
+    {
+      "id": "W-1162/text-lt-unescaped",
+      "requirement": "W-1162",
+      "description": "The serializer stops escaping < in text, so a heading's text becomes markup.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/escape.ts",
+          "search": "  return value.replace(/[&<>]/g, (ch) => TEXT_ENTITIES[ch] ?? ch);",
+          "replace": "  return value.replace(/[&>]/g, (ch) => TEXT_ENTITIES[ch] ?? ch);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/render/render.property.test.ts"],
+      "expect": "\\(fail\\) renderPage over generated pages \\(W-1162\\) > hostile text"
+    },
+    {
+      "id": "W-1162/css-value-allows-brace",
+      "requirement": "W-1162",
+      "description": "A style value may hold }, so a hostile value closes its rule and styles the whole page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/css.ts",
+          "search": "const FORBIDDEN = /[{};<>",
+          "replace": "const FORBIDDEN = /[{;<>"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/css/css.property.test.ts"],
+      "expect": "\\(fail\\) style declarations"
+    },
+    {
+      "id": "W-1162/scope-skips-listed-selector",
+      "requirement": "W-1162",
+      "description": "scopeCss drops a selector before a comma instead of scoping it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "    else if (ch === \",\" && depth === 0) {\n      push(k);\n",
+          "replace": "    else if (ch === \",\" && depth === 0) {\n"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/css/css.property.test.ts"],
+      "expect": "\\(fail\\) scoping \\(W-1162\\) > scopeCss puts the scope"
+    },
+    {
+      "id": "W-1162/extension-import-kept",
+      "requirement": "W-1162",
+      "description": "An extension's sheet keeps @import, which loads an unscoped sheet onto the page (W-1118).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "const EXTENSION_DROPPED = /^@(scope|import)\\b/i;",
+          "replace": "const EXTENSION_DROPPED = /^@(scope)\\b/i;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/css/css.property.test.ts"],
+      "expect": "\\(fail\\) scoping \\(W-1162\\) > an extension's sheet"
+    },
+    {
+      "id": "W-1162/extension-unknown-type",
+      "requirement": "W-1162",
+      "description": "safeExtensionOutput keeps a node of a type EmVB doesn't know, so an extension can output what the allowlist refuses.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "(typeof node.type !== \"string\" || !KNOWN.has(node.type) || isExtensionType(node.type))",
+          "replace": "(typeof node.type !== \"string\" || isExtensionType(node.type))"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/safe-nodes.property.test.ts"],
+      "expect": "\\(fail\\) extension output"
+    },
+    {
+      "id": "W-1163/v18-drops-devices",
+      "requirement": "W-1163",
+      "description": "The 0.x → 18 upgrade drops an element's per-device style, so every tablet and phone override of an old page is lost silently.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "    else if (key === \"devices\") out[key] = foldDevices(value);\n",
+          "replace": "    else if (key === \"devices\") continue;\n"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/migrate/migrate.property.test.ts"],
+      "expect": "\\(fail\\) layout and design upgrades \\(W-1163\\) > a layout of any schema"
+    },
+    {
+      "id": "W-1163/v18-drops-query",
+      "requirement": "W-1163",
+      "description": "The 0.x → 18 upgrade drops a Loop's query, so an old Loop lists the default posts instead of its own.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "    else if (key === \"query\" && isRecord(value))\n      out[key] = \"style\" in value ? { ...value, style: nestMotion(value[\"style\"]) } : value;\n",
+          "replace": "    else if (key === \"query\" && isRecord(value)) continue;\n"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/migrate/migrate.property.test.ts"],
+      "expect": "\\(fail\\) layout and design upgrades \\(W-1163\\) > a layout of any schema"
     },
     {
       "id": "W-1164/restore-any-deletion",

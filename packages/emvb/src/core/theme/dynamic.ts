@@ -333,11 +333,14 @@ export function parseLoopFilter(text: unknown): Record<string, string | string[]
   return count > 0 ? Object.fromEntries(Object.entries(where)) : undefined;
 }
 
+/** Half of a surrogate pair (W-1162): encodeURIComponent throws on it; stored JSON may hold one. */
+const LONE_SURROGATE = /[\uD800-\uDFFF]/gu;
+
 /** An entry's link from a Loop's pattern (W-330): `{slug}` and `{id}` filled in, URL-encoded. */
 export function loopPermalink(pattern: string, entry: { slug: string; id: string }): string {
   return pattern
-    .replaceAll("{slug}", encodeURIComponent(entry.slug))
-    .replaceAll("{id}", encodeURIComponent(entry.id));
+    .replaceAll("{slug}", encodeURIComponent(entry.slug.replace(LONE_SURROGATE, "\uFFFD")))
+    .replaceAll("{id}", encodeURIComponent(entry.id.replace(LONE_SURROGATE, "\uFFFD")));
 }
 
 /** Every collection Loop in a layout, so hosts can fetch their entries (W-308). */

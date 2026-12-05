@@ -34,7 +34,7 @@
   "up fbox0001": "fbox0001 -> form0001[0]",
   "down fbox0001": "last",
   "in fbox0001": "noContainerAbove",
-  "out fbox0001": "fbox0001 -> root0001[3]",
+  "out fbox0001": "fieldOutsideForm",
   "up area0001": "first",
   "down area0001": "last",
   "in area0001": "noContainerAbove",

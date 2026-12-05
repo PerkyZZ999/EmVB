@@ -6,6 +6,9 @@
 
 /** EmDash's own route for local media files (its `INTERNAL_MEDIA_PREFIX`). */
 const LOCAL_MEDIA = "/_emdash/api/media/file/";
+/** Half of a surrogate pair (W-1162): encodeURIComponent throws on it; stored JSON may hold one. */
+const LONE_SURROGATE = /[\uD800-\uDFFF]/gu;
+
 /** The field EmVB has always read when a Loop names none. */
 export const DEFAULT_IMAGE_FIELD = "featured_image";
 const IMAGE_PATH = /\.(?:avif|gif|jpe?g|png|svg|webp)(?:[?#]|$)/i;
@@ -27,7 +30,7 @@ const text = (value: unknown): string | undefined =>
 function keyPath(key: string): string | undefined {
   const segments = key.split("/");
   if (segments.some((s) => s === "" || s === "." || s === "..")) return undefined;
-  return segments.map(encodeURIComponent).join("/");
+  return segments.map((s) => encodeURIComponent(s.replace(LONE_SURROGATE, "\uFFFD"))).join("/");
 }
 
 /** The URL an EmDash media value points at: its own URL, else a local file's route. */
@@ -44,7 +47,9 @@ export function mediaUrlOf(value: unknown): string | undefined {
   if (path) return `${LOCAL_MEDIA}${path}`;
   // As EmDash's own image component: a local item without a storage key goes by its id.
   const id = text(media.id);
-  return id ? `${LOCAL_MEDIA}${encodeURIComponent(id)}` : undefined;
+  return id
+    ? `${LOCAL_MEDIA}${encodeURIComponent(id.replace(LONE_SURROGATE, "\uFFFD"))}`
+    : undefined;
 }
 
 /** True for an image field's value: a media value with an image type or an image file name. */
