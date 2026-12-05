@@ -1,0 +1,380 @@
+{
+  "target": "validate",
+  "found": "W-1166 (fast-check seed 22, hand-reduced): duplicate ids: 59 issues returned",
+  "input": {
+    "doc": {
+      "schemaVersion": 18,
+      "root": {
+        "id": "root0001",
+        "type": "container",
+        "props": {},
+        "children": [
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          },
+          {
+            "id": "dup00001",
+            "type": "container",
+            "props": {},
+            "children": []
+          }
+        ]
+      }
+    },
+    "amp": {
+      "kind": "none",
+      "n": 0
+    }
+  }
+}

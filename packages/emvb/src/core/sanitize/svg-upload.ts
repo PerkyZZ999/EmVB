@@ -82,6 +82,11 @@ const WORD = /\w/;
 const SPACE = /\s/;
 const NAME_CHAR = /[\w.-]/;
 const isWord = (c: string | undefined) => c !== undefined && WORD.test(c);
+/**
+ * Tag names compare in ASCII case only; `toLowerCase` makes U+0130 two code units, and positions
+ * found in its result no longer point into the file (W-1166b).
+ */
+const asciiLower = (s: string) => s.replace(/[A-Z]+/g, (m) => m.toLowerCase());
 
 /** A file that isn't well formed. */
 const MALFORMED = Symbol("malformed");
@@ -114,7 +119,7 @@ function closerEnd(s: string, lower: string, name: string, from: number): number
 
 /** `<!DOCTYPE …>`, with or without an internal subset in brackets. */
 function removeDoctype(s: string): Pass {
-  const lower = s.toLowerCase();
+  const lower = asciiLower(s);
   let out = "";
   let pos = 0;
   for (;;) {
@@ -150,7 +155,7 @@ function nextOpener(s: string, lower: string, name: string, from: number): numbe
 
 /** `<metadata>…</metadata>` and `<metadata/>`. */
 function removeMetadata(s: string): Pass {
-  let lower = s.toLowerCase();
+  let lower = asciiLower(s);
   let out = "";
   let pos = 0;
   for (;;) {
@@ -162,7 +167,7 @@ function removeMetadata(s: string): Pass {
     pos = end + 1;
   }
   const paired = out + s.slice(pos);
-  lower = paired.toLowerCase();
+  lower = asciiLower(paired);
   out = "";
   pos = 0;
   for (let from = 0; ;) {
@@ -178,7 +183,7 @@ function removeMetadata(s: string): Pass {
 
 /** `<title>…</title>` and `<desc>…</desc>`: the Icon's title names it. */
 function removeTitles(s: string): Pass {
-  const lower = s.toLowerCase();
+  const lower = asciiLower(s);
   let out = "";
   let pos = 0;
   let title = -1;
@@ -383,6 +388,9 @@ function validViewBox(value: string | undefined): boolean {
 
 /** Tags that only hold parts for other shapes: an SVG with nothing else draws nothing (W-241). */
 const NOT_DRAWN = new Set([
+  // W-1166: a title or description names the drawing; the tidy step removes them on a re-upload.
+  "title",
+  "desc",
   "defs",
   "lineargradient",
   "radialgradient",

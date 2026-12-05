@@ -1,0 +1,5 @@
+{
+  "target": "svg-sanitize",
+  "found": "W-1166b grey-box (svg-upload, seed 4242), hand-reduced: an unclosed transform list of 14 numbers backtracked exponentially (4.4 s in Bun, 2.2 s for 13 on V8, x4.5 per number)",
+  "input": "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0\" transform=\"matrix(0861 0861 0861 0861 0861 0861 0861 0861 0861 0861 0861 0861 0861 0861 \"/></svg>"
+}

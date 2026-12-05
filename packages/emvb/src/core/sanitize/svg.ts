@@ -128,7 +128,9 @@ const TRANSFORM_ARITY: Record<string, readonly number[]> = {
   skewX: [1],
   skewY: [1],
 };
-const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?`;
+// W-1166b: one way to read each number. `\d+\.?\d*` split a run of digits anywhere, so a long
+// unclosed list backtracked exponentially (2 s for 13 numbers on V8, ×4.5 for each more).
+const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?`;
 const TRANSFORM_FN = new RegExp(
   String.raw`\s*([A-Za-z]+)\s*\(\s*(${NUMBER}(?:(?:\s*,\s*|\s+)${NUMBER})*)\s*\)\s*,?`,
   "y",
@@ -219,7 +221,8 @@ function parseAttrs(tag: string, raw: string): ParsedAttrs | undefined {
     const name = match[1] ?? "";
     if (!SVG_ATTRS.has(name)) continue;
     const value = decodeEntities(match[2] ?? match[3] ?? "");
-    if (/[<>`]|javascript:/i.test(value)) return undefined;
+    // W-1166: the decoded value too, or the sanitizer refuses its own output (written decoded).
+    if (/[<>`]/.test(value) || FORBIDDEN.test(value)) return undefined;
     const imageHref = tag === "image" && isHrefName(name);
     if (imageHref && !isAllowedSvgImageHref(value)) {
       // An embedded non-raster (data:image/svg+xml, data:text/html…) still refuses the whole SVG.
@@ -269,7 +272,9 @@ function tokenize(input: string): Tok[] | undefined {
       const text = input.slice(i, end);
       // `data:` stays refused in text, as it was before image data was allowed (W-091).
       if (/data:/i.test(text)) return undefined;
-      if (text.trim()) tokens.push({ kind: "text", value: decodeEntities(text) });
+      const value = decodeEntities(text);
+      if (FORBIDDEN.test(value)) return undefined;
+      if (text.trim()) tokens.push({ kind: "text", value });
       i = end;
       continue;
     }

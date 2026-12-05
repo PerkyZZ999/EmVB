@@ -1,0 +1,5 @@
+{
+  "target": "svg-upload",
+  "found": "W-1166b grey-box (svg-upload, seed 5004, 298 runs, 2 s), hand-reduced: U+0130 lower-cases to two code units, so the tidy step's indexes slipped and a desc it should remove was kept until a second upload",
+  "input": "<svg viewBox=\"0 0 1 1\"><ellipse><sodipodi:namedviewİ></sodipodi:namedview><desc l>"
+}

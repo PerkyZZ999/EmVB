@@ -1,0 +1,52 @@
+{
+  "target": "extension-manifest",
+  "found": "normalizeExtension threw TypeError: prop is not an Object. (evaluating '\"default\" in prop') (seed -2004240375)",
+  "input": {
+    "ext": {
+      "extensionApi": 1,
+      "id": "v--4",
+      "label": "Kit",
+      "elements": [
+        {
+          "name": "y-5p-",
+          "label": "Card",
+          "group": "content",
+          "schema": {
+            "type": "object",
+            "properties": {}
+          },
+          "fields": [],
+          "render": "$function"
+        },
+        {
+          "name": "x",
+          "label": "Card",
+          "group": "content",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "a": ""
+            }
+          },
+          "fields": [
+            {
+              "key": "a",
+              "kind": "text",
+              "label": "a"
+            }
+          ],
+          "slots": [
+            {
+              "name": "default",
+              "label": "Content"
+            }
+          ],
+          "render": "$function"
+        }
+      ],
+      "panels": [],
+      "sources": []
+    },
+    "props": {}
+  }
+}

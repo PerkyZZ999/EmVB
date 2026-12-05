@@ -1,0 +1,5 @@
+{
+  "target": "svg-upload",
+  "found": "a prepared upload fails the SVG sanitizer (seed 5)",
+  "input": "<svg viewBox=\"0 0 10 10\"><text>&#106;avascript:alert(1)</text></svg>"
+}

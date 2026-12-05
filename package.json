@@ -46,6 +46,7 @@
     "compat:look": "bun scripts/compat-look.ts",
     "smoke:stock": "bun scripts/stock-smoke.ts",
     "smoke:box": "bun scripts/box-round.ts",
+    "fuzz:greybox": "bun scripts/quality/greybox.ts",
     "verify": "bun scripts/verify.ts",
     "verify:release": "bun scripts/verify.ts --release",
     "verify:quality": "bun scripts/verify.ts --profile quality",

@@ -194,12 +194,17 @@ export class Mapper {
   private textLeft = MAX_IMPORT_TEXT;
   private warnedBudget = false;
 
-  constructor(
-    readonly ctx: ImportContext,
-    /** Gutenberg content: the report counts blocks, not HTML elements. */
-    readonly gutenberg: boolean,
-    private readonly blockOf: BlockMapper,
-  ) {}
+  readonly ctx: ImportContext;
+  /** Gutenberg content: the report counts blocks, not HTML elements. */
+  readonly gutenberg: boolean;
+  private readonly blockOf: BlockMapper;
+
+  // W-1166b: plain fields, not parameter properties, so Node can strip the types and fuzz this.
+  constructor(ctx: ImportContext, gutenberg: boolean, blockOf: BlockMapper) {
+    this.ctx = ctx;
+    this.gutenberg = gutenberg;
+    this.blockOf = blockOf;
+  }
 
   /** Counts one piece of content for the report (HTML mode; blocks count themselves). */
   unit(produced: boolean): void {

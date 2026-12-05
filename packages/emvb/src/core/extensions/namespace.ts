@@ -67,7 +67,8 @@ export function extensionNamespaceIssue(type: string): string | undefined {
 }
 
 export function extensionIdIssue(id: string): string | undefined {
-  if (!EXTENSION_ID_PATTERN.test(id)) {
+  // W-1166: `test` reads a missing id as the text "undefined", which the pattern accepts.
+  if (typeof id !== "string" || !EXTENSION_ID_PATTERN.test(id)) {
     return "Extension ids are lowercase, start with a letter, and use letters, digits and dashes only";
   }
   if (KNOWN.has(id)) return "Extension id collides with a built-in element type";
@@ -75,7 +76,7 @@ export function extensionIdIssue(id: string): string | undefined {
 }
 
 export function extensionNameIssue(name: string): string | undefined {
-  if (!EXTENSION_NAME_PATTERN.test(name)) {
+  if (typeof name !== "string" || !EXTENSION_NAME_PATTERN.test(name)) {
     return "Extension names are lowercase, start with a letter, and use letters, digits and dashes only";
   }
   return undefined;

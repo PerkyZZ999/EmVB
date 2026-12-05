@@ -1,0 +1,440 @@
+{
+  "target": "validate",
+  "found": "W-1166 (fast-check seed 22, hand-reduced): duplicate css ids: 59 issues returned",
+  "input": {
+    "doc": {
+      "schemaVersion": 18,
+      "root": {
+        "id": "root0001",
+        "type": "container",
+        "props": {},
+        "children": [
+          {
+            "id": "n0000000",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000001",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000002",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000003",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000004",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000005",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000006",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000007",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000008",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000009",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000010",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000011",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000012",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000013",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000014",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000015",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000016",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000017",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000018",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000019",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000020",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000021",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000022",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000023",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000024",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000025",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000026",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000027",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000028",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000029",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000030",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000031",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000032",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000033",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000034",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000035",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000036",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000037",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000038",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000039",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000040",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000041",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000042",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000043",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000044",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000045",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000046",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000047",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000048",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000049",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000050",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000051",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000052",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000053",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000054",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000055",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000056",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000057",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000058",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          },
+          {
+            "id": "n0000059",
+            "type": "container",
+            "props": {},
+            "children": [],
+            "htmlId": "same"
+          }
+        ]
+      }
+    },
+    "amp": {
+      "kind": "none",
+      "n": 0
+    }
+  }
+}

@@ -1,0 +1,5 @@
+{
+  "target": "svg-sanitize",
+  "found": "W-1166 hand-reduced: sanitized SVG is refused when sanitized again",
+  "input": "<svg viewBox=\"0 0 10 10\"><path d=\"M0 0L9 9\" fill=\"&#111;nclick=1\"/></svg>"
+}

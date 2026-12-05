@@ -357,6 +357,25 @@ jobs.push({
 });
 
 /**
+ * W-1166: at night, every fuzz target (`*.fuzz.test.ts`) in a time box with the night's seed, then
+ * the grey-box fuzzer (W-1166b) on each target. A failure is saved to `test/corpus/<target>/`.
+ */
+jobs.push({
+  name: "fuzz",
+  title: `fuzz targets 180 s each, then the grey-box fuzzer 120 s each, seed ${fcSeed}`,
+  command: [
+    "sh",
+    "-c",
+    `bun test .fuzz.test. && bun scripts/quality/greybox.ts --all --seconds 120 --seed ${fcSeed}`,
+  ],
+  env: { EMVB_FUZZ_SECONDS: "180", EMVB_FC_SEED: String(fcSeed) },
+  memGB: 4,
+  cpu: 1,
+  maxMinutes: 75,
+  tags: ["nightly"],
+});
+
+/**
  * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
  * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
  */

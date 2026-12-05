@@ -134,10 +134,11 @@ export const extensionMutationArb: fc.Arbitrary<{
     fc.constantFrom("Bad", "../x", "a:b", "<x>", "", "a".repeat(70)),
   )
   .map(([ext, mutation, badName]) => {
-    const e = { ...ext, elements: [...ext.elements] } as {
+    const elements = [...(ext.elements ?? [])];
+    const e = { ...ext, elements } as {
       -readonly [K in keyof EmVBExtension]: EmVBExtension[K];
     };
-    const first = { ...(e.elements[0] as ExtensionElement) } as Record<string, unknown>;
+    const first = { ...(elements[0] as ExtensionElement) } as Record<string, unknown>;
     if (mutation === "api-version") (e as Record<string, unknown>)["extensionApi"] = 2;
     if (mutation === "bad-id") e.id = badName;
     if (mutation === "builtin-id") e.id = "heading";
@@ -151,6 +152,6 @@ export const extensionMutationArb: fc.Arbitrary<{
       ];
     }
     if (mutation === "array-schema") first["schema"] = { type: "array", items: { type: "string" } };
-    e.elements[0] = first as unknown as ExtensionElement;
+    elements[0] = first as unknown as ExtensionElement;
     return { extension: e as EmVBExtension, mutation, outcome: EXTENSION_MUTATIONS[mutation] };
   });

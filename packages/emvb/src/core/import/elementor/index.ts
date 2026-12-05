@@ -184,7 +184,11 @@ const label = (type: string) =>
 const isValidHtmlId = (id: string) => /^[A-Za-z][A-Za-z0-9_-]{0,63}$/.test(id);
 
 class Walker {
-  constructor(readonly ctx: ImportContext) {}
+  // W-1166b: a plain field, not a parameter property, so Node can strip the types and fuzz this.
+  readonly ctx: ImportContext;
+  constructor(ctx: ImportContext) {
+    this.ctx = ctx;
+  }
 
   readonly walk = (elements: unknown, env: Env): N[] => {
     const list = Array.isArray(elements) ? elements : [];

@@ -1,0 +1,50 @@
+{
+  "target": "extension-manifest",
+  "found": "normalizeExtension threw TypeError: element.label.trim is not a function. (In 'element.label.trim()', 'element.label.trim' is undefined) (seed 7)",
+  "input": {
+    "ext": {
+      "extensionApi": 1,
+      "id": "a",
+      "elements": [
+        {
+          "name": "a",
+          "label": {},
+          "group": "content",
+          "schema": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "boolean",
+                "default": false
+              },
+              "a_": {
+                "type": "array",
+                "items": {
+                  "type": "enum",
+                  "values": ["a", "b"]
+                },
+                "maxItems": 4
+              }
+            }
+          },
+          "fields": [
+            {
+              "key": "a",
+              "kind": "text",
+              "label": "a"
+            },
+            {
+              "key": "a_",
+              "kind": "text",
+              "label": "a_"
+            }
+          ],
+          "render": "$function"
+        }
+      ],
+      "panels": [],
+      "sources": []
+    },
+    "props": {}
+  }
+}

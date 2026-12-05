@@ -7,9 +7,13 @@ test.describe.configure({ mode: "serial" });
 
 setUpEmvbOnce();
 
-test("XSS corpus strings stay inert on the published page (W-042)", async ({ page, request }) => {
+test("XSS corpus strings stay inert on the published page (W-042, W-1177)", async ({
+  page,
+  request,
+}) => {
   const slug = `xss-${unique()}`;
-  const sample = XSS_CORPUS.slice(0, 8);
+  // W-1177: all 13 strings (it took the first 8).
+  const sample = XSS_CORPUS;
   const children = sample.flatMap((payload, i) => [
     {
       id: `h${String(i).padStart(7, "0")}`,

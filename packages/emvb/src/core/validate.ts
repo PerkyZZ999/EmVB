@@ -13,6 +13,7 @@ import { DESIGN_SCHEMA_VERSION, DesignSystem } from "./schema/design.ts";
 import { Layout, LAYOUT_SCHEMA_VERSION } from "./schema/layout.ts";
 
 export type LayoutIssue = { path: string; code: string; message: string };
+const same = (issue: LayoutIssue): LayoutIssue => issue;
 export type LayoutValidation =
   | { ok: true; layout: Layout; upgradedFrom: number }
   | { ok: false; issues: LayoutIssue[] };
@@ -146,7 +147,7 @@ export function validateDesign(
   if (!upgraded.ok) return { ok: false, issues: [upgradeIssue(upgraded)] };
   // D-065: keys a newer 1.x wrote are set aside, checked, and put back after the strict parse.
   const extras = splitDesignExtras(upgraded.doc);
-  if (extras.issues.length > 0) return { ok: false, issues: extras.issues };
+  if (extras.issues.length > 0) return { ok: false, issues: capIssues(extras.issues, same, "") };
   const parsed = DesignSystem.safeParse(upgraded.doc);
   if (!parsed.success) return { ok: false, issues: capIssues(parsed.error.issues, toIssue, "") };
   return {
@@ -172,7 +173,8 @@ export function validateLayout(
   if (structure) return { ok: false, issues: [structure] };
   // D-065: keys a newer 1.x wrote are set aside, checked, and put back after the strict parse.
   const extras = splitLayoutExtras(upgraded.doc);
-  if (extras.issues.length > 0) return { ok: false, issues: extras.issues };
+  // W-1166: these lists grow with the page too, so they are capped like the schema's (S-03).
+  if (extras.issues.length > 0) return { ok: false, issues: capIssues(extras.issues, same, "") };
   const parsed = Layout.safeParse(upgraded.doc);
   if (!parsed.success) {
     return {
@@ -182,7 +184,7 @@ export function validateLayout(
   }
   const layout = parsed.data as Layout;
   const dupes = duplicateIds(layout);
-  if (dupes.length > 0) return { ok: false, issues: dupes };
+  if (dupes.length > 0) return { ok: false, issues: capIssues(dupes, same, "") };
   restoreExtras(layout, extras.extras);
   return { ok: true, layout, upgradedFrom: upgraded.from };
 }

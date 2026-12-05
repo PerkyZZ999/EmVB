@@ -33,6 +33,8 @@ export function scopeClassName(token: string): string {
  * cannot split a rule. The same walk serves theme parts (`scopeCss`) and extensions
  * (`scopeExtensionCss`), and the build checks on an extension's stylesheet.
  */
+const NEWLINE = /[\n\r\f]/;
+
 /**
  * `css` with the contents of comments, strings and unquoted `url()` blanked, same length, so the
  * structure (braces, commas, semicolons) can be read without tripping on them. Comments become
@@ -53,8 +55,11 @@ function maskCss(css: string): string {
       i = stop;
     } else if (ch === '"' || ch === "'") {
       let k = i + 1;
-      while (k < css.length && css[k] !== ch) k += css[k] === "\\" ? 2 : 1;
-      const stop = Math.min(k + 1, css.length);
+      // W-1177: a newline ends an unclosed string, as the CSS tokenizer reads it (a bad string);
+      // read to the end of the sheet, it left every later rule unscoped.
+      while (k < css.length && css[k] !== ch && !NEWLINE.test(css.charAt(k)))
+        k += css[k] === "\\" ? 2 : 1;
+      const stop = css[k] === ch ? k + 1 : Math.min(k, css.length);
       fill(i, stop, "_");
       i = stop;
     } else if ((ch === "u" || ch === "U") && /^url\(\s*(?!["'\s])/i.test(css.slice(i, i + 24))) {

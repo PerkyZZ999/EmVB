@@ -1,0 +1,380 @@
+{
+  "target": "validate",
+  "found": "W-1166 (fast-check seed 22, hand-reduced): unknown keys: 60 issues returned",
+  "input": {
+    "doc": {
+      "schemaVersion": 18,
+      "root": {
+        "id": "root0001",
+        "type": "container",
+        "props": {},
+        "children": [
+          {
+            "id": "n0000000",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000001",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000002",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000003",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000004",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000005",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000006",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000007",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000008",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000009",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000010",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000011",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000012",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000013",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000014",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000015",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000016",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000017",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000018",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000019",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000020",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000021",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000022",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000023",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000024",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000025",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000026",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000027",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000028",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000029",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000030",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000031",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000032",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000033",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000034",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000035",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000036",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000037",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000038",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000039",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000040",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000041",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000042",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000043",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000044",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000045",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000046",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000047",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000048",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000049",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000050",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000051",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000052",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000053",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000054",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000055",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000056",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000057",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000058",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          },
+          {
+            "id": "n0000059",
+            "type": "spacer",
+            "props": {},
+            "_bad key": 1
+          }
+        ]
+      }
+    },
+    "amp": {
+      "kind": "none",
+      "n": 0
+    }
+  }
+}

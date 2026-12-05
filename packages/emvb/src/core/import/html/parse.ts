@@ -222,7 +222,8 @@ type Open = HtmlElement | WpBlock;
 /** Reads `input` into a tree. Never throws; malformed markup gives a best-effort tree. */
 export function parseHtml(input: string): ParsedHtml {
   const html = input;
-  const lower = html.toLowerCase();
+  // ASCII only: `toLowerCase` makes U+0130 two code units, so its positions wouldn't fit `html`.
+  const lower = html.replace(/[A-Z]+/g, (m) => m.toLowerCase());
   const len = html.length;
   const root: WpBlock = { kind: "block", name: "#root", attrs: {}, children: [] };
   const stack: Open[] = [root];

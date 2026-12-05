@@ -1,0 +1,31 @@
+{
+  "target": "extension-manifest",
+  "found": "normalizeExtension threw TypeError: undefined is not an object (evaluating 'ext.id.trim') (seed 6)",
+  "input": {
+    "ext": {
+      "extensionApi": 1,
+      "elements": [
+        {
+          "name": "k-ol---e",
+          "label": "Card",
+          "group": "content",
+          "schema": {
+            "type": "object",
+            "properties": {}
+          },
+          "fields": [],
+          "slots": [
+            {
+              "name": "default",
+              "label": "Content"
+            }
+          ],
+          "render": "$function"
+        }
+      ],
+      "panels": [],
+      "sources": []
+    },
+    "props": {}
+  }
+}

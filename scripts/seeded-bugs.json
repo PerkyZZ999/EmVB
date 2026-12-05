@@ -235,7 +235,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/validate.ts",
-          "search": "if (dupes.length > 0) return { ok: false, issues: dupes };",
+          "search": "  if (dupes.length > 0) return { ok: false, issues: capIssues(dupes, same, \"\") };",
           "replace": ""
         }
       ],
@@ -13919,8 +13919,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/sanitize/svg.ts",
-          "search": "      if (text.trim()) tokens.push({ kind: \"text\", value: decodeEntities(text) });",
-          "replace": "      tokens.push({ kind: \"text\", value: decodeEntities(text) });"
+          "search": "      if (text.trim()) tokens.push({ kind: \"text\", value });",
+          "replace": "      tokens.push({ kind: \"text\", value });"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-allowlist.test.ts"],
@@ -20748,8 +20748,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/sanitize/svg.ts",
-          "search": "tokens.push({ kind: \"text\", value: decodeEntities(text) });",
-          "replace": "tokens.push({ kind: \"text\", value: text });"
+          "search": "      const value = decodeEntities(text);\n      if (FORBIDDEN",
+          "replace": "      const value = text;\n      if (FORBIDDEN"
         }
       ],
       "command": [
@@ -61199,6 +61199,615 @@
       ],
       "command": ["bun", "test", "packages/emvb/test/server/agent-gates.test.ts", "-t", "delete"],
       "expect": "\\(fail\\).*is refused unless agents may publish pages"
+    },
+    {
+      "id": "W-1166/s07-comment-regex",
+      "requirement": "W-1166",
+      "description": "S-07 re-seeded: comments are removed with the lazy regex again, which rescans to the end of the file for every unclosed <!--.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg-upload.ts",
+          "search": "    (s) => removeBetween(s, \"<!--\", \"-->\"),",
+          "replace": "    (s) => s.replace(/<!--[\\s\\S]*?-->/g, \"\"),"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/fuzz/corpus-replay.test.ts",
+        "-t",
+        "svg-upload"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*svg-upload"
+    },
+    {
+      "id": "W-1166/s02-mask-refused",
+      "requirement": "W-1166",
+      "description": "S-02 re-seeded: the serializer refuses the mask attribute the SVG sanitizer keeps.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/vnode.ts",
+          "search": "|clip-path|mask|method|",
+          "replace": "|clip-path|method|"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/sanitize/svg.fuzz.test.ts",
+        "-t",
+        "svg-sanitize"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*svg-sanitize: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/s03-issues-uncapped",
+      "requirement": "W-1166",
+      "description": "S-03 re-seeded: validation returns one issue per bad item again (all three caps of the 1.1.1 fix reverted).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/schema/layout.ts",
+          "search": "if (reported >= MAX_CHILD_ISSUES) {",
+          "replace": "if (reported < 0) {"
+        },
+        {
+          "file": "packages/emvb/src/core/schema/layout.ts",
+          "search": "issues.slice(0, MAX_NODE_ISSUES)",
+          "replace": "issues"
+        },
+        {
+          "file": "packages/emvb/src/core/issue-cap.ts",
+          "search": "  if (issues.length <= MAX_REPORTED_ISSUES) return issues.map(map);",
+          "replace": "  return issues.map(map);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/validate.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*validate: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/proto-through-validate",
+      "requirement": "W-1166",
+      "description": "A layout key may start with an underscore, so __proto__ is kept as an unknown key and restored onto the node, changing its prototype.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/limits.ts",
+          "search": "export const UNKNOWN_KEY_PATTERN = /^[A-Za-z][A-Za-z0-9_.:/@-]{0,127}$/;",
+          "replace": "export const UNKNOWN_KEY_PATTERN = /^[A-Za-z_][A-Za-z0-9_.:/@-]{0,127}$/;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/validate.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "2"
+      },
+      "expect": "\\(fail\\).*validate: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/css-length-any-unit",
+      "requirement": "W-1166",
+      "description": "A length keeps any unit text, so a unit can close the declaration.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/css.ts",
+          "search": "  if (typeof unit !== \"string\" || !UNITS.has(unit)) return undefined;\n  return `${n}${unit}`;\n}\n\n/**\n * W-955",
+          "replace": "  if (typeof unit !== \"string\") return undefined;\n  return `${n}${unit}`;\n}\n\n/**\n * W-955"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/sanitize/css.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*css: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/embed-any-youtube-id",
+      "requirement": "W-1166",
+      "description": "Any text is a YouTube id, so markup and query parameters reach the embed address.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/embed-url.ts",
+          "search": "const YT_ID = /^[\\w-]{6,}$/;",
+          "replace": "const YT_ID = /^.{6,}$/;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/sanitize/embed-url.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "3"
+      },
+      "expect": "\\(fail\\).*embed-url: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/bound-text-keeps-bidi",
+      "requirement": "W-1166",
+      "description": "Bound values keep bidi overrides (W-677 reverted).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/data/bindings.ts",
+          "search": "      (code >= 0x202a && code <= 0x202e) ||\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/data/bindings.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "2"
+      },
+      "expect": "\\(fail\\).*bindings: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/share-link-unvalidated",
+      "requirement": "W-1166",
+      "description": "A shared link opens with its layout unvalidated.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/share/link.ts",
+          "search": "  if (!layout.ok) {\n    return { ok: false, reason: \"invalid\"",
+          "replace": "  if (!layout.ok && Math.random() > 2) {\n    return { ok: false, reason: \"invalid\""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/share/link.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*share-link: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/extension-element-throws",
+      "requirement": "W-1166",
+      "description": "Normalizing an extension element may throw again (a malformed element stops emvb() setup).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/normalize.ts",
+          "search": "    .map((el) => orDropped(normalizeElement)(ext.id, el))",
+          "replace": "    .map((el) => normalizeElement(ext.id, el))"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/extensions/schema.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*extension-manifest: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/mcp-input-unchecked",
+      "requirement": "W-1166",
+      "description": "MCP tool routes stop declaring their input schema, so EmDash passes raw input to the tools.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/mcp-routes.ts",
+          "search": "        input: tool.input,\n        handler: async",
+          "replace": "        handler: async"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/mcp-input.fuzz.test.ts",
+        "-t",
+        "every input passes"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*mcp-input: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/elementor-null-record",
+      "requirement": "W-1166",
+      "description": "The Elementor importer takes null for a settings object.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/elementor/values.ts",
+          "search": "  typeof value === \"object\" && value !== null && !Array.isArray(value);\n\nexport const str",
+          "replace": "  typeof value === \"object\" && !Array.isArray(value);\n\nexport const str"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/import/elementor/elementor.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*elementor-import: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/html-depth-unbounded",
+      "requirement": "W-1166",
+      "description": "The HTML parser nests without its depth limit.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/html/parse.ts",
+          "search": "export const MAX_PARSE_DEPTH = 48;",
+          "replace": "export const MAX_PARSE_DEPTH = 1e9;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/import/html/parse.fuzz.test.ts"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*html-import: every input passes its oracles"
+    },
+    {
+      "id": "W-1166/svg-entity-text",
+      "requirement": "W-1166",
+      "description": "Decoded SVG text skips the forbidden-token check, so the sanitizer refuses its own output (this item's fix reverted).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "      if (FORBIDDEN.test(value)) return undefined;\n      if (text.trim()) tokens.push({ kind: \"text\", value });",
+          "replace": "      if (text.trim()) tokens.push({ kind: \"text\", value });"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/fuzz/corpus-replay.test.ts",
+        "-t",
+        "svg-sanitize"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*svg-sanitize: every saved input still passes"
+    },
+    {
+      "id": "W-1166/extension-id-undefined",
+      "requirement": "W-1166",
+      "description": "A missing extension id passes the id check as the text \"undefined\".",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/namespace.ts",
+          "search": "  if (typeof id !== \"string\" || !EXTENSION_ID_PATTERN.test(id)) {",
+          "replace": "  if (!EXTENSION_ID_PATTERN.test(id)) {"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/fuzz/corpus-replay.test.ts",
+        "-t",
+        "extension-manifest"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*extension-manifest: every saved input still passes"
+    },
+    {
+      "id": "W-1166/duplicate-ids-uncapped",
+      "requirement": "W-1166",
+      "description": "Duplicate-id issues are returned uncapped again.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/validate.ts",
+          "search": "  if (dupes.length > 0) return { ok: false, issues: capIssues(dupes, same, \"\") };",
+          "replace": "  if (dupes.length > 0) return { ok: false, issues: dupes };"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/fuzz/corpus-replay.test.ts", "-t", "validate"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*validate: every saved input still passes"
+    },
+    {
+      "id": "W-1166b/raw-hit-counts",
+      "requirement": "W-1166b",
+      "description": "Coverage features keep raw hit counts, so every loop length is a new feature.",
+      "edits": [
+        {
+          "file": "scripts/quality/greybox.ts",
+          "search": "  if (count <= 3) return count;",
+          "replace": "  if (count >= 0) return count;"
+        }
+      ],
+      "command": ["bun", "test", "scripts/quality/greybox.test.ts", "-t", "buckets"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*hit counts fall into AFL's buckets"
+    },
+    {
+      "id": "W-1166b/unrun-blocks-count",
+      "requirement": "W-1166b",
+      "description": "Blocks that didn't run count as coverage, so every input looks new.",
+      "edits": [
+        {
+          "file": "scripts/quality/greybox.ts",
+          "search": "        if (r.count > 0)\n",
+          "replace": "        if (r.count >= 0)\n"
+        }
+      ],
+      "command": ["bun", "test", "scripts/quality/greybox.test.ts", "-t", "product block"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*a feature is a product block run"
+    },
+    {
+      "id": "W-1177/s06-export-copies-api",
+      "requirement": "W-1177",
+      "description": "S-06 re-seeded: the export reads href too, tests the media extension on the whole URL (query included) and copies any same-origin URL.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/export/site.ts",
+          "search": "      path.startsWith(\"/_emdash/api/media/\") || MEDIA_EXT.test(path) || fontRouteId(url) !== null;",
+          "replace": "      path.startsWith(\"/_emdash/api/media/\") || MEDIA_EXT.test(url) || fontRouteId(url) !== null;"
+        },
+        {
+          "file": "packages/emvb/src/core/export/site.ts",
+          "search": "const ATTR_URL = /\\s(?:src|poster)=\"([^\"]+)\"/g;",
+          "replace": "const ATTR_URL = /\\s(?:src|poster|href|data-src)=\"([^\"]+)\"/g;"
+        },
+        {
+          "file": "packages/emvb/src/admin/export-api.ts",
+          "search": "      return !parsed.pathname.startsWith(\"/_emdash/\") || parsed.pathname.startsWith(MEDIA_LIBRARY);",
+          "replace": "      return true;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/export-api.fuzz.test.ts", "-t", "S-06"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*never an API response \\(S-06\\)"
+    },
+    {
+      "id": "W-1177/s17-01-kit-attribute",
+      "requirement": "W-1177",
+      "description": "S17-01 re-seeded: an editor's data-<prefix> attribute reaches a kit's runtime again.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/extras.ts",
+          "search": "  FORMS_RUNTIME_ATTRS.has(name) ||\n  isExtensionAttribute(name);",
+          "replace": "  FORMS_RUNTIME_ATTRS.has(name);"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/render/adversarial.fuzz.test.ts",
+        "-t",
+        "render output"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*render output stays inside the allowlist"
+    },
+    {
+      "id": "W-1177/kit-classes-unchecked",
+      "requirement": "W-1177",
+      "description": "A kit's render output keeps any class, not only its allowlist.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/classes.ts",
+          "search": "    if (typeof name === \"string\" && allow.has(name) && !out.includes(name)) out.push(name);",
+          "replace": "    if (typeof name === \"string\" && !out.includes(name)) out.push(name);"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/render/adversarial.fuzz.test.ts",
+        "-t",
+        "render output"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*render output stays inside the allowlist"
+    },
+    {
+      "id": "W-1177/kit-css-string-to-end",
+      "requirement": "W-1177",
+      "description": "An unclosed quote unscopes the rest of a kit's stylesheet again (this item's fix reverted).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "      while (k < css.length && css[k] !== ch && !NEWLINE.test(css.charAt(k)))",
+          "replace": "      while (k < css.length && css[k] !== ch)"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/render/adversarial.fuzz.test.ts",
+        "-t",
+        "stylesheet is scoped"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*stylesheet is scoped to its own elements"
+    },
+    {
+      "id": "W-1177/public-design-reads-draft",
+      "requirement": "W-1177",
+      "description": "The public design route serves the style draft.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "  handler: (ctx) => readDesign(ctx, DESIGN_KEY),\n};",
+          "replace": "  handler: (ctx) => readDesign(ctx, DESIGN_DRAFT_KEY),\n};"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/adversarial.fuzz.test.ts",
+        "-t",
+        "style drafts"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*never on the public route"
+    },
+    {
+      "id": "W-1177/proposal-replays",
+      "requirement": "W-1177",
+      "description": "A proposal applies on any revision, so an accepted one can be applied again after the page moved on.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals.ts",
+          "search": "  if (proposal.baseRevision !== base.revision)\n    return stale(",
+          "replace": "  if (proposal.baseRevision !== base.revision && base.revision === \"\")\n    return stale("
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/adversarial.fuzz.test.ts",
+        "-t",
+        "applies once"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*a proposal applies once"
+    },
+    {
+      "id": "W-1177/text-comment-unescaped",
+      "requirement": "W-1177",
+      "description": "Text escaping skips a < that isn't followed by a letter or slash, so <!-- in a heading opens a comment; only the last five XSS corpus strings show it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/escape.ts",
+          "search": "  return value.replace(/[&<>]/g, (ch) => TEXT_ENTITIES[ch] ?? ch);",
+          "replace": "  return value.replace(/&|<(?=[a-z/])|>/gi, (ch) => TEXT_ENTITIES[ch] ?? ch);"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/security.e2e.ts", "--project=node"],
+      "expect": "✘.*\\[node\\].*XSS corpus strings stay inert"
+    },
+    {
+      "id": "W-1166b/transform-number-ambiguous",
+      "requirement": "W-1166b",
+      "description": "SVG transform numbers can split a digit run anywhere again, so an unclosed list backtracks exponentially (found by the grey-box fuzzer).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "const NUMBER = String.raw`[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)(?:e[+-]?\\d+)?`;",
+          "replace": "const NUMBER = String.raw`[+-]?(?:\\d+\\.?\\d*|\\.\\d+)(?:e[+-]?\\d+)?`;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/fuzz/corpus-replay.test.ts",
+        "-t",
+        "svg-sanitize"
+      ],
+      "expect": "\\(fail\\).*svg-sanitize: every saved input still passes"
+    },
+    {
+      "id": "W-1177/extvar-number-ambiguous",
+      "requirement": "W-1177",
+      "description": "Extension colour values can split a digit run anywhere again (polynomial backtracking).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/classes.ts",
+          "search": "const NUMBER = String.raw`[+-]?(?:\\d+(?:\\.\\d*)?|\\.\\d+)`;",
+          "replace": "const NUMBER = String.raw`[+-]?(?:\\d+\\.?\\d*|\\.\\d+)`;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/render/adversarial.fuzz.test.ts",
+        "-t",
+        "colour-function"
+      ],
+      "expect": "\\(fail\\).*a long colour-function value is checked in linear time"
+    },
+    {
+      "id": "W-1177/loop-filter-overrides-status",
+      "requirement": "W-1177",
+      "description": "A Loop's field filters are spread into the query itself, so a `status=draft` filter lists drafts on the public page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/request-data.ts",
+          "search": "      ...(loop.where ? { where: loop.where } : {}),",
+          "replace": "      ...loop.where,"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/adversarial.fuzz.test.ts",
+        "-t",
+        "published entries only"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0",
+        "EMVB_FC_SEED": "1"
+      },
+      "expect": "\\(fail\\).*published entries only"
+    },
+    {
+      "id": "W-1166b/upload-unicode-lowercase",
+      "requirement": "W-1166b",
+      "description": "The upload tidy step lower-cases with toLowerCase, so after a U+0130 its positions slip and a second upload changes the icon.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg-upload.ts",
+          "search": "  const lower = asciiLower(s);\n  let out = \"\";\n  let pos = 0;\n  let title",
+          "replace": "  const lower = s.toLowerCase();\n  let out = \"\";\n  let pos = 0;\n  let title"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/fuzz/corpus-replay.test.ts",
+        "-t",
+        "svg-upload"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*svg-upload"
+    },
+    {
+      "id": "W-1166b/html-import-unicode-lowercase",
+      "requirement": "W-1166b",
+      "description": "The HTML reader finds a style's end in a toLowerCase copy, so after U+0130 characters it skips markup that follows.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/html/parse.ts",
+          "search": "  const lower = html.replace(/[A-Z]+/g, (m) => m.toLowerCase());",
+          "replace": "  const lower = html.toLowerCase();"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/core/import/html/parse.test.ts",
+        "-t",
+        "lower-cases longer"
+      ],
+      "expect": "\\(fail\\).*lower-cases longer"
     }
   ]
 }

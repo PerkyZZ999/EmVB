@@ -96,7 +96,9 @@ function isVarName(name: unknown): name is string {
     !name.startsWith("--emvb")
   );
 }
-const NUMBER = String.raw`[+-]?(?:\d+\.?\d*|\.\d+)`;
+// W-1166b: one way to read each number (`\d+\.?\d*` split digit runs anywhere: 1.5 s for a
+// 199-character colour function that doesn't match).
+const NUMBER = String.raw`[+-]?(?:\d+(?:\.\d*)?|\.\d+)`;
 const UNITS = LENGTH_UNITS.filter((unit) => unit !== "%").join("|");
 /** One number, optionally with a percent sign, an angle unit or `none`: a colour function argument. */
 const COLOR_ARG = String.raw`(?:${NUMBER}(?:%|deg|grad|rad|turn)?|none)`;

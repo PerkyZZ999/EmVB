@@ -59,6 +59,14 @@ describe("W-1074: the HTML reader", () => {
     expect(parsed.dropped.toSorted()).toEqual(["inline SVG drawings", "scripts", "styles"]);
   });
 
+  test("a character that lower-cases longer (U+0130) doesn't shift where a style ends (W-1166b)", () => {
+    expect(parseHtml("<p>İİİİİİİİİİ</p><style>a</style><p>after</p>").nodes[1]).toMatchObject({
+      kind: "element",
+      tag: "p",
+      children: [{ kind: "text", text: "after" }],
+    });
+  });
+
   test("an iframe keeps its attributes but never its content", () => {
     const parsed = parseHtml('<iframe src="https://x.example" srcdoc="<b>"><p>inside</p></iframe>');
     expect(show(parsed.nodes)).toBe("iframe");

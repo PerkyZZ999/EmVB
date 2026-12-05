@@ -1,0 +1,5 @@
+{
+  "target": "svg-sanitize",
+  "found": "W-1166 hand-reduced: sanitized SVG is refused when sanitized again",
+  "input": "<svg viewBox=\"0 0 10 10\"><text>&#106;avascript:alert(1)</text></svg>"
+}

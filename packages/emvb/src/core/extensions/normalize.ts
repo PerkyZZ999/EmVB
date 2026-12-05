@@ -4,7 +4,7 @@
 
 import { normalizeClasses } from "./classes.ts";
 import { extensionIdIssue, extensionNameIssue, extensionType } from "./namespace.ts";
-import { isAllowedExtensionFieldKind, schemaDefaults } from "./schema.ts";
+import { isAllowedExtensionFieldKind, schemaDefaults, validateExtensionProps } from "./schema.ts";
 import type {
   EmVBExtension,
   ExtensionElement,
@@ -28,6 +28,20 @@ export type NormalizedExtension = {
   live: EmVBExtension;
   manifest: ExtensionManifest;
 };
+
+/**
+ * W-1166: one element, panel or source the way JavaScript can write it (a label that isn't text,
+ * a schema property that isn't an object): dropped, not thrown, so it can't stop `emvb()` setup.
+ */
+function orDropped<A, T>(normalize: (pkg: string, item: A) => T | undefined) {
+  return (pkg: string, item: A): T | undefined => {
+    try {
+      return normalize(pkg, item);
+    } catch {
+      return undefined;
+    }
+  };
+}
 
 const MAX_ELEMENTS = 128;
 const MAX_PANELS = 8;
@@ -53,6 +67,8 @@ function normalizeElement(
         f.label.length <= 80,
     )
     .slice(0, 32);
+  // W-1166: the schema compiles now, or the element is dropped (render validates props with it).
+  validateExtensionProps(element.schema, {});
   const defaults = {
     ...schemaDefaults(element.schema),
     ...(typeof element.defaults === "function" ? element.defaults() : {}),
@@ -147,19 +163,19 @@ export function normalizeExtension(input: unknown): NormalizedExtension | undefi
   const sourcesIn = Array.isArray(ext.sources) ? ext.sources.slice(0, MAX_SOURCES) : [];
 
   const elements = elementsIn
-    .map((el) => normalizeElement(ext.id, el))
+    .map((el) => orDropped(normalizeElement)(ext.id, el))
     .filter((el): el is NonNullable<typeof el> => el !== undefined);
   const panels = panelsIn
-    .map((p) => normalizePanel(ext.id, p))
+    .map((p) => orDropped(normalizePanel)(ext.id, p))
     .filter((p): p is NonNullable<typeof p> => p !== undefined);
   const sources = sourcesIn
-    .map((s) => normalizeSource(ext.id, s))
+    .map((s) => orDropped(normalizeSource)(ext.id, s))
     .filter((s): s is NonNullable<typeof s> => s !== undefined);
 
   // Keep only live pieces that survived normalization (drop bad entries).
-  const liveElements = elementsIn.filter((el) => elements.some((m) => m.name === el.name));
-  const livePanels = panelsIn.filter((p) => panels.some((m) => m.name === p.name));
-  const liveSources = sourcesIn.filter((s) => sources.some((m) => m.name === s.name));
+  const liveElements = elementsIn.filter((el) => elements.some((m) => m.name === el?.name));
+  const livePanels = panelsIn.filter((p) => panels.some((m) => m.name === p?.name));
+  const liveSources = sourcesIn.filter((s) => sources.some((m) => m.name === s?.name));
 
   // W-1086: additive keys. The class allowlist is checked here; `module`, `css` and `runtime` are
   // read by the integration at build time (see extension-build.ts), never at request time.
@@ -170,10 +186,11 @@ export function normalizeExtension(input: unknown): NormalizedExtension | undefi
       .map((key) => [key, ext[key]]),
   );
 
+  const label = typeof ext.label === "string" ? ext.label.trim().slice(0, 80) : "";
   const live: EmVBExtension = {
     extensionApi: EXTENSION_API_VERSION,
     id: ext.id,
-    ...(ext.label ? { label: ext.label.trim().slice(0, 80) } : {}),
+    ...(label ? { label } : {}),
     elements: liveElements,
     panels: livePanels,
     sources: liveSources,
@@ -186,7 +203,7 @@ export function normalizeExtension(input: unknown): NormalizedExtension | undefi
     manifest: {
       extensionApi: EXTENSION_API_VERSION,
       id: ext.id,
-      label: (ext.label ?? ext.id).trim().slice(0, 80),
+      label: typeof ext.label === "string" ? label : ext.id.trim().slice(0, 80),
       elements,
       panels,
       sources,
