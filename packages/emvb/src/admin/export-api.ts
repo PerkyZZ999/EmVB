@@ -6,6 +6,7 @@ import {
   type SiteExport,
 } from "../core/export/site.ts";
 import { zipFiles } from "../core/export/zip.ts";
+import { loopPermalink } from "../core/index.ts";
 import {
   extensionNodesIn,
   fetchExtensionOutputs,
@@ -76,9 +77,7 @@ export function entryPath(
   pattern: string | null | undefined,
   entry: { collection: string; slug: string; id: string },
 ): string {
-  const path = (pattern || `/${entry.collection}/{slug}`)
-    .replaceAll("{slug}", encodeURIComponent(entry.slug))
-    .replaceAll("{id}", encodeURIComponent(entry.id));
+  const path = loopPermalink(pattern || `/${entry.collection}/{slug}`, entry);
   return path.startsWith("/") ? path : `/${path}`;
 }
 

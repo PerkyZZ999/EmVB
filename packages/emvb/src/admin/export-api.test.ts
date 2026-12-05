@@ -213,6 +213,8 @@ test("W-977: collections with a canvas field are export sources, with their URL 
   expect(entryPath("/p/{id}", entry)).toBe("/p/e1");
   // W-980: without a pattern EmDash serves entries under the collection's slug.
   expect(entryPath(null, entry)).toBe("/posts/hello");
+  // W1162-2: a lone surrogate in stored host data must not throw while exporting.
+  expect(entryPath("/p/{slug}", { ...entry, slug: "a\udfffb" })).toBe("/p/a%EF%BF%BDb");
 });
 
 test("W-977: published entries with a layout export like pages, with the header for their collection", async () => {

@@ -62004,6 +62004,20 @@
         "lower-cases longer"
       ],
       "expect": "\\(fail\\).*lower-cases longer"
+    },
+    {
+      "id": "W-1162/export-path-lone-surrogate",
+      "requirement": "W-1162",
+      "description": "The HTML export's entry path encodes stored slugs without the lone-surrogate guard, so one bad slug stops the export.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/export-api.ts",
+          "search": "  const path = loopPermalink(pattern || `/${entry.collection}/{slug}`, entry);",
+          "replace": "  const path = (pattern || `/${entry.collection}/{slug}`)\n    .replaceAll(\"{slug}\", encodeURIComponent(entry.slug))\n    .replaceAll(\"{id}\", encodeURIComponent(entry.id));"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/export-api.test.ts"],
+      "expect": "URIError|\\(fail\\)"
     }
   ]
 }

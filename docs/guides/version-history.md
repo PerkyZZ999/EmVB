@@ -32,6 +32,9 @@ Restore actions show when you compare a version with the current page:
 
 Restoring changes the page in the editor. Undo takes it back, and nothing is saved until you save.
 
+On EmDash 1.4, a page's state when it was created isn't kept as a version, so the oldest version you
+can restore is its first save. EmDash 1.5 and later also keep the created state.
+
 ## Name a version
 
 Compare a version with the current page, type a **Version name** (up to 80 characters) and press
