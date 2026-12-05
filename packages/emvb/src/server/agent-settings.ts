@@ -161,14 +161,12 @@ const OWNED = new Set([PAGES_COLLECTION, THEME_PARTS_COLLECTION]);
 export async function beforePublish(
   event: ContentPolicyEvent,
   ctx: PluginContext,
-  canvasCollections: readonly string[] = [],
 ): Promise<ContentPolicyDecision> {
-  const hostEntry = canvasCollections.includes(event.collection);
-  if (!OWNED.has(event.collection) && !hostEntry) return undefined;
   const source = event.origin.source === "mcp" || event.actor?.source === "mcp";
   if (!source) return undefined;
-  // W-899: a host entry falls under the EmVB rule only while it holds an EmVB layout.
-  if (hostEntry && !(await holdsCanvasLayout(event, ctx))) return undefined;
+  // W-899: a host entry falls under the EmVB rule only while it holds an EmVB layout. S17-03:
+  // listed in `canvasCollections` or not, as the save check does since S-08.
+  if (!OWNED.has(event.collection) && !(await holdsCanvasLayout(event, ctx))) return undefined;
   const { settings } = await readAgentSettings(ctx);
   if (settings.mcpEnabled && settings.publishPages) return undefined;
   return {

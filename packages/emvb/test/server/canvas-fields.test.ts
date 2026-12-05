@@ -107,7 +107,7 @@ describe("agent publishing of host entries with an EmVB layout (W-899)", () => {
     expect((await publish(id, true)).success).toBe(true);
   });
 
-  test("an entry without a layout, or an unlisted collection, isn't held back", async () => {
+  test("an entry without a layout isn't held back; an unlisted collection with one is (S17-03)", async () => {
     await setUp();
     await t.agentSettings();
     const plain = idOf(await create({ title: "Plain" }));
@@ -116,6 +116,8 @@ describe("agent publishing of host entries with an EmVB layout (W-899)", () => {
     await setUp(false);
     await t.agentSettings();
     const other = idOf(await create({ title: "Off", canvas: s1Page() }));
+    expect((await publish(other, true)).success).toBe(false);
+    await t.agentSettings({ publishPages: true });
     expect((await publish(other, true)).success).toBe(true);
   });
 });

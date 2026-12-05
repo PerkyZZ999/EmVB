@@ -60793,6 +60793,20 @@
         "requests/cancel"
       ],
       "expect": "\\(fail\\) one person's.*requests/cancel"
+    },
+    {
+      "id": "W-1175/unlisted-publish-ungated",
+      "requirement": "W-1175",
+      "description": "S17-03: an agent can publish a layout in a collection that isn't listed in canvasCollections.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/agent-settings.ts",
+          "search": "  if (!OWNED.has(event.collection) && !(await holdsCanvasLayout(event, ctx))) return undefined;",
+          "replace": "  if (!OWNED.has(event.collection)) return undefined;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/canvas-fields.test.ts"],
+      "expect": "\\(fail\\).*S17-03"
     }
   ]
 }

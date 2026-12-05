@@ -342,15 +342,8 @@ export const PUBLISHES: PublishCase[] = [
   { collection: "emvb_pages", via: "mcp", allowedWhen: "agents may publish pages" },
   { collection: "emvb_theme_parts", via: "mcp", allowedWhen: "agents may publish pages" },
   { collection: "listed", via: "mcp", allowedWhen: "agents may publish pages" },
-  {
-    collection: "unlisted",
-    via: "mcp",
-    // S-08 says protection must not hang on `canvasCollections`; `beforePublish` still does
-    // (W-899 predates S-08). Ticketed as W-1176 finding PM-1 for W-1175; flip to the intent with
-    // the fix.
-    allowedWhen: "always",
-    knownDeviation: "PM-1",
-  },
+  // S17-03 (W-1176 PM-1): unlisted collections are gated too, as the save check is since S-08.
+  { collection: "unlisted", via: "mcp", allowedWhen: "agents may publish pages" },
   { collection: "emvb_pages", via: "admin", allowedWhen: "always" },
   { collection: "listed", via: "admin", allowedWhen: "always" },
 ];

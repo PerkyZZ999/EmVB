@@ -121,12 +121,12 @@ export function createPlugin(
       "content:afterDelete": { handler: forgetDeletedEntry },
       // D-055: EmDash's own MCP tools can't publish EmVB pages unless the admin allowed it.
       "content:beforePublish": {
-        handler: (event, ctx) => beforePublish(event, ctx, canvasCollections),
+        handler: (event, ctx) => beforePublish(event, ctx),
       },
       // W-1175 (S17-02): the scheduler publishes with its own origin, so an agent's schedule is
       // checked when it is made.
       "content:beforeSchedule": {
-        handler: (event, ctx) => beforePublish(event, ctx, canvasCollections),
+        handler: (event, ctx) => beforePublish(event, ctx),
       },
     },
     admin: {
