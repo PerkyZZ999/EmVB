@@ -14,6 +14,8 @@ import { canvas, openEditor, overlay, saveDraft, unique } from "./support/helper
  * W-1172: what has to work in every engine. Run here on Chromium like every spec, and in Firefox,
  * WebKit and on touch phones by `bun run e2e:browsers e2e/engines.e2e.ts` (the phones take the
  * tests tagged @touch). Real devices are not covered: see docs/guides/browsers.md.
+ * W1172-1: WebKit runs no listener in the script-less canvas frame, so the canvas takes pointer,
+ * drag and key events on its input layer in the editor document; these tests are its proof.
  */
 
 setUpEmvbOnce();
@@ -38,22 +40,10 @@ const layoutOf = (children: Node[]) => ({
   root: { id: "root0001", type: "container", props: {}, children },
 });
 
-/**
- * W-1172 defect (open): WebKit runs no event listener registered on a document whose frame may
- * not run scripts, and the canvas frame is `sandbox="allow-same-origin"` without `allow-scripts`
- * (AGENTS.md security). So in WebKit (Safari) the canvas takes no click, drag or drop: nothing on
- * it can be selected, added by drag or moved. Expected to fail there until fixed; Playwright
- * reports it the day it passes.
- */
-const CANVAS_DEAD_IN_WEBKIT =
-  "W-1172: WebKit invokes no listeners in the script-less sandboxed canvas frame";
-
 test("a click on the canvas selects an element, and Delete removes it", async ({
   page,
   request,
-  browserName,
 }) => {
-  test.fail(browserName === "webkit", CANVAS_DEAD_IN_WEBKIT);
   const id = await createPage(
     request,
     "Engines click",
@@ -67,13 +57,61 @@ test("a click on the canvas selects an element, and Delete removes it", async ({
   await expect(canvas(page).getByRole("heading", { name: "Pick me" })).toHaveCount(0);
 });
 
+test("the canvas shows hover outlines, scrolls by wheel, selects text by drag and edits by double-click", async ({
+  page,
+  request,
+}) => {
+  const id = await createPage(
+    request,
+    "Engines canvas input",
+    layoutOf([
+      heading("head0001", "Hover me", 1),
+      ...Array.from({ length: 120 }, (_, n) =>
+        text(`text${String(n).padStart(4, "0")}`, `Row ${n}`),
+      ),
+      heading("head0002", "Bottom"),
+    ]),
+    `engines-input-${unique()}`,
+  );
+  await openEditor(page, id, "Hover me");
+  const frame = canvas(page);
+  const top = frame.getByRole("heading", { name: "Hover me" });
+  const box = await top.boundingBox();
+  if (!box) throw new Error("no heading box");
+
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(overlay(page).locator(".emvb-outline-hover")).toBeVisible();
+
+  // Drag across the heading's text: the canvas text is selected, as in a page.
+  await page.mouse.move(box.x + 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width - 2, box.y + box.height / 2, { steps: 8 });
+  await page.mouse.up();
+  const selected = () =>
+    frame.locator("body").evaluate((body) => body.ownerDocument.getSelection()?.toString() ?? "");
+  await expect.poll(selected).toContain("Hover");
+
+  const scrolled = () =>
+    frame.locator("body").evaluate((body) => body.ownerDocument.scrollingElement?.scrollTop ?? 0);
+  expect(await scrolled()).toBe(0);
+  await page.mouse.wheel(0, 400);
+  await expect.poll(scrolled).toBeGreaterThan(0);
+  await page.mouse.wheel(0, -2000);
+  await expect.poll(scrolled).toBe(0);
+
+  await top.dblclick();
+  const field = overlay(page).getByRole("textbox", { name: "Edit text" });
+  await expect(field).toBeVisible();
+  await field.fill("Edited in place");
+  await field.press("Enter");
+  await expect(frame.getByRole("heading", { name: "Edited in place" })).toBeVisible();
+});
+
 test("editor smoke: add, move, delete, undo, save, publish and preview", async ({
   page,
   request,
   context,
-  browserName,
 }) => {
-  test.fail(browserName === "webkit", CANVAS_DEAD_IN_WEBKIT);
   const slug = `engines-${unique()}`;
   const id = await createPage(
     request,
@@ -120,7 +158,7 @@ test("editor smoke: add, move, delete, undo, save, publish and preview", async (
   await frame.getByRole("heading", { name: "Alpha" }).click();
   await overlay(page).getByRole("button", { name: "Delete element" }).click();
   await expect(frame.getByRole("heading", { name: "Alpha" })).toHaveCount(0);
-  await frame.locator("body").press("ControlOrMeta+z");
+  await overlay(page).locator("[data-emvb-canvas-input]").press("ControlOrMeta+z");
   await expect(frame.getByRole("heading", { name: "Alpha" })).toBeVisible();
 
   await saveDraft(page);

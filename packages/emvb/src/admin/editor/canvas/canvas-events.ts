@@ -35,10 +35,15 @@ function ownedId(target: EventTarget | null, layout: Layout | null): string | nu
   return null;
 }
 
-/** The canvas iframe's content document needs events wired per load (W-015 / W-019). */
+/** Drag-scroll: within EDGE page pixels of the canvas top or bottom, each dragover scrolls STEP. */
+const EDGE = 40;
+const STEP = 20;
+
+/** The canvas events, wired per load of its document (W-015 / W-019). */
 export function useCanvasEvents({
   doc,
   frame,
+  input,
   handlers,
   layoutRef,
   moveRef,
@@ -52,11 +57,12 @@ export function useCanvasEvents({
 }: {
   doc: Document | null;
   frame: React.RefObject<HTMLIFrameElement | null>;
+  /** The transparent layer over the frame that takes its pointer and drag events (W1172-1). */
+  input: React.RefObject<HTMLDivElement | null>;
   /** The canvas zoom (W-158): the frame's on-screen size over its layout size. */
   scale?: React.RefObject<number>;
   handlers: React.RefObject<{
     onSelect: (id: string | null) => void;
-    onKeyDown: (event: KeyboardEvent) => void;
     onEditText?: (id: string) => void;
   }>;
   layoutRef: React.RefObject<Layout | null>;
@@ -120,83 +126,90 @@ export function useCanvasEvents({
     [cancelled, clearDrag, resolveDrop, layoutRef, moveRef, dropRef],
   );
 
-  React.useEffect(() => {
-    if (!doc) return;
-    const click = (event: MouseEvent) => {
-      event.preventDefault();
-      const hit = tabPanelIdForLabel(event.target) ?? idAt(event.target);
-      const id =
-        hit && layoutRef.current && !findNode(layoutRef.current, hit)
-          ? ownedId(event.target, layoutRef.current)
-          : hit;
-      handlers.current.onSelect(id);
-      // The second click of a double-click reports detail 2. dblclick itself does not
-      // cross the sandboxed iframe, so this click is the signal (W-097).
-      if (event.detail === 2 && id) handlers.current.onEditText?.(id);
-    };
-    const move = (event: MouseEvent) => setHoverId(ownedId(event.target, layoutRef.current));
-    const leave = () => setHoverId(null);
-    const key = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && dragStash.active()) {
-        cancelled.current = true;
-        dragStash.clear();
-        clearDrag();
-        return;
-      }
-      handlers.current.onKeyDown(event);
-    };
-    const dragover = (event: DragEvent) => {
-      if (!paintDrag(event.dataTransfer, event.clientX, event.clientY, event.target)) return;
-      event.preventDefault();
-    };
-    const dragleave = (event: DragEvent) => {
-      if (event.target === doc.documentElement || event.target === doc.body) clearDrag();
-    };
-    const drop = (event: DragEvent) => {
-      const kinds = transferKinds(event.dataTransfer);
-      if (!kinds.neu && !kinds.existing) return;
-      event.preventDefault();
-      runDrop(event.clientX, event.clientY, event.target, event.dataTransfer, kinds);
-    };
-    const dragend = () => {
-      cancelled.current = false;
-      dragStash.clear();
-      clearDrag();
-    };
-    doc.addEventListener("click", click);
-    doc.addEventListener("mousemove", move);
-    doc.documentElement.addEventListener("mouseleave", leave);
-    doc.addEventListener("keydown", key);
-    doc.addEventListener("dragover", dragover);
-    doc.addEventListener("dragleave", dragleave);
-    doc.addEventListener("drop", drop);
-    doc.addEventListener("dragend", dragend);
-    return () => {
-      doc.removeEventListener("click", click);
-      doc.removeEventListener("mousemove", move);
-      doc.documentElement.removeEventListener("mouseleave", leave);
-      doc.removeEventListener("keydown", key);
-      doc.removeEventListener("dragover", dragover);
-      doc.removeEventListener("dragleave", dragleave);
-      doc.removeEventListener("drop", drop);
-      doc.removeEventListener("dragend", dragend);
-    };
-  }, [doc, runDrop, paintDrag, clearDrag, handlers, setHoverId, cancelled]);
-
+  // W1172-1: WebKit invokes no listener inside a frame that may not run scripts, so every pointer
+  // and drag event over the canvas lands on the input layer above it (in this document) and is
+  // hit-tested into the page with elementFromPoint. One path for every engine.
   React.useEffect(() => {
     const iframe = frame.current;
-    if (!iframe || !doc) return;
-    const map = (event: DragEvent) => {
+    const layer = input.current;
+    if (!iframe || !layer || !doc) return;
+    const map = (event: MouseEvent) => {
       // The iframe may be scaled (W-158): screen pixels over it map back to page pixels.
       const rect = iframe.getBoundingClientRect();
       const zoom = scale?.current || 1;
       const x = (event.clientX - rect.left) / zoom;
       const y = (event.clientY - rect.top) / zoom;
-      const target = doc.elementFromPoint(x, y) ?? doc.body;
-      return { x, y, target };
+      return { x, y, target: doc.elementFromPoint(x, y) ?? doc.body };
+    };
+    const scroller = () => doc.scrollingElement ?? doc.documentElement;
+    const click = (event: MouseEvent) => {
+      const { target } = map(event);
+      const hit = tabPanelIdForLabel(target) ?? idAt(target);
+      const id =
+        hit && layoutRef.current && !findNode(layoutRef.current, hit)
+          ? ownedId(target, layoutRef.current)
+          : hit;
+      handlers.current.onSelect(id);
+      // The second click of a double-click reports detail 2 (W-097).
+      if (event.detail === 2 && id) handlers.current.onEditText?.(id);
+    };
+    // Text on the canvas can still be selected by dragging, and copied (W-093).
+    let anchor: { node: Node; offset: number } | null = null;
+    const caret = (x: number, y: number) => {
+      const position = doc.caretPositionFromPoint?.(x, y);
+      if (position) return { node: position.offsetNode, offset: position.offset };
+      const range = doc.caretRangeFromPoint?.(x, y);
+      return range ? { node: range.startContainer, offset: range.startOffset } : null;
+    };
+    const down = (event: MouseEvent) => {
+      if (event.button !== 0) return;
+      const { x, y } = map(event);
+      anchor = caret(x, y);
+      doc.getSelection()?.removeAllRanges();
+    };
+    const up = () => {
+      anchor = null;
+    };
+    const move = (event: MouseEvent) => {
+      const { x, y, target } = map(event);
+      const end = anchor && event.buttons & 1 ? caret(x, y) : null;
+      if (anchor && end)
+        doc.getSelection()?.setBaseAndExtent(anchor.node, anchor.offset, end.node, end.offset);
+      setHoverId(ownedId(target, layoutRef.current));
+    };
+    const leave = () => setHoverId(null);
+    const copy = (event: ClipboardEvent) => {
+      const text = doc.getSelection()?.toString() ?? "";
+      if (!text || !event.clipboardData) return;
+      event.clipboardData.setData("text/plain", text);
+      event.preventDefault();
+    };
+    const wheel = (event: WheelEvent) => {
+      // Firefox reports pixels when deltaY is read before deltaMode.
+      const { deltaX, deltaY } = event;
+      const unit = [1, 16, doc.documentElement.clientHeight][event.deltaMode] ?? 1;
+      scroller().scrollBy(deltaX * unit, deltaY * unit);
+    };
+    // A finger drags the page, as it did in the frame (the layer sets touch-action: none).
+    let finger: { x: number; y: number } | null = null;
+    const touchDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch") finger = { x: event.clientX, y: event.clientY };
+    };
+    const touchMove = (event: PointerEvent) => {
+      if (event.pointerType !== "touch" || !finger) return;
+      const zoom = scale?.current || 1;
+      scroller().scrollBy((finger.x - event.clientX) / zoom, (finger.y - event.clientY) / zoom);
+      finger = { x: event.clientX, y: event.clientY };
+    };
+    const touchUp = () => {
+      finger = null;
     };
     const dragover = (event: DragEvent) => {
       const { x, y, target } = map(event);
+      // Near the top or bottom edge the page scrolls, as the browser did over the frame.
+      const edge = doc.documentElement.clientHeight;
+      if (y < EDGE) scroller().scrollBy(0, -STEP);
+      else if (y > edge - EDGE) scroller().scrollBy(0, STEP);
       if (!paintDrag(event.dataTransfer, x, y, target)) return;
       event.preventDefault();
     };
@@ -207,16 +220,31 @@ export function useCanvasEvents({
       const { x, y, target } = map(event);
       runDrop(x, y, target, event.dataTransfer, kinds);
     };
-    const leave = () => clearDrag();
-    iframe.addEventListener("dragover", dragover);
-    iframe.addEventListener("drop", drop);
-    iframe.addEventListener("dragleave", leave);
+    const dragleave = () => clearDrag();
+    const listeners = [
+      ["click", click],
+      ["mousedown", down],
+      ["mouseup", up],
+      ["mousemove", move],
+      ["mouseleave", leave],
+      ["copy", copy],
+      ["pointerdown", touchDown],
+      ["pointermove", touchMove],
+      ["pointerup", touchUp],
+      ["pointercancel", touchUp],
+      ["dragover", dragover],
+      ["drop", drop],
+      ["dragleave", dragleave],
+    ] as const;
+    for (const [type, listener] of listeners)
+      layer.addEventListener(type, listener as EventListener);
+    layer.addEventListener("wheel", wheel, { passive: true });
     return () => {
-      iframe.removeEventListener("dragover", dragover);
-      iframe.removeEventListener("drop", drop);
-      iframe.removeEventListener("dragleave", leave);
+      for (const [type, listener] of listeners)
+        layer.removeEventListener(type, listener as EventListener);
+      layer.removeEventListener("wheel", wheel);
     };
-  }, [doc, frame, runDrop, paintDrag, clearDrag, scale]);
+  }, [doc, frame, input, runDrop, paintDrag, clearDrag, handlers, layoutRef, setHoverId, scale]);
 
   // Parent-document Esc / dragend while dragging from the Move handle / Layers / Add tile.
   // dragend fires on the source in the parent document (not the iframe), so clear here too.

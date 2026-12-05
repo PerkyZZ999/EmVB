@@ -216,9 +216,11 @@ export const EDITOR_CSS = `${UI_CSS}
 /* W-158: at 100% a page wider than the stage scrolls sideways. */
 .emvb-stage[data-emvb-zoom="actual"] { overflow-x: auto; }
 .emvb-stage-frame { position: relative; flex: none; height: 100%; overflow: hidden; }
-.emvb-stage-scaler { position: absolute; top: 0; left: 0; transform-origin: 0 0; }
-/* W-809: the canvas frame's keyboard focus ring (set from script; see frame-focus-ring.ts). */
-iframe[data-emvb-canvas-focus="keyboard"] { outline: 2px solid var(--color-kumo-brand); outline-offset: -2px; }
+.emvb-stage-scaler { position: absolute; top: 0; left: 0; transform-origin: 0 0; --emvb-canvas-scale: 1; }
+/* W1172-1: the layer over the canvas frame takes its pointer, drags, touch scrolling and keyboard focus.
+   W-809: its keyboard focus ring stays 2 px on screen however far the canvas is scaled. */
+.emvb-canvas-input { position: absolute; inset: 0; touch-action: none; -webkit-user-select: none; user-select: none; }
+.emvb-canvas-input:focus-visible { outline: calc(2px / var(--emvb-canvas-scale)) solid var(--color-kumo-brand); outline-offset: calc(-2px / var(--emvb-canvas-scale)); }
 .emvb-zoom { min-width: 64px; font-variant-numeric: tabular-nums; }
 .emvb-preview-split { display: inline-flex; gap: 2px; }
 .emvb-canvas iframe { display: block; width: 100%; height: 100%; border: 0; background: #fff; }

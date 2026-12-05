@@ -15,7 +15,7 @@ export function focusWhenLost(): () => void {
     }
     const target =
       document.querySelector<HTMLElement>('.emvb-layer-select[aria-current="true"]') ??
-      document.querySelector<HTMLElement>("iframe[data-emvb-canvas]");
+      document.querySelector<HTMLElement>("[data-emvb-canvas-input]");
     target?.focus({ preventScroll: true });
   };
   timer = window.setTimeout(settle, 30);

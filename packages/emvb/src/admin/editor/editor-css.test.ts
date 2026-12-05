@@ -141,6 +141,13 @@ test("EmVB's own field labels match the 13 px Kumo labels beside them (UX-020)",
   );
 });
 
+test("W-809 the canvas frame shows a keyboard focus ring: 2 px in the brand colour at any canvas scale", () => {
+  // W1172-1: keyboard focus is on the input layer over the frame, scaled with the page.
+  expect(rule(".emvb-canvas-input:focus-visible")).toMatch(
+    /outline: calc\(2px \/ var\(--emvb-canvas-scale\)\) solid var\(--color-kumo-brand\);/,
+  );
+});
+
 test("renaming a layer shows the primary focus ring, not the browser's black outline (UX-026)", () => {
   expect(rule(".emvb-layer-rename:focus")).toMatch(
     /outline: none;[^}]*box-shadow: 0 0 0 1px var\(--color-kumo-brand\);/,

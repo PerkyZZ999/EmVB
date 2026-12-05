@@ -22,7 +22,6 @@ const selection: CanvasSelection = {
   onSelect: () => {},
   onDelete: () => {},
   onDuplicate: () => {},
-  onKeyDown: () => {},
 };
 const frame = (canvasStyles: readonly string[]) => (
   <CanvasFrame

@@ -69,7 +69,7 @@ function keepFocusInLayers(force = false) {
     (
       document.querySelector<HTMLElement>('.emvb-layer-select[aria-current="true"]') ??
       document.querySelector<HTMLElement>('[data-emvb-editor] [role="tree"]') ??
-      document.querySelector<HTMLElement>("iframe[data-emvb-canvas]")
+      document.querySelector<HTMLElement>("[data-emvb-canvas-input]")
     )?.focus({ preventScroll: true });
   });
 }

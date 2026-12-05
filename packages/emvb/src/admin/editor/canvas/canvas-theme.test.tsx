@@ -29,7 +29,6 @@ const selection: CanvasSelection = {
   onSelect: () => {},
   onDelete: () => {},
   onDuplicate: () => {},
-  onKeyDown: () => {},
 };
 /** A kit: blue by default, purple under a dark theme. Scoped as an extension's CSS is. */
 const KIT_CSS = scopeExtensionCss(

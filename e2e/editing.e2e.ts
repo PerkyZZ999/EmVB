@@ -380,7 +380,8 @@ test("the selected element's toolbar sits inside its outline and lets clicks thr
   // The toolbar's name lets the pointer through to the canvas; only its buttons take clicks.
   const name = await boxOf(toolbar.locator("span").first());
   const hit = await page.evaluate(
-    ({ x, y }) => document.elementFromPoint(x, y)?.matches("iframe[data-emvb-canvas]") ?? false,
+    // The canvas takes the pointer on its input layer over the frame (W1172-1).
+    ({ x, y }) => document.elementFromPoint(x, y)?.matches("[data-emvb-canvas-input]") ?? false,
     { x: name.x + name.width / 2, y: name.y + name.height / 2 },
   );
   expect(hit).toBe(true);

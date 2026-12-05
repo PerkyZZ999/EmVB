@@ -41,7 +41,7 @@ function Harness({ seen }: { seen: Seen }) {
   });
   const dispatch = (action: HistoryAction) =>
     seen.push(action.type === "select" ? `select ${action.id}` : action.type);
-  // The canvas forwards its iframe's keydowns to the returned handler (canvas-events.ts).
+  // The handler is the one on window; canvas keys reach it from the canvas input layer.
   canvasKeys = useEditorShortcuts({ latest, dispatch, handlers });
   return (
     <div>

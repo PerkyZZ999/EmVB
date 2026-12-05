@@ -41,7 +41,6 @@ const selection = (selectedId: string | null): CanvasSelection => ({
   onSelect: () => {},
   onDelete: () => {},
   onDuplicate: () => {},
-  onKeyDown: () => {},
 });
 
 const frame = (vnode: VNode, selectedId: string | null) => (

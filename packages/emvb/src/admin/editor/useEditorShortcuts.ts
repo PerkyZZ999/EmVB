@@ -29,7 +29,7 @@ const isTextField = (target: EventTarget | null) => {
  * Element shortcuts (traverse, arrange, delete, duplicate, copy, paste, Escape) act only from the
  * canvas, Layers, or with nothing focused, never from the settings panel, its tabs and section
  * headers, the Add panel or the top bar: ↑ on the Style tab used to select the previous element,
- * often the parent (W-132). Keys from the canvas iframe arrive with targets in its own document.
+ * often the parent (W-132). Keys for the canvas come from its input layer in the stage (W1172-1).
  */
 const onCanvasOrLayers = (target: EventTarget | null) => {
   const element = target as Element | null;
@@ -56,7 +56,11 @@ const ownsKey = (target: EventTarget | null, key: string): boolean => {
 
 /** Selected text on the page or the canvas: Ctrl/Cmd+C then copies the text, as usual (W-093). */
 const hasTextSelection = (target: EventTarget | null) => {
-  const docs = new Set([document, (target as Node | null)?.ownerDocument ?? document]);
+  // Keys for the canvas come from its input layer; the selected text is in the frame (W1172-1).
+  const canvas = (target as Element | null)?.matches?.("[data-emvb-canvas-input]")
+    ? document.querySelector<HTMLIFrameElement>("iframe[data-emvb-canvas]")?.contentDocument
+    : null;
+  const docs = new Set([document, canvas ?? (target as Node | null)?.ownerDocument ?? document]);
   return [...docs].some((doc) => {
     const selection = doc.getSelection?.();
     return !!selection && !selection.isCollapsed && selection.toString().length > 0;

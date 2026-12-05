@@ -1,4 +1,5 @@
 import { editorText } from "../editor-language.ts";
+import * as React from "react";
 import { createPortal } from "react-dom";
 import {
   isMultilineText,
@@ -8,7 +9,6 @@ import {
 } from "../../../core/index.ts";
 import type { PasteRefusal } from "../useClipboardActions.ts";
 import { CanvasTextEdit } from "./CanvasTextEdit.tsx";
-import { useFrameFocusRing } from "./frame-focus-ring.ts";
 import { type CanvasZoom } from "./canvas-scale.ts";
 import { SelectionOverlay, type Box, type InvalidDrop } from "./SelectionOverlay.tsx";
 import type { StatePreview } from "./state-preview.ts";
@@ -148,10 +148,11 @@ export function CanvasFrame({
     onScale,
     refusal,
   });
-  const focusRing = useFrameFocusRing();
+  const input = React.useRef<HTMLDivElement>(null);
   const { dropLine, dropTarget, invalid } = useCanvasDnD({
     doc: session.doc,
     frame: session.frame,
+    input,
     handlers: session.handlers,
     layoutRef: session.layoutRef,
     setHoverId: session.setHoverId,
@@ -195,6 +196,7 @@ export function CanvasFrame({
             width: pageWidth,
             height: `${100 / scale}%`,
             transform: scale === 1 ? undefined : `scale(${scale})`,
+            ["--emvb-canvas-scale" as string]: scale,
           }}
         >
           <iframe
@@ -203,11 +205,19 @@ export function CanvasFrame({
             data-emvb-canvas=""
             srcDoc={SRCDOC}
             sandbox="allow-same-origin"
-            data-emvb-canvas-focus={focusRing.ring ? "keyboard" : undefined}
-            onLoad={(event) => {
-              focusRing.watch(event);
-              onLoad();
-            }}
+            tabIndex={-1}
+            onLoad={onLoad}
+          />
+          {/* W1172-1: takes the canvas's pointer, drag and key focus for the script-less frame;
+              keys reach the editor shortcuts on window. */}
+          <div
+            ref={input}
+            className="emvb-canvas-input"
+            data-emvb-canvas-input=""
+            role="application"
+            aria-label={editorText("Page canvas")}
+            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the canvas's Tab stop: its keys select, move and delete elements, as the frame's did
+            tabIndex={0}
           />
           {editingId && editingText !== null && editingBox && editingEl?.nodeType === 1 && (
             <CanvasTextEdit

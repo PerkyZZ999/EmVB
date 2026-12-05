@@ -52,7 +52,7 @@ export function CommandPalette({
       const back = returnTo.current?.isConnected ? returnTo.current : null;
       const target =
         (afterCommand ? (selected ?? back) : (back ?? selected)) ??
-        document.querySelector<HTMLElement>("iframe[data-emvb-canvas]");
+        document.querySelector<HTMLElement>("[data-emvb-canvas-input]");
       target?.focus({ preventScroll: true });
     };
     settleTimer.current = window.setTimeout(settle, 30);

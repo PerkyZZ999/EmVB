@@ -230,7 +230,6 @@
     {
       "files": [
         "packages/emvb/src/admin/editor/Editor.tsx",
-        "packages/emvb/src/admin/editor/canvas/canvas-events.ts",
         "packages/emvb/src/admin/editor/icons/use-icon-library.ts",
         "packages/emvb/src/admin/editor/panels/settings/AdvancedFields.tsx",
         "packages/emvb/src/admin/editor/panels/settings/AudienceEditor.tsx",
@@ -245,7 +244,6 @@
       "files": [
         "packages/emvb/src/admin/access/role.ts",
         "packages/emvb/src/admin/editor/Timeline.tsx",
-        "packages/emvb/src/admin/editor/canvas/canvas-events.ts",
         "packages/emvb/src/admin/editor/canvas/use-canvas-session.ts",
         "packages/emvb/src/admin/editor/icons/use-icon-library.ts",
         "packages/emvb/src/admin/editor/panels/ElementPanel.tsx",
@@ -289,10 +287,7 @@
       }
     },
     {
-      "files": [
-        "packages/emvb/src/admin/editor/canvas/frame-focus-ring.test.tsx",
-        "site/src/playground/PreviewOverlay.tsx"
-      ],
+      "files": ["site/src/playground/PreviewOverlay.tsx"],
       "rules": {
         "react/iframe-missing-sandbox": "off"
       }

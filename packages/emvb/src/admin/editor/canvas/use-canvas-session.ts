@@ -24,7 +24,6 @@ export type CanvasSelection = {
   onSelect: (id: string | null) => void;
   onDelete: (id: string) => void;
   onDuplicate: (id: string) => void;
-  onKeyDown: (event: KeyboardEvent) => void;
   /** Copy and paste in the quick actions (W-093). */
   clipboard?: ClipboardActions;
 };

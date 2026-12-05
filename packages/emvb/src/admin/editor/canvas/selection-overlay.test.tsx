@@ -24,7 +24,6 @@ function selection(clipboard?: ClipboardActions): CanvasSelection {
     onSelect: () => undefined,
     onDelete: () => undefined,
     onDuplicate: () => undefined,
-    onKeyDown: () => undefined,
     clipboard,
   };
 }

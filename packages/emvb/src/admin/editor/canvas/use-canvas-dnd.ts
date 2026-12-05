@@ -63,6 +63,7 @@ const rectOf = (doc: Document, id: string): Rect | null => {
 export function useCanvasDnD({
   doc,
   frame,
+  input,
   handlers,
   layoutRef,
   setHoverId,
@@ -72,6 +73,7 @@ export function useCanvasDnD({
 }: {
   doc: Document | null;
   frame: React.RefObject<HTMLIFrameElement | null>;
+  input: React.RefObject<HTMLDivElement | null>;
   handlers: React.RefObject<CanvasSelection & { onEditText?: (id: string) => void }>;
   layoutRef: React.RefObject<Layout | null>;
   setHoverId: (id: string | null) => void;
@@ -203,6 +205,7 @@ export function useCanvasDnD({
   useCanvasEvents({
     doc,
     frame,
+    input,
     handlers,
     layoutRef,
     moveRef,

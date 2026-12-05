@@ -447,7 +447,7 @@ function EditorApp({
   };
   const handlers = React.useRef(shortcutHandlers);
   handlers.current = shortcutHandlers;
-  const onKeyDown = useEditorShortcuts({ latest, dispatch, handlers });
+  useEditorShortcuts({ latest, dispatch, handlers });
 
   // W-193: a saved draft is dropped on the server; unsaved edits on a published entry only locally.
   const canRevert = state.status === "changed" || (state.status === "published" && dirty);
@@ -472,7 +472,6 @@ function EditorApp({
     onSelect: (id) => dispatch({ type: "select", id }),
     onDelete: remove,
     onDuplicate: duplicate,
-    onKeyDown,
     clipboard,
   };
 

@@ -194,7 +194,8 @@ test("W-1068 a dragged template drops in the site's styles, with its H1 made an 
     .getByRole("tab", { name: "Templates" })
     .click();
   // Playwright's mouse drag from this panel stalled (2026-11-21, both demos), so the drag is played as
-  // DOM drag events: the tile's own dragstart fills the transfer, the canvas gets the drop.
+  // DOM drag events: the tile's own dragstart fills the transfer, the canvas gets the drop on its
+  // input layer at the heading's on-screen point (W1172-1).
   const tile = overlay(page).locator('[data-emvb-template="hero"]');
   const type = await tile.evaluate((el) => {
     const transfer = new DataTransfer();
@@ -202,18 +203,24 @@ test("W-1068 a dragged template drops in the site's styles, with its H1 made an 
     return transfer.getData("application/x-emvb-new-element");
   });
   expect(type).toBe("template:hero");
-  await canvas(page)
-    .getByRole("heading", { name: title })
-    .evaluate((el, dragged) => {
-      const box = el.getBoundingClientRect();
-      const transfer = new DataTransfer();
-      transfer.setData("application/x-emvb-new-element", dragged);
-      const at = { clientX: box.left + box.width / 2, clientY: box.top + box.height * 0.8 };
-      for (const name of ["dragenter", "dragover", "drop"]) {
-        const init = { bubbles: true, cancelable: true, dataTransfer: transfer, ...at };
-        el.dispatchEvent(new DragEvent(name, init));
-      }
-    }, type);
+  const box = await canvas(page).getByRole("heading", { name: title }).boundingBox();
+  if (!box) throw new Error("no heading box");
+  await overlay(page)
+    .locator("[data-emvb-canvas-input]")
+    .evaluate(
+      (layer, { dragged, at }) => {
+        const transfer = new DataTransfer();
+        transfer.setData("application/x-emvb-new-element", dragged);
+        for (const name of ["dragenter", "dragover", "drop"]) {
+          const init = { bubbles: true, cancelable: true, dataTransfer: transfer, ...at };
+          layer.dispatchEvent(new DragEvent(name, init));
+        }
+      },
+      {
+        dragged: type,
+        at: { clientX: box.x + box.width / 2, clientY: box.y + box.height * 0.8 },
+      },
+    );
   await expect(
     canvas(page).getByRole("heading", { level: 2, name: "Say what you do in one clear line" }),
   ).toBeVisible();
