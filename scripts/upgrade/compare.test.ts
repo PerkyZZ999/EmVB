@@ -182,3 +182,17 @@ test("W-1170: the kitchen sink nests child-only elements and prunes what a relea
   expect(contentOf(out)).not.toContain("node:divider");
   expect(withoutNodeAt(sink, "root.props.x")).toBeNull();
 });
+
+test("W-1170: release tarballs are found from the main checkout and from a worktree", async () => {
+  const { dogfoodDir } = await import("./fixtures.ts");
+  const { mkdtempSync, mkdirSync } = await import("node:fs");
+  const { tmpdir } = await import("node:os");
+  const root = mkdtempSync(join(tmpdir(), "emvb-dogfood-"));
+  mkdirSync(join(root, "dogfood"));
+  const main = join(root, "EmVB", "scripts", "upgrade");
+  const worktree = join(root, "worktrees", "lane", "scripts", "upgrade");
+  mkdirSync(main, { recursive: true });
+  mkdirSync(worktree, { recursive: true });
+  expect(dogfoodDir(main)).toBe(join(root, "dogfood"));
+  expect(dogfoodDir(worktree)).toBe(join(root, "dogfood"));
+});

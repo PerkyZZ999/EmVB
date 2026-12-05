@@ -7,7 +7,7 @@
  */
 import { existsSync } from "node:fs";
 import { cp, mkdir, readdir, rm, writeFile } from "node:fs/promises";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { compareVersions, Site, seedCorpus } from "./corpus.ts";
 import type { ReleaseCore } from "./corpus.ts";
 import {
@@ -55,12 +55,23 @@ export function extensionsOf(release: string): string[] {
  * The release's tarballs: from dogfood/release-<v>/ where the release kept them, else npm's
  * (`npm pack @perkyzz/emvb@<v>`), with the hello extension packed from this checkout.
  */
+/**
+ * PROJECT_EMVB/dogfood: the first ancestor of this checkout holding one. The main checkout is one
+ * level below PROJECT_EMVB and a worktree two, so a fixed `../` count found it from one only.
+ */
+export function dogfoodDir(from = import.meta.dir): string {
+  for (let dir = from; dir !== dirname(dir); dir = dirname(dir)) {
+    if (existsSync(join(dir, "dogfood"))) return join(dir, "dogfood");
+  }
+  return join(from, "dogfood");
+}
+
 export async function releaseTarballs(
   release: string,
   cache: string,
   helloTarball: string,
 ): Promise<string[]> {
-  const dogfood = join(import.meta.dir, `../../../../dogfood/release-${release}`);
+  const dogfood = join(dogfoodDir(), `release-${release}`);
   const dir = existsSync(dogfood) ? dogfood : join(cache, release);
   const names = ["emvb-icons", "emvb"];
   if (compareVersions(release, "1.6.0") >= 0)
