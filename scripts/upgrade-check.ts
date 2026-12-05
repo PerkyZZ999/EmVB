@@ -9,8 +9,16 @@
  *
  * Dev servers only (it signs in with EmDash's dev bypass). Writes scratch state to
  * upgrade-check.json in the working directory.
+ *
+ * W-1170: `fixtures` builds the historical corpus (real sites of every 1.x release) and `matrix`
+ * upgrades it every way a site can be upgraded; see scripts/upgrade/cli.ts.
  */
 const [mode, base] = process.argv.slice(2);
+// W-1170: the historical corpus and the upgrade matrix (scripts/upgrade/cli.ts).
+if (mode === "fixtures" || mode === "matrix") {
+  const { main } = await import("./upgrade/cli.ts");
+  process.exit(await main(process.argv.slice(2)));
+}
 let cookie = "";
 async function signIn() {
   const r = await fetch(`${base}/_emdash/api/setup/dev-bypass?redirect=/_emdash/admin`, {

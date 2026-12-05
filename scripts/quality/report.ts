@@ -59,6 +59,7 @@ const METHODS: Record<string, string> = {
   pack: "release packaging",
   stock: "release packaging",
   box: "accessibility and layout round",
+  upgrade: "historical upgrade and data integrity",
 };
 export const methodOf = (job: string): string => METHODS[job] ?? "other";
 

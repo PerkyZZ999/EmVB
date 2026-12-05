@@ -159,11 +159,20 @@ const LIGHT_DARK = `	vite: {
 
 /** W-1155: the official UI kits, installed from their packed tarballs like any npm package. */
 const KITS = ["bulma", "carbon", "uikit", "pure", "spectrum"];
-const kitImports = KITS.map((kit) => `import ${kit} from "@perkyzz/emvb-kit-${kit}";\n`).join("");
+const extensionImport = (name: string) =>
+  `import ${name} from "${name === "hello" ? "emvb-ext-hello" : `@perkyzz/emvb-kit-${name}`}";\n`;
 
-/** The site's astro.config.mjs: its template's, with EmVB and the extensions added as the guides say. */
-export function astroConfig(site: StockSite): string {
-  const options = `{ extensions: [hello, ${KITS.join(", ")}]${site.cookie === "never" ? ', visitorCookie: "never"' : ""} }`;
+/**
+ * The site's astro.config.mjs: its template's, with EmVB and the extensions added as the guides
+ * say. W-1170: a site of an older EmVB passes the extensions it has (none before 1.4, no kits
+ * before 1.6).
+ */
+export function astroConfig(
+  site: StockSite,
+  extensions: readonly string[] = ["hello", ...KITS],
+): string {
+  const kitImports = extensions.map(extensionImport).join("");
+  const options = `{ extensions: [${extensions.join(", ")}]${site.cookie === "never" ? ', visitorCookie: "never"' : ""} }`;
   const lightDark = site.emdash !== "1.4.0";
   const head =
     site.platform === "node"
@@ -171,7 +180,6 @@ export function astroConfig(site: StockSite): string {
 import react from "@astrojs/react";
 import { defineConfig, fontProviders } from "astro/config";
 import { emvb } from "@perkyzz/emvb";
-import hello from "emvb-ext-hello";
 ${kitImports}import { formsPlugin } from "@emdash-cms/plugin-forms";
 import emdash, { local } from "emdash/astro";
 import { sqlite } from "emdash/db";
@@ -181,7 +189,6 @@ import react from "@astrojs/react";
 import { d1, r2 } from "@emdash-cms/cloudflare";
 import { defineConfig, fontProviders } from "astro/config";
 import { emvb } from "@perkyzz/emvb";
-import hello from "emvb-ext-hello";
 ${kitImports}import emdash from "emdash/astro";
 `;
   const emdash =

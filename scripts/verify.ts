@@ -648,6 +648,31 @@ jobs.push({
   tags: ["weekly"],
   part: 3,
 });
+/**
+ * W-1170: the historical upgrade matrix, in weekly part 2 (beside the e2e seeds: 12 + 10 GB) and
+ * every release. Each 1.x release's real site (the corpus `bun run check:upgrade fixtures` builds
+ * once into .verify/upgrade-fixtures) upgraded straight, release by release, with EmDash,
+ * interrupted and restored, then edited; any loss fails it. Two sites at a time, each a dev server
+ * and Chromium: 19 runs in 18 minutes on the 16-core machine (2026-12-05).
+ */
+jobs.push({
+  name: "upgrade",
+  title: "upgrade matrix: every 1.x release's site upgraded to this checkout, nothing lost",
+  command: [
+    "bun",
+    "scripts/upgrade-check.ts",
+    "matrix",
+    "--logs",
+    join(logs, "upgrade"),
+    "--parallel",
+    "2",
+  ],
+  memGB: 10,
+  cpu: 4,
+  maxMinutes: 60,
+  tags: ["weekly", "release"],
+  part: 2,
+});
 const weeklyParts = Math.max(1, ...jobs.map((j) => j.part ?? 1));
 const part =
   profile === "weekly" ? Number(option("part") ?? weeklyPart(new Date(), weeklyParts)) : undefined;

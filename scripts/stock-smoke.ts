@@ -16,18 +16,11 @@
  * template under <sites>/.templates and copied (copy-on-write where the disk can) for each run,
  * so a run only installs the tarballs. Exits non-zero when any site fails.
  */
-import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import {
-  STOCK_SITES,
-  astroConfig,
-  createCommands,
-  route,
-  stockDependencyProblem,
-  templateKey,
-} from "./stock-smoke/sites.ts";
+import { STOCK_SITES, astroConfig, route, stockDependencyProblem } from "./stock-smoke/sites.ts";
 import type { StockSite } from "./stock-smoke/sites.ts";
+import { run, serve, stop, template, up } from "./stock-smoke/process.ts";
 
 const ROOT = join(import.meta.dir, "..");
 const option = (name: string) => {
@@ -49,80 +42,6 @@ const refresh = process.argv.includes("--refresh");
 const keep = process.argv.includes("--keep");
 const print = (line: string) => process.stdout.write(`${line}\n`);
 
-/** Runs a command with its output in `log`; resolves to its exit code. */
-async function run(command: string[], cwd: string, log: string, env: Record<string, string> = {}) {
-  const file = Bun.file(log);
-  const proc = Bun.spawn(command, {
-    cwd,
-    env: { ...process.env, ...env },
-    stdout: "pipe",
-    stderr: "pipe",
-  });
-  const [out, err, code] = await Promise.all([
-    new Response(proc.stdout).text(),
-    new Response(proc.stderr).text(),
-    proc.exited,
-  ]);
-  const before = (await file.exists()) ? await file.text() : "";
-  await Bun.write(file, `${before}$ ${command.join(" ")}\n${out}${err}\nexit ${code}\n`);
-  return code;
-}
-
-/** A server in its own process group (so all of it stops together), with its output in `log`. */
-function serve(command: string[], cwd: string, log: string, env: Record<string, string> = {}) {
-  return Bun.spawn(["setsid", ...command], {
-    cwd,
-    env: { ...process.env, ...env },
-    stdout: Bun.file(log),
-    stderr: "ignore",
-  });
-}
-async function stop(proc: { pid: number; exited: Promise<number> }) {
-  try {
-    process.kill(-proc.pid, "SIGTERM");
-  } catch {
-    // Already gone.
-  }
-  await Promise.race([proc.exited, Bun.sleep(5000)]);
-  try {
-    process.kill(-proc.pid, "SIGKILL");
-  } catch {
-    // Already gone.
-  }
-}
-async function up(port: number, seconds = 300): Promise<boolean> {
-  const until = Date.now() + seconds * 1000;
-  while (Date.now() < until) {
-    try {
-      // oxlint-disable-next-line no-await-in-loop -- polls until the server answers
-      await fetch(`http://127.0.0.1:${port}/`, { signal: AbortSignal.timeout(5000) });
-      return true;
-    } catch {
-      // oxlint-disable-next-line no-await-in-loop -- same
-      await Bun.sleep(1000);
-    }
-  }
-  return false;
-}
-
-/** The site's template, made (with the network) if it isn't cached yet. */
-async function template(site: StockSite, log: string): Promise<string> {
-  const dir = join(templates, templateKey(site));
-  if (existsSync(join(dir, "node_modules")) && !refresh) return dir;
-  const work = join(templates, `.new-${site.name}`);
-  await rm(work, { recursive: true, force: true });
-  await mkdir(work, { recursive: true });
-  for (const step of createCommands(site)) {
-    const cwd = step.cwd === "parent" ? work : join(work, site.name);
-    // oxlint-disable-next-line no-await-in-loop -- each step needs the one before
-    if ((await run(step.command, cwd, log)) !== 0) throw new Error(`creating ${site.name} failed`);
-  }
-  await rm(dir, { recursive: true, force: true });
-  await run(["mv", join(work, site.name), dir], templates, log);
-  await rm(work, { recursive: true, force: true });
-  return dir;
-}
-
 type Result = { site: string; ok: boolean; seconds: number; failed?: string };
 
 async function smoke(site: StockSite, index: number, tarballs: string[]): Promise<Result> {
@@ -137,7 +56,7 @@ async function smoke(site: StockSite, index: number, tarballs: string[]): Promis
     seconds: (performance.now() - started) / 1000,
     failed,
   });
-  const from = await template(site, log("create"));
+  const from = await template(site, templates, log("create"), refresh);
   await rm(dir, { recursive: true, force: true });
   // Copy-on-write where the file system can (XFS, Btrfs): seconds for a site of several GB.
   if ((await run(["cp", "-a", "--reflink=auto", from, dir], sitesDir, log("install"))) !== 0)
