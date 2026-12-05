@@ -422,9 +422,13 @@ jobs.push({
   command: [
     "bun",
     "test",
-    "test/docs/guides-code.test.ts",
-    "packages/emvb/test/server/mcp-contract.test.ts",
-    "packages/emvb/src/core/json-schema.property.test.ts",
+    // `./`: a bare path is a filter that also matches copies under scratch/seed-worktrees.
+    // The layout property is ~80 ms per layout alone; beside the e2e lanes it outgrows bun's 5 s.
+    "--timeout",
+    "60000",
+    "./test/docs/guides-code.test.ts",
+    "./packages/emvb/test/server/mcp-contract.test.ts",
+    "./packages/emvb/src/core/json-schema.property.test.ts",
   ],
   memGB: 2,
   cpu: 1,

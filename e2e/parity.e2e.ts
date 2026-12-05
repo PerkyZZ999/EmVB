@@ -142,8 +142,9 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
   test.setTimeout(60_000 + layouts.length * 30_000);
   // The canvas shows the style draft and the page the published styles: alike only when equal.
   // Other specs on the shared demo can leave a style draft behind; publish it so both match.
+  // Nightly specs may save a new draft between our publish and the re-read: publish until it holds.
   let draft = await loadDraft(request);
-  if (draft.revision !== draft.publishedRevision) {
+  for (let tries = 0; tries < 5 && draft.revision !== draft.publishedRevision; tries++) {
     await publishStyles(request, draft.publishedRevision);
     draft = await loadDraft(request);
   }

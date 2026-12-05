@@ -168,7 +168,10 @@ test("editor smoke: add, move, delete, undo, save, publish and preview", async (
   const box = stored.root.children?.find((n) => n.id === "box00001");
   expect(texts(box?.children).toSorted()).toEqual(["Beta", "Inside"]);
 
-  await overlay(page).getByRole("button", { name: "Publish", exact: true }).click();
+  // Nightly specs on the shared demo may leave a Site styles draft: the button then reads "Publish (site styles unpublished)".
+  await overlay(page)
+    .getByRole("button", { name: /^Publish( \(|$)/ })
+    .click();
   await expect(overlay(page).locator(".emvb-status")).toHaveText("Published");
 
   // The preview (the draft) and the published page show the saved tree in its order.
