@@ -47,9 +47,10 @@ export const useAdminLinks = (): boolean => useEditorHost().adminLinks !== false
 
 /**
  * W-327: the host's canvas stylesheets, from the EditorHost or else the plugin's
- * `editor/config` route. Empty while loading and when the route fails.
+ * `editor/config` route. Empty while loading and when the route fails. W-1171: none for a
+ * blank-canvas page, which renders without the site's layout and its stylesheets.
  */
-export function useCanvasStyles(fetcher: Fetcher): readonly string[] {
+export function useCanvasStyles(fetcher: Fetcher, canvasMode?: string): readonly string[] {
   const provided = useEditorHost().canvasStyles;
   const [loaded, setLoaded] = React.useState<readonly string[]>([]);
   React.useEffect(() => {
@@ -67,5 +68,8 @@ export function useCanvasStyles(fetcher: Fetcher): readonly string[] {
       cancelled = true;
     };
   }, [fetcher, provided]);
+  if (canvasMode === "blank") return NO_STYLES;
   return provided ? canvasStyleUrls(provided) : loaded;
 }
+
+const NO_STYLES: readonly string[] = [];

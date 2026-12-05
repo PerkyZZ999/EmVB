@@ -496,6 +496,82 @@ jobs.push(
 );
 
 /**
+ * W-1172: other engines (Firefox, WebKit, Playwright's Chromium as the Edge stand-in, touch
+ * phones) from the Playwright container (playwright.browsers.config.ts). Nightly: the production
+ * pages on both demos, and the editor smoke, touch widgets and Bombadil's widget checks on the
+ * node demo. Each has its own demo ports, container port and sign-in folder. The container's own
+ * 8 GB cap is outside the job's scope, so it is counted in the job's memory.
+ * W-1171: the differential (generated layouts in canvas, preview, page, export) at 40 layouts on
+ * both demos, seeded with the night's seed.
+ */
+const ownPorts = (base: number, server: number) => ({
+  CI: "1",
+  EMVB_E2E_NODE_PORT: String(base),
+  EMVB_E2E_CF_PORT: String(base + 1),
+  EMVB_E2E_NODE_PROD_PORT: String(base + 10),
+  EMVB_E2E_CF_PROD_PORT: String(base + 11),
+  EMVB_E2E_AUTH_DIR: `e2e/.auth-${base}`,
+  EMVB_PW_SERVER_PORT: String(server),
+});
+jobs.push(
+  {
+    name: "browsers-public",
+    title: "production pages in Firefox, WebKit and Chromium (container), both demos",
+    command: ["bun", "run", "e2e:browsers:prod", "--output=test-results/browsers-public"],
+    env: ownPorts(6611, 3555),
+    // It builds both demos in this checkout, as e2e:prod does.
+    excludes: ["e2e-node", "e2e-cf", "e2e-prod-node", "e2e-prod-cf", "box", "seeds-e2e"],
+    memGB: 9 + 8,
+    cpu: 4,
+    maxMinutes: 60,
+    tags: ["nightly"],
+  },
+  {
+    name: "browsers-editor",
+    title: "editor smoke, touch widgets and Bombadil's checks in every engine, node demo",
+    command: [
+      "bun",
+      "run",
+      "e2e:browsers",
+      "e2e/engines.e2e.ts",
+      "e2e/bombadil.e2e.ts",
+      "--project=node-*",
+      "--output=test-results/browsers-editor",
+    ],
+    env: { ...ownPorts(6711, 3556), EMVB_VITE_CACHE: "node_modules/.vite-browsers" },
+    excludes: ["e2e-prod-node", "browsers-public"],
+    memGB: 5 + 8,
+    cpu: 3,
+    maxMinutes: 45,
+    tags: ["nightly"],
+  },
+  {
+    name: "differential",
+    title: `generated layouts in canvas, preview, page and export, 40 layouts, seed ${fcSeed}`,
+    command: [
+      "bun",
+      "run",
+      "e2e",
+      "e2e/parity.e2e.ts",
+      "-g",
+      "W-1171",
+      "--output=test-results/differential",
+    ],
+    env: {
+      ...ownPorts(6811, 3557),
+      EMVB_VITE_CACHE: "node_modules/.vite-differential",
+      EMVB_DIFF_LAYOUTS: "40",
+      EMVB_DIFF_SEED: String(fcSeed),
+    },
+    excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
+    memGB: 11,
+    cpu: 3,
+    maxMinutes: 60,
+    tags: ["nightly"],
+  },
+);
+
+/**
  * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
  * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
  */
@@ -550,6 +626,25 @@ jobs.push({
   memGB: 8,
   cpu: 6,
   maxMinutes: 110,
+  tags: ["weekly"],
+  part: 3,
+});
+// W-1172: the whole dev-server suite in Firefox and WebKit on the node demo, one night a week.
+jobs.push({
+  name: "browsers-full",
+  title: "whole e2e suite in Firefox and WebKit (container), node demo",
+  command: [
+    "bun",
+    "run",
+    "e2e:browsers",
+    "--project=node-firefox",
+    "--project=node-webkit",
+    "--output=test-results/browsers-full",
+  ],
+  env: { ...ownPorts(6911, 3558), EMVB_VITE_CACHE: "node_modules/.vite-browsers-full" },
+  memGB: 5 + 8,
+  cpu: 3,
+  maxMinutes: 115,
   tags: ["weekly"],
   part: 3,
 });

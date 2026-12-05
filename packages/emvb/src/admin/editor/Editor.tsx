@@ -178,7 +178,7 @@ function EditorApp({
   const state = history.present;
   const dirty = isDirty(state);
   const host = useEditorHost();
-  const canvasStyles = useCanvasStyles(fetcher);
+  const canvasStyles = useCanvasStyles(fetcher, state.page.canvasMode);
   const extensionManifests = useExtensionManifests(fetcher);
   // W-1088 (#36): the values of the sources extension panels name, listed read-only.
   const extensionSources = useExtensionSourceValues(fetcher, extensionManifests);

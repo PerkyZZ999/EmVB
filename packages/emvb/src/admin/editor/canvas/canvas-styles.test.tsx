@@ -71,10 +71,10 @@ describe("the canvas loads the host's stylesheets first (W-327)", () => {
 });
 
 describe("useCanvasStyles (W-327)", () => {
-  const probe = (fetcher: Fetcher, host?: Partial<EditorHost>) => {
+  const probe = (fetcher: Fetcher, host?: Partial<EditorHost>, canvasMode?: string) => {
     let seen: readonly string[] = [];
     function Probe() {
-      seen = useCanvasStyles(fetcher);
+      seen = useCanvasStyles(fetcher, canvasMode);
       return null;
     }
     const tree = host ? (
@@ -100,6 +100,24 @@ describe("useCanvasStyles (W-327)", () => {
     await flush();
     expect(asked).toEqual(["/_emdash/api/plugins/emvb/editor/config"]);
     expect(seen()).toEqual(["/site.css"]);
+  });
+
+  // W-1171 (found by the differential): a blank-canvas page has none of the site's stylesheets,
+  // so a canvas that loaded them showed the site's typography the page doesn't have.
+  test("a blank-canvas page loads none of the route's stylesheets", async () => {
+    const fetcher: Fetcher = async () => Response.json({ data: { canvasStyles: ["/site.css"] } });
+    const blank = probe(fetcher, undefined, "blank");
+    await mount(blank.tree);
+    await flush();
+    expect(blank.seen()).toEqual([]);
+  });
+
+  test("a blank-canvas page loads none of the host's own stylesheets", async () => {
+    const fetcher: Fetcher = async () => new Response("{}", { status: 500 });
+    const blank = probe(fetcher, { canvasStyles: ["/playground.css"] }, "blank");
+    await mount(blank.tree);
+    await flush();
+    expect(blank.seen()).toEqual([]);
   });
 
   test("a host that provides stylesheets isn't asked", async () => {

@@ -1,0 +1,168 @@
+import * as fc from "fast-check";
+import type { FrameLocator, Page } from "@playwright/test";
+import { layoutArb } from "../../packages/emvb/test/arbitraries/layout.ts";
+import type { Layout, LayoutNode } from "../../packages/emvb/src/core/schema/layout.ts";
+import { validateLayout } from "../../packages/emvb/src/core/validate.ts";
+import {
+  DATA_TYPES,
+  IGNORED_ATTRIBUTES,
+  KNOWN_DEFECTS,
+  STRIPPED_FIELDS,
+  STYLE_PROPERTIES,
+} from "./differential-allowlist.ts";
+
+/**
+ * W-1171: one generated layout rendered in several places, compared element by element: the
+ * normalized DOM (tag, attributes, classes, own text), a fixed list of computed styles, and each
+ * element's box relative to the page root. Differences the allowlist names are removed first.
+ */
+
+/**
+ * Generated layouts for the run: deterministic for a seed, bounded in size, without what the
+ * allowlist removes, and valid (a strip that leaves an invalid layout drops the sample).
+ */
+export function generatedLayouts(seed: number, count: number): Layout[] {
+  return fc
+    .sample(layoutArb({ maxDepth: 3, maxChildren: 3, keysPerObject: 2 }), {
+      seed,
+      numRuns: count * 4,
+    })
+    .map((layout) => ({ schemaVersion: layout.schemaVersion, root: strip(layout.root) }))
+    .filter((layout) => layout.root !== null && validateLayout(layout).ok)
+    .slice(0, count) as Layout[];
+}
+
+/**
+ * The node without the allowlisted node types and fields (see differential-allowlist.ts), and
+ * without parents left empty: the canvas gives an empty drop target a 48 px floor and a hint.
+ */
+function strip(node: LayoutNode): LayoutNode | null {
+  const out = { ...node } as Record<string, unknown>;
+  for (const field of Object.keys(STRIPPED_FIELDS)) delete out[field];
+  const hidden = out["hiddenOn"];
+  if ("laptop-width" in KNOWN_DEFECTS && Array.isArray(hidden)) {
+    const kept = hidden.filter((device) => device !== "laptop" && device !== "desktop");
+    if (kept.length > 0) out["hiddenOn"] = kept;
+    else delete out["hiddenOn"];
+  }
+  const children = (node as { children?: LayoutNode[] }).children;
+  if (!children) return out as LayoutNode;
+  const kept = children
+    .filter((c) => !(c.type in DATA_TYPES))
+    .map(strip)
+    .filter((c) => c !== null);
+  if (kept.length === 0) return null;
+  out["children"] = kept;
+  return out as LayoutNode;
+}
+
+export type Entry = {
+  path: string;
+  tag: string;
+  attrs: Record<string, string>;
+  text: string;
+  style: Record<string, string>;
+  box: [number, number, number, number];
+};
+
+/**
+ * The page root's elements, in document order. Runs in the page; everything it needs is passed
+ * in. Boxes are relative to the root's own box, rounded to whole pixels.
+ */
+export async function snapshot(
+  target: Pick<Page | FrameLocator, "locator">,
+  rootSelector = ".emvb-root",
+) {
+  return target
+    .locator(rootSelector)
+    .first()
+    .evaluate(
+      (root, { props, ignored }) => {
+        const origin = root.getBoundingClientRect();
+        const out: Entry[] = [];
+        // A page's UTF-8 can't hold a lone surrogate (U+FFFD instead); the canvas DOM can.
+        // oxlint-disable-next-line unicorn/consistent-function-scoping -- runs in the page
+        const wellFormed = (value: string) =>
+          value.replace(
+            /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/g,
+            "\uFFFD",
+          );
+        const walk = (el: Element, path: string) => {
+          const attrs: Record<string, string> = {};
+          for (const a of Array.from(el.attributes)) {
+            if (a.name === "class" || ignored.includes(a.name)) continue;
+            if (a.name === "style") continue; // compared through the computed styles
+            attrs[a.name] = wellFormed(a.value);
+          }
+          attrs["class"] = Array.from(el.classList).toSorted().join(" ");
+          const text = Array.from(el.childNodes)
+            .filter((n) => n.nodeType === Node.TEXT_NODE)
+            .map((n) => n.textContent ?? "")
+            .join("")
+            .replace(/\s+/g, " ")
+            .trim();
+          const computed = getComputedStyle(el);
+          const style: Record<string, string> = {};
+          for (const p of props) style[p] = computed.getPropertyValue(p);
+          const r = el.getBoundingClientRect();
+          out.push({
+            path,
+            tag: el.tagName.toLowerCase(),
+            attrs,
+            text: wellFormed(text),
+            style,
+            box: [
+              Math.round(r.x - origin.x),
+              Math.round(r.y - origin.y),
+              Math.round(r.width),
+              Math.round(r.height),
+            ],
+          });
+          Array.from(el.children).forEach((child, i) => walk(child, `${path}>${i}`));
+        };
+        walk(root, "root");
+        return out;
+      },
+      { props: [...STYLE_PROPERTIES] as string[], ignored: Object.keys(IGNORED_ATTRIBUTES) },
+    );
+}
+
+/**
+ * The differences between two snapshots of the same layout, at most `limit`, each naming the
+ * element (its path and classes) and what differs. Boxes may differ by `tolerance` pixels.
+ */
+export function differences(
+  a: readonly Entry[],
+  b: readonly Entry[],
+  { limit = 12, tolerance = 1 }: { limit?: number; tolerance?: number } = {},
+): string[] {
+  const out: string[] = [];
+  const add = (line: string) => {
+    if (out.length < limit) out.push(line);
+  };
+  if (a.length !== b.length) add(`element count ${a.length} vs ${b.length}`);
+  const n = Math.min(a.length, b.length);
+  for (let i = 0; i < n && out.length < limit; i++) {
+    const x = a[i] as Entry;
+    const y = b[i] as Entry;
+    const at = `${x.path} <${x.tag} class="${x.attrs["class"]}">`;
+    if (x.path !== y.path || x.tag !== y.tag) {
+      add(`${at}: structure ${x.path} ${x.tag} vs ${y.path} ${y.tag}`);
+      break; // everything after is shifted
+    }
+    for (const key of new Set([...Object.keys(x.attrs), ...Object.keys(y.attrs)]))
+      if (x.attrs[key] !== y.attrs[key])
+        add(
+          `${at}: attribute ${key} ${JSON.stringify(x.attrs[key])} vs ${JSON.stringify(y.attrs[key])}`,
+        );
+    if (x.text !== y.text)
+      add(`${at}: text ${JSON.stringify(x.text)} vs ${JSON.stringify(y.text)}`);
+    for (const key of Object.keys(x.style))
+      if (x.style[key] !== y.style[key]) add(`${at}: ${key} ${x.style[key]} vs ${y.style[key]}`);
+    // An element that isn't rendered has no position to compare, only its (zero) size.
+    const unrendered = [x, y].every((e) => e.box[2] === 0 && e.box[3] === 0);
+    if (!unrendered && x.box.some((v, k) => Math.abs(v - (y.box[k] as number)) > tolerance))
+      add(`${at}: box ${x.box.join(",")} vs ${y.box.join(",")}`);
+  }
+  return out;
+}

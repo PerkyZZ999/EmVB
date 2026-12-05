@@ -49,7 +49,8 @@ function requestedPlatforms(argv: readonly string[]): Set<string> | undefined {
     else if (arg === "--project" && argv[i + 1]) names.push(argv[i + 1] as string);
   });
   if (names.length === 0) return undefined;
-  return new Set(names.map((name) => name.replace(/-setup$/, "")));
+  // The platform is the name's first part: node, node-setup, node-firefox (W-1172).
+  return new Set(names.map((name) => name.split("-")[0] as string));
 }
 const requested = requestedPlatforms(process.argv);
 const platforms = allPlatforms.filter((p) => !only || p.name === only);

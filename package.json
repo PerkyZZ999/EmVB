@@ -35,6 +35,8 @@
     "e2e:prod": "playwright test -c playwright.prod.config.ts",
     "e2e:smoke": "playwright test --project=node e2e/smoke.e2e.ts e2e/setup.e2e.ts e2e/editing.e2e.ts e2e/access.e2e.ts e2e/security.e2e.ts e2e/fixes-1.4.e2e.ts",
     "e2e:full": "bun scripts/e2e-full.ts",
+    "e2e:browsers": "playwright test -c playwright.browsers.config.ts",
+    "e2e:browsers:prod": "EMVB_BROWSERS_BASE=prod playwright test -c playwright.browsers.config.ts",
     "seeded-bugs": "bun scripts/seeded-bug.ts",
     "bench:render": "bun scripts/bench-render.ts",
     "bench:css": "bun scripts/css-budget.ts",

@@ -17,6 +17,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- **Blank-canvas pages look in the editor as they do on the site (W-1171).** The editor canvas loaded your site's stylesheets (`canvasStyles`) for every page, but a page set to the blank canvas renders without your site's layout and stylesheets, so the canvas showed fonts, line heights and colours the published page doesn't have. A blank-canvas page's canvas now loads none of them.
 - **A malformed extension can't stop the site (W-1166).** An extension written without type checks (a label that isn't text, a schema property that isn't an object, a missing id or element name) threw while the site started, instead of being skipped. Such an element, panel or source is now left out, and an extension or element without a text id or name is refused. Found by fuzzing.
 - **Uploaded icons with encoded text stay usable (W-1166).** An SVG whose text or attributes held an entity-encoded `javascript:` or `on…=` was accepted, then refused when EmVB read the stored icon back, so it vanished from the Icon library and drew nothing. Such a file is now refused when uploaded or pasted. An SVG with only a title or description is refused as having nothing to draw. Found by fuzzing.
 - **Validation lists at most 50 problems for repeated ids and unknown keys too (W-1166).** A page with many repeated element or CSS ids, or many keys EmVB can't keep, returned one problem each, past the cap the 1.1.1 fix (S-03) set for the rest. Found by fuzzing.

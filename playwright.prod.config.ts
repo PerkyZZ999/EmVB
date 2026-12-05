@@ -60,9 +60,9 @@ const requested = new Set(
         : [],
   ),
 );
+// The platform is the name's first part: node-setup, node-public, node-public-webkit (W-1172).
 const servers = platforms.filter(
-  (p) =>
-    requested.size === 0 || requested.has(`${p.name}-public`) || requested.has(`${p.name}-setup`),
+  (p) => requested.size === 0 || [...requested].some((name) => name.split("-")[0] === p.name),
 );
 
 export default defineConfig({
