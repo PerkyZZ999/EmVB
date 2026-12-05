@@ -1,0 +1,63 @@
+{
+  "about": "A marketing landing page: an EmDash Forms contact form, a popup opened by a button, an A/B test, a visitor rule, a countdown, pricing and a call to action.",
+  "edit": { "page": "launch", "heading": "Launch week" },
+  "form": true,
+  "pages": [
+    {
+      "slug": "launch",
+      "title": "Launch",
+      "expect": ["Launch week", "Leave your email", "Choose Pro"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Launch week", "level": 1 } },
+        {
+          "t": "heading",
+          "p": { "text": "Headline A: save hours", "level": 2 },
+          "variant": { "test": "launch-headline", "arm": "a" }
+        },
+        {
+          "t": "heading",
+          "p": { "text": "Headline B: ship faster", "level": 2 },
+          "variant": { "test": "launch-headline", "arm": "b" }
+        },
+        {
+          "t": "text",
+          "p": { "text": "Welcome, Canadian visitor." },
+          "audience": { "countries": ["CA"] }
+        },
+        { "starter": "countdown", "p": { "target": "2030-01-01T00:00Z", "ticking": false } },
+        { "starter": "price-table" },
+        { "t": "button", "p": { "text": "Get the offer", "href": "#" }, "htmlId": "open-offer" },
+        { "t": "heading", "p": { "text": "Leave your email", "level": 2 } },
+        {
+          "t": "form",
+          "p": { "formId": "{form}" },
+          "c": [
+            {
+              "t": "text-input",
+              "p": { "field": "email", "label": "Email", "placeholder": "you@example.com" }
+            },
+            { "t": "textarea", "p": { "field": "note", "label": "Note" } },
+            { "t": "submit", "p": { "label": "Send" } }
+          ]
+        },
+        { "starter": "cta" }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "slug": "offer",
+      "title": "Launch offer",
+      "type": "popup",
+      "triggers": {
+        "schemaVersion": 1,
+        "open": [{ "type": "click", "selector": "#open-offer" }],
+        "advanced": {}
+      },
+      "nodes": [
+        { "t": "heading", "p": { "text": "20% off this week", "level": 2 } },
+        { "t": "text", "p": { "text": "Use the code LAUNCH at checkout." } }
+      ]
+    }
+  ]
+}

@@ -6,7 +6,8 @@
     "site/**",
     "demos/*/public/**",
     "examples/emvb-ext-hello/src/hello.css",
-    "examples/emvb-ext-hello/src/hello-runtime.js"
+    "examples/emvb-ext-hello/src/hello-runtime.js",
+    "packages/emvb/test/fixtures/sites/*/*.css"
   ],
   "ignoreDependencies": [
     "@spectrum-css/actionbutton",

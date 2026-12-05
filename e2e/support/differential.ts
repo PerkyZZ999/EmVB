@@ -26,9 +26,15 @@ export function generatedLayouts(seed: number, count: number): Layout[] {
       seed,
       numRuns: count * 4,
     })
-    .map((layout) => ({ schemaVersion: layout.schemaVersion, root: strip(layout.root) }))
-    .filter((layout) => layout.root !== null && validateLayout(layout).ok)
-    .slice(0, count) as Layout[];
+    .map(comparable)
+    .filter((layout) => layout !== null)
+    .slice(0, count);
+}
+
+/** W-1185: a layout without what the allowlist removes, or null when nothing valid is left. */
+export function comparable(layout: Layout): Layout | null {
+  const out = { schemaVersion: layout.schemaVersion, root: strip(layout.root) };
+  return out.root !== null && validateLayout(out).ok ? (out as Layout) : null;
 }
 
 /**
@@ -41,7 +47,9 @@ function strip(node: LayoutNode): LayoutNode | null {
   const children = (node as { children?: LayoutNode[] }).children;
   if (!children) return out as LayoutNode;
   const kept = children
-    .filter((c) => !(c.type in DATA_TYPES))
+    // W-1185: extension elements too: the export target is built here, without the server
+    // that renders them for the admin's export (W-1086), so it would show them as placeholders.
+    .filter((c) => !(c.type in DATA_TYPES) && !c.type.startsWith("ext:"))
     .map(strip)
     .filter((c) => c !== null);
   if (kept.length === 0) return null;
@@ -70,7 +78,7 @@ export async function snapshot(
     .locator(rootSelector)
     .first()
     .evaluate(
-      (root, { props, ignored }) => {
+      (root, { props, ignored, boolean }) => {
         const origin = root.getBoundingClientRect();
         const out: Entry[] = [];
         // A page's UTF-8 can't hold a lone surrogate (U+FFFD instead); the canvas DOM can.
@@ -85,7 +93,9 @@ export async function snapshot(
           for (const a of Array.from(el.attributes)) {
             if (a.name === "class" || ignored.includes(a.name)) continue;
             if (a.name === "style") continue; // compared through the computed styles
-            attrs[a.name] = wellFormed(a.value);
+            // W-1185: a boolean attribute means the same whatever its value: the canvas DOM writes
+            // `checked=""`, the server's HTML `checked="checked"`.
+            attrs[a.name] = boolean.includes(a.name) ? "" : wellFormed(a.value);
           }
           attrs["class"] = Array.from(el.classList).toSorted().join(" ");
           const text = Array.from(el.childNodes)
@@ -116,7 +126,20 @@ export async function snapshot(
         walk(root, "root");
         return out;
       },
-      { props: [...STYLE_PROPERTIES] as string[], ignored: Object.keys(IGNORED_ATTRIBUTES) },
+      {
+        props: [...STYLE_PROPERTIES] as string[],
+        ignored: Object.keys(IGNORED_ATTRIBUTES),
+        boolean: [
+          "checked",
+          "selected",
+          "disabled",
+          "open",
+          "hidden",
+          "required",
+          "multiple",
+          "readonly",
+        ],
+      },
     );
 }
 

@@ -10,7 +10,8 @@ import { join } from "node:path";
 const ROOT = join(import.meta.dir, "../..");
 export const CHROMIUM = process.env["EMVB_CHROMIUM"] ?? "/usr/bin/chromium";
 
-export type Demo = { base: string; stop: () => Promise<void> };
+/** W-1179: `group` is the server's process group (its whole process tree), for its memory. */
+export type Demo = { base: string; stop: () => Promise<void>; group: number };
 
 async function answers(url: string, seconds: number): Promise<boolean> {
   const until = Date.now() + seconds * 1000;
@@ -83,7 +84,7 @@ export async function startNodeDemo(
     await stop();
     throw new Error(`the node demo (${mode}) didn't answer on ${base}; see ${log}`);
   }
-  return { base, stop };
+  return { base, stop, group: proc.pid };
 }
 
 /** Signs in with the dev bypass and runs Set up EmVB once (dev server only). */

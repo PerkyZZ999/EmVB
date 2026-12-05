@@ -64550,6 +64550,105 @@
       ],
       "command": ["bun", "run", "e2e", "e2e/a11y-keyboard.e2e.ts", "--project=node"],
       "expect": "Tab stops with no visible focus"
+    },
+    {
+      "id": "W-1185/scope-zero-specificity",
+      "requirement": "W-1185",
+      "description": "Every scoped rule is wrapped whole in :where(), so EmVB's own rules lose to any host type selector (h1, p, div): pages look the same on a plain host and only a host with aggressive global CSS shows it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "        .map(([a, b]) => prefix + css.slice(a, b))",
+          "replace": "        .map(([a, b]) => `:where(${prefix}${css.slice(a, b)})`)"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/sites.e2e.ts", "--project=node", "-g", "host-css"],
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
+      "expect": "Error: published page"
+    },
+    {
+      "id": "W-1185/fixture-media-ref",
+      "requirement": "W-1185",
+      "description": "A fixture's {media:N} always names the first uploaded image, so the portfolio shows one picture everywhere.",
+      "edits": [
+        {
+          "file": "scripts/quality/sites.ts",
+          "search": "refs.media[Number(ref.slice(6)) % Math.max(1, refs.media.length)]",
+          "replace": "refs.media[0]"
+        }
+      ],
+      "command": ["bun", "test", "scripts/quality/sites.test.ts"],
+      "expect": "\\(fail\\) W-1185: ecosystem fixtures > references are filled in from what the seeder made"
+    },
+    {
+      "id": "W-1179/canvas-keydown-listener-leak",
+      "requirement": "W-1179",
+      "description": "The canvas's parent-document Esc listener (W1172-1 input layer's drag cancel) is never removed: every editor mount leaves one keydown listener on window, holding the unmounted editor's tree.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/canvas-events.ts",
+          "search": "      window.removeEventListener(\"keydown\", onKey);\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/soak.ts",
+        "--only",
+        "editor",
+        "--cycles",
+        "6",
+        "--edits",
+        "20",
+        "--minutes",
+        "2",
+        "--out",
+        ".verify/seed-soak-editor",
+        "--port",
+        "7431"
+      ],
+      "expect": "OVER editor: mount/unmount x6: JS event listeners per cycle"
+    },
+    {
+      "id": "W-1179/mcp-rate-limit-off",
+      "requirement": "W-1179",
+      "description": "The MCP rate limit never refuses: an agent token over its 300 reads a minute is served every call, so only server capacity limits it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/mcp/rate-limit.ts",
+          "search": "    if (current >= limit) {",
+          "replace": "    if (current >= Number.POSITIVE_INFINITY) {"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/soak.ts",
+        "--only",
+        "mcp",
+        "--minutes",
+        "2",
+        "--out",
+        ".verify/seed-soak-mcp",
+        "--port",
+        "7441"
+      ],
+      "expect": "overload: accepted beyond the rate limit"
+    },
+    {
+      "id": "W-1179/overload-one-window",
+      "requirement": "W-1179",
+      "description": "The overload verdict counts every run as one rate-limit window, so a run across two windows reads as accepting beyond the limit.",
+      "edits": [
+        {
+          "file": "scripts/quality/soak.ts",
+          "search": "  const windows = new Set(answers.map((a) => Math.floor(a.sentAt / windowMs))).size;",
+          "replace": "  const windows = 1;"
+        }
+      ],
+      "command": ["bun", "test", "scripts/quality/soak.test.ts"],
+      "expect": "\\(fail\\) W-1179: the soak's verdicts > an overload run passes only when the limit refused what it had to, and nothing broke"
     }
   ]
 }

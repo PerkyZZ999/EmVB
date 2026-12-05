@@ -1,0 +1,16 @@
+{
+  "about": "An extension-heavy site: one page per official kit (Bulma, Carbon, Pure, Spectrum, UIkit) with every element of it, beside a plain page. daisyUI is left out until its registry review says reviewed.",
+  "edit": { "page": "overview", "heading": "Kits overview" },
+  "kits": ["bulma", "carbon", "pure", "spectrum", "uikit"],
+  "pages": [
+    {
+      "slug": "overview",
+      "title": "Kits",
+      "expect": ["Kits overview"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Kits overview", "level": 1 } },
+        { "t": "text", "p": { "text": "Every element of every official kit, one page each." } }
+      ]
+    }
+  ]
+}

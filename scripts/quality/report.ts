@@ -65,6 +65,8 @@ const METHODS: Record<string, string> = {
   upgrade: "historical upgrade and data integrity",
   zap: "dynamic security scanning (DAST)",
   contracts: "contracts and executable docs",
+  soak: "stress, soak and memory",
+  sites: "real-world ecosystem fixtures",
   explore: "exploratory (Bombadil personas)",
   matrix: "combinatorial (pairwise matrix)",
 };

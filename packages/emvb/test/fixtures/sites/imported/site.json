@@ -1,0 +1,27 @@
+{
+  "about": "A site moved from WordPress: Elementor pages (section, container and atomic layouts) and an Elementor header template through EmVB's Elementor importer, and a Gutenberg post and a plain HTML page through its HTML importer.",
+  "edit": { "page": "index", "heading": "Imported pages" },
+  "imports": {
+    "elementor": [
+      "section-page.json",
+      "container-page.json",
+      "atomic-page.json",
+      "header-template.json"
+    ],
+    "html": ["gutenberg-post.html.txt", "plain-page.html.txt"]
+  },
+  "pages": [
+    {
+      "slug": "index",
+      "title": "Imported",
+      "expect": ["Imported pages"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Imported pages", "level": 1 } },
+        {
+          "t": "text",
+          "p": { "text": "Pages and a header brought over from Elementor and WordPress." }
+        }
+      ]
+    }
+  ]
+}

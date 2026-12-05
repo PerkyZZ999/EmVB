@@ -1,0 +1,46 @@
+{
+  "about": "A multilingual site: an English page with a French translation and a Language switcher, and an Arabic right-to-left page (the demos' locales are en and fr, so Arabic is a page direction, not a locale).",
+  "edit": { "page": "home", "heading": "Welcome to Multilingo" },
+  "pages": [
+    {
+      "slug": "home",
+      "title": "Multilingo",
+      "expect": ["Welcome to Multilingo", "Read in your language"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Welcome to Multilingo", "level": 1 } },
+        { "t": "text", "p": { "text": "Read in your language." } },
+        { "t": "language-switcher", "p": {} },
+        { "starter": "tabs" }
+      ]
+    },
+    {
+      "slug": "home-fr",
+      "translationOf": "home",
+      "title": "Multilingo FR",
+      "expect": ["Bienvenue sur Multilingo", "Lisez dans votre langue"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Bienvenue sur Multilingo", "level": 1 } },
+        { "t": "text", "p": { "text": "Lisez dans votre langue, avec les accents : é, è, ç, œ." } },
+        { "t": "language-switcher", "p": {} }
+      ]
+    },
+    {
+      "slug": "arabic",
+      "title": "Arabic",
+      "dir": "rtl",
+      "expect": ["مرحبا بكم في ملتيلينجو"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "مرحبا بكم في ملتيلينجو", "level": 1 } },
+        {
+          "t": "text",
+          "p": {
+            "text": "هذا نص تجريبي يقرأ من اليمين إلى اليسار، مع أرقام 123 وكلمة English في وسطه."
+          }
+        },
+        { "t": "list", "p": { "items": ["الأول", "الثاني", "الثالث"] } },
+        { "t": "button", "p": { "text": "ابدأ الآن", "href": "{page:home}" } },
+        { "starter": "accordion" }
+      ]
+    }
+  ]
+}

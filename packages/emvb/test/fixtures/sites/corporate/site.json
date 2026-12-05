@@ -1,0 +1,89 @@
+{
+  "about": "A corporate site from the starter page templates (landing, about, contact) plus a services page, with its own header and footer parts.",
+  "edit": { "page": "services", "heading": "Our services" },
+  "pages": [
+    {
+      "slug": "home",
+      "title": "Acme Corp",
+      "template": "landing",
+      "expect": ["Say what you do in one clear line", "Simple, clear pricing"]
+    },
+    { "slug": "about", "title": "About Acme", "template": "about", "expect": ["Meet the team"] },
+    {
+      "slug": "contact",
+      "title": "Contact Acme",
+      "template": "contact",
+      "expect": ["Get in touch"]
+    },
+    {
+      "slug": "services",
+      "title": "Services",
+      "expect": ["Our services", "Consulting", "Talk to sales"],
+      "nodes": [
+        {
+          "t": "layout-section",
+          "s": {
+            "paddingTop": { "value": 64, "unit": "px" },
+            "paddingBottom": { "value": 64, "unit": "px" }
+          },
+          "c": [
+            { "t": "heading", "p": { "text": "Our services", "level": 1 } },
+            { "t": "text", "p": { "text": "Three ways we help companies ship better software." } },
+            {
+              "t": "grid",
+              "p": { "columns": 3 },
+              "s": { "gap": { "value": 24, "unit": "px" } },
+              "c": [
+                {
+                  "starter": "icon-box",
+                  "p": { "title": "Consulting", "text": "Architecture reviews and roadmaps." }
+                },
+                {
+                  "starter": "icon-box",
+                  "p": { "title": "Delivery", "text": "Teams that build with yours." }
+                },
+                {
+                  "starter": "icon-box",
+                  "p": { "title": "Training", "text": "Workshops for every level." }
+                }
+              ]
+            }
+          ]
+        },
+        { "section": "stats" },
+        {
+          "starter": "cta",
+          "p": { "title": "Talk to sales", "buttonText": "Book a call", "href": "{page:contact}" }
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "slug": "header",
+      "title": "Acme header",
+      "type": "header",
+      "nodes": [
+        {
+          "t": "flexbox",
+          "s": {
+            "justifyContent": "space-between",
+            "alignItems": "center",
+            "paddingTop": { "value": 16, "unit": "px" },
+            "paddingBottom": { "value": 16, "unit": "px" }
+          },
+          "c": [
+            { "t": "heading", "p": { "text": "Acme Corp", "level": 2 } },
+            { "t": "button", "p": { "text": "Contact us", "href": "{page:contact}" } }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "footer",
+      "title": "Acme footer",
+      "type": "footer",
+      "nodes": [{ "section": "footer" }]
+    }
+  ]
+}

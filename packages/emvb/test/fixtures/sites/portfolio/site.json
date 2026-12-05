@@ -1,0 +1,158 @@
+{
+  "about": "An image-heavy portfolio: 24 images uploaded to the media library at seed time, a gallery, a grid of image boxes, a carousel and a project page.",
+  "edit": { "page": "work", "heading": "Selected work" },
+  "media": { "count": 24, "width": 480, "height": 320 },
+  "pages": [
+    {
+      "slug": "work",
+      "title": "Portfolio",
+      "expect": ["Selected work", "Brand refresh"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Selected work", "level": 1 } },
+        {
+          "t": "gallery",
+          "p": { "columns": 4 },
+          "c": [
+            { "t": "gallery-image", "p": { "src": "{media:0}", "alt": "Work 1" } },
+            { "t": "gallery-image", "p": { "src": "{media:1}", "alt": "Work 2" } },
+            { "t": "gallery-image", "p": { "src": "{media:2}", "alt": "Work 3" } },
+            { "t": "gallery-image", "p": { "src": "{media:3}", "alt": "Work 4" } },
+            { "t": "gallery-image", "p": { "src": "{media:4}", "alt": "Work 5" } },
+            { "t": "gallery-image", "p": { "src": "{media:5}", "alt": "Work 6" } },
+            { "t": "gallery-image", "p": { "src": "{media:6}", "alt": "Work 7" } },
+            { "t": "gallery-image", "p": { "src": "{media:7}", "alt": "Work 8" } },
+            { "t": "gallery-image", "p": { "src": "{media:8}", "alt": "Work 9" } },
+            { "t": "gallery-image", "p": { "src": "{media:9}", "alt": "Work 10" } },
+            { "t": "gallery-image", "p": { "src": "{media:10}", "alt": "Work 11" } },
+            { "t": "gallery-image", "p": { "src": "{media:11}", "alt": "Work 12" } }
+          ]
+        },
+        {
+          "t": "grid",
+          "p": { "columns": 3 },
+          "s": { "gap": { "value": 24, "unit": "px" } },
+          "c": [
+            {
+              "t": "image-box",
+              "p": {
+                "src": "{media:12}",
+                "alt": "Brand refresh",
+                "title": "Brand refresh",
+                "text": "A new identity for a bakery."
+              }
+            },
+            {
+              "t": "image-box",
+              "p": {
+                "src": "{media:13}",
+                "alt": "Museum app",
+                "title": "Museum app",
+                "text": "Wayfinding for visitors."
+              }
+            },
+            {
+              "t": "image-box",
+              "p": {
+                "src": "{media:14}",
+                "alt": "Annual report",
+                "title": "Annual report",
+                "text": "Print and web editions."
+              }
+            },
+            {
+              "t": "image-box",
+              "p": {
+                "src": "{media:15}",
+                "alt": "Packaging",
+                "title": "Packaging",
+                "text": "A tea range in six colours."
+              }
+            },
+            {
+              "t": "image-box",
+              "p": {
+                "src": "{media:16}",
+                "alt": "Posters",
+                "title": "Posters",
+                "text": "A festival season."
+              }
+            },
+            {
+              "t": "image-box",
+              "p": {
+                "src": "{media:17}",
+                "alt": "Signage",
+                "title": "Signage",
+                "text": "A hospital campus."
+              }
+            }
+          ]
+        },
+        {
+          "t": "carousel",
+          "p": {},
+          "c": [
+            {
+              "t": "carousel-slide",
+              "p": {},
+              "c": [
+                {
+                  "t": "image",
+                  "p": { "src": "{media:18}", "alt": "Slide one", "decorative": false }
+                }
+              ]
+            },
+            {
+              "t": "carousel-slide",
+              "p": {},
+              "c": [
+                {
+                  "t": "image",
+                  "p": { "src": "{media:19}", "alt": "Slide two", "decorative": false }
+                }
+              ]
+            },
+            {
+              "t": "carousel-slide",
+              "p": {},
+              "c": [
+                {
+                  "t": "image",
+                  "p": { "src": "{media:20}", "alt": "Slide three", "decorative": false }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "project",
+      "title": "Brand refresh",
+      "expect": ["Brand refresh for a bakery", "The brief"],
+      "nodes": [
+        {
+          "t": "image",
+          "p": { "src": "{media:21}", "alt": "Brand refresh hero", "decorative": false },
+          "s": { "width": { "value": 100, "unit": "%" } }
+        },
+        { "t": "heading", "p": { "text": "Brand refresh for a bakery", "level": 1 } },
+        { "t": "heading", "p": { "text": "The brief", "level": 2 } },
+        {
+          "t": "text",
+          "p": {
+            "text": "A family bakery wanted a mark that works on bags, vans and a phone screen."
+          }
+        },
+        {
+          "t": "grid",
+          "p": { "columns": 2 },
+          "c": [
+            { "t": "image", "p": { "src": "{media:22}", "alt": "Bag", "decorative": false } },
+            { "t": "image", "p": { "src": "{media:23}", "alt": "Van", "decorative": false } }
+          ]
+        }
+      ]
+    }
+  ]
+}

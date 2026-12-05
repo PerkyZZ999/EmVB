@@ -1,0 +1,121 @@
+/* W-1185: a host theme with aggressive global CSS, served as the site's /site.css (so it is in the
+   published page and the editor canvas): a Tailwind-like preflight reset, universal and type
+   rules, !important rules, and utility classes. EmVB's own rules must still decide what EmVB
+   styles; the host keeps everything else. */
+*,
+::before,
+::after {
+  box-sizing: content-box;
+  margin: 3px;
+  padding: 2px;
+  border: 0 solid #e5e7eb;
+}
+html {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 18px;
+  line-height: 1.9;
+  scroll-behavior: smooth !important;
+}
+body {
+  margin: 0;
+  color: #7c2d12;
+  background: #fffbeb;
+}
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+  font-size: 13px;
+  font-weight: 300;
+  margin: 2em 0 1em;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+p {
+  margin: 0 0 1.5em;
+  font-size: 15px;
+}
+a {
+  color: #be123c;
+  text-decoration: underline wavy;
+  text-underline-offset: 4px !important;
+}
+ul,
+ol {
+  list-style: square;
+  margin: 1em 2em;
+  padding: 0;
+}
+img,
+svg,
+video {
+  display: inline;
+  max-width: none;
+  height: 50px;
+  vertical-align: baseline;
+}
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: #fde68a;
+  border-radius: 0;
+  padding: 9px;
+  margin: 4px;
+}
+div {
+  display: block;
+  gap: 0;
+}
+section {
+  padding: 5em 1em;
+}
+[hidden] {
+  display: none !important;
+}
+* {
+  -webkit-tap-highlight-color: transparent !important;
+}
+:focus-visible {
+  outline: 3px dotted #be123c !important;
+}
+
+/* Tailwind-like utilities, on host markup only. */
+.flex {
+  display: flex;
+}
+.grid {
+  display: grid;
+}
+.hidden {
+  display: none;
+}
+.container {
+  max-width: 640px;
+  margin-inline: auto;
+}
+.p-4 {
+  padding: 1rem;
+}
+.m-4 {
+  margin: 1rem;
+}
+.text-center {
+  text-align: center;
+}
+.text-sm {
+  font-size: 0.875rem;
+}
+.font-bold {
+  font-weight: 700;
+}
+.rounded {
+  border-radius: 0.25rem;
+}
+.shadow {
+  box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
+}

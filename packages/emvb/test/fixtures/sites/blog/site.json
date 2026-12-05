@@ -1,0 +1,52 @@
+{
+  "about": "A big blog: 10,000 posts in one category (made at seed time), a home page with a Loop of the latest posts, and an Archive part on the category with a paginated Loop.",
+  "edit": { "page": "home", "heading": "Fixture blog" },
+  "posts": { "count": 10000 },
+  "pages": [
+    {
+      "slug": "home",
+      "title": "Fixture blog",
+      "expect": ["Fixture blog", "blog post"],
+      "nodes": [
+        { "t": "heading", "p": { "text": "Fixture blog", "level": 1 } },
+        { "t": "text", "p": { "text": "The latest posts, newest first." } },
+        {
+          "t": "loop",
+          "p": {
+            "collection": "posts",
+            "display": "cards",
+            "columns": 3,
+            "limit": 12,
+            "filter": "category={category}"
+          },
+          "c": [
+            { "t": "post-title", "p": { "level": 3 } },
+            { "t": "post-excerpt", "p": {} },
+            { "t": "post-link", "p": {} }
+          ]
+        }
+      ]
+    }
+  ],
+  "parts": [
+    {
+      "slug": "archive",
+      "title": "Blog archive",
+      "type": "archive",
+      "on": "archive",
+      "nodes": [
+        { "t": "heading", "p": { "text": "Archive of the fixture blog", "level": 1 } },
+        {
+          "t": "loop",
+          "p": { "perPage": 20, "display": "list" },
+          "c": [
+            { "t": "post-title", "p": { "level": 2 } },
+            { "t": "post-date", "p": {} },
+            { "t": "post-excerpt", "p": {} }
+          ]
+        },
+        { "t": "pagination", "p": { "showCount": true, "showLast": true } }
+      ]
+    }
+  ]
+}

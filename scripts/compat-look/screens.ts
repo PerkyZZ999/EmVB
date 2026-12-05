@@ -31,6 +31,7 @@ import { schemaDefaults } from "../../packages/emvb/src/core/extensions/schema.t
 import type { LayoutNode } from "../../packages/emvb/src/core/schema/layout.ts";
 import { validateLayout } from "../../packages/emvb/src/core/validate.ts";
 import { CHROMIUM, publishPage, signInAndSetUp, startNodeDemo } from "../quality/demo.ts";
+import { loadSite, siteLayouts } from "../quality/sites.ts";
 import { compareImages, decodePng, encodePng, type Rgba } from "./image.ts";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -632,6 +633,14 @@ export function screens(): Screen[] {
       },
     },
   );
+  for (const [site, slug] of SITE_SCREENS) {
+    list.push({
+      id: `published-site-${site}-${slug}`,
+      areas: [...RENDER, `packages/emvb/test/fixtures/sites/${site}/`],
+      visitor: true,
+      open: async (page, ctx) => (await published(page, ctx, `visual-site-${site}-${slug}`), {}),
+    });
+  }
   for (const kit of KITS) {
     for (const scheme of ["light", "dark"] as const) {
       list.push({
@@ -650,6 +659,19 @@ const KITS = [bulma, carbon, pure, spectrum, uikit].map((kit) => ({
   kit,
   short: kit.id.replace("emvb-ext-", ""),
 }));
+
+/**
+ * W-1185: ecosystem fixture pages (scripts/quality/sites.ts), published as a visitor sees them.
+ * Not the marketing page: its A/B arm is drawn per visitor and its countdown moves.
+ */
+const SITE_SCREENS = [
+  ["corporate", "home"],
+  ["corporate", "services"],
+  ["blog", "home"],
+  ["imported", "elementor-section-page"],
+  ["imported", "html-gutenberg-post"],
+  ["multilingual", "arabic"],
+] as const;
 
 /** A small deterministic PRNG, so the starter children of Tabs and the rest get the same ids. */
 function seeded(seed: number) {
@@ -746,6 +768,8 @@ export function fixtureLayouts(): Record<string, unknown> {
       })) as LayoutNode[],
     );
   }
+  for (const [site, slug] of SITE_SCREENS)
+    out[`site-${site}-${slug}`] = siteLayouts(loadSite(site)).find((p) => p.slug === slug)?.layout;
   for (const [name, layout] of Object.entries(out)) {
     const result = validateLayout(layout);
     if (!result.ok)

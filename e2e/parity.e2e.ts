@@ -5,8 +5,9 @@ import { buildSiteExport } from "../packages/emvb/src/core/export/site.ts";
 import { api, createPage, getPage, publishPage, setUpEmvbOnce } from "./support/api.ts";
 import { loadDesign, loadDraft, publishStyles } from "./support/design.ts";
 import { CANVAS_ONLY_CSS } from "./support/differential-allowlist.ts";
-import { differences, generatedLayouts, snapshot } from "./support/differential.ts";
+import { comparable, differences, generatedLayouts, snapshot } from "./support/differential.ts";
 import { openEditor, unique } from "./support/helpers.ts";
+import { loadSite, siteLayouts, siteNames } from "../scripts/quality/sites.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -118,13 +119,27 @@ test("nested 3-deep flex styles match in the canvas and on the published page", 
  */
 const DIFF_SEED = Number(process.env["EMVB_DIFF_SEED"] ?? 1171);
 const DIFF_LAYOUTS = Number(process.env["EMVB_DIFF_LAYOUTS"] ?? 4);
+/**
+ * W-1185: EMVB_DIFF_FIXTURES=1 adds every ecosystem fixture's pages (scripts/quality/sites.ts),
+ * less what the allowlist removes from generated layouts too.
+ */
+const DIFF_FIXTURES = process.env["EMVB_DIFF_FIXTURES"] === "1";
+const diffLayouts = () => [
+  ...generatedLayouts(DIFF_SEED, DIFF_LAYOUTS),
+  ...(DIFF_FIXTURES
+    ? siteNames().flatMap((n) =>
+        siteLayouts(loadSite(n)).flatMap((p) => comparable(p.layout) ?? []),
+      )
+    : []),
+];
 
 test(`W-1171: generated layouts render alike in canvas, preview, published page and export (seed ${DIFF_SEED})`, async ({
   page,
   request,
   browser,
 }, testInfo) => {
-  test.setTimeout(60_000 + DIFF_LAYOUTS * 30_000);
+  const layouts = diffLayouts();
+  test.setTimeout(60_000 + layouts.length * 30_000);
   // The canvas shows the style draft and the page the published styles: alike only when equal.
   // Other specs on the shared demo can leave a style draft behind; publish it so both match.
   let draft = await loadDraft(request);
@@ -135,7 +150,7 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
   const published = await loadDesign(request);
   expect(draft.revision).toBe(draft.publishedRevision);
   const failures: string[] = [];
-  for (const [index, layout] of generatedLayouts(DIFF_SEED, DIFF_LAYOUTS).entries()) {
+  for (const [index, layout] of layouts.entries()) {
     const slug = `diff-${DIFF_SEED}-${index}-${unique()}`;
     const title = `Diff ${index}`;
     const id = await createPage(request, title, layout, slug);

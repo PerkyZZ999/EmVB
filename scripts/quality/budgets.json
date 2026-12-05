@@ -19,5 +19,64 @@
       "cumulative-layout-shift": 0.1,
       "total-blocking-time": 200
     }
+  },
+  "soak": {
+    "$comment": "W-1179: scripts/quality/soak.ts. Supported workloads have ceilings (floors for rates); the overload checks are invariants. Set from measured baselines (W-1179 report) with headroom for a busy machine.",
+    "editor": {
+      "cycles": 20,
+      "edits": 1000,
+      "listenersPerCycle": 0.5,
+      "nodesPerCycle": 5,
+      "heapMBPerCycle": 0.5,
+      "detachedNodes": 100,
+      "cycleP95Ms": 5000,
+      "editP95Ms": 500,
+      "editHeapMB": 50,
+      "editListeners": 50
+    },
+    "large": {
+      "pages": 10,
+      "overSections": 70,
+      "renderCpuMs": 200,
+      "saveP95Ms": 5000,
+      "visitP95Ms": 5000,
+      "openMs": 30000
+    },
+    "collection": {
+      "posts": 10000,
+      "seedPostsPerSecond": 20,
+      "loopMs": 2000,
+      "archiveMs": 2000,
+      "rssGrowthMB": 1000
+    },
+    "mcp": {
+      "readLimit": 300,
+      "supportedRate": 4,
+      "supportedSeconds": 30,
+      "overloadRate": 12,
+      "overloadSeconds": 30,
+      "saturationRate": 30,
+      "saturationSeconds": 10,
+      "p50Ms": 1000,
+      "p95Ms": 2000,
+      "p99Ms": 3000,
+      "overloadP99Ms": 10000,
+      "saturationP99Ms": 60000
+    },
+    "save": {
+      "minIterations": 20,
+      "saveP95Ms": 3000,
+      "publishP95Ms": 3000,
+      "rssMBPer1000": 500,
+      "revisionsListMs": 10000,
+      "revisionsOpenMs": 30000
+    },
+    "io": {
+      "minIterations": 5,
+      "exportP95Ms": 3000,
+      "importP95Ms": 3000,
+      "pageP95Ms": 3000,
+      "rssMBPer1000": 2000
+    }
   }
 }

@@ -1,0 +1,93 @@
+{
+  "about": "A host site with aggressive global CSS (host.css: a preflight reset, universal and type rules, !important rules, utility classes), to check EmVB's style isolation: what EmVB styles keeps its look, and EmVB's CSS leaves the host's markup alone.",
+  "edit": { "page": "typography", "heading": "Isolation check" },
+  "hostCss": "host.css",
+  "pages": [
+    {
+      "slug": "typography",
+      "title": "Isolation",
+      "expect": ["Isolation check", "A styled paragraph"],
+      "nodes": [
+        {
+          "t": "layout-section",
+          "s": {
+            "paddingTop": { "value": 40, "unit": "px" },
+            "paddingBottom": { "value": 40, "unit": "px" }
+          },
+          "c": [
+            {
+              "t": "heading",
+              "p": { "text": "Isolation check", "level": 1 },
+              "s": {
+                "fontSize": { "value": 44, "unit": "px" },
+                "color": "#1e3a8a",
+                "fontWeight": 800
+              }
+            },
+            { "t": "heading", "p": { "text": "A plain subheading", "level": 2 } },
+            {
+              "t": "text",
+              "p": { "text": "A styled paragraph in EmVB's own colour." },
+              "s": {
+                "color": "#065f46",
+                "fontSize": { "value": 17, "unit": "px" },
+                "lineHeight": 1.4
+              }
+            },
+            { "t": "text", "p": { "text": "A plain paragraph." } },
+            { "t": "list", "p": { "items": ["One", "Two", "Three"] } },
+            {
+              "t": "button",
+              "p": { "text": "A styled button", "href": "/" },
+              "s": {
+                "backgroundColor": "#1d4ed8",
+                "color": "#ffffff",
+                "paddingTop": { "value": 12, "unit": "px" },
+                "paddingBottom": { "value": 12, "unit": "px" }
+              }
+            },
+            { "t": "button", "p": { "text": "A plain button", "href": "/" } },
+            { "t": "link", "p": { "text": "A plain link", "href": "/" } },
+            {
+              "t": "grid",
+              "p": { "columns": 3 },
+              "s": { "gap": { "value": 20, "unit": "px" } },
+              "c": [
+                {
+                  "t": "container",
+                  "p": {},
+                  "s": {
+                    "paddingTop": { "value": 16, "unit": "px" },
+                    "backgroundColor": "#e0f2fe"
+                  },
+                  "c": [{ "t": "heading", "p": { "text": "Card one", "level": 3 } }]
+                },
+                {
+                  "t": "container",
+                  "p": {},
+                  "s": {
+                    "paddingTop": { "value": 16, "unit": "px" },
+                    "backgroundColor": "#e0f2fe"
+                  },
+                  "c": [{ "t": "heading", "p": { "text": "Card two", "level": 3 } }]
+                },
+                {
+                  "t": "container",
+                  "p": {},
+                  "s": {
+                    "paddingTop": { "value": 16, "unit": "px" },
+                    "backgroundColor": "#e0f2fe"
+                  },
+                  "c": [{ "t": "heading", "p": { "text": "Card three", "level": 3 } }]
+                }
+              ]
+            },
+            { "t": "divider", "p": {} },
+            { "starter": "accordion" },
+            { "starter": "icon-box" }
+          ]
+        }
+      ]
+    }
+  ]
+}

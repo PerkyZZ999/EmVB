@@ -23,7 +23,8 @@
  *            --only a,b / --skip a,b (job names)       --dry-run     (print the plan)
  *            --e2e-shards 2,2 (e2e runs for the node and Cloudflare demos), --seed-jobs n,
  *            --seed-lanes n, --no-cap (no systemd memory caps), --part n (weekly),
- *            --fc-seed n (the generative tests' seed; default random, nightly the date)
+ *            --fc-seed n (the generative tests' seed; default random, nightly the date),
+ *            --soak-minutes n (W-1179: the soak's time box, 60; 1 to 1440 on request)
  *
  * Each job runs in its own systemd scope with its memory cap (MemoryMax, no swap) and its own log
  * in the logs folder; a job starts only when its cap fits in the budget, and its cores in the
@@ -817,6 +818,59 @@ jobs.push({
   tags: ["weekly", "release"],
   part: 2,
 });
+/**
+ * W-1179: the soak (scripts/quality/soak.ts) in weekly part 1, beside the unit seeds and ZAP (8 +
+ * 7 + 8 GB): an hour on a node dev server of its own (port 7411), its budgets in
+ * scripts/quality/budgets.json. A release can ask for a long run, 1 to 24 hours:
+ * `--soak-minutes 1440` (only when asked: it holds the machine and the heavy lock that long).
+ * W-1185: the ecosystem fixtures (e2e/sites.e2e.ts) on both demos in weekly part 2, the blog at
+ * 10,000 posts; it starts once the upgrade matrix leaves room beside the e2e seeds.
+ */
+const soakMinutes = Number(option("soak-minutes") ?? 60);
+if (!(soakMinutes >= 1 && soakMinutes <= 1440)) throw new Error("--soak-minutes must be 1 to 1440");
+jobs.push(
+  {
+    name: "soak",
+    title: `stress, soak and memory for ${soakMinutes} min: editor, large pages, 10k-post blog, MCP load, save and io loops`,
+    command: [
+      "bun",
+      "scripts/quality/soak.ts",
+      "--minutes",
+      String(soakMinutes),
+      "--out",
+      join(logs, "soak"),
+      "--port",
+      "7411",
+    ],
+    env: { EMVB_VITE_CACHE: "node_modules/.vite-soak" },
+    // Its node demo serves this checkout's demos/node: never beside a build of it.
+    excludes: ["e2e-prod-node", "lighthouse", "browsers-public"],
+    memGB: 8,
+    cpu: 3,
+    maxMinutes: soakMinutes + 30,
+    tags: ["weekly"],
+    part: 1,
+  },
+  {
+    name: "sites",
+    title: "ecosystem fixtures on both demos, the blog at 10,000 posts (2,000 on Cloudflare)",
+    command: ["bun", "run", "e2e", "e2e/sites.e2e.ts", "--output=test-results/sites"],
+    env: {
+      ...ownPorts(7511, 3559),
+      EMVB_E2E_NIGHTLY: "1",
+      EMVB_SITES_POSTS: "10000",
+      // Local D1 seeds posts too slowly for 10,000 in a night (over 20 minutes for a part).
+      EMVB_SITES_POSTS_CLOUDFLARE: "2000",
+      EMVB_VITE_CACHE: "node_modules/.vite-sites",
+    },
+    excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
+    memGB: 10,
+    cpu: 3,
+    maxMinutes: 90,
+    tags: ["weekly"],
+    part: 2,
+  },
+);
 /**
  * W-1173: weekly part 1, one smoke per pairwise row (scripts/quality/pairwise.ts) in its engine
  * (Chromium, Firefox, WebKit from the Playwright container) and runtime (both dev demos).
