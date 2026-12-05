@@ -64258,6 +64258,103 @@
       ],
       "command": ["bun", "test", "scripts/compat-look/screens.test.ts"],
       "expect": "\\(fail\\) W-1174: a deliberate look change names its exact screenshot > an entry approves only its screen"
+    },
+    {
+      "id": "W-1173/pair-dropped",
+      "requirement": "W-1173",
+      "description": "The pairwise generator's vertical growth skips the pairs of each new factor's last value, so the matrix silently misses pairs.",
+      "edits": [
+        {
+          "file": "scripts/quality/pairwise.ts",
+          "search": "          if (!missing.has(key)) continue;\n",
+          "replace": "          if (!missing.has(key) || v === values(factor).at(-1)) continue;\n"
+        }
+      ],
+      "command": ["bun", "test", "scripts/quality/pairwise.test.ts"],
+      "expect": "\\(fail\\).*every valid pair of the EmVB matrix"
+    },
+    {
+      "id": "W-1173/stock-sites-ignore-rows",
+      "requirement": "W-1173",
+      "description": "The stock-smoke sites take one visitorCookie for all, not the pairwise rows' personalization, so no EmDash version is smoked with both cookie modes.",
+      "edits": [
+        {
+          "file": "scripts/stock-smoke/sites.ts",
+          "search": "      cookie: best[i] ?? \"always\",\n",
+          "replace": "      cookie: \"always\",\n"
+        }
+      ],
+      "command": ["bun", "test", "scripts/stock-smoke/sites.test.ts"],
+      "expect": "\\(fail\\).*W-1173"
+    },
+    {
+      "id": "W-1173/rtl-dark-theme-toggle",
+      "requirement": "W-1173",
+      "description": "The Theme toggle inside a right-to-left section reports dark mode off while dark is on: broken only for RTL with the dark theme, so only a matrix row with both catches it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/widgets/theme.ts",
+          "search": "    toggle.setAttribute(\"aria-pressed\", dark);\n",
+          "replace": "    toggle.setAttribute(\"aria-pressed\", toggle.closest('[dir=\"rtl\"]') ? \"false\" : dark);\n"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/matrix.e2e.ts", "--project=node"],
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
+      "expect": "1 failed\\s+\\[node\\] › e2e/matrix\\.e2e\\.ts:\\d+:\\d+ › W-1173 row \\d+: [^\\n]*theme=dark language=rtl"
+    },
+    {
+      "id": "W-1184/same-personas-every-night",
+      "requirement": "W-1184",
+      "description": "The nightly plan takes the same personas every night, so half of them never explore.",
+      "edits": [
+        {
+          "file": "scripts/explore/campaigns.ts",
+          "search": "    const slot = day * count + i;\n",
+          "replace": "    const slot = i;\n"
+        }
+      ],
+      "command": ["bun", "test", "scripts/explore/explore.test.ts"],
+      "expect": "\\(fail\\).*nights rotate"
+    },
+    {
+      "id": "W-1184/explore-w255-version-reused",
+      "requirement": "W-1184",
+      "description": "Bombadil's designer persona re-catches the W-255 seed (an edit after undo reuses the saved version and reads as saved), as the 2026-11-16 validation did: its recorded sequence replayed on a fresh demo.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/store.ts",
+          "search": "  const version = Math.max(state.version, state.lastVersion ?? 0) + 1;\n",
+          "replace": "  const version = state.version + 1;\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/explore/explore.ts",
+        "replay",
+        "scripts/explore/corpus/w255-dirty.json"
+      ],
+      "expect": "violated \\(dirty"
+    },
+    {
+      "id": "W-1184/explore-w1052-publish-409",
+      "requirement": "W-1184",
+      "description": "Bombadil's frontend-developer persona re-catches the W-1052 revert (a save asked for during Publish runs alongside it and Publish gets a 409), as the 2026-11-16 validation did.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      const run = before ? before.then(step) : step(undefined);",
+          "replace": "      const run = step(undefined);"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/explore/explore.ts",
+        "replay",
+        "scripts/explore/corpus/w1052-publish.json"
+      ],
+      "expect": "violated \\(publish-overlap"
     }
   ]
 }

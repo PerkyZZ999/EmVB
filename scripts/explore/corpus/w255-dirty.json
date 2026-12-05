@@ -1,0 +1,11 @@
+{
+  "persona": "designer",
+  "campaign": "editor",
+  "found": "2026-11-16 validation: an edit after undo reused the saved version and read as saved (W-255 seed)",
+  "steps": [
+    ["duplicate", 2],
+    ["save", 0],
+    ["undo", 0],
+    ["move-down", 0]
+  ]
+}

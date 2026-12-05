@@ -619,6 +619,38 @@ jobs.push({
 });
 
 /**
+ * W-1184: at night, Bombadil explores as four of the eight personas (scripts/explore/campaigns.ts,
+ * rotating night by night, so each comes round every other night), 10 minutes each, one after
+ * another, each on a node demo of its own (a free port, a throwaway database). A violation is an
+ * unverified finding: the job fails and its findings.md says how to replay it.
+ */
+const explorePerNight = Number(option("explore-personas") ?? 4);
+jobs.push({
+  name: "explore",
+  title: `Bombadil exploration: ${explorePerNight} personas, 10 min each`,
+  command: [
+    "bun",
+    "scripts/explore/explore.ts",
+    "nightly",
+    "--per-night",
+    String(explorePerNight),
+    "--seconds",
+    "600",
+    "--out",
+    join(logs, "explore"),
+  ],
+  env: { EMVB_VITE_CACHE: "node_modules/.vite-explore" },
+  // Its node demo dev server must not run beside a node demo build.
+  excludes: ["e2e-prod-node"],
+  // A node dev server (3–4 GB), the sign-in Chromium, Bombadil's Chromium.
+  memGB: 7,
+  cpu: 3,
+  // 10 minutes and about 1.5 to start and provision, per persona.
+  maxMinutes: explorePerNight * 12 + 10,
+  tags: ["nightly"],
+});
+
+/**
  * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
  * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
  */
@@ -738,6 +770,35 @@ jobs.push({
   maxMinutes: 60,
   tags: ["weekly", "release"],
   part: 2,
+});
+/**
+ * W-1173: weekly part 1, one smoke per pairwise row (scripts/quality/pairwise.ts) in its engine
+ * (Chromium, Firefox, WebKit from the Playwright container) and runtime (both dev demos).
+ */
+jobs.push({
+  name: "matrix",
+  title: "pairwise matrix: one smoke per row, 3 engines, node and Cloudflare demos",
+  command: [
+    "bun",
+    "run",
+    "e2e:browsers",
+    "e2e/matrix.e2e.ts",
+    ...["node", "cloudflare"].flatMap((demo) =>
+      ["chromium", "firefox", "webkit"].map((engine) => `--project=${demo}-${engine}`),
+    ),
+    "--output=test-results/matrix",
+  ],
+  env: {
+    ...ownPorts(7011, 3559),
+    EMVB_E2E_NIGHTLY: "1",
+    EMVB_VITE_CACHE: "node_modules/.vite-matrix",
+  },
+  // Both dev demos (4 + 5.5 GB) and the browsers' container (8 GB).
+  memGB: 4 + 6 + 8,
+  cpu: 4,
+  maxMinutes: 90,
+  tags: ["weekly"],
+  part: 1,
 });
 const weeklyParts = Math.max(1, ...jobs.map((j) => j.part ?? 1));
 const part =

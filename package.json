@@ -53,6 +53,8 @@
     "fuzz:greybox": "bun scripts/quality/greybox.ts",
     "mutation": "bun scripts/quality/mutation.ts",
     "sbom": "bun scripts/quality/sbom.ts",
+    "explore": "bun scripts/explore/explore.ts",
+    "pairwise": "bun scripts/quality/pairwise.ts",
     "verify": "bun scripts/verify.ts",
     "verify:release": "bun scripts/verify.ts --release",
     "verify:quality": "bun scripts/verify.ts --profile quality",
@@ -61,6 +63,7 @@
     "verify:battle": "bun scripts/verify.ts --profile battle"
   },
   "devDependencies": {
+    "@antithesishq/bombadil": "0.8.1",
     "@axe-core/playwright": "^4.14.1",
     "@fortawesome/fontawesome-free": "7.3.1",
     "@happy-dom/global-registrator": "21.0.4",

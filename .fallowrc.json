@@ -1,6 +1,7 @@
 {
   "$schema": "https://fallow.tools/schema.json",
   "entry": ["demos/*/src/live.config.ts", "scripts/seed-probe.ts", "scripts/stock-smoke/checks.ts"],
+  "supportEntry": ["scripts/explore/{editor,churn,public,open}.ts"],
   "ignorePatterns": [
     "site/**",
     "demos/*/public/**",

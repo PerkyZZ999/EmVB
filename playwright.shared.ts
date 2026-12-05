@@ -42,8 +42,8 @@ export const server = (command: string, port: number, timeout: number, data: str
 });
 
 /**
- * W-1168/W-1169: the race and fault specs run at night (`verify:nightly`), or with
- * EMVB_E2E_NIGHTLY=1; the day-to-day suite leaves them out.
+ * W-1168/W-1169: the race and fault specs run at night (`verify:nightly`), W-1173's pairwise
+ * matrix weekly, or any of them with EMVB_E2E_NIGHTLY=1; the day-to-day suite leaves them out.
  */
 export const nightlySpecs: RegExp[] =
-  process.env["EMVB_E2E_NIGHTLY"] === "1" ? [] : [/(^|[/\\])(races|faults)\.e2e\.ts$/];
+  process.env["EMVB_E2E_NIGHTLY"] === "1" ? [] : [/(^|[/\\])(races|faults|matrix)\.e2e\.ts$/];

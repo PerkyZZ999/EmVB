@@ -63,6 +63,8 @@ const METHODS: Record<string, string> = {
   upgrade: "historical upgrade and data integrity",
   zap: "dynamic security scanning (DAST)",
   contracts: "contracts and executable docs",
+  explore: "exploratory (Bombadil personas)",
+  matrix: "combinatorial (pairwise matrix)",
 };
 export const methodOf = (job: string): string => METHODS[job] ?? "other";
 

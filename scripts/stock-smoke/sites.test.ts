@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
+import { matrixRows, type Row } from "../quality/pairwise.ts";
 import {
   STOCK_SITES,
+  stockSites,
   astroConfig,
   createCommands,
   route,
@@ -32,6 +34,30 @@ test("W-1096: all supported EmDash versions, each on Node and Cloudflare", () =>
   expect(
     new Set(STOCK_SITES.filter((s) => s.platform === "cloudflare").map((s) => s.cookie)).size,
   ).toBe(2);
+});
+
+test("W-1173: the sites come from the pairwise rows and hold every version and runtime × cookie pair", () => {
+  expect(STOCK_SITES).toEqual(stockSites(matrixRows()));
+  for (const s of STOCK_SITES) {
+    // Each site is one of the rows' EmDash × runtime × personalization combinations.
+    const personalization = s.cookie === "always" ? "on" : "off";
+    expect(
+      matrixRows().some(
+        (r) =>
+          `${r["emdash"]}.0` === s.emdash &&
+          r["runtime"] === s.platform &&
+          r["personalization"] === personalization,
+      ),
+    ).toBe(true);
+  }
+  for (const emdash of ["1.4.0", "1.5.0", "1.6.0"])
+    expect(new Set(STOCK_SITES.filter((s) => s.emdash === emdash).map((s) => s.cookie)).size).toBe(
+      2,
+    );
+  // Rows that never turn personalization on give their site the "never" cookie.
+  const off: Row[] = matrixRows().map((r) => Object.assign(r, { personalization: "off" }));
+  expect(stockSites(off).every((s) => s.cookie === "never")).toBe(true);
+  expect(() => stockSites(off.filter((r) => r["emdash"] !== "1.5"))).toThrow("EmDash 1.5");
 });
 
 test("W-1096: each config adds EmVB with the hello extension, as the install guide says", () => {

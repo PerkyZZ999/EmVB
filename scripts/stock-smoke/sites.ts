@@ -3,6 +3,7 @@
  * tarballs and the hello extension as described in the install guide.
  */
 
+import { matrixRows, rowsWhere, type Row } from "../quality/pairwise.ts";
 import { EMDASH_SETS } from "../use-emdash.ts";
 
 export type StockSite = {
@@ -15,14 +16,59 @@ export type StockSite = {
   forms?: string;
 };
 
-export const STOCK_SITES: readonly StockSite[] = [
-  { name: "stock-14", emdash: "1.4.0", platform: "node", cookie: "never", forms: "0.2.12" },
-  { name: "stock-15", emdash: "1.5.0", platform: "node", cookie: "always", forms: "0.2.13" },
-  { name: "stock-14-cf", emdash: "1.4.0", platform: "cloudflare", cookie: "always" },
-  { name: "stock-15-cf", emdash: "1.5.0", platform: "cloudflare", cookie: "never" },
-  { name: "stock-16", emdash: "1.6.0", platform: "node", cookie: "never", forms: "0.2.14" },
-  { name: "stock-16-cf", emdash: "1.6.0", platform: "cloudflare", cookie: "always" },
-];
+/** The forms plugin each EmDash minor installs (Node only). */
+const FORMS: Record<string, string> = { "1.4": "0.2.12", "1.5": "0.2.13", "1.6": "0.2.14" };
+
+/**
+ * W-1173: one site per EmDash version and runtime of the pairwise rows (scripts/quality/
+ * pairwise.ts), its visitorCookie from one of those rows' personalization ("always" when on). Of
+ * the choices (at most 2^6), the first that holds the most EmDash × cookie and runtime × cookie
+ * pairs, so the six sites hold every such pair the rows can give them.
+ */
+export function stockSites(rows: readonly Row[]): StockSite[] {
+  const slots = (["1.4", "1.5", "1.6"] as const).flatMap((emdash) =>
+    (["node", "cloudflare"] as const).map((runtime) => {
+      const cookies = [
+        ...new Set(
+          rowsWhere(rows, { emdash, runtime }).map((r) =>
+            r["personalization"] === "on" ? "always" : "never",
+          ),
+        ),
+      ] as StockSite["cookie"][];
+      if (cookies.length === 0)
+        throw new Error(`no pairwise row runs EmDash ${emdash} on ${runtime}`);
+      return { emdash, runtime, cookies };
+    }),
+  );
+  let best: StockSite["cookie"][] = [];
+  let bestHeld = -1;
+  const choose = (chosen: StockSite["cookie"][]) => {
+    const slot = slots[chosen.length];
+    if (!slot) {
+      const held = new Set(
+        slots.flatMap((s, i) => [`${s.emdash}/${chosen[i]}`, `${s.runtime}/${chosen[i]}`]),
+      ).size;
+      if (held > bestHeld) [best, bestHeld] = [chosen, held];
+      return;
+    }
+    for (const cookie of slot.cookies) choose([...chosen, cookie]);
+  };
+  choose([]);
+  return slots.map(({ emdash, runtime }, i) => {
+    const version = `${emdash}.0` as StockSite["emdash"];
+    const site: StockSite = {
+      name: `stock-${emdash.replace(".", "")}${runtime === "cloudflare" ? "-cf" : ""}`,
+      emdash: version,
+      platform: runtime,
+      cookie: best[i] ?? "always",
+    };
+    // Node only: it pins Kumo, so 0.2.12 on 1.4.
+    if (runtime === "node") site.forms = FORMS[emdash];
+    return site;
+  });
+}
+
+export const STOCK_SITES: readonly StockSite[] = stockSites(matrixRows());
 
 /**
  * create-emdash@1.4.0 downloads templates synced from EmDash 1.5 since 2026-11-17, whose

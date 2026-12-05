@@ -1,0 +1,6 @@
+{
+  "persona": "frontend-developer",
+  "campaign": "save-race",
+  "found": "2026-11-16 validation: Publish hit a revision conflict in a single editor session (W-1052)",
+  "steps": [["publish-overlap", 2]]
+}
