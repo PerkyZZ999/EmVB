@@ -331,6 +331,37 @@ function frenchAdmin(): boolean {
   return /^fr(?:-|$)/i.test(globalThis.document?.documentElement.lang ?? "");
 }
 
+/**
+ * W-1186: the pseudo-locale, for tests only (EmDash never sets it): with `lang="en-XA"` on the
+ * page, every message is accented, 40 % longer and between right-to-left marks and brackets, so
+ * text that skips this module shows as plain English and a box too small for longer words clips
+ * its bracket.
+ */
+function pseudoAdmin(): boolean {
+  return /^en-XA$/i.test(globalThis.document?.documentElement.lang ?? "");
+}
+
+const ACCENTED: Record<string, string> = Object.fromEntries(
+  [..."abcdefghijklmnopqrstuvwxyz"].map((c, i) => [c, [..."àƀçðéƒĝĥîĵķļɱñöþǫŕšţûṽŵẋýž"][i] ?? c]),
+);
+
+/** A message in the pseudo-locale; its `{name}` slots stay as they are. */
+export function pseudoText(message: string): string {
+  const words = message
+    .split(/(\{\w+\})/)
+    .map((part, i) =>
+      i % 2
+        ? part
+        : part.replace(/[a-z]/gi, (c) => {
+            const accented = ACCENTED[c.toLowerCase()] ?? c;
+            return c === c.toLowerCase() ? accented : accented.toUpperCase();
+          }),
+    )
+    .join("");
+  const longer = "~".repeat(Math.ceil(fixedLength(message) * 0.4));
+  return `\u200f[${words}${longer}]\u200f`;
+}
+
 /** The admin's locale for dates and numbers; undefined lets the browser choose. */
 export function editorLocale(): string | undefined {
   return globalThis.document?.documentElement.lang || undefined;
@@ -349,8 +380,11 @@ const fill = (text: string, values: Values) =>
  * `values` fill the `{name}` slots of the message after translation; they are never translated.
  */
 export function editorText(message: string, values?: Values): string {
-  const text =
-    frenchAdmin() && Object.hasOwn(FRENCH, message) ? (FRENCH[message] ?? message) : message;
+  const text = pseudoAdmin()
+    ? pseudoText(message)
+    : frenchAdmin() && Object.hasOwn(FRENCH, message)
+      ? (FRENCH[message] ?? message)
+      : message;
   return values ? fill(text, values) : text;
 }
 
@@ -388,6 +422,7 @@ let patterns: { match: RegExp; keys: string[]; french: string }[] | undefined;
  * The slots' text is carried over unchanged.
  */
 export function editorMessage(message: string): string {
+  if (pseudoAdmin()) return pseudoText(message);
   if (!frenchAdmin()) return message;
   if (Object.hasOwn(FRENCH, message)) return FRENCH[message] ?? message;
   // The template with the most fixed text wins, so "{a} or {b}" never shadows a whole sentence.
@@ -413,7 +448,7 @@ export function editorMessage(message: string): string {
 }
 
 export function editorField(field: FieldDescriptor): FieldDescriptor {
-  if (!frenchAdmin()) return field;
+  if (!frenchAdmin() && !pseudoAdmin()) return field;
   return {
     ...field,
     label: editorText(field.label),

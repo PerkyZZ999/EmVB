@@ -117,7 +117,7 @@ export function BoxControl({
               <button
                 type="button"
                 className="emvb-unit-btn"
-                aria-label={editorText("{label} unit ({unit})", { label, unit })}
+                aria-label={editorText("{label} unit: {unit}", { label, unit })}
                 data-emvb-unit={unit}
               >
                 {unit}

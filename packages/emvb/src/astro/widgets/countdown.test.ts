@@ -158,3 +158,9 @@ describe("countdown runtime (W-1040)", () => {
     }
   });
 });
+
+test("W-1186: time left across a daylight-saving change is the real time between the instants", () => {
+  // 28 March 12:00 CET to 30 March 12:00 CEST in Paris is 47 hours, not two days.
+  const left = remaining(Date.parse("2026-03-30T10:00Z"), Date.parse("2026-03-28T11:00Z"));
+  expect([left.days, left.hours, left.minutes, left.seconds]).toEqual([1, 23, 0, 0]);
+});

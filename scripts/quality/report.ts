@@ -60,6 +60,8 @@ const METHODS: Record<string, string> = {
   pack: "release packaging",
   stock: "release packaging",
   box: "accessibility and layout round",
+  a11y: "accessibility, languages and time",
+  "a11y-axe": "accessibility, languages and time",
   upgrade: "historical upgrade and data integrity",
   zap: "dynamic security scanning (DAST)",
   contracts: "contracts and executable docs",

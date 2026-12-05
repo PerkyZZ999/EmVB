@@ -2,6 +2,12 @@ import { describe, expect, test } from "bun:test";
 import { FEATURE_CSS } from "./feature-css.ts";
 
 describe("feature CSS colors (W-380)", () => {
+  test("W-1186: the timeline's previews show keyboard focus (found by the keyboard journey)", () => {
+    expect(FEATURE_CSS).toMatch(/\.emvb-timeline-frame\[data-emvb-focused\] \{ outline: 2px solid/);
+  });
+  test("W-1186: no text in Kumo's raw warning orange, 4.2:1 on white (found by the box round)", () => {
+    expect(FEATURE_CSS.includes("color: var(--text-color-kumo-warning);")).toBe(false);
+  });
   test("status colors are Kumo roles, not hex", () => {
     expect(/#[0-9a-fA-F]{3,8}\b/.test(FEATURE_CSS)).toBe(false);
   });

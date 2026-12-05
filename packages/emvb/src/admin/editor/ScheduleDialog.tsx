@@ -73,7 +73,14 @@ export function ScheduleDialog({
     if (busy) return;
     let at: Date | null = null;
     if (kind === "schedule") {
-      at = value ? new Date(value) : null;
+      // W-1186: an unchanged time keeps its instant. In the hour the clocks go back, 02:30 is two
+      // instants and the field reads back as the first; confirming the second moved it an hour.
+      at =
+        scheduledAt && value === localInputValue(new Date(scheduledAt))
+          ? new Date(scheduledAt)
+          : value
+            ? new Date(value)
+            : null;
       if (!at || Number.isNaN(at.getTime())) {
         setError(editorText("Choose a date and a time."));
         return;

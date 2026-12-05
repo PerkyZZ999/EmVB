@@ -50,6 +50,8 @@
     "compat:look": "bun scripts/compat-look.ts",
     "smoke:stock": "bun scripts/stock-smoke.ts",
     "smoke:box": "bun scripts/box-round.ts",
+    "a11y:axe": "bun scripts/quality/a11y-axe.ts",
+    "a11y:deep": "bun scripts/box-round.ts --deep",
     "fuzz:greybox": "bun scripts/quality/greybox.ts",
     "mutation": "bun scripts/quality/mutation.ts",
     "sbom": "bun scripts/quality/sbom.ts",

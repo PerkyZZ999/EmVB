@@ -80,3 +80,16 @@ export function englishIn(texts: readonly string[], allow: readonly string[] = [
 /** `englishIn` over the visible text and accessible names under `root`. */
 export const englishLeaks = (root: Element, allow: readonly string[] = []): string[] =>
   englishIn(strings(root), allow);
+
+/**
+ * W-1186: the texts under `root` that skipped the catalog in the pseudo-locale (`lang="en-XA"`):
+ * the pseudo-locale accents every letter of a message, so three plain ASCII letters in a row are
+ * text written straight into the markup. `allow` lists stored data the fixture shows on purpose.
+ */
+export function pseudoLeaks(root: Element, allow: readonly string[] = []): string[] {
+  return strings(root).filter((text) => {
+    let rest = text;
+    for (const ok of allow) rest = rest.split(ok).join(" ");
+    return /[A-Za-z]{3}/.test(rest);
+  });
+}

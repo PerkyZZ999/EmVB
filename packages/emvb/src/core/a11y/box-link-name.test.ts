@@ -58,4 +58,42 @@ describe("W-798 a linked box needs something to name its link", () => {
       }),
     ).toBe(false);
   });
+  // W-1186 (found by scripts/quality/a11y-axe.ts): a binding names the link only when it binds a
+  // field that is text; a Loop card whose link is the post's URL still needs words inside.
+  test("a box whose only binding is its link is flagged; a bound text names it (W-1186)", () => {
+    const toPost = { href: { source: "post", key: "url" } };
+    expect(
+      flagged({ props: { href: "/e" }, bind: toPost, children: [icon({ decorative: true })] }),
+    ).toBe(true);
+    expect(flagged({ props: { href: "/e" }, bind: {}, children: [] })).toBe(true);
+    // Its link only bound, with no typed one: still a link on the page.
+    expect(flagged({ props: {}, bind: toPost, children: [icon({ decorative: true })] })).toBe(true);
+    expect(
+      flagged({
+        props: { href: "/e" },
+        bind: toPost,
+        children: [
+          {
+            id: "hd000001",
+            type: "heading",
+            props: { text: "", level: 3 },
+            bind: { text: { source: "post", key: "title" } },
+          },
+        ],
+      }),
+    ).toBe(false);
+    expect(
+      flagged({
+        props: { href: "/e" },
+        children: [
+          {
+            id: "im000001",
+            type: "image",
+            props: { src: "/a.png", alt: "" },
+            bind: { alt: { source: "post", key: "title" } },
+          },
+        ],
+      }),
+    ).toBe(false);
+  });
 });

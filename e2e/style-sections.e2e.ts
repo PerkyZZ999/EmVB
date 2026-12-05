@@ -125,10 +125,10 @@ test("Size section sets width in %, max height, overflow and aspect ratio on can
     .click({ position: { x: 4, y: 4 } });
   await showStyle(page);
   await openSection(page, "size");
-  await overlay(page).getByRole("button", { name: "Width unit (px)", exact: true }).click();
+  await overlay(page).getByRole("button", { name: "Width unit: px", exact: true }).click();
   await page.locator('[data-emvb-unit-option="%"]').click();
   await expect(
-    overlay(page).getByRole("button", { name: "Width unit (%)", exact: true }),
+    overlay(page).getByRole("button", { name: "Width unit: %", exact: true }),
   ).toBeVisible();
   await type(page, "Width", "60");
   await type(page, "Max height", "200");

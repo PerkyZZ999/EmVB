@@ -89,7 +89,8 @@ function enhance(root: HTMLElement): void {
   root.dataset["emvbTabsReady"] = "1";
   const list = root.querySelector<HTMLElement>(":scope > .emvb-tab-list");
   if (!list) return;
-  list.setAttribute("aria-orientation", "horizontal");
+  // W-1186: Tabs with no tabs render a plain box, not a tablist (W-275); no tablist attribute.
+  if (list.getAttribute("role") === "tablist") list.setAttribute("aria-orientation", "horizontal");
   const { inputs, labels, panels } = parts(root);
   // W-195: the tabs now take keyboard focus, so the invisible radios leave the Tab order.
   for (const input of inputs) {

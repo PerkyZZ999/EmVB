@@ -518,6 +518,52 @@ jobs.push(
 );
 
 /**
+ * W-1186: at night, the editor's accessibility check against axe on every element and the night's
+ * generated layouts (no server), and the deep box round on a node demo of its own: every admin
+ * screen and dialog and the editor's panels through axe in light, dark, French and the
+ * pseudo-locale, forced colours, reduced motion, 320 px reflow and 400 % zoom, right to left.
+ */
+jobs.push(
+  {
+    name: "a11y-axe",
+    title: `core/a11y against axe: every element and 200 generated layouts, seed ${fcSeed}`,
+    command: [
+      "bun",
+      "scripts/quality/a11y-axe.ts",
+      "--layouts",
+      "200",
+      "--seed",
+      String(fcSeed),
+      "--out",
+      join(logs, "a11y-axe"),
+    ],
+    memGB: 3,
+    cpu: 1,
+    maxMinutes: 20,
+    tags: ["nightly"],
+  },
+  {
+    name: "a11y",
+    title: "deep box round: admin, editor and pages through axe, locales, zoom, RTL",
+    command: [
+      "bun",
+      "scripts/box-round.ts",
+      "--deep",
+      "--logs",
+      join(logs, "a11y"),
+      "--port",
+      "7011",
+    ],
+    env: { EMVB_VITE_CACHE: "node_modules/.vite-a11y" },
+    excludes: ["e2e-prod-node", "lighthouse"],
+    memGB: 7,
+    cpu: 2,
+    maxMinutes: 45,
+    tags: ["nightly"],
+  },
+);
+
+/**
  * W-1172: other engines (Firefox, WebKit, Playwright's Chromium as the Edge stand-in, touch
  * phones) from the Playwright container (playwright.browsers.config.ts). Nightly: the production
  * pages on both demos, and the editor smoke, touch widgets and Bombadil's widget checks on the

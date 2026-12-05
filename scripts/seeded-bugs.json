@@ -38481,8 +38481,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/a11y/audit.ts",
-          "search": "    if (boxBecomesLink(node) && !boxHasName(node)) {",
-          "replace": "    if (boxBecomesLink(node) && !boxHasName(node) && node.id === \"\") {"
+          "search": "    if (linked && !boxHasName(node)) {",
+          "replace": "    if (linked && !boxHasName(node) && node.id === \"\") {"
         }
       ],
       "command": [
@@ -64355,6 +64355,201 @@
         "scripts/explore/corpus/w1052-publish.json"
       ],
       "expect": "violated \\(publish-overlap"
+    },
+    {
+      "id": "W-1186/show-dates-local-time",
+      "requirement": "W-1186",
+      "description": "Schedule parsing in local time: a popup's show-from date drops its UTC offset and is read in the server's (or visitor's) zone, so it opens hours early or late outside UTC.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/theme/popup-rules.ts",
+          "search": "  const from = advanced?.from ? Date.parse(advanced.from) : Number.NaN;",
+          "replace": "  const from = advanced?.from ? Date.parse(advanced.from.slice(0, 16)) : Number.NaN;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/time-zones.test.tsx"],
+      "expect": "\\(fail\\) time zone .*popup show dates"
+    },
+    {
+      "id": "W-1186/schedule-input-as-utc",
+      "requirement": "W-1186",
+      "description": "The Schedule dialog reads the typed date and time as UTC instead of the editor's local time, so a page publishes hours off outside UTC.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/ScheduleDialog.tsx",
+          "search": "            ? new Date(value)\n",
+          "replace": "            ? new Date(`${value}Z`)\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/time-zones.test.tsx"],
+      "expect": "\\(fail\\) time zone .*Schedule publishes at the wall-clock time"
+    },
+    {
+      "id": "W-1186/timeline-revision-local-time",
+      "requirement": "W-1186",
+      "description": "The Version timeline reads EmDash's SQLite UTC revision times as local time again: every version shows at the wrong hour outside UTC.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "              at: utcIso(item.createdAt),",
+          "replace": "              at: item.createdAt,"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/time-zones.test.tsx"],
+      "expect": "\\(fail\\) time zone .*version times are EmDash's UTC times"
+    },
+    {
+      "id": "W-1186/schedule-repeated-hour",
+      "requirement": "W-1186",
+      "description": "Confirming an unchanged scheduled time re-reads the field: in the repeated hour when the clocks go back, the second 02:30 becomes the first, an hour earlier.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/ScheduleDialog.tsx",
+          "search": "          ? new Date(scheduledAt)\n",
+          "replace": "          ? new Date(value)\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/time-zones.test.tsx"],
+      "expect": "\\(fail\\) time zone .*confirming it keeps the instant"
+    },
+    {
+      "id": "W-1186/box-link-any-binding-names",
+      "requirement": "W-1186",
+      "description": "core/a11y: any binding on a linked box (its own link included) counts as the link's name again, so a Loop card holding only a decorative icon passes the check.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "  const says = (key: string) => spoken(props[key]) !== \"\" || node.bind?.[key] !== undefined;",
+          "replace": "  const says = (key: string) => spoken(props[key]) !== \"\" || node.bind !== undefined;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/a11y/box-link-name.test.ts"],
+      "expect": "\\(fail\\).*W-1186"
+    },
+    {
+      "id": "W-1186/pseudo-hard-coded-label",
+      "requirement": "W-1186",
+      "description": "A top bar button's accessible name is written straight into the markup instead of going through the editor's catalog, so the French admin (and the pseudo-locale) shows it in English.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/TopBar.tsx",
+          "search": "            aria-label={editorText(\"Keyboard shortcuts\")}",
+          "replace": "            aria-label=\"Keyboard shortcuts\""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/pseudo-locale.test.tsx"],
+      "expect": "\\(fail\\) pseudo-locale \\(W-1186\\) > the editor's chrome"
+    },
+    {
+      "id": "W-1186/canvas-layer-no-tab-stop",
+      "requirement": "W-1186",
+      "description": "The canvas's role=application layer leaves the Tab order, so keyboard users can't reach the canvas to select, move or delete elements.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/CanvasFrame.tsx",
+          "search": "            // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- the canvas's Tab stop: its keys select, move and delete elements, as the frame's did\n            tabIndex={0}",
+          "replace": "            tabIndex={-1}"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/a11y-keyboard.e2e.ts", "--project=node"],
+      "expect": "focus fell back to the page after \\d+ Tab presses|not reached with \\d+ Tab presses"
+    },
+    {
+      "id": "W-1186/timeline-local-time-e2e",
+      "requirement": "W-1186",
+      "description": "The Version timeline reads EmDash's SQLite UTC revision times as local time again; in a browser outside UTC each version shows hours off.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "              at: utcIso(item.createdAt),",
+          "replace": "              at: item.createdAt,"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/schedule.e2e.ts", "--project=node", "-g", "W-1186"],
+      "expect": "shown .*, now "
+    },
+    {
+      "id": "W-1186/a11y-axe-box-link",
+      "requirement": "W-1186",
+      "description": "core/a11y stops flagging a nameless linked box; the audit-vs-axe comparison sees axe report link-name on a generated layout the check passed.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "    if (linked && !boxHasName(node)) {",
+          "replace": "    if (linked && !boxHasName(node) && node.id === \"\") {"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/a11y-axe.ts",
+        "--layouts",
+        "100",
+        "--seed",
+        "3",
+        "--out",
+        ".verify/a11y-axe-seed"
+      ],
+      "expect": "a11y-axe: \\d+ pages, [1-9]\\d* missed by core/a11y"
+    },
+    {
+      "id": "W-1186/tabs-orientation-on-box",
+      "requirement": "W-1186",
+      "description": "The tabs script puts aria-orientation on a Tabs element's plain box when it has no tabs (not a tablist): axe aria-allowed-attr on the published page.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/tabs/runtime.ts",
+          "search": "  if (list.getAttribute(\"role\") === \"tablist\") list.setAttribute(\"aria-orientation\", \"horizontal\");",
+          "replace": "  list.setAttribute(\"aria-orientation\", \"horizontal\");"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/astro/tabs/runtime.test.ts"],
+      "expect": "\\(fail\\).*W-1186"
+    },
+    {
+      "id": "W-1186/fair-score-faint",
+      "requirement": "W-1186",
+      "description": "The accessibility score's fair band goes back to Kumo's raw warning orange, 4.2:1 on white.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/feature-css.ts",
+          "search": ".emvb-a11y-score[data-band=\"fair\"] b, .emvb-a11y [data-band=\"fair\"] { color: color-mix(in oklab, var(--text-color-kumo-warning) 80%, var(--text-color-kumo-default)); }",
+          "replace": ".emvb-a11y-score[data-band=\"fair\"] b, .emvb-a11y [data-band=\"fair\"] { color: var(--text-color-kumo-warning); }"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/feature-css.test.ts"],
+      "expect": "\\(fail\\).*W-1186"
+    },
+    {
+      "id": "W-1186/unit-label-parentheses",
+      "requirement": "W-1186",
+      "description": "A length field's unit button is named \"Width unit (px)\" again: axe label-content-name-mismatch, the visible \"px\" isn't a word of the name.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/LengthRow.tsx",
+          "search": "aria-label={editorText(\"{label} unit: {unit}\", { label, unit })}",
+          "replace": "aria-label={editorText(\"{label} unit ({unit})\", { label, unit })}"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/settings/length-row.test.tsx"
+      ],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1186/timeline-preview-no-focus-ring",
+      "requirement": "W-1186",
+      "description": "The Version timeline's previews lose their focus ring: a keyboard user tabbing into a preview can't see where focus went.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "      data-emvb-focused={focused ? \"\" : undefined}\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/a11y-keyboard.e2e.ts", "--project=node"],
+      "expect": "Tab stops with no visible focus"
     }
   ]
 }

@@ -382,4 +382,12 @@ describe("tabs rendered by 1.1 (W-975)", () => {
     const panel = document.getElementById(tabs[1]?.getAttribute("aria-controls") ?? "");
     expect(panel?.getAttribute("aria-labelledby")).toBe(tabs[1]?.id);
   });
+  test("W-1186: Tabs with no tabs yet keep their plain box: no tablist attributes", () => {
+    document.body.innerHTML = `<div class="emvb-tabs"><div class="emvb-tab-list"></div><div class="emvb-tab-panels"></div></div>`;
+    initTabs(document);
+    // axe aria-allowed-attr: aria-orientation on a div with no tablist role (found by the box round).
+    expect(document.querySelector(".emvb-tab-list")?.outerHTML).toBe(
+      '<div class="emvb-tab-list"></div>',
+    );
+  });
 });

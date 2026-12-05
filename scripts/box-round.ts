@@ -5,7 +5,12 @@
  * critical), sideways overflow and console errors, at desktop 1440, laptop 1280 and phone 390,
  * light and dark; then the editor and admin screens. The hands-on part stays a checklist.
  *
- *   bun scripts/box-round.ts [--logs <dir>] [--port 6511] [--base <url of a running node demo>]
+ *   bun scripts/box-round.ts [--logs <dir>] [--port 6511] [--base <url of a running node demo>] [--deep]
+ *
+ * `--deep` (W-1186, verify's nightly `a11y` job) adds every admin screen and dialog and the
+ * editor's panels in light, dark, French, forced colours and the pseudo-locale; every element on
+ * one published page with forced colours, reduced motion and reflow at 200 % and 400 % zoom; a
+ * right-to-left site; long and unusual text.
  *
  * Without --base it starts the node demo itself, on fresh data in the logs folder. Findings go to
  * <logs>/findings.json with a screenshot per screen. Exits non-zero on any defect other than the
@@ -15,6 +20,9 @@ import { AxeBuilder } from "@axe-core/playwright";
 import { chromium, type Page } from "@playwright/test";
 import { mkdir, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { parentChildRefusal } from "../packages/emvb/src/core/arrange.ts";
+import { ELEMENTS, type ElementType } from "../packages/emvb/src/core/elements/index.ts";
+import type { LayoutNode } from "../packages/emvb/src/core/schema/layout.ts";
 
 const ROOT = join(import.meta.dir, "..");
 const option = (name: string) => {
@@ -24,6 +32,10 @@ const option = (name: string) => {
 const out = resolve(option("logs") ?? join(ROOT, ".verify", "box"));
 const port = Number(option("port") ?? 6511);
 const given = option("base");
+const deep = process.argv.includes("--deep");
+/** Elements that need other content to render (a form, a theme part, a collection): left out. */
+const SKIP_KIT = new Set<string>(["part-ref", "loop", "loop-empty", "form"]);
+const stub = (type: string) => ({ id: "stub", type, props: {} }) as LayoutNode;
 const base = given ?? `http://127.0.0.1:${port}`;
 const executablePath = process.env["EMVB_CHROMIUM"] ?? "/usr/bin/chromium";
 await mkdir(out, { recursive: true });
@@ -31,7 +43,12 @@ await mkdir(out, { recursive: true });
 /** Findings in EmDash's own admin chrome, not EmVB's: noted, not failed. */
 const KNOWN = [
   // EmDash's account button: its aria-label "Dev Admin" leaves out its visible initials.
-  { where: /^admin pages /, rule: "label-content-name-mismatch", html: 'aria-label="Dev Admin"' },
+  { where: /^(deep )?admin /, rule: "label-content-name-mismatch", html: 'aria-label="Dev Admin"' },
+  // EmDash's edit toolbar on public pages for a signed-in user (W-1186: seen with forced colours).
+  { where: /^deep (rtl )?public /, rule: "color-contrast", html: "emdash-tb-" },
+  // The pseudo-locale accents the score's name but not its visible "A11y" (a fixed abbreviation,
+  // also in French): an artefact of the test locale, not of any real language.
+  { where: /^deep pseudo /, rule: "label-content-name-mismatch", html: "emvb-a11y-score" },
 ];
 
 /** A value deep in a JSON answer (`at(json, "data", "item", "id")`), or undefined. */
@@ -492,6 +509,521 @@ try {
         await page.keyboard.press("Escape");
       } else note("note", `admin import html ${device}`, "no Import HTML button found");
     });
+  }
+
+  // W-1186, `--deep` (verify's nightly `a11y` job): every admin screen and dialog and the editor's
+  // panels in light, dark, French and the pseudo-locale; every element on one published page with
+  // forced colours, reduced motion, reflow at 320 px and 400 % zoom; right to left; long and
+  // unusual text. Clipping and text that skips the catalog (pseudo-locale) are notes to review.
+  if (deep) {
+    const created: [string, string][] = [];
+    const types = (Object.keys(ELEMENTS) as ElementType[]).filter((t) => !SKIP_KIT.has(t));
+    const kitNodes = types.flatMap((type, i): LayoutNode[] => {
+      let node = {
+        id: `kit${String(i).padStart(5, "0")}`,
+        ...ELEMENTS[type].defaults(),
+      } as LayoutNode;
+      if (parentChildRefusal(stub("container"), node, false)) {
+        const parent = types.find(
+          (p) =>
+            !parentChildRefusal(stub(p), node, false) &&
+            !parentChildRefusal(stub("container"), stub(p), false),
+        );
+        if (!parent) return [];
+        node = {
+          id: `kip${String(i).padStart(5, "0")}`,
+          ...ELEMENTS[parent].defaults(),
+          children: [node],
+        } as LayoutNode;
+      }
+      return [node];
+    });
+    const kitSlug = `box-kit-${tag}`;
+    const kitId = await create(
+      "emvb_pages",
+      {
+        title: "Box kit",
+        layout: layout([
+          { id: "kith0001", type: "heading", props: { text: "Every element", level: 1 } },
+          ...kitNodes,
+        ]),
+      },
+      kitSlug,
+    );
+    if (kitId) created.push(["emvb_pages", kitId]);
+    note(
+      kitId ? "ok" : "defect",
+      "deep kit page",
+      `${kitNodes.length} elements, id ${kitId || "none"}`,
+    );
+    const kitStatus = kitId ? await publish("emvb_pages", kitId) : 0;
+
+    const textSlug = `box-text-${tag}`;
+    const long = "Donaudampfschifffahrtsgesellschaftskapitän".repeat(6);
+    const textId = await create(
+      "emvb_pages",
+      {
+        title: `‏עברית · ${"\u{1F468}‍\u{1F469}‍\u{1F467}"} · ${long.slice(0, 80)}`,
+        layout: layout([
+          {
+            id: "rtlh0001",
+            type: "heading",
+            props: { text: "مرحبا بالعالم · שלום עולם", level: 1 },
+          },
+          {
+            id: "rtlt0001",
+            type: "text",
+            props: { text: "هذه صفحة تجريبية للنص من اليمين إلى اليسار، مع English و 123 داخلها." },
+          },
+          { id: "rtlb0001", type: "button", props: { text: "اقرأ المزيد ←", href: "/about" } },
+          { id: "lngt0001", type: "text", props: { text: long } },
+          {
+            id: "emjt0001",
+            type: "text",
+            props: { text: "‮evil‬ é́́́ İıß \u{1F3F3}\u{FE0F}‍\u{1F308} ‌‍" },
+          },
+          {
+            id: "lngh0001",
+            type: "heading",
+            props: { text: `${"Très long titre ".repeat(12)}`, level: 2 },
+          },
+        ]),
+      },
+      textSlug,
+    );
+    if (textId) created.push(["emvb_pages", textId]);
+    const textStatus = textId ? await publish("emvb_pages", textId) : 0;
+    note(
+      kitStatus === 200 && textStatus === 200 ? "ok" : "defect",
+      "deep fixtures published",
+      `kit ${kitStatus}, text ${textStatus}`,
+    );
+
+    /** Animations still running with reduced motion asked for (WCAG 2.3.3 / 2.2.2). */
+    const moving = () =>
+      page.evaluate(() =>
+        document
+          .getAnimations()
+          .filter((a) => a.playState === "running")
+          .map((a) => {
+            const el = (a.effect as KeyframeEffect | null)?.target as Element | null;
+            const timing = a.effect?.getComputedTiming();
+            return {
+              el: el ? `${el.tagName.toLowerCase()}.${String(el.className).slice(0, 40)}` : "?",
+              duration: Number(timing?.duration ?? 0),
+              iterations: Number(timing?.iterations ?? 1),
+            };
+          })
+          .filter((a) => a.iterations > 1 || a.duration > 5000)
+          .map((a) => `${a.el} ${a.duration}ms×${a.iterations}`),
+      );
+
+    for (const [name, path] of [
+      ["kit", `/${kitSlug}`],
+      ["text", `/${textSlug}`],
+      ["box", `/${slug}`],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- one page after another
+      await step(`deep public ${name}`, async () => {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        for (const scheme of ["light", "dark"] as const) {
+          // oxlint-disable-next-line no-await-in-loop -- one scheme after the other
+          await page.emulateMedia({
+            colorScheme: scheme,
+            reducedMotion: "no-preference",
+            forcedColors: "none",
+          });
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await visit(path);
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await audit(`deep public ${name} ${scheme}`);
+        }
+        await page.emulateMedia({ colorScheme: "light", forcedColors: "active" });
+        await visit(path);
+        await audit(`deep public ${name} forced-colors`);
+        await page.emulateMedia({ forcedColors: "none", reducedMotion: "reduce" });
+        await visit(path);
+        await page.waitForTimeout(1200);
+        const still = await moving();
+        note(
+          still.length ? "defect" : "ok",
+          `deep public ${name} reduced motion`,
+          still.length
+            ? `still moving: ${still.slice(0, 6).join(" | ")}`
+            : "nothing loops or runs past 5 s",
+        );
+        await page.emulateMedia({ reducedMotion: "no-preference" });
+        // Reflow (WCAG 1.4.10): 320 CSS px is a 1280 px window at 400 %; 640 px is 200 %.
+        for (const [zoom, width] of [
+          ["200%", 640],
+          ["400%", 320],
+        ] as const) {
+          // oxlint-disable-next-line no-await-in-loop -- one width after the other
+          await page.setViewportSize({ width, height: 800 });
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await visit(path);
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await audit(`deep public ${name} zoom ${zoom}`);
+        }
+      });
+    }
+
+    // Right to left: the site's direction in Site styles, the editor and the published pages.
+    const draft = await api("GET", "/_emdash/api/plugins/emvb/design/draft");
+    const design = at(draft.json, "data", "design") as Record<string, unknown> | undefined;
+    const saveDesign = async (next: Record<string, unknown>) => {
+      const now = await api("GET", "/_emdash/api/plugins/emvb/design/draft");
+      const saved = await api("POST", "/_emdash/api/plugins/emvb/design/save", {
+        design: next,
+        revision: at(now.json, "data", "revision") ?? null,
+      });
+      const after = await api("GET", "/_emdash/api/plugins/emvb/design/draft");
+      const published = await api("POST", "/_emdash/api/plugins/emvb/design/publish", {
+        publishedRevision: at(after.json, "data", "publishedRevision") ?? null,
+      });
+      return `${saved.status}/${published.status}`;
+    };
+    if (design) {
+      await step("deep rtl", async () => {
+        const status = await saveDesign({ ...design, direction: "rtl" });
+        note(
+          status === "200/200" ? "ok" : "defect",
+          "deep rtl site styles",
+          `save/publish ${status}`,
+        );
+        for (const [name, path] of [
+          ["text", `/${textSlug}`],
+          ["kit", `/${kitSlug}`],
+        ] as const) {
+          for (const width of [1280, 390]) {
+            // oxlint-disable-next-line no-await-in-loop -- one width after the other
+            await page.setViewportSize({ width, height: 900 });
+            // oxlint-disable-next-line no-await-in-loop -- same
+            await visit(path);
+            // oxlint-disable-next-line no-await-in-loop -- same
+            const dir = await page.evaluate(
+              () =>
+                getComputedStyle(document.querySelector(".emvb-root") ?? document.body).direction,
+            );
+            note(
+              dir === "rtl" ? "ok" : "defect",
+              `deep rtl public ${name} ${width}`,
+              `direction ${dir}`,
+            );
+            // oxlint-disable-next-line no-await-in-loop -- same
+            await audit(`deep rtl public ${name} ${width}`);
+          }
+        }
+        await page.setViewportSize({ width: 1440, height: 900 });
+        if (textId) {
+          await page.goto(`/_emdash/admin/plugins/emvb/editor?entry=${textId}`);
+          await page.locator("[data-emvb-editor] .emvb-topbar-title").waitFor({ timeout: 60_000 });
+          await page.waitForTimeout(1500);
+          const canvasDir = await page
+            .frameLocator("iframe[data-emvb-canvas]")
+            .locator(".emvb-root")
+            .first()
+            .evaluate((el) => getComputedStyle(el).direction)
+            .catch(() => "?");
+          note(
+            canvasDir === "rtl" ? "ok" : "defect",
+            "deep rtl editor canvas",
+            `direction ${canvasDir}`,
+          );
+          await audit("deep rtl editor", page, true);
+        }
+      });
+      const back = await saveDesign(design);
+      note(back === "200/200" ? "ok" : "defect", "deep rtl restored", `save/publish ${back}`);
+    } else note("defect", "deep rtl", "no design draft to change");
+
+    /** Pins `<html lang>` (EmDash sets it from its own locale) for the pseudo-locale. */
+    const pinLang = (lang: string) =>
+      context.addInitScript((value: string) => {
+        const pin = () => {
+          const html = document.documentElement;
+          if (html && html.lang !== value) html.lang = value;
+        };
+        pin();
+        // The document, not <html>: the script runs before <html> exists.
+        new MutationObserver(pin).observe(document, {
+          subtree: true,
+          childList: true,
+          attributes: true,
+          attributeFilter: ["lang"],
+        });
+      }, lang);
+
+    /** Text that skipped the catalog, and EmVB boxes too small for their (longer) words. */
+    const i18nReview = async (where: string) => {
+      const found = await page.evaluate(() => {
+        const roots = [
+          ...document.querySelectorAll(
+            '[data-emvb-editor], .emvb-pages, [data-emvb-page], [data-emvb-dialog], [role="dialog"], [role="menu"], [role="listbox"]',
+          ),
+        ];
+        const plain = new Set<string>();
+        const clipped = new Set<string>();
+        for (const root of roots) {
+          const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+          for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+            const el = n.parentElement;
+            if (
+              !el ||
+              el.closest("script, style, iframe, textarea, input, code, pre, [contenteditable]")
+            )
+              continue;
+            const text = (n.textContent ?? "").replace(/\s+/g, " ").trim();
+            if (/[A-Za-z]{3}/.test(text)) plain.add(text.slice(0, 80));
+          }
+          for (const el of root.querySelectorAll<HTMLElement>(
+            "button, [role=tab], [role=menuitem], [role=option], label, a, h1, h2, h3, legend, th",
+          )) {
+            const style = getComputedStyle(el);
+            if (el.offsetParent === null) continue;
+            const hides = /hidden|clip/.test(style.overflowX) || style.textOverflow === "ellipsis";
+            if (hides && el.scrollWidth > el.clientWidth + 1)
+              clipped.add(
+                `${el.tagName.toLowerCase()} "${(el.textContent ?? el.getAttribute("aria-label") ?? "").trim().slice(0, 50)}" ${el.scrollWidth}>${el.clientWidth}`,
+              );
+          }
+        }
+        return { plain: [...plain], clipped: [...clipped] };
+      });
+      if (where.includes("pseudo") && found.plain.length)
+        note("note", `${where} plain text`, found.plain.slice(0, 12).join(" | "));
+      if (found.clipped.length)
+        note("note", `${where} clipped`, found.clipped.slice(0, 12).join(" | "));
+      return found;
+    };
+
+    // Admin screens and the dialogs their buttons open, in each language and scheme.
+    const ADMIN = ["pages", "theme", "agents", "collections"];
+    const OPENS =
+      /^(New page|New theme part|Import HTML|Import from Elementor|Import Elementor|Export pages|Export|Import EmVB data|Nouvelle page|Nouvelle partie|Importer|Exporter)/;
+    page.on("filechooser", (chooser) => {
+      // Import EmVB data: the file this round exported, so the dialog shows its preview.
+      void chooser.setFiles(join(out, "emvb-data.json")).catch(() => undefined);
+    });
+    await step("deep export emvb data", async () => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await visit("/_emdash/admin/plugins/emvb/pages");
+      const exportButton = page.getByRole("button", { name: "Export EmVB data" });
+      await exportButton.waitFor({ timeout: 30_000 });
+      const [download] = await Promise.all([page.waitForEvent("download"), exportButton.click()]);
+      await download.saveAs(join(out, "emvb-data.json"));
+      note("ok", "deep export emvb data", "downloaded");
+    });
+    for (const [language, cookie] of [
+      ["en", "en"],
+      ["fr", "fr"],
+    ] as const) {
+      // oxlint-disable-next-line no-await-in-loop -- one language after the other
+      await context.addCookies([{ name: "emdash-locale", value: cookie, url: base }]);
+      for (const scheme of ["light", "dark"] as const)
+        for (const screen of ADMIN)
+          // oxlint-disable-next-line no-await-in-loop -- one screen at a time
+          await step(`deep admin ${screen} ${language} ${scheme}`, async () => {
+            await page.emulateMedia({
+              colorScheme: scheme,
+              forcedColors: "none",
+              reducedMotion: "reduce",
+            });
+            await page.setViewportSize({ width: 1440, height: 900 });
+            await visit(`/_emdash/admin/plugins/emvb/${screen}`);
+            await page
+              .locator("[data-emvb-page], .emvb-pages, main h1")
+              .first()
+              .waitFor({ timeout: 30_000 });
+            await page.waitForTimeout(600);
+            await audit(`deep admin ${screen} ${language} ${scheme}`);
+            const buttons = await page.getByRole("button").all();
+            const names: string[] = [];
+            for (const button of buttons) {
+              // oxlint-disable-next-line no-await-in-loop -- reads names one by one
+              const label = (
+                (await button.getAttribute("aria-label")) ??
+                (await button.innerText().catch(() => ""))
+              ).trim();
+              if (OPENS.test(label) && !names.includes(label)) names.push(label);
+            }
+            for (const label of names) {
+              // oxlint-disable-next-line no-await-in-loop -- one dialog at a time
+              await page
+                .getByRole("button", { name: label, exact: true })
+                .first()
+                .click({ timeout: 5000 })
+                .catch(() => undefined);
+              const dialog = page.getByRole("dialog").last();
+              // oxlint-disable-next-line no-await-in-loop -- same
+              const open = await dialog.waitFor({ state: "visible", timeout: 4000 }).then(
+                () => true,
+                () => false,
+              );
+              if (!open) continue;
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await page.waitForTimeout(600);
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await audit(`deep admin ${screen} ${language} ${scheme} dialog ${label}`);
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await page.keyboard.press("Escape");
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await dialog
+                .waitFor({ state: "hidden", timeout: 4000 })
+                .catch(() =>
+                  note("defect", `deep admin ${screen} dialog ${label}`, "Escape didn't close it"),
+                );
+            }
+          });
+    }
+    await context.addCookies([{ name: "emdash-locale", value: "en", url: base }]);
+
+    // The editor: every left tab, an element's every settings tab, and the top bar's dialogs.
+    const editorRound = async (where: string) => {
+      await page.setViewportSize({ width: 1440, height: 900 });
+      await page.goto(`/_emdash/admin/plugins/emvb/editor?entry=${kitId || pageId}`);
+      const ui = page.locator("[data-emvb-editor]");
+      await ui.locator(".emvb-topbar-title").waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(1200);
+      await audit(`${where} page`, page, true);
+      await i18nReview(where);
+      const left = ui.getByRole("tablist").first();
+      for (const tab of await left.getByRole("tab").all()) {
+        // oxlint-disable-next-line no-await-in-loop -- one tab at a time
+        const name = (await tab.textContent())?.trim() ?? "?";
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await tab.click();
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.waitForTimeout(500);
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await audit(`${where} left ${name}`, page, true);
+      }
+      // An element picked in Layers opens its settings; each of their tabs.
+      const layersTab = ui.getByRole("tab", { name: /^(Layers|Calques|.*Ļàýéŕš.*)$/ });
+      if (await layersTab.count()) {
+        await layersTab.first().click();
+        const item = ui.getByRole("treeitem").nth(2);
+        if (await item.count()) {
+          await item.click();
+          await page.waitForTimeout(600);
+          const tablists = await ui.getByRole("tablist").all();
+          for (const list of tablists.slice(1)) {
+            for (const tab of await list.getByRole("tab").all()) {
+              // oxlint-disable-next-line no-await-in-loop -- one tab at a time
+              const name = (await tab.textContent())?.trim() ?? "?";
+              // oxlint-disable-next-line no-await-in-loop -- same
+              if (!(await tab.isVisible())) continue;
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await tab.click();
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await page.waitForTimeout(500);
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await audit(`${where} settings ${name}`, page, true);
+              // oxlint-disable-next-line no-await-in-loop -- same
+              await i18nReview(`${where} settings ${name}`);
+            }
+          }
+        }
+      }
+      // Top bar dialogs and the Site styles drawer (its History and Compare too).
+      const bar = ui.locator(".emvb-topbar");
+      for (const button of await bar.getByRole("button").all()) {
+        // oxlint-disable-next-line no-await-in-loop -- one button at a time
+        const name = (
+          (await button.getAttribute("aria-label")) ??
+          (await button.textContent()) ??
+          ""
+        ).trim();
+        if (
+          !name ||
+          /^(Publish|Publier|Save|Enregistrer|Undo|Redo|Annuler|Rétablir|Exit|Quitter)/i.test(
+            name,
+          ) ||
+          /Þûƀļîšĥ|Šàṽé|Ûñðö|Ŕéðö|Éẋîţ/.test(name)
+        )
+          continue;
+        // oxlint-disable-next-line no-await-in-loop -- same
+        if (!(await button.isVisible()) || (await button.isDisabled())) continue;
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await button.click().catch(() => undefined);
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.waitForTimeout(700);
+        const dialog = page
+          .locator('[role="dialog"]:visible, [data-emvb-drawer]:visible, [role="menu"]:visible')
+          .last();
+        // oxlint-disable-next-line no-await-in-loop -- same
+        if (!(await dialog.count())) continue;
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await audit(`${where} opens ${name.slice(0, 40)}`, page, true);
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await i18nReview(`${where} opens ${name.slice(0, 40)}`);
+        for (const inner of [/^(History|Historique)/, /^(Compare|Comparer)/]) {
+          const more = dialog
+            .getByRole("button", { name: inner })
+            .or(dialog.getByRole("tab", { name: inner }));
+          // oxlint-disable-next-line no-await-in-loop -- same
+          if (!(await more.count())) continue;
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await more
+            .first()
+            .click()
+            .catch(() => undefined);
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await page.waitForTimeout(700);
+          // oxlint-disable-next-line no-await-in-loop -- same
+          await audit(
+            `${where} opens ${name.slice(0, 30)} ${String(inner).slice(2, 9)}`,
+            page,
+            true,
+          );
+        }
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.keyboard.press("Escape");
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.keyboard.press("Escape");
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.waitForTimeout(300);
+      }
+    };
+    for (const scheme of ["light", "dark"] as const)
+      // oxlint-disable-next-line no-await-in-loop -- one scheme after the other
+      await step(`deep editor ${scheme}`, async () => {
+        await page.emulateMedia({
+          colorScheme: scheme,
+          forcedColors: "none",
+          reducedMotion: "reduce",
+        });
+        await editorRound(`deep editor ${scheme}`);
+      });
+    await context.addCookies([{ name: "emdash-locale", value: "fr", url: base }]);
+    await step("deep editor fr", async () => {
+      await page.emulateMedia({ colorScheme: "light" });
+      await editorRound("deep editor fr");
+    });
+    await context.addCookies([{ name: "emdash-locale", value: "en", url: base }]);
+    await step("deep editor forced-colors", async () => {
+      await page.emulateMedia({ colorScheme: "light", forcedColors: "active" });
+      await editorRound("deep editor forced-colors");
+      await page.emulateMedia({ forcedColors: "none" });
+    });
+    // The pseudo-locale last: its init script stays on the context.
+    await pinLang("en-XA");
+    await step("deep pseudo", async () => {
+      for (const screen of ADMIN) {
+        // oxlint-disable-next-line no-await-in-loop -- one screen at a time
+        await visit(`/_emdash/admin/plugins/emvb/${screen}`);
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.waitForTimeout(800);
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await i18nReview(`deep pseudo admin ${screen}`);
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await page.screenshot({ path: `${out}/deep-pseudo-admin-${screen}.png`, fullPage: true });
+      }
+      await editorRound("deep pseudo editor");
+    });
+    await Promise.all(
+      created.map(([collection, id]) => api("DELETE", `/_emdash/api/content/${collection}/${id}`)),
+    );
   }
 
   const emvbErrors = consoleErrors.filter(

@@ -65,7 +65,7 @@ describe("length field unit selector (W-088)", () => {
     expect(unitsFor("letterSpacing")).toEqual(["px", "rem", "em"]);
     expect(unitsFor("fontSize")).toEqual(["px", "rem", "em", "%", "vw", "vh"]);
     await row("letterSpacing");
-    expect(unitButton()?.getAttribute("aria-label")).toBe("Letter spacing unit (px)");
+    expect(unitButton()?.getAttribute("aria-label")).toBe("Letter spacing unit: px");
     await act(async () => unitButton()?.click());
     await settle();
     expect(unitOptions()).toEqual(["px", "rem", "em"]);
@@ -178,7 +178,7 @@ describe("Line height units (W-125)", () => {
   test("a bare number in Line height is a multiple of the font size (em), not pixels", async () => {
     expect(unitsFor("lineHeight")).toEqual(["em", "px", "rem", "%", "x"]);
     await row("lineHeight");
-    expect(unitButton()?.getAttribute("aria-label")).toBe("Line height unit (em)");
+    expect(unitButton()?.getAttribute("aria-label")).toBe("Line height unit: em");
     await type("1.1");
     await type("24px", "enter");
     expect(patches).toEqual([

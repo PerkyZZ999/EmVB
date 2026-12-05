@@ -231,22 +231,18 @@ function largeText(node: LayoutNode, design: DesignSystem): boolean {
 /**
  * W-798: whether a linked box has anything inside for its link name: text, a heading, a label, a
  * non-decorative image's alt, or an icon's or SVG's title. Bound and dynamic content counts, as
- * its text isn't known here.
+ * its text isn't known here; a binding of anything else (a box's own link, W-1186) doesn't.
  */
 function boxHasName(node: LayoutNode): boolean {
-  if (
-    node.bind ||
-    node.type.startsWith("post-") ||
-    node.type === "loop" ||
-    node.type === "part-ref"
-  )
+  if (node.type.startsWith("post-") || node.type === "loop" || node.type === "part-ref")
     return true;
   const props = node.props as Record<string, unknown>;
   const decorative = props["decorative"] === true;
+  const says = (key: string) => spoken(props[key]) !== "" || node.bind?.[key] !== undefined;
   const named =
     node.type === "image" || node.type === "icon" || node.type === "svg"
-      ? !decorative && spoken(node.type === "image" ? props["alt"] : props["title"]) !== ""
-      : ["text", "title", "label", "summary", "caption"].some((key) => spoken(props[key]) !== "");
+      ? !decorative && says(node.type === "image" ? "alt" : "title")
+      : ["text", "title", "label", "summary", "caption"].some(says);
   if (named) return true;
   return isParentNode(node) && node.children.some(boxHasName);
 }
@@ -776,7 +772,11 @@ export function auditPage(
       }
       lastLevel = level;
     }
-    if (boxBecomesLink(node) && !boxHasName(node)) {
+    // W-1186: a box whose link is only bound (a Loop card's permalink) is a link on the page too.
+    const linked = node.bind?.["href"]
+      ? boxBecomesLink({ ...node, props: { ...node.props, href: "/" } } as LayoutNode)
+      : boxBecomesLink(node);
+    if (linked && !boxHasName(node)) {
       add({
         nodeId: node.id,
         rule: "link-name",

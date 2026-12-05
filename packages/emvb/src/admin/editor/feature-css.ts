@@ -103,12 +103,14 @@ export const FEATURE_CSS = `
 .emvb-timeline-frames figure { margin: 0; }
 .emvb-timeline-frames figcaption { font-size: 12px; color: var(--text-color-kumo-subtle); margin-bottom: 4px; }
 .emvb-timeline-frame { width: 100%; height: 260px; border: 1px solid var(--color-kumo-line); border-radius: 6px; background: var(--color-kumo-base); }
+/* W-1186: a preview is a Tab stop (its page scrolls with the arrow keys); show when it has focus. */
+.emvb-timeline-frame[data-emvb-focused] { outline: 2px solid var(--color-kumo-brand); outline-offset: 2px; }
 .emvb-timeline-changes { margin: 8px 0; padding: 0; list-style: none; font-size: 13px; display: grid; gap: 4px; }
 .emvb-timeline-changes > li { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
 .emvb-timeline-kind { font-weight: 600; }
 .emvb-timeline-changes > li[data-kind="added"] .emvb-timeline-kind { color: var(--text-color-kumo-success); }
 .emvb-timeline-changes > li[data-kind="removed"] .emvb-timeline-kind { color: var(--text-color-kumo-danger); }
-.emvb-timeline-changes > li[data-kind="changed"] .emvb-timeline-kind { color: var(--text-color-kumo-warning); }
+.emvb-timeline-changes > li[data-kind="changed"] .emvb-timeline-kind { color: color-mix(in oklab, var(--text-color-kumo-warning) 80%, var(--text-color-kumo-default)); }
 .emvb-tokens-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; align-items: end; }
 .emvb-tokens-grid > label, .emvb-tokens-field { display: grid; gap: 4px; min-width: 0; }
 .emvb-tokens-fluid { display: flex !important; align-items: center; gap: 4px; font-size: 12px; }
@@ -123,13 +125,14 @@ export const FEATURE_CSS = `
 .emvb-tokens-preview code { font-size: 11px; color: var(--text-color-kumo-subtle); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 120px; }
 .emvb-a11y-score { height: 28px; padding: 0 8px; border: 1px solid var(--color-kumo-line); border-radius: 999px; background: transparent; color: var(--text-color-kumo-default); font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; }
 .emvb-a11y-score[data-band="good"] b, .emvb-a11y [data-band="good"] { color: var(--text-color-kumo-success); }
-.emvb-a11y-score[data-band="fair"] b, .emvb-a11y [data-band="fair"] { color: var(--text-color-kumo-warning); }
+/* W-1186: Kumo's warning orange is 4.2:1 on white, under 4.5:1 for text; a fifth of the text colour takes it past in light and dark. */
+.emvb-a11y-score[data-band="fair"] b, .emvb-a11y [data-band="fair"] { color: color-mix(in oklab, var(--text-color-kumo-warning) 80%, var(--text-color-kumo-default)); }
 .emvb-a11y-score[data-band="poor"] b, .emvb-a11y [data-band="poor"] { color: var(--text-color-kumo-danger); }
 .emvb-a11y-score:focus-visible { outline: 2px solid var(--color-kumo-brand); outline-offset: 1px; }
 .emvb-a11y-issues { margin: 12px 0; padding: 0; list-style: none; display: grid; gap: 8px; max-height: 50vh; overflow-y: auto; }
 .emvb-a11y-issues > li { display: flex; gap: 8px; align-items: flex-start; justify-content: space-between; font-size: 13px; padding-left: 8px; border-left: 3px solid var(--color-kumo-warning); }
 .emvb-a11y-issues > li[data-severity="error"] { border-left-color: var(--color-kumo-danger); }
-.emvb-a11y-severity { flex: none; margin-top: 2px; color: var(--text-color-kumo-warning); }
+.emvb-a11y-severity { flex: none; margin-top: 2px; color: color-mix(in oklab, var(--text-color-kumo-warning) 80%, var(--text-color-kumo-default)); }
 .emvb-a11y-issues > li[data-severity="error"] .emvb-a11y-severity { color: var(--text-color-kumo-danger); }
 .emvb-a11y-what { flex: 1 1 auto; min-width: 0; }
 .emvb-a11y-actions { display: flex; gap: 8px; justify-content: flex-end; }

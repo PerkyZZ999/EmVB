@@ -244,7 +244,7 @@ describe("link state follows the values (W-149)", () => {
 
 describe("unit fields (W-151)", () => {
   const unitButton = (name: string) =>
-    document.querySelector(`button[aria-label^="${name} unit ("]`) as HTMLButtonElement;
+    document.querySelector(`button[aria-label^="${name} unit: "]`) as HTMLButtonElement;
   async function openUnits(name: string) {
     await act(async () => unitButton(name).click());
     await settle();

@@ -26,6 +26,7 @@ import { KNOWN_NODE_SCHEMAS } from "../core/schema/layout.ts";
 import { requiredFieldIssues, requiredFieldIssueText } from "../core/forms/binding.ts";
 import { isFormNode } from "../core/schema/layout.ts";
 import { forEachNode, nodeChildren } from "../core/tree-ops.ts";
+import { utcIso } from "../core/utc-time.ts";
 import { McpToolError } from "./errors.ts";
 import { extensionJsonSchema, registeredExtensionElements } from "./extensions.ts";
 import type { EmvbPorts, PageRecord } from "./ports.ts";
@@ -545,13 +546,6 @@ export const ListVersionsOutput = z.object({
     }),
   ),
 });
-
-/**
- * W-805: EmDash stores revision times as SQLite UTC text ("2026-10-21 03:17:01") with no zone, so
- * an agent read them as local time. Hand them out as ISO 8601 UTC instead.
- */
-const utcIso = (at: string) =>
-  /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}(\.\d+)?$/.test(at) ? `${at.replace(" ", "T")}Z` : at;
 
 export async function listVersions(ports: EmvbPorts, input: z.infer<typeof ListVersionsInput>) {
   const page = await ports.getPage(input.pageId);

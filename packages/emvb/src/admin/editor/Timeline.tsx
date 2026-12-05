@@ -14,6 +14,7 @@ import {
   type Layout,
   type SectionChange,
 } from "../../core/index.ts";
+import { utcIso } from "../../core/utc-time.ts";
 import { ApiError, requestJson, type Fetcher } from "../api.ts";
 import { MAX_VERSION_NAME_LENGTH, PLUGIN_ID } from "../../constants.ts";
 import { elementName } from "./element-chrome.ts";
@@ -125,7 +126,7 @@ function useRevisions(fetcher: Fetcher, collection: string, entryId: string, ope
             const agent = agents.get(item.id);
             const version: TimelineVersion = {
               id: item.id,
-              at: item.createdAt,
+              at: utcIso(item.createdAt),
               layout: revisionLayout(item.data),
             };
             if (agent) version.agent = { tool: agent.tool, summary: agent.summary };
@@ -232,12 +233,21 @@ function Snapshot({
   // W-811: an empty sandbox gave the picture an opaque origin, so the host's own stylesheets were
   // cross-origin requests the host refused (403), and the picture lost the site's styles. Like the
   // canvas, it keeps its origin and still runs no scripts.
+  // W-1186: a Tab stop (the picture scrolls with the arrow keys). Focus moves into the frame's
+  // page, so neither :focus nor the frame's own focus event fires: its window's events drive the ring.
+  const [focused, setFocused] = React.useState(false);
   return (
     <iframe
       className="emvb-timeline-frame"
       title={title}
       sandbox="allow-same-origin"
       srcDoc={doc}
+      data-emvb-focused={focused ? "" : undefined}
+      onLoad={(event) => {
+        const view = event.currentTarget.contentWindow;
+        view?.addEventListener("focus", () => setFocused(true));
+        view?.addEventListener("blur", () => setFocused(false));
+      }}
     />
   );
 }

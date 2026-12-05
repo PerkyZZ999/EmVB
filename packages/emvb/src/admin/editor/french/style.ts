@@ -180,7 +180,7 @@ export const FRENCH_STYLE: Record<string, string> = {
   ", or auto": ", ou auto",
   ". A range such as 32–56 grows from phones to large screens (px)":
     ". Une plage comme 32–56 s’agrandit des téléphones aux grands écrans (px)",
-  "{label} unit ({unit})": "{label} : unité ({unit})",
+  "{label} unit: {unit}": "{label}, unité : {unit}",
   "{label} unit": "{label} : unité",
   "× (no unit)": "× (sans unité)",
   "{label} slider": "{label} : curseur",

@@ -2968,7 +2968,7 @@ exports[`ClassesSection list, filter, duplicate, delete, create: editing 1`] = `
               label aria-hidden="true" for="(generated)"
               input.emvb-mono aria-label="Gap" aria-labelledby="(generated)" value=""
               div.emvb-unit-addon data-slot="input-group-addon-end"
-                button.emvb-unit-btn aria-expanded="false" aria-haspopup="menu" aria-label="Gap unit (px)" data-emvb-unit="px" tabindex="0" type="button"
+                button.emvb-unit-btn aria-expanded="false" aria-haspopup="menu" aria-label="Gap unit: px" data-emvb-unit="px" tabindex="0" type="button"
                   "px"
                   svg aria-hidden="true"
                     path
