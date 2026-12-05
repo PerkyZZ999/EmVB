@@ -49424,8 +49424,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/elements/marketing.ts",
-          "search": "  const query = encodeURIComponent(address.trim());",
-          "replace": "  const query = address.trim();"
+          "search": "  const query = encodeURIComponent(address.trim().replace(/[\\uD800-\\uDFFF]/gu, \"\\uFFFD\"));",
+          "replace": "  const query = address.trim().replace(/[\\uD800-\\uDFFF]/gu, \"\\uFFFD\");"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/core/elements/marketing.test.ts"],
@@ -60547,6 +60547,132 @@
       ],
       "command": ["bun", "test", "packages/emvb/test/server/agent-schedule.test.ts"],
       "expect": "\\(fail\\).*is refused while agents may not publish pages"
+    },
+    {
+      "id": "W-1160/nesting-form-in-form-missed",
+      "requirement": "W-1160 generator self-check",
+      "description": "nestingIssues stops tracking that a child sits in a form, so a form or Search form inside a form (and a field in a nested box of a form) is no longer reported.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/nesting.ts",
+          "search": "      walk(child, at, inForm || isFormNode(child));",
+          "replace": "      walk(child, at, inForm);"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/arbitraries/layout.property.test.ts"],
+      "expect": "\\(fail\\).*(every mutation is caught with its own code|every generated layout passes validateLayout and nestingIssues)"
+    },
+    {
+      "id": "W-1160/fc-seed-ignored",
+      "requirement": "W-1160 run settings",
+      "description": "fcParams ignores EMVB_FC_SEED, so a printed seed no longer replays a failure.",
+      "edits": [
+        {
+          "file": "packages/emvb/test/arbitraries/fc.ts",
+          "search": "  if (seed !== undefined && seed !== \"\") params.seed = Number(seed) | 0;\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/arbitraries/fc.property.test.ts"],
+      "expect": "\\(fail\\).*EMVB_FC_SEED makes a run repeat exactly"
+    },
+    {
+      "id": "W-1160/replay-path-dropped",
+      "requirement": "W-1160 failure report",
+      "description": "The replay command leaves out EMVB_FC_PATH, so it reruns the whole search instead of the shrunk counterexample.",
+      "edits": [
+        {
+          "file": "packages/emvb/test/arbitraries/fc.ts",
+          "search": "  const path = details.counterexamplePath ? ` EMVB_FC_PATH=${details.counterexamplePath}` : \"\";",
+          "replace": "  const path = \"\";"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/arbitraries/fc.property.test.ts"],
+      "expect": "\\(fail\\).*a failure prints seed, path, the shrunk counterexample and a replay command"
+    },
+    {
+      "id": "W-1160/font-face-src-protocol-relative",
+      "requirement": "W-1160 design generator self-check",
+      "description": "A custom font face's src may start with //, so a design can load fonts from another host.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/schema/design.ts",
+          "search": "    .regex(/^\\/(?!\\/)/, \"Use a font file on this site (a path starting with /)\"),",
+          "replace": "    .regex(/^\\//, \"Use a font file on this site (a path starting with /)\"),"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/arbitraries/design.property.test.ts"],
+      "expect": "\\(fail\\).*every mutation is refused with its own code"
+    },
+    {
+      "id": "W-1160/extension-two-slots-kept",
+      "requirement": "W-1160 extension generator self-check",
+      "description": "normalizeExtension keeps an element that declares two slots (extensionApi 1.5 allows one).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/normalize.ts",
+          "search": "  if ((element.slots?.length ?? 0) > 1) return undefined;\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/arbitraries/inputs.property.test.ts"],
+      "expect": "\\(fail\\).*a broken one is refused, or loses exactly the broken element"
+    },
+    {
+      "id": "W-1160/verify-default-runs-quality",
+      "requirement": "W-1160 verify profiles",
+      "description": "Plain verify (no profile) also takes the quality jobs, so today's verify changes.",
+      "edits": [
+        {
+          "file": "scripts/verify-plan.ts",
+          "search": "const tags = new Set<Tag>(profile ? PROFILE_TAGS[profile] : [\"verify\"]);",
+          "replace": "const tags = new Set<Tag>(profile ? PROFILE_TAGS[profile] : [\"verify\", \"quality\"]);"
+        }
+      ],
+      "command": ["bun", "test", "scripts/verify-plan.test.ts"],
+      "expect": "\\(fail\\).*without a profile, verify and verify:release take only their own jobs"
+    },
+    {
+      "id": "W-1160/weekly-takes-every-part",
+      "requirement": "W-1160 verify profiles",
+      "description": "A weekly run takes every part instead of one, so it no longer fits a night.",
+      "edits": [
+        {
+          "file": "scripts/verify-plan.ts",
+          "search": "(profile !== \"weekly\" || job.part === undefined || job.part === part)",
+          "replace": "(profile !== \"weekly\" || job.part === undefined || part !== undefined)"
+        }
+      ],
+      "command": ["bun", "test", "scripts/verify-plan.test.ts"],
+      "expect": "\\(fail\\).*a weekly run takes one part, so each night fits"
+    },
+    {
+      "id": "W-1160/summary-json-drops-seeds",
+      "requirement": "W-1160 summary.json",
+      "description": "summary.json leaves out the seeds a job ran with, so a nightly failure can't be replayed from it.",
+      "edits": [
+        {
+          "file": "scripts/verify-plan.ts",
+          "search": "        Object.entries(o.job.env ?? {}).filter(([key]) => SEED_ENV.has(key)),",
+          "replace": "        Object.entries(o.job.env ?? {}).filter(([key]) => SEED_ENV.has(key) && key.endsWith(\"RUNS\")),"
+        }
+      ],
+      "command": ["bun", "test", "scripts/verify-plan.test.ts"],
+      "expect": "\\(fail\\).*summary.json has the run and, per job, result, duration, peak memory and seeds"
+    },
+    {
+      "id": "W-1160/map-lone-surrogate-throws",
+      "requirement": "W-1160 render totality (found by the exploratory pass)",
+      "description": "A Map address with a lone surrogate goes straight to encodeURIComponent again, which throws a URIError and takes the whole page render down.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/elements/marketing.ts",
+          "search": "  const query = encodeURIComponent(address.trim().replace(/[\\uD800-\\uDFFF]/gu, \"\\uFFFD\"));",
+          "replace": "  const query = encodeURIComponent(address.trim());"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/elements/marketing.test.ts"],
+      "expect": "\\(fail\\).*an address with a lone surrogate renders instead of throwing"
     }
   ]
 }

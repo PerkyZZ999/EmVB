@@ -47,7 +47,11 @@
     "smoke:stock": "bun scripts/stock-smoke.ts",
     "smoke:box": "bun scripts/box-round.ts",
     "verify": "bun scripts/verify.ts",
-    "verify:release": "bun scripts/verify.ts --release"
+    "verify:release": "bun scripts/verify.ts --release",
+    "verify:quality": "bun scripts/verify.ts --profile quality",
+    "verify:nightly": "bun scripts/verify.ts --profile nightly",
+    "verify:weekly": "bun scripts/verify.ts --profile weekly",
+    "verify:battle": "bun scripts/verify.ts --profile battle"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
@@ -58,6 +62,7 @@
     "@types/bun": "1.4.5",
     "evlog": "2.38.0",
     "fallow": "3.51.0",
+    "fast-check": "4.11.0",
     "happy-dom": "21.0.4",
     "lucide-static": "1.84.0",
     "oxfmt": "0.81.0",

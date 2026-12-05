@@ -7,12 +7,23 @@
  *                             release, plus e2e:prod, pack:smoke and the release tarballs, the stock
  *                             EmDash install smoke and the box round
  *
+ *   bun run verify --profile pr|quality|nightly|weekly|battle   (W-1160; scripts verify:quality,
+ *                             verify:nightly, verify:weekly, verify:battle)
+ *     pr       today's verify plus the generative tests (properties, models, fuzzing) at 100 runs
+ *     quality  only the generative tests, at 100 runs
+ *     nightly  today's verify plus the generative tests at 10,000 runs, seeded from the date
+ *     weekly   one part of the weekly jobs (--part n, default by weekday, Monday part 1); each
+ *              part fits one 03:00–05:00 night
+ *     battle   verify:release plus every profile's jobs (all weekly parts)
+ *   With no profile, verify and verify:release run exactly the jobs they ran before W-1160.
+ *
  *   Options: --since <ref> (seeds changed since; default main's merge-base, or the last release)
  *            --all-seeds   (the whole manifest)        --logs <dir>  (default .verify/<time>)
  *            --budget <GB> (memory for all jobs, 24)   --cpu <n>     (cores to fill, all)
  *            --only a,b / --skip a,b (job names)       --dry-run     (print the plan)
  *            --e2e-shards 2,2 (e2e runs for the node and Cloudflare demos), --seed-jobs n,
- *            --seed-lanes n, --no-cap (no systemd memory caps)
+ *            --seed-lanes n, --no-cap (no systemd memory caps), --part n (weekly),
+ *            --fc-seed n (the generative tests' seed; default random, nightly the date)
  *
  * Each job runs in its own systemd scope with its memory cap (MemoryMax, no swap) and its own log
  * in the logs folder; a job starts only when its cap fits in the budget, and its cores in the
@@ -26,13 +37,21 @@ import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
 import {
+  nightlySeed,
   planProblems,
   previousRelease,
+  profileJobs,
+  PROFILES,
+  propertyRuns,
   startable,
+  summaryJson,
   summaryTable,
+  weeklyPart,
   type Budget,
   type Job,
   type Outcome,
+  type Profile,
+  type RunInfo,
 } from "./verify-plan.ts";
 
 const ROOT = join(import.meta.dir, "..");
@@ -53,7 +72,12 @@ async function git(...args: string[]): Promise<string> {
   return out.trim();
 }
 
-const release = flag("release");
+const profileOption = option("profile");
+if (profileOption !== undefined && !(PROFILES as readonly string[]).includes(profileOption)) {
+  throw new Error(`--profile must be one of ${PROFILES.join(", ")}`);
+}
+const profile = profileOption as Profile | undefined;
+const release = flag("release") || profile === "battle";
 const version = (
   JSON.parse(readFileSync(join(ROOT, "packages/emvb/package.json"), "utf8")) as { version: string }
 ).version;
@@ -228,9 +252,9 @@ const jobs: Job[] = [
   },
 ];
 
-if (release) {
+{
   const tarballs = join(logs, "tarballs");
-  jobs.push(
+  const releaseJobs: Job[] = [
     ...(["node", "cloudflare"] as const).map((platform): Job => ({
       name: `e2e-prod-${platform === "node" ? "node" : "cf"}`,
       title: `public pages on the ${platform} demo's production build`,
@@ -296,12 +320,90 @@ if (release) {
       memGB: 7,
       cpu: 2,
     },
-  );
+  ];
+  for (const job of releaseJobs) job.tags = ["release"];
+  jobs.push(...releaseJobs);
+}
+
+/**
+ * W-1160: the generative tests (fast-check properties, models, fuzz targets: `*.property.test.ts`,
+ * `*.model.test.ts`, `*.fuzz.test.ts`), with this run's size and seed. The seed is always set and
+ * logged: random for a pull request, the date at night, so a failure replays from the summary.
+ */
+const fcRuns = propertyRuns(profile);
+const nightly = profile === "nightly" || profile === "battle";
+const fcSeed = Number(
+  option("fc-seed") ?? (nightly ? nightlySeed(new Date()) : Math.floor(Math.random() * 2 ** 31)),
+);
+jobs.push({
+  name: "properties",
+  title: `property, model and fuzz tests, ${fcRuns} runs each, seed ${fcSeed}`,
+  // A path filter per kind; at 10,000 runs one property takes minutes, not bun's 5 s default.
+  command: [
+    "bun",
+    "test",
+    "--timeout",
+    String(nightly ? 20 * 60_000 : 60_000),
+    ".property.test.",
+    ".model.test.",
+    ".fuzz.test.",
+  ],
+  env: { EMVB_FC_RUNS: String(fcRuns), EMVB_FC_SEED: String(fcSeed) },
+  memGB: 3,
+  cpu: 1,
+  short: !nightly,
+  maxMinutes: nightly ? 90 : 15,
+  tags: ["quality"],
+});
+
+/**
+ * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
+ * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
+ */
+jobs.push(
+  {
+    name: "seeds-all-unit",
+    title: "every seeded bug without the demos, uncached",
+    command: ["bun", "scripts/seeded-bug.ts", "--kind", "unit", "--jobs", String(seedJobs)],
+    excludes: ["seeds-unit"],
+    memGB: Math.ceil(seedJobs * 1.5 + 2),
+    cpu: seedJobs + 4,
+    maxMinutes: 115,
+    tags: ["weekly"],
+    part: 1,
+  },
+  {
+    name: "seeds-all-e2e",
+    title: `every seeded bug on the demos, uncached, ${seedLanes} warm lanes`,
+    command: [
+      "bun",
+      "scripts/seeded-bug.ts",
+      "--kind",
+      "e2e",
+      "--jobs",
+      "2",
+      "--e2e-lanes",
+      String(seedLanes),
+    ],
+    // The same lane ports and worktrees as seeds-e2e.
+    excludes: ["seeds-e2e"],
+    memGB: seedLanes * 5 + 2,
+    cpu: seedLanes * 2,
+    maxMinutes: 115,
+    tags: ["weekly"],
+    part: 2,
+  },
+);
+const weeklyParts = Math.max(1, ...jobs.map((j) => j.part ?? 1));
+const part =
+  profile === "weekly" ? Number(option("part") ?? weeklyPart(new Date(), weeklyParts)) : undefined;
+if (part !== undefined && !(part >= 1 && part <= weeklyParts)) {
+  throw new Error(`--part must be 1 to ${weeklyParts}`);
 }
 
 const only = list("only");
 const skipped = list("skip");
-const plan = jobs.filter(
+const plan = profileJobs(jobs, profile, release, part).filter(
   (j) => (only.length === 0 || only.includes(j.name)) && !skipped.includes(j.name),
 );
 // Keep `after` and `excludes` to jobs in this run.
@@ -314,12 +416,18 @@ const problems = planProblems(plan, budget);
 if (problems.length > 0) throw new Error(problems.join("\n"));
 
 const print = (line: string) => process.stdout.write(`${line}\n`);
+const runName: RunInfo["profile"] = profile ?? (release ? "release" : "verify");
 print(
-  `verify${release ? ":release" : ""} ${version}: ${plan.length} jobs, budget ${budget.memGB} GB / ${budget.cpu} cores${capped ? "" : " (no memory caps: systemd-run missing or --no-cap)"}; logs in ${logs}`,
+  `verify${profile ? ` --profile ${profile}${part ? ` part ${part}/${weeklyParts}` : ""}` : release ? ":release" : ""} ${version}: ${plan.length} jobs, budget ${budget.memGB} GB / ${budget.cpu} cores${capped ? "" : " (no memory caps: systemd-run missing or --no-cap)"}; logs in ${logs}`,
 );
 if (flag("dry-run")) {
   for (const job of plan)
-    print(`  ${job.name.padEnd(14)} ${String(job.memGB).padStart(3)} GB  ${job.command.join(" ")}`);
+    print(
+      `  ${job.name.padEnd(14)} ${String(job.memGB).padStart(3)} GB  ${Object.entries(job.env ?? {})
+        .filter(([key]) => key.startsWith("EMVB_FC_"))
+        .map(([key, value]) => `${key}=${value} `)
+        .join("")}${job.command.join(" ")}`,
+    );
   process.exit(0);
 }
 await mkdir(logs, { recursive: true });
@@ -335,7 +443,14 @@ const WRAP = [
   "exit $rc",
 ].join("\n");
 
-type Live = { job: Job; proc: ReturnType<typeof Bun.spawn>; started: number; stats: string };
+type Live = {
+  job: Job;
+  proc: ReturnType<typeof Bun.spawn>;
+  started: number;
+  stats: string;
+  timer?: ReturnType<typeof setTimeout>;
+  timedOut?: boolean;
+};
 const live = new Map<string, Live>();
 const outcomes = new Map<string, Outcome>();
 const done = new Set<string>();
@@ -374,11 +489,20 @@ function launch(job: Job): Live {
   });
   closeSync(log);
   print(`[${(elapsed() / 60).toFixed(1)} min] start ${job.name}: ${job.command.join(" ")}`);
-  return { job, proc, started: elapsed(), stats };
+  const run: Live = { job, proc, started: elapsed(), stats };
+  if (job.maxMinutes !== undefined) {
+    run.timer = setTimeout(() => {
+      run.timedOut = true;
+      void stop(run);
+    }, job.maxMinutes * 60_000);
+  }
+  return run;
 }
 
-async function finish({ job, proc, started, stats }: Live) {
+async function finish(run: Live) {
+  const { job, proc, started, stats } = run;
   const code = await proc.exited;
+  clearTimeout(run.timer);
   const seconds = elapsed() - started;
   const numbers = existsSync(stats) ? (await readFile(stats, "utf8")).trim().split("\n") : [];
   const peakGB = numbers[0] ? Number(numbers[0]) / 2 ** 30 : undefined;
@@ -397,7 +521,12 @@ async function finish({ job, proc, started, stats }: Live) {
     peakGB: residentPeak.get(job.name) ?? peakGB,
     cgroupPeakGB: peakGB,
     cpuS,
-    detail: code === 0 ? undefined : `exit ${code}: ${tail?.slice(0, 160) ?? ""}`,
+    detail:
+      code === 0
+        ? undefined
+        : run.timedOut
+          ? `stopped after ${job.maxMinutes} min`
+          : `exit ${code}: ${tail?.slice(0, 160) ?? ""}`,
   });
   print(
     `[${(elapsed() / 60).toFixed(1)} min] ${status === "passed" ? "ok" : "FAILED"} ${job.name} in ${(seconds / 60).toFixed(1)} min${residentPeak.has(job.name) ? `, peak ${(residentPeak.get(job.name) ?? 0).toFixed(1)} GB` : ""}${status === "passed" ? "" : ` (log: ${join(logs, `${job.name}.log`)})`}`,
@@ -429,15 +558,18 @@ async function currentTotalGB(): Promise<number> {
   return now.reduce((sum, gb) => sum + gb, 0);
 }
 
-// Stop every job's whole scope on Ctrl+C, not just its first process.
+/** Stops a job's whole scope, not just its first process. */
+async function stop({ stats, proc }: Live) {
+  const cg = await readFile(`${stats}.cgroup`, "utf8").catch(() => "");
+  const unit = cg.trim().split("/").at(-1);
+  if (unit?.endsWith(".scope"))
+    Bun.spawnSync(["systemctl", "--user", "stop", unit], { stdout: "ignore", stderr: "ignore" });
+  else proc.kill("SIGTERM");
+}
+
+// Stop every job on Ctrl+C.
 async function stopAll() {
-  for (const { stats, proc } of live.values()) {
-    const cg = await readFile(`${stats}.cgroup`, "utf8").catch(() => "");
-    const unit = cg.trim().split("/").at(-1);
-    if (unit?.endsWith(".scope"))
-      Bun.spawnSync(["systemctl", "--user", "stop", unit], { stdout: "ignore", stderr: "ignore" });
-    else proc.kill("SIGTERM");
-  }
+  for (const run of live.values()) await stop(run);
 }
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
@@ -504,8 +636,24 @@ const machine =
 const summary = `${summaryTable(ordered, elapsed(), capped ? peakTotal : undefined)}\n${machine}`;
 print(`\n${summary}`);
 await writeFile(join(logs, "summary.txt"), `${summary}\n`);
+const run: RunInfo = {
+  profile: runName,
+  version,
+  gitSha: await git("rev-parse", "HEAD"),
+  ...(since ? { since } : {}),
+  ...(part ? { part } : {}),
+  budget,
+  wallS: Math.round(elapsed()),
+  ...(capped ? { peakTotalGB: Number(peakTotal.toFixed(2)) } : {}),
+  ...(availableAtStart > 0
+    ? {
+        availableAtStartGB: Number(availableAtStart.toFixed(2)),
+        lowestAvailableGB: Number(lowestAvailable.toFixed(2)),
+      }
+    : {}),
+};
 await writeFile(
   join(logs, "summary.json"),
-  `${JSON.stringify({ release, version, since, budget, wallS: Math.round(elapsed()), peakTotalGB: peakTotal, availableAtStart, lowestAvailable, jobs: ordered.map((o) => ({ ...o, job: o.job.name })) }, null, 2)}\n`,
+  `${JSON.stringify(summaryJson(run, ordered), null, 2)}\n`,
 );
 process.exit(ordered.every((o) => o.status === "passed") ? 0 : 1);

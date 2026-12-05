@@ -427,7 +427,8 @@ function mapUrls(props: MapNode["props"]): { link: string; embed?: string } {
   const { address, lat, lng } = props;
   const zoom = props.zoom ?? 15;
   const at = lat !== undefined && lng !== undefined ? [coord(lat), coord(lng)] : undefined;
-  const query = encodeURIComponent(address.trim());
+  // W-1160: a lone surrogate is valid JSON and passes the schema, but encodeURIComponent throws on it.
+  const query = encodeURIComponent(address.trim().replace(/[\uD800-\uDFFF]/gu, "\uFFFD"));
   if ((props.provider ?? "osm") === "google") {
     const q = at ? `${at[0]},${at[1]}` : query;
     return {

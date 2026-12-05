@@ -245,6 +245,14 @@ describe("Map (W-1041)", () => {
     );
   });
 
+  test("W-1160: an address with a lone surrogate renders instead of throwing", () => {
+    // Valid JSON ("\ud800") and a valid layout; encodeURIComponent threw a URIError on it.
+    for (const provider of ["osm", "google"]) {
+      const { html } = rendered(mapNode({ address: "Main St \ud800 \udfff", provider }));
+      expect(html).toContain("Main%20St%20%EF%BF%BD%20%EF%BF%BD");
+    }
+  });
+
   test("refuses an empty address and coordinates off the globe", () => {
     expect(page(mapNode({ address: "" })).ok).toBe(false);
     expect(page(mapNode({ lat: 91 })).ok).toBe(false);

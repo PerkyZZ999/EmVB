@@ -27,7 +27,65 @@ export type Job = {
    * gives it back long before that job could start anyway.
    */
   short?: boolean;
+  /** W-1160: the runs it belongs to (see PROFILE_TAGS); unset is `verify`, today's day-to-day run. */
+  tags?: readonly Tag[];
+  /** W-1160: weekly jobs only: the part (1, 2, …) of the week it runs in, so each night fits. */
+  part?: number;
+  /** W-1160: stopped (and failed) after this many minutes. */
+  maxMinutes?: number;
 };
+
+/**
+ * W-1160: what each run takes. `verify` is today's day-to-day run and `release` what
+ * `verify:release` adds (both unchanged); `quality` jobs are the generative tests (properties,
+ * models, fuzzing), sized per profile; `nightly` and `weekly` the longer ones.
+ */
+export type Tag = "verify" | "release" | "quality" | "nightly" | "weekly";
+export const PROFILES = ["pr", "quality", "nightly", "weekly", "battle"] as const;
+export type Profile = (typeof PROFILES)[number];
+const PROFILE_TAGS: Record<Profile, readonly Tag[]> = {
+  pr: ["verify", "quality"],
+  quality: ["quality"],
+  nightly: ["verify", "quality", "nightly"],
+  // One part a night (03:00–05:00): each part has to fit in two hours on its own.
+  weekly: ["weekly"],
+  battle: ["verify", "release", "quality", "nightly", "weekly"],
+};
+
+/**
+ * The jobs of a run: no profile is today's `verify` (`--release`: `verify:release`); a profile
+ * takes the jobs tagged with any of its tags, `--release` adding the release jobs. A weekly run
+ * takes one `part`; battle takes every part.
+ */
+export function profileJobs(
+  jobs: readonly Job[],
+  profile: Profile | undefined,
+  release: boolean,
+  part?: number,
+): Job[] {
+  const tags = new Set<Tag>(profile ? PROFILE_TAGS[profile] : ["verify"]);
+  if (release) tags.add("release");
+  return jobs.filter(
+    (job) =>
+      (job.tags ?? ["verify"]).some((tag) => tags.has(tag)) &&
+      (profile !== "weekly" || job.part === undefined || job.part === part),
+  );
+}
+
+/** W-1160: runs per property: 100 for a pull request, 10,000 at night and for a release. */
+export const propertyRuns = (profile: Profile | undefined): number =>
+  profile === "nightly" || profile === "battle" ? 10_000 : 100;
+
+/**
+ * W-1160: the night's fast-check seed, the date as YYYYMMDD (local time), so every night tries
+ * new cases and any night's run can be replayed from its date.
+ */
+export const nightlySeed = (date: Date): number =>
+  date.getFullYear() * 10_000 + (date.getMonth() + 1) * 100 + date.getDate();
+
+/** W-1160: this weekday's part of the weekly run, Monday part 1, rotating through `parts`. */
+export const weeklyPart = (date: Date, parts: number): number =>
+  (((date.getDay() + 6) % 7) % Math.max(1, parts)) + 1;
 
 export type Budget = { memGB: number; cpu: number };
 
@@ -141,6 +199,52 @@ export type Outcome = {
   cpuS?: number;
   detail?: string;
 };
+
+export type RunInfo = {
+  profile: Profile | "verify" | "release";
+  version: string;
+  gitSha: string;
+  /** Seeded bugs changed since this commit; unset means all. */
+  since?: string;
+  /** Weekly runs: the part this run took. */
+  part?: number;
+  budget: Budget;
+  wallS: number;
+  peakTotalGB?: number;
+  availableAtStartGB?: number;
+  lowestAvailableGB?: number;
+};
+
+const SEED_ENV = new Set(["EMVB_FC_SEED", "EMVB_FC_RUNS"]);
+const round = (value: number | undefined, digits: number) =>
+  value === undefined ? null : Number(value.toFixed(digits));
+
+/**
+ * W-1160: the machine-readable `summary.json` beside `summary.txt`: the run (profile, commit,
+ * budget, wall time), and per job its result, start and duration, peak memory, cap, CPU time and
+ * the generator seeds it ran with, so any run can be repeated.
+ */
+export function summaryJson(run: RunInfo, outcomes: readonly Outcome[]) {
+  return {
+    ...run,
+    jobs: outcomes.map((o) => ({
+      job: o.job.name,
+      title: o.job.title,
+      result: o.status,
+      startedS: round(o.startedS, 1),
+      durationS: round(o.seconds, 1),
+      peakGB: round(o.peakGB, 2),
+      cgroupPeakGB: round(o.cgroupPeakGB, 2),
+      capGB: o.job.memGB,
+      cpuS: round(o.cpuS, 1),
+      tags: o.job.tags ?? ["verify"],
+      seeds: Object.fromEntries(
+        Object.entries(o.job.env ?? {}).filter(([key]) => SEED_ENV.has(key)),
+      ),
+      ...(o.detail ? { detail: o.detail } : {}),
+    })),
+  };
+}
 
 const pad = (text: string, width: number) => text.padEnd(width);
 const fixed = (value: number | undefined, digits = 1) =>

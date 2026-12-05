@@ -1,9 +1,14 @@
 import { expect, test } from "bun:test";
 import {
+  nightlySeed,
   planProblems,
   previousRelease,
+  profileJobs,
+  propertyRuns,
   startable,
+  summaryJson,
   summaryTable,
+  weeklyPart,
   type Job,
   type Progress,
 } from "./verify-plan.ts";
@@ -155,4 +160,121 @@ test("W-1096: the summary lists every job with its times and memory, and what fa
   expect(text).toContain(
     "wall 15.0 min, peak of all jobs together 19.4 GB; 2 not passed: stock, pack",
   );
+});
+
+// W-1160: profiles pick jobs by tag; no profile keeps verify and verify:release as they were.
+const tagged: Job[] = [
+  job("unit", 4),
+  job("lint", 2, { tags: ["verify"] }),
+  job("stock", 13, { tags: ["release"] }),
+  job("properties", 3, { tags: ["quality"] }),
+  job("fuzz-long", 4, { tags: ["nightly"] }),
+  job("sweep-unit", 8, { tags: ["weekly"], part: 1 }),
+  job("sweep-e2e", 12, { tags: ["weekly"], part: 2 }),
+];
+
+test("W-1160: without a profile, verify and verify:release take only their own jobs", () => {
+  expect(names(profileJobs(tagged, undefined, false))).toEqual(["unit", "lint"]);
+  expect(names(profileJobs(tagged, undefined, true))).toEqual(["unit", "lint", "stock"]);
+});
+
+test("W-1160: each profile takes the jobs of its tags", () => {
+  expect(names(profileJobs(tagged, "pr", false))).toEqual(["unit", "lint", "properties"]);
+  expect(names(profileJobs(tagged, "quality", false))).toEqual(["properties"]);
+  expect(names(profileJobs(tagged, "nightly", false))).toEqual([
+    "unit",
+    "lint",
+    "properties",
+    "fuzz-long",
+  ]);
+  expect(names(profileJobs(tagged, "battle", true))).toEqual(names(tagged));
+  // --release adds the release jobs to a profile.
+  expect(names(profileJobs(tagged, "pr", true))).toEqual(["unit", "lint", "stock", "properties"]);
+});
+
+test("W-1160: a weekly run takes one part, so each night fits", () => {
+  expect(names(profileJobs(tagged, "weekly", false, 1))).toEqual(["sweep-unit"]);
+  expect(names(profileJobs(tagged, "weekly", false, 2))).toEqual(["sweep-e2e"]);
+});
+
+test("W-1160: weekly parts rotate by weekday, Monday first", () => {
+  // 2026-12-07 is a Monday.
+  const day = (d: number) => new Date(2026, 11, d, 3);
+  expect([7, 8, 9, 10, 11, 12, 13].map((d) => weeklyPart(day(d), 2))).toEqual([
+    1, 2, 1, 2, 1, 2, 1,
+  ]);
+  expect([7, 8, 9, 10, 11, 12, 13].map((d) => weeklyPart(day(d), 7))).toEqual([
+    1, 2, 3, 4, 5, 6, 7,
+  ]);
+  expect(weeklyPart(day(9), 1)).toBe(1);
+});
+
+test("W-1160: properties run 100 times for a pull request and 10,000 at night", () => {
+  expect(propertyRuns(undefined)).toBe(100);
+  expect(propertyRuns("pr")).toBe(100);
+  expect(propertyRuns("quality")).toBe(100);
+  expect(propertyRuns("nightly")).toBe(10_000);
+  expect(propertyRuns("battle")).toBe(10_000);
+});
+
+test("W-1160: the nightly seed is the date, so it changes every night and replays from it", () => {
+  expect(nightlySeed(new Date(2026, 11, 4, 3, 0))).toBe(20_261_204);
+  expect(nightlySeed(new Date(2026, 11, 5, 3, 0))).toBe(20_261_205);
+  expect(nightlySeed(new Date(2026, 11, 4, 23, 59))).toBe(20_261_204);
+});
+
+test("W-1160: summary.json has the run and, per job, result, duration, peak memory and seeds", () => {
+  const props = job("properties", 3, {
+    tags: ["quality"],
+    env: { EMVB_FC_SEED: "20261204", EMVB_FC_RUNS: "10000", OTHER: "x" },
+  });
+  const summary = summaryJson(
+    {
+      profile: "nightly",
+      version: "1.7.0",
+      gitSha: "abc123",
+      budget: { memGB: 24, cpu: 16 },
+      wallS: 61,
+    },
+    [
+      { job: props, status: "passed", startedS: 1.234, seconds: 60.06, peakGB: 0.456, cpuS: 90 },
+      { job: job("lint", 2), status: "failed", seconds: 3, detail: "exit 1: x" },
+    ],
+  );
+  expect(summary).toMatchObject({
+    profile: "nightly",
+    gitSha: "abc123",
+    version: "1.7.0",
+    wallS: 61,
+  });
+  expect(summary.jobs).toEqual([
+    {
+      job: "properties",
+      title: "properties",
+      result: "passed",
+      startedS: 1.2,
+      durationS: 60.1,
+      peakGB: 0.46,
+      cgroupPeakGB: null,
+      capGB: 3,
+      cpuS: 90,
+      tags: ["quality"],
+      seeds: { EMVB_FC_SEED: "20261204", EMVB_FC_RUNS: "10000" },
+    },
+    {
+      job: "lint",
+      title: "lint",
+      result: "failed",
+      startedS: null,
+      durationS: 3,
+      peakGB: null,
+      cgroupPeakGB: null,
+      capGB: 2,
+      cpuS: null,
+      tags: ["verify"],
+      seeds: {},
+      detail: "exit 1: x",
+    },
+  ]);
+  expect(JSON.parse(JSON.stringify(summary))).toEqual(summary);
 });

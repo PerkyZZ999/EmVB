@@ -42,6 +42,40 @@ bun run seeded-bugs                              # all of them
 - `packages/emvb/src/core` stays free of React, Astro, EmDash, Cloudflare and `node:*` imports. Oxlint and Fallow check this.
 - Every string in a layout is untrusted. Output goes through the core serializer and the CSS sanitizers.
 
+### Property tests (fast-check)
+
+Property, model and fuzz tests generate their inputs with [fast-check](https://fast-check.dev) and sit next to the code they test as `*.property.test.ts`, `*.model.test.ts` and `*.fuzz.test.ts`; `bun run check` runs them at 100 cases each. Build inputs from the arbitraries in `packages/emvb/test/arbitraries/`, which follow EmVB's own schemas and rules, and pass `fcParams()` to `fc.assert`:
+
+```ts
+import * as fc from "fast-check";
+import { fcParams } from "../../../test/arbitraries/fc.ts"; // from src/core/render/
+import { layoutArb } from "../../../test/arbitraries/layout.ts";
+
+test("renders every valid layout", () => {
+  fc.assert(
+    fc.property(layoutArb(), (layout) => {
+      expect(() => renderPage(layout, emptyDesign())).not.toThrow();
+    }),
+    fcParams(),
+  );
+});
+```
+
+| Module        | Gives                                                                                                                                                                                                                                                                                                                                              |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `layout.ts`   | `layoutArb()`: valid layouts with every registered element type, nested as the editor allows, with props, styles, states, devices, classes and bindings (`maxDepth`, `maxChildren`, `keysPerObject`, `text` options); `nodeArb(type)`; `invalidLayoutArb()`: one controlled defect per layout (`mutation` and the issue `code` that must catch it) |
+| `design.ts`   | `designArb()`, `invalidDesignArb()`                                                                                                                                                                                                                                                                                                                |
+| `theme.ts`    | `conditionsArb`, `triggersArb`, `themePartArb()` and their `invalid…` variants                                                                                                                                                                                                                                                                     |
+| `manifest.ts` | `extensionArb`, `extensionMutationArb` (refused, or the one bad element dropped)                                                                                                                                                                                                                                                                   |
+| `mcp.ts`      | `mcpRequestArb(names?)`, `invalidMcpRequestArb(names?)` from each MCP tool's input schema                                                                                                                                                                                                                                                          |
+| `strings.ts`  | `hostileText`, `hostileUrl`, `hostileCss`: XSS and mXSS payloads, URL schemes, CSS breakouts, bidi and invisible characters, very long strings                                                                                                                                                                                                     |
+| `zod.ts`      | `zodArb(schema)`: values any EmVB zod schema accepts                                                                                                                                                                                                                                                                                               |
+
+- `EMVB_FC_RUNS` sets the cases per property (default 100); `EMVB_FC_SEED` the seed (default random). A failure prints the seed, the shrunk counterexample and a command that replays exactly that case, such as `Replay: EMVB_FC_SEED=1234 EMVB_FC_PATH=12:0:3 bun test packages/emvb/src/core/render/render.property.test.ts`. Add `-t "<test name>"` to run only that property.
+- fast-check reuses generated values while it shrinks: copy a value before you change it (`structuredClone`), never mutate it in place.
+- A property needs a seeded bug like any other test.
+- `bun run verify:quality` runs only these tests; `bun run verify --profile pr` adds them to `verify`. `bun run verify:nightly` runs `verify` plus these at 10,000 cases with the date as seed (logged in `summary.json`, so a night replays from it), `bun run verify:weekly` one part of the weekly jobs (`--part n`, default by weekday), and `bun run verify:battle` everything, `verify:release` included. Each run writes `summary.txt` and `summary.json` (profile, commit, and per job its result, minutes, peak memory and seeds) to `.verify/<time>/`.
+
 ## Commits
 
 Keep commits small, one change each, in the form `feat(scope): …`, `fix(scope): …`, `test(scope): …`, `docs: …` or `chore: …`.
