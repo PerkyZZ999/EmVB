@@ -8,6 +8,7 @@ import {
   validateTriggers,
 } from "../core/index.ts";
 import { EDITOR_ROLE, PAGES_COLLECTION, THEME_PARTS_COLLECTION } from "../constants.ts";
+import { readAgentSettings } from "../mcp/settings.ts";
 
 function parseJsonField(raw: unknown): unknown {
   if (typeof raw !== "string") return raw;
@@ -49,6 +50,18 @@ async function lowerRoleSave(event: ContentHookEvent, ctx: PluginContext): Promi
   );
   return roles.some((role) => typeof role !== "number" || role < EDITOR_ROLE);
 }
+
+/**
+ * W-1175 (PM-2): a save through EmDash's own MCP tools (`content_create`, `content_update`) while
+ * "Let AI agents edit EmVB pages" is off. EmVB's own tools write as the plugin and skip this hook.
+ */
+async function agentsOff(event: ContentHookEvent, ctx: PluginContext): Promise<boolean> {
+  if (event.actor?.source !== "mcp") return false;
+  return !(await readAgentSettings(ctx)).settings.mcpEnabled;
+}
+
+const AGENTS_OFF =
+  "AI agents may not edit EmVB layouts on this site. An admin can turn on agent access in Pages VisualBuilder → AI agents.";
 
 type FieldValidation =
   | { ok: true; value: unknown }
@@ -96,6 +109,10 @@ export async function beforeSave(
   if (!OWNED.has(event.collection)) return canvasFieldsBeforeSave(event, ctx, true);
   const pageId = event.id ?? null;
   const kind = event.collection === THEME_PARTS_COLLECTION ? "theme part" : "page";
+  if (await agentsOff(event, ctx)) {
+    ctx.log.warn(`emvb: ${kind} save rejected`, { pageId, code: "agents_off" });
+    throw new ContentSaveRejectedError(AGENTS_OFF);
+  }
   if (await lowerRoleSave(event, ctx)) {
     ctx.log.warn(`emvb: ${kind} save rejected`, { pageId, code: "role" });
     throw new ContentSaveRejectedError(`Only editors and administrators can save EmVB ${kind}s.`);
@@ -192,14 +209,18 @@ async function canvasFieldsBeforeSave(
   const fields = slugs.filter((slug) => event.content[slug] !== undefined);
   if (fields.length === 0) return;
 
-  const lowerRole = await lowerRoleSave(event, ctx);
-  if (lowerRole) {
+  // An agent with access off, like a lower role, may save the entry but not change its layout.
+  const agents = await agentsOff(event, ctx);
+  if (agents || (await lowerRoleSave(event, ctx))) {
     const stored = event.id ? await ctx.content?.get(event.collection, event.id) : null;
     for (const slug of fields) {
       if (sameValue(event.content[slug], stored?.data[slug])) continue;
-      ctx.log.warn("emvb: canvas field save rejected", { pageId, code: "role" });
+      const code = agents ? "agents_off" : "role";
+      ctx.log.warn("emvb: canvas field save rejected", { pageId, code });
       throw new ContentSaveRejectedError(
-        "Only editors and administrators can change an EmVB layout. Your other changes were not saved.",
+        agents
+          ? AGENTS_OFF
+          : "Only editors and administrators can change an EmVB layout. Your other changes were not saved.",
       );
     }
     return;

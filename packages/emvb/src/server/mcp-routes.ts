@@ -17,7 +17,8 @@ import type { EmvbPorts, PageRecord, PageSummary } from "../mcp/ports.ts";
 import { callerKey, hitRateLimit, type RateStore } from "../mcp/rate-limit.ts";
 import { runTool, type ToolDef } from "../mcp/tools.ts";
 import { publishDesignDraft, readDesign, writeDesignDraft } from "./design-routes.ts";
-import { appendAgentLog, readAgentSettings } from "./agent-settings.ts";
+import { appendAgentLog } from "./agent-settings.ts";
+import { readAgentSettings } from "../mcp/settings.ts";
 import { trustedOrigin } from "./site-origin.ts";
 import { readVersionNames } from "./version-names.ts";
 

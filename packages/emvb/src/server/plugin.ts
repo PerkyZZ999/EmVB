@@ -39,6 +39,7 @@ import { beforeSave } from "./hooks.ts";
 import {
   agentsRoute,
   agentsSaveRoute,
+  beforeDelete,
   beforePublish,
   pageAgentVersionsRoute,
 } from "./agent-settings.ts";
@@ -128,6 +129,11 @@ export function createPlugin(
       "content:beforeSchedule": {
         handler: (event, ctx) => beforePublish(event, ctx),
       },
+      // W-1175: an agent's unpublish or delete needs what publishing needs.
+      "content:beforeUnpublish": {
+        handler: (event, ctx) => beforePublish(event, ctx, "unpublish"),
+      },
+      "content:beforeDelete": { handler: beforeDelete },
     },
     admin: {
       entry: ADMIN_ENTRY,

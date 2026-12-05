@@ -30240,8 +30240,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/server/agent-settings.ts",
-          "search": "  if (settings.mcpEnabled && settings.publishPages) return undefined;",
-          "replace": "  if (settings.mcpEnabled || !settings.publishPages) return undefined;"
+          "search": "  return settings.mcpEnabled && settings.publishPages;",
+          "replace": "  return settings.mcpEnabled || !settings.publishPages;"
         }
       ],
       "command": [
@@ -46583,8 +46583,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/server/hooks.ts",
-          "search": "  const lowerRole = await lowerRoleSave(event, ctx);",
-          "replace": "  const lowerRole = event.actor !== undefined && event.actor.role < EDITOR_ROLE;"
+          "search": "  if (agents || (await lowerRoleSave(event, ctx))) {",
+          "replace": "  if (agents || (event.actor !== undefined && event.actor.role < EDITOR_ROLE)) {"
         }
       ],
       "command": ["bun", "test", "packages/emvb/test/server/co-editors.test.ts"],
@@ -61151,6 +61151,54 @@
       ],
       "command": ["bun", "test", "packages/emvb/test/server/server.model.test.ts"],
       "expect": "\\(fail\\) the server matches its reference model"
+    },
+    {
+      "id": "W-1175/agent-save-ungated",
+      "requirement": "W-1175 PM-2 agent access",
+      "description": "The save gate looks for the wrong actor source, so an agent writes EmVB layouts with agent access off.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/hooks.ts",
+          "search": "  if (event.actor?.source !== \"mcp\") return false;",
+          "replace": "  if (event.actor?.source !== \"agent\") return false;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/agent-gates.test.ts", "-t", "PM-2"],
+      "expect": "\\(fail\\).*is refused on an EmVB page"
+    },
+    {
+      "id": "W-1175/agent-unpublish-ungated",
+      "requirement": "W-1175 agent publish setting",
+      "description": "EmVB stops checking unpublishes, so an agent unpublishes an EmVB page through EmDash's MCP with \"Agents may publish pages\" off.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/plugin.ts",
+          "search": "      \"content:beforeUnpublish\": {",
+          "replace": "      \"content:beforeUnpublishOff\": {"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/agent-gates.test.ts",
+        "-t",
+        "unpublish"
+      ],
+      "expect": "\\(fail\\).*is refused while agents may not publish pages"
+    },
+    {
+      "id": "W-1175/agent-delete-ungated",
+      "requirement": "W-1175 agent publish setting",
+      "description": "The delete hook logs the refusal but lets an agent's delete of an EmVB page through.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/agent-settings.ts",
+          "search": "  ctx.log.warn(\"emvb: agent delete refused\", { pageId: event.id, code: \"agents\" });\n  return false;",
+          "replace": "  ctx.log.warn(\"emvb: agent delete refused\", { pageId: event.id, code: \"agents\" });\n  return true;"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/agent-gates.test.ts", "-t", "delete"],
+      "expect": "\\(fail\\).*is refused unless agents may publish pages"
     }
   ]
 }

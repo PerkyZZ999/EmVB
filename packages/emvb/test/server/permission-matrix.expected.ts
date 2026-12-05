@@ -374,18 +374,56 @@ export const OWNED: Record<string, { "another editor": Owned; admin: Owned }> = 
 /**
  * Layout writes through EmDash's own MCP content tools (`content_create`, `content_update`), which
  * reach EmVB pages without EmVB's tools. The AI agents master switch reads "Let AI agents edit
- * EmVB pages" (off by default) and D-055 already holds back EmDash's `content_publish`, so the
- * documented intent is "only while agent access is on".
+ * EmVB pages" (off by default): W-1175 (PM-2, Charles 2026-12-04) refuses them while it is off.
+ * `changes: "title"` sends the stored layout unchanged with a new title. The cases send the actor
+ * with `source: "mcp"`; EmDash 1.4–1.6's MCP tools don't set it on saves yet, so on a real site
+ * these still go through (pinned in agent-gates.test.ts).
  */
 export type McpSaveCase = {
-  collection: "emvb_pages" | "emvb_theme_parts" | "listed";
+  collection: "emvb_pages" | "emvb_theme_parts" | "listed" | "unlisted";
+  changes?: "layout" | "title";
   allowedWhen: "always" | "agent access on";
   knownDeviation?: string;
 };
 export const MCP_SAVES: McpSaveCase[] = [
-  // PM-2: `beforeSave` never reads the agent settings, so these pass with agents off. Needs a
-  // decision (W-1175); flip to "agent access on" with the fix.
-  { collection: "emvb_pages", allowedWhen: "always", knownDeviation: "PM-2" },
-  { collection: "emvb_theme_parts", allowedWhen: "always", knownDeviation: "PM-2" },
-  { collection: "listed", allowedWhen: "always", knownDeviation: "PM-2" },
+  { collection: "emvb_pages", allowedWhen: "agent access on" },
+  { collection: "emvb_theme_parts", allowedWhen: "agent access on" },
+  { collection: "listed", allowedWhen: "agent access on" },
+  // S-08: listed in `canvasCollections` or not.
+  { collection: "unlisted", allowedWhen: "agent access on" },
+  // A host entry's other fields stay the agent's to edit; an EmVB page is EmVB's throughout.
+  { collection: "listed", changes: "title", allowedWhen: "always" },
+  { collection: "emvb_pages", changes: "title", allowedWhen: "agent access on" },
+];
+
+/**
+ * W-1175: unpublishing or deleting an entry that holds an EmVB layout through EmDash's MCP needs
+ * what publishing needs (agent access and "Agents may publish pages"). People are never held back.
+ */
+export type McpRemoveCase = {
+  collection: "emvb_pages" | "emvb_theme_parts" | "listed" | "unlisted";
+  action: "unpublish" | "delete";
+  via: "mcp" | "admin";
+  allowedWhen: "always" | "agents may publish pages";
+  knownDeviation?: string;
+};
+const REMOVED = ["emvb_pages", "emvb_theme_parts", "listed", "unlisted"] as const;
+export const MCP_REMOVES: McpRemoveCase[] = [
+  ...REMOVED.map((collection): McpRemoveCase => ({
+    collection,
+    action: "unpublish",
+    via: "mcp",
+    allowedWhen: "agents may publish pages",
+  })),
+  // EmDash 1.4–1.6 run `content:beforeDelete` without the actor or origin, so EmVB can't tell an
+  // agent's delete from a person's (see `beforeDelete` in agent-settings.ts).
+  ...REMOVED.map((collection): McpRemoveCase => ({
+    collection,
+    action: "delete",
+    via: "mcp",
+    allowedWhen: "always",
+    knownDeviation: "EmDash's delete hook gets no actor",
+  })),
+  { collection: "emvb_pages", action: "unpublish", via: "admin", allowedWhen: "always" },
+  { collection: "emvb_pages", action: "delete", via: "admin", allowedWhen: "always" },
 ];

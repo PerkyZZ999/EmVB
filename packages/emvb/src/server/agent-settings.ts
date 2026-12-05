@@ -1,6 +1,7 @@
 import { trustedOrigin } from "./site-origin.ts";
 import {
   PluginRouteError,
+  type ContentDeleteEvent,
   type ContentPolicyDecision,
   type ContentPolicyEvent,
   type PluginContext,
@@ -9,25 +10,9 @@ import {
 import { z } from "zod";
 import { PAGES_COLLECTION, THEME_PARTS_COLLECTION } from "../constants.ts";
 import { canvasFieldSlugs } from "./hooks.ts";
-import { AgentSettings, DEFAULT_AGENT_SETTINGS } from "../mcp/settings.ts";
+import { AGENT_SETTINGS_KEY, AgentSettings, readAgentSettings } from "../mcp/settings.ts";
 import { TOOLS } from "../mcp/tools.ts";
 import { servedCurrent, toolListFingerprint } from "./tools-served.ts";
-
-/** Plugin KV key of the agent settings (plan § 4, D-055). */
-const AGENT_SETTINGS_KEY = "agent-settings";
-
-/** The agent settings and their revision. Missing or damaged settings read as the safe defaults. */
-export async function readAgentSettings(
-  ctx: Pick<PluginContext, "kv">,
-): Promise<{ settings: AgentSettings; revision: string | null }> {
-  const stored = await ctx.kv.getVersioned<unknown>(AGENT_SETTINGS_KEY);
-  if (!stored) return { settings: DEFAULT_AGENT_SETTINGS, revision: null };
-  const parsed = AgentSettings.safeParse(stored.value);
-  return {
-    settings: parsed.success ? parsed.data : DEFAULT_AGENT_SETTINGS,
-    revision: stored.revision,
-  };
-}
 
 type LogQuery = {
   query(o: {
@@ -156,25 +141,53 @@ const OWNED = new Set([PAGES_COLLECTION, THEME_PARTS_COLLECTION]);
 /**
  * D-055: refuse publishing EmVB content through EmDash's own MCP tools (e.g. `content_publish`)
  * unless the admin let agents publish pages. Our `publish_page` tool publishes with a plugin
- * origin after its own settings check.
+ * origin after its own settings check. W-1175: unpublishing (`content:beforeUnpublish`) follows
+ * the same rule.
  */
 export async function beforePublish(
   event: ContentPolicyEvent,
   ctx: PluginContext,
+  action: "publish" | "unpublish" = "publish",
 ): Promise<ContentPolicyDecision> {
   const source = event.origin.source === "mcp" || event.actor?.source === "mcp";
   if (!source) return undefined;
   // W-899: a host entry falls under the EmVB rule only while it holds an EmVB layout. S17-03:
   // listed in `canvasCollections` or not, as the save check does since S-08.
   if (!OWNED.has(event.collection) && !(await holdsCanvasLayout(event, ctx))) return undefined;
-  const { settings } = await readAgentSettings(ctx);
-  if (settings.mcpEnabled && settings.publishPages) return undefined;
+  if (await agentsMayPublish(ctx)) return undefined;
   return {
     cancel: true,
-    reason:
-      "Agents may not publish EmVB pages on this site. An admin can allow it in Pages VisualBuilder → AI agents.",
+    reason: `Agents may not ${action} EmVB pages on this site. An admin can allow it in Pages VisualBuilder → AI agents.`,
   };
 }
+
+async function agentsMayPublish(ctx: PluginContext): Promise<boolean> {
+  const { settings } = await readAgentSettings(ctx);
+  return settings.mcpEnabled && settings.publishPages;
+}
+
+/**
+ * W-1175: an agent's delete (`content_delete`) of an EmVB page, theme part or entry holding an
+ * EmVB layout needs what publishing needs. EmDash 1.4–1.6 send this hook only `{ id, collection,
+ * permanent }`, no actor or origin, so it can't tell an agent from a person and lets every delete
+ * through; it refuses an agent's delete once EmDash passes the actor, as on its other hooks.
+ */
+export async function beforeDelete(
+  event: ContentDeleteEvent & { actor?: { source?: string }; origin?: { source?: string } },
+  ctx: PluginContext,
+): Promise<boolean> {
+  if (event.actor?.source !== "mcp" && event.origin?.source !== "mcp") return true;
+  if (!OWNED.has(event.collection)) {
+    const entry = await ctx.content?.get(event.collection, event.id);
+    const slugs = entry ? await canvasFieldSlugs(ctx, event.collection) : [];
+    if (!slugs.some((slug) => !isEmptyLayout(entry?.data[slug]))) return true;
+  }
+  if (await agentsMayPublish(ctx)) return true;
+  ctx.log.warn("emvb: agent delete refused", { pageId: event.id, code: "agents" });
+  return false;
+}
+
+const isEmptyLayout = (value: unknown) => value === null || value === undefined || value === "";
 
 async function holdsCanvasLayout(event: ContentPolicyEvent, ctx: PluginContext): Promise<boolean> {
   const record = event.content;
@@ -183,5 +196,5 @@ async function holdsCanvasLayout(event: ContentPolicyEvent, ctx: PluginContext):
       ? (record["data"] as Record<string, unknown>)
       : record;
   const slugs = await canvasFieldSlugs(ctx, event.collection);
-  return slugs.some((slug) => data[slug] !== null && data[slug] !== undefined && data[slug] !== "");
+  return slugs.some((slug) => !isEmptyLayout(data[slug]));
 }

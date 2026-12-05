@@ -36,13 +36,18 @@ import { heading, s1Page } from "../fixtures/layouts.ts";
  *   last style write.
  */
 
-// ======== SWITCH: EmDash MCP writes follow EmVB's agent settings (decided, not built yet) ========
+// ======== SWITCH: EmDash MCP writes follow EmVB's agent settings ========
 // Charles decided (2026-12-04): PM-2, EmDash's own MCP `content_create`/`content_update` of an EmVB
 // layout is refused while EmVB agent access is off; and an agent's unpublish or delete through
-// EmDash's MCP needs agent access and "publish pages" on. Today all of them go through. `false`
-// models today's behaviour (`EmDashMcpWrite`, `EmDashMcpRemove`); the commit that builds the gates
-// flips this to `true`.
-const EMDASH_MCP_FOLLOWS_AGENT_SETTINGS = false;
+// EmDash's MCP needs agent access and "publish pages" on. Built in W-1175 (`EmDashMcpWrite`,
+// `EmDashMcpRemove`).
+const EMDASH_MCP_FOLLOWS_AGENT_SETTINGS = true;
+// What EmDash 1.4–1.6 tell EmVB's hooks: `content_create`/`content_update` reach `content:beforeSave`
+// with the actor as `{ id, role }` (no source, like an admin save), and `content:beforeDelete` gets
+// no actor at all. So EmVB can't tell those agents from people and they go through; only the
+// unpublish gate holds (see test/server/agent-gates.test.ts). Flip each when EmDash passes it.
+const EMDASH_SAVE_HOOK_KNOWS_AGENT = false;
+const EMDASH_DELETE_HOOK_KNOWS_AGENT = false;
 
 type Runtime = Awaited<ReturnType<typeof createTestRuntime>>;
 type Settings = { mcpEnabled: boolean; publishPages: boolean; publishStyles: boolean };
@@ -729,6 +734,10 @@ class Restore extends Step {
 }
 
 const MCP_ACTOR = { id: PEOPLE.editorA.id, role: 40, source: "mcp" } as const;
+/** The actor EmDash's MCP `content_create`/`content_update` pass (1.4–1.6: no source). */
+const SAVE_ACTOR = EMDASH_SAVE_HOOK_KNOWS_AGENT
+  ? MCP_ACTOR
+  : { id: MCP_ACTOR.id, role: MCP_ACTOR.role };
 
 /** PM-2: EmDash's own MCP `content_update` (or `content_create`) of an EmVB page. */
 class EmDashMcpWrite extends Step {
@@ -748,16 +757,18 @@ class EmDashMcpWrite extends Step {
       (this.kind === "create"
         ? s.t.runtime.handleContentCreate(PAGES_COLLECTION, {
             data: { title: `MCP page ${next()}`, layout },
-            actor: MCP_ACTOR,
-            origin: { source: "mcp" },
+            actor: SAVE_ACTOR,
           } as never)
         : s.t.runtime.handleContentUpdate(PAGES_COLLECTION, p.id, {
             data: { layout },
             _rev: p.rev,
-            actor: MCP_ACTOR,
-            origin: { source: "mcp" },
+            actor: SAVE_ACTOR,
           } as never)) as Promise<Result & { data?: { item?: { id: string; slug: string } } }>;
-    if (EMDASH_MCP_FOLLOWS_AGENT_SETTINGS && !m.settings.mcpEnabled) {
+    if (
+      EMDASH_MCP_FOLLOWS_AGENT_SETTINGS &&
+      EMDASH_SAVE_HOOK_KNOWS_AGENT &&
+      !m.settings.mcpEnabled
+    ) {
       await unchanged(s, async () => expect((await run()).success).toBe(false));
       return;
     }
@@ -813,7 +824,10 @@ class EmDashMcpRemove extends Step {
             origin: { source: "mcp" },
           })
         : runtime.handleContentDelete(PAGES_COLLECTION, p.id, { actor: MCP_ACTOR });
-    if (EMDASH_MCP_FOLLOWS_AGENT_SETTINGS && !(m.settings.mcpEnabled && m.settings.publishPages)) {
+    const gated =
+      EMDASH_MCP_FOLLOWS_AGENT_SETTINGS &&
+      (this.kind === "unpublish" || EMDASH_DELETE_HOOK_KNOWS_AGENT);
+    if (gated && !(m.settings.mcpEnabled && m.settings.publishPages)) {
       await unchanged(s, async () => expect((await run()).success).toBe(false));
       return;
     }

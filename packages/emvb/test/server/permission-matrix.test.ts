@@ -19,6 +19,7 @@ import { heading, s1Page } from "../fixtures/layouts.ts";
 import {
   HTTP_ACTORS,
   MCP_ACTORS,
+  MCP_REMOVES,
   MCP_SAVES,
   OWNED,
   PUBLISHES,
@@ -1223,17 +1224,63 @@ describe("publishing an EmVB layout through EmDash × agent settings (D-055, W-1
 
 describe("layout writes through EmDash's own MCP content tools × agent settings (W-1176)", () => {
   for (const row of MCP_SAVES) {
-    test(`${row.collection}${row.knownDeviation ? ` (known deviation ${row.knownDeviation})` : ""}`, async () => {
+    test(`${row.collection}${row.changes === "title" ? " (title only)" : ""}${row.knownDeviation ? ` (known deviation ${row.knownDeviation})` : ""}`, async () => {
       for (const settings of COMBOS) {
         await setAgents(settings);
         const id = await entry(row.collection);
         const allowed = row.allowedWhen === "always" || settings.mcpEnabled;
         const before = await snapshot();
         const result = (await t.runtime.handleContentUpdate(COLLECTION[row.collection], id, {
-          data: { [FIELD[row.collection]]: twoHeadings() },
+          data:
+            row.changes === "title"
+              ? { title: `Renamed ${next()}`, [FIELD[row.collection]]: s1Page() }
+              : { [FIELD[row.collection]]: twoHeadings() },
           actor: { id: SETUP.id, role: ROLE.editor, source: "mcp" },
           origin: { source: "mcp" },
         } as never)) as { success: boolean };
+        expect({ settings: label(settings), success: result.success }).toEqual({
+          settings: label(settings),
+          success: allowed,
+        });
+        if (!allowed) expect(changedTables(before, await snapshot())).toEqual([]);
+      }
+      await setAgents(ALL_ON);
+    });
+  }
+});
+
+describe("unpublishing and deleting an EmVB layout through EmDash × agent settings (W-1175)", () => {
+  type Change = (c: string, id: string, o: Json) => Promise<{ success: boolean }>;
+  const runtime = () =>
+    t.runtime as unknown as {
+      handleContentPublish: Change;
+      handleContentUnpublish: Change;
+      handleContentDelete: Change;
+    };
+  const person = { actor: { id: SETUP.id, role: ROLE.editor } };
+  const agent = { ...person.actor, source: "mcp" };
+  for (const row of MCP_REMOVES) {
+    test(`${row.action} ${row.collection} via ${row.via}${row.knownDeviation ? ` (known deviation: ${row.knownDeviation})` : ""}`, async () => {
+      // What EmDash's MCP tools pass: `content_delete` passes the actor only.
+      const how =
+        row.via === "admin"
+          ? person
+          : row.action === "delete"
+            ? { actor: agent }
+            : { origin: { source: "mcp" }, actor: agent };
+      for (const settings of COMBOS) {
+        await setAgents(ALL_ON);
+        const id = await entry(row.collection);
+        const live = await runtime().handleContentPublish(COLLECTION[row.collection], id, person);
+        expect(live).toMatchObject({ success: true });
+        await setAgents(settings);
+        const allowed =
+          row.allowedWhen === "always" || (settings.mcpEnabled && settings.publishPages);
+        const before = await snapshot();
+        const result =
+          row.action === "unpublish"
+            ? await runtime().handleContentUnpublish(COLLECTION[row.collection], id, how)
+            : await runtime().handleContentDelete(COLLECTION[row.collection], id, how);
         expect({ settings: label(settings), success: result.success }).toEqual({
           settings: label(settings),
           success: allowed,
