@@ -60793,6 +60793,316 @@
         "requests/cancel"
       ],
       "expect": "\\(fail\\) one person's.*requests/cancel"
+    },
+    {
+      "id": "W-1164/restore-any-deletion",
+      "requirement": "W-1164 (proof: reverts W-1053/restore-any-deletion)",
+      "description": "Restore brings back whichever deletion is last, not the one its toast named. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/store.ts",
+          "search": "      if (!removed || removed.node.id !== action.id || !state.page.layout) return state;",
+          "replace": "      if (!removed || !state.page.layout) return state;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/toast-outlives-undo",
+      "requirement": "W-1164 (proof: reverts W-1053/toast-outlives-undo)",
+      "description": "The Restore toast stays after Undo brings the element back. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useNodeActions.ts",
+          "search": "    toasts.close(open.toast);",
+          "replace": "    void open.toast;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/version-reused-after-undo",
+      "requirement": "W-1164 (proof: reverts W-255/version-reused-after-undo)",
+      "description": "An edit after undo reuses the saved version number and reads as saved. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/store.ts",
+          "search": "  const version = Math.max(state.version, state.lastVersion ?? 0) + 1;\n",
+          "replace": "  const version = state.version + 1;\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/high-water-not-kept",
+      "requirement": "W-1164 (proof: reverts W-255/high-water-not-kept)",
+      "description": "The highest handed-out version isn't remembered, so an edit after undo takes the number a running save then reports as saved. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/store.ts",
+          "search": "  return { ...state, page, version, lastVersion: version };\n",
+          "replace": "  return { ...state, page, version };\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/stale-rev-after-queue",
+      "requirement": "W-1164 (proof: reverts W-1052/stale-rev-after-queue)",
+      "description": "Once the write queue empties, the next write takes the revision from React state, which an awaited save hasn't updated yet, and conflicts with itself. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "    return last && last.from === stateRev ? last.to : stateRev;\n",
+          "replace": "    return last ? stateRev : stateRev;\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/publish-rev-forgotten",
+      "requirement": "W-1164 (proof: reverts W-1052/publish-rev-forgotten)",
+      "description": "A save right after an awaited publish sends the revision from before the publish. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "        dispatch({ type: \"published\", rev: result.rev });\n        wrote(result.rev);\n",
+          "replace": "        dispatch({ type: \"published\", rev: result.rev });\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/stale-saved-version",
+      "requirement": "W-1164 (proof: reverts W-1052/stale-saved-version)",
+      "description": "Publish right after a save saves the same draft again from stale state. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      const justSaved = last !== null && last.rev === rev && last.version === version;",
+          "replace": "      const justSaved = false;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/writes-race",
+      "requirement": "W-1164 (proof: reverts W-1052/writes-race)",
+      "description": "A save asked for during Publish runs alongside the publish instead of after it. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      const run = before ? before.then(step) : step(undefined);",
+          "replace": "      const run = step(undefined);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/stale-queued-rev",
+      "requirement": "W-1164 (proof: reverts W-199/stale-queued-rev)",
+      "description": "The queued save uses the pre-save revision and conflicts with itself. (caught by the editor model)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      return write(prev ?? revNow());",
+          "replace": "      return write(\"r1\");"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/parallel-saves",
+      "requirement": "W-1168 (proof: reverts W-199/parallel-saves)",
+      "description": "A save asked for during a save races it with a stale _rev. (caught by the scheduler races)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "    if (!tail.current) return serial(() => write(revNow()));",
+          "replace": "    if (tail.current || !tail.current) return write(revNow());"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor-races.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/stale-queued-rev",
+      "requirement": "W-1168 (proof: reverts W-199/stale-queued-rev)",
+      "description": "The queued save uses the pre-save revision and conflicts with itself. (caught by the scheduler races)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      return write(prev ?? revNow());",
+          "replace": "      return write(\"r1\");"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor-races.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/writes-race",
+      "requirement": "W-1168 (proof: reverts W-1052/writes-race)",
+      "description": "A save asked for during Publish runs alongside the publish instead of after it. (caught by the scheduler races)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      const run = before ? before.then(step) : step(undefined);",
+          "replace": "      const run = step(undefined);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor-races.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/design-saves-overlap",
+      "requirement": "W-1168 (proof: reverts W-325/design-saves-overlap)",
+      "description": "Site styles saves run at once, so a quick second edit sends the old revision and is refused (409). (caught by the scheduler races)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "    return queueDesign(() => saveDesignNow(next, base));",
+          "replace": "    return saveDesignNow(next, base);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor-races.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/design-stale-revision",
+      "requirement": "W-1168 (proof: reverts W-325/stale-revision)",
+      "description": "A queued save sends the revision the store had, not the one the last save made. (caught by the scheduler races)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "const sent = baseRevision();",
+          "replace": "const sent = latest.current.designRevision;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor-races.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1164/published-draft-saved-again",
+      "requirement": "W-1164 (defect found by the editor model)",
+      "description": "Publish doesn't carry the saved draft to its new revision, so a write right after it in the same event saves the published draft again (\"Changes not published\").",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "    if (last && last.rev === from) savedNow.current = { rev: to, version: last.version };\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/use-save.test.tsx",
+        "-t",
+        "W-1164"
+      ],
+      "expect": "\\(fail\\).*W-1164"
+    },
+    {
+      "id": "W-1164/published-draft-saved-again-model",
+      "requirement": "W-1164 (defect found by the editor model)",
+      "description": "Same defect, caught by the editor model.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "    if (last && last.rev === from) savedNow.current = { rev: to, version: last.version };\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/editor.model.test.ts"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/lost-design-taken-back",
+      "requirement": "W-1168 (defect found by the scheduler races)",
+      "description": "A Site styles save whose answer is lost is taken back on screen though the site stored it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "      if (!(error instanceof ApiError) && (await landed(next, sent))) return;\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/design-queue.test.tsx",
+        "-t",
+        "answer is lost"
+      ],
+      "expect": "\\(fail\\).*W-1168"
+    },
+    {
+      "id": "W-1168/lost-design-taken-back-model",
+      "requirement": "W-1168 (defect found by the scheduler races)",
+      "description": "Same defect, caught by the scheduler races with lost answers.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "      if (!(error instanceof ApiError) && (await landed(next, sent))) return;\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/editor-races.model.test.ts",
+        "-t",
+        "doubled"
+      ],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1168/failed-edit-back-to-base",
+      "requirement": "W-1168 (defect found by the scheduler races)",
+      "description": "A failed Site styles edit is taken back onto the edit before it, which had failed too: the screen shows styles the site never stored.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "        dispatch({ type: \"preview-design\", design: stored.current ?? base });\n",
+          "replace": "        dispatch({ type: \"preview-design\", design: base });\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/design-queue.test.tsx",
+        "-t",
+        "screen shows what the site stored"
+      ],
+      "expect": "\\(fail\\).*W-1168"
+    },
+    {
+      "id": "W-1168/unchanged-merge-stale-rev",
+      "requirement": "W-1168 (defect found by the scheduler races)",
+      "description": "After a refused Site styles save the site already had, the next queued save sends the stale revision and conflicts with this tab.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "            if (fresh.revision) wrote(sent, fresh.revision);\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/design-queue.test.tsx",
+        "-t",
+        "sends the site's revision"
+      ],
+      "expect": "\\(fail\\).*W-1168"
     }
   ]
 }

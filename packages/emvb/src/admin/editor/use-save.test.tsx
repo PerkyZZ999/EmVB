@@ -414,4 +414,16 @@ describe("the editor's own writes never conflict with each other (W-1052)", () =
     expect(log).toEqual(["POST publish r1 → r2", "PUT draft r2 → r3"]);
     expect([saved, live.hook?.conflict]).toEqual(["r3", false]);
   });
+
+  test("W-1164: Schedule right after an awaited publish of new edits doesn't save the published draft again", async () => {
+    const { fetcher, log } = revisioned(Promise.resolve());
+    await start(fetcher, state());
+    const scheduled = await run(async () => {
+      await hook().publish();
+      return hook().schedule(new Date("2027-01-01T09:00:00Z"));
+    });
+    // A second PUT made a draft revision of the page just published: "Changes not published".
+    expect(log).toEqual(["PUT draft r1 → r2", "POST publish r2 → r3", "POST draft r3 → r4"]);
+    expect([scheduled, live.hook?.conflict]).toEqual([null, false]);
+  });
 });

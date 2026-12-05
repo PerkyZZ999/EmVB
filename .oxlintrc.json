@@ -301,7 +301,8 @@
       "files": [
         "packages/emvb/src/admin/editor/CommandPalette.tsx",
         "packages/emvb/src/admin/editor/canvas/canvas-events.ts",
-        "packages/emvb/src/admin/editor/use-save.test.tsx"
+        "packages/emvb/src/admin/editor/use-save.test.tsx",
+        "packages/emvb/test/models/editor.ts"
       ],
       "rules": {
         "react/immutability": "off"
@@ -395,7 +396,8 @@
         "packages/emvb/src/admin/editor/useSave.ts",
         "packages/emvb/src/admin/image-editor/Canvas.tsx",
         "packages/emvb/src/admin/image-editor/CropOverlay.tsx",
-        "packages/emvb/src/admin/pages/CreateDialog.tsx"
+        "packages/emvb/src/admin/pages/CreateDialog.tsx",
+        "packages/emvb/test/models/editor.ts"
       ],
       "rules": {
         "react/refs": "off"

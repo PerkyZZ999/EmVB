@@ -194,3 +194,140 @@ test("a save sends the newest revision while the store shows an older one of thi
   await Promise.all([run?.(emptyDesign()), run?.(emptyDesign()), run?.(emptyDesign())]);
   expect(sent).toEqual(["r1", "r2", "r3"]);
 });
+
+describe("a Site styles save whose answer is lost (W-1168)", () => {
+  function setup(stored: () => DesignSystem | null) {
+    const actions: EditorAction[] = [];
+    const base = emptyDesign();
+    const fetcher: Fetcher = async (input) => {
+      if (String(input).endsWith("/design/draft")) {
+        const design = stored();
+        return Response.json({ data: { design: design ?? base, revision: design ? "r2" : "r1" } });
+      }
+      // The connection drops on the way back, whether or not the site stored the save.
+      throw new TypeError("Failed to fetch");
+    };
+    let run: ((design: DesignSystem) => Promise<void>) | undefined;
+    function Probe() {
+      const latest = React.useRef({ designRevision: "r1", design: base } as unknown as EditorState);
+      run = useEditorCommands({
+        fetcher,
+        collection: "emvb_pages",
+        latest,
+        dispatch: (action) => actions.push(action),
+        saver: {} as ReturnType<typeof useSave>,
+        toasts: { add: () => "" } as never,
+      }).changeDesign;
+      return null;
+    }
+    return { actions, base, mount: () => mount(<Probe />), run: (d: DesignSystem) => run?.(d) };
+  }
+  const edited = (): DesignSystem => ({
+    ...emptyDesign(),
+    variables: {
+      ...emptyDesign().variables,
+      colors: [{ id: "c0", name: "Brand", value: "#111111" }],
+    },
+  });
+
+  test("stays on screen when the site stored it, on the site's revision", async () => {
+    const next = edited();
+    const t = setup(() => next);
+    await t.mount();
+    await t.run(next);
+    // Taking it back showed styles without the edit while the site (and Publish styles) had it.
+    expect(t.actions).toEqual([
+      { type: "preview-design", design: next },
+      { type: "set-design", design: next, revision: "r2" },
+    ]);
+  });
+
+  test("is taken back with the connection error when the site didn't store it", async () => {
+    const next = edited();
+    const t = setup(() => null);
+    await t.mount();
+    await expect(t.run(next) ?? Promise.resolve()).rejects.toThrow("Check your connection");
+    expect(t.actions).toEqual([
+      { type: "preview-design", design: next },
+      { type: "preview-design", design: t.base },
+    ]);
+  });
+});
+
+test("W-1168: when the last of several queued Site styles edits fails, the screen shows what the site stored", async () => {
+  const color = (value: string): DesignSystem => ({
+    ...emptyDesign(),
+    variables: { ...emptyDesign().variables, colors: [{ id: "c0", name: "Brand", value }] },
+  });
+  const [a, b, c] = [color("#111111"), color("#222222"), color("#333333")];
+  const stored: DesignSystem[] = [];
+  let saves = 0;
+  const fetcher: Fetcher = async (_input, init) => {
+    saves += 1;
+    // A saves; B and C meet a gateway error before reaching the site.
+    if (saves > 1) return new Response("<h1>Bad gateway</h1>", { status: 502 });
+    stored.push((JSON.parse(String(init?.body)) as { design: DesignSystem }).design);
+    return Response.json({ data: { revision: "r2" } });
+  };
+  let run: ((design: DesignSystem) => Promise<void>) | undefined;
+  let shown: DesignSystem = emptyDesign();
+  function Probe() {
+    const latest = React.useRef({ designRevision: "r1", design: shown } as unknown as EditorState);
+    run = useEditorCommands({
+      fetcher,
+      collection: "emvb_pages",
+      latest,
+      // The store follows every dispatch at once, as the panels see it.
+      dispatch: (action) => {
+        if (action.type === "preview-design" || action.type === "set-design") shown = action.design;
+        latest.current = { ...latest.current, design: shown };
+      },
+      saver: {} as ReturnType<typeof useSave>,
+      toasts: { add: () => "" } as never,
+    }).changeDesign;
+    return null;
+  }
+  await mount(<Probe />);
+  const results = await Promise.allSettled([run?.(a), run?.(b), run?.(c)]);
+  expect(results.map((r) => r.status)).toEqual(["fulfilled", "rejected", "rejected"]);
+  expect(stored).toEqual([a]);
+  // B never saved: showing it (C taken back onto B) hid that the site still has A.
+  expect(shown).toEqual(a);
+});
+
+test("W-1168: after a refused save the site already had, the next queued save sends the site's revision", async () => {
+  const a = { ...emptyDesign(), classes: [{ id: "card", name: "Card", style: { opacity: 0.5 } }] };
+  const b = { ...emptyDesign(), classes: [{ id: "card", name: "Card", style: { opacity: 0.4 } }] };
+  const sent: (string | null)[] = [];
+  const fetcher: Fetcher = async (input, init) => {
+    // The site already has A (its first answer was lost, or a retry stored it twice).
+    if (String(input).endsWith("/design/draft"))
+      return Response.json({ data: { design: a, revision: "r5", unpublished: true } });
+    const body = JSON.parse(String(init?.body)) as { revision: string | null };
+    sent.push(body.revision);
+    if (body.revision !== "r5")
+      return Response.json({ error: { code: "CONFLICT", message: "x" } }, { status: 409 });
+    return Response.json({ data: { revision: "r6" } });
+  };
+  let run: ((design: DesignSystem) => Promise<void>) | undefined;
+  function Probe() {
+    // The store hasn't re-rendered since the editor opened on r1.
+    const latest = React.useRef({
+      designRevision: "r1",
+      design: emptyDesign(),
+    } as unknown as EditorState);
+    run = useEditorCommands({
+      fetcher,
+      collection: "emvb_pages",
+      latest,
+      dispatch: () => undefined,
+      saver: {} as ReturnType<typeof useSave>,
+      toasts: { add: () => "" } as never,
+    }).changeDesign;
+    return null;
+  }
+  await mount(<Probe />);
+  await Promise.all([run?.(a), run?.(b)]);
+  // B used to go out with the stale r1 and conflict with this tab's own A.
+  expect(sent).toEqual(["r1", "r5"]);
+});

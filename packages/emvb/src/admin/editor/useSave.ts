@@ -160,6 +160,12 @@ export function useSave(
   const wrote = React.useCallback((rev: string) => {
     lastRev.current = { from: latest.current.rev, to: rev };
   }, []);
+  // W-1164: publish and schedule keep the draft the last save stored, under a new revision. A
+  // write after them in the same event (no re-render) saved that draft again otherwise.
+  const keptSaved = React.useCallback((from: string, to: string) => {
+    const last = savedNow.current;
+    if (last && last.rev === from) savedNow.current = { rev: to, version: last.version };
+  }, []);
   const write = React.useCallback(
     async (rev: string | null): Promise<string | null> => {
       const current = latest.current;
@@ -298,6 +304,7 @@ export function useSave(
             : await publishPage(fetcher, latest.current.id, rev);
         dispatch({ type: "published", rev: result.rev });
         wrote(result.rev);
+        if (rev) keptSaved(rev, result.rev);
         await carryUndo(rev, result.rev);
         setStatus({ kind: "saved" });
         published = true;
@@ -309,7 +316,7 @@ export function useSave(
       }
     });
     return published;
-  }, [fetcher, dispatch, serial, settle, collection, wrote, carryUndo]);
+  }, [fetcher, dispatch, serial, settle, collection, wrote, keptSaved, carryUndo]);
 
   /**
    * W-1027: has EmDash publish the saved draft at `at` (unsaved edits are saved first), or with
@@ -339,6 +346,7 @@ export function useSave(
             at: result.scheduledAt,
           });
           wrote(result.rev);
+          if (rev) keptSaved(rev, result.rev);
           await carryUndo(rev, result.rev);
           setStatus({ kind: "saved" });
           return result.rev;
@@ -355,7 +363,7 @@ export function useSave(
       });
       return message;
     },
-    [fetcher, dispatch, serial, settle, collection, revNow, wrote, carryUndo],
+    [fetcher, dispatch, serial, settle, collection, revNow, wrote, keptSaved, carryUndo],
   );
 
   return {

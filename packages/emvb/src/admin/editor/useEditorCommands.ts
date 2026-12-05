@@ -189,18 +189,25 @@ export function useEditorCommands({
   // which used to change only after the save came back, so a second quick edit to the same
   // class (Opacity, then Add shadow) was built without the first and saved over it.
   const shownDesign = React.useRef<DesignSystem | null>(null);
+  // W-1168: the styles the site last stored. A failed edit is taken back to these, not to the
+  // design it was built on: that can be an earlier edit that failed too and only stayed on screen
+  // because this one was newer.
+  const stored = React.useRef<DesignSystem | null>(null);
   const changeDesign = (next: DesignSystem) => {
     const base = latest.current.design;
+    // No edit waiting: the styles on screen are the stored ones.
+    if (shownDesign.current === null) stored.current = base;
     shownDesign.current = next;
     dispatch({ type: "preview-design", design: next });
     return queueDesign(() => saveDesignNow(next, base));
   };
 
   const saveDesignNow = async (next: DesignSystem, base: DesignSystem) => {
+    const sent = baseRevision();
     try {
-      const sent = baseRevision();
       const revision = await saveDesign(fetcher, next, sent);
       wrote(sent, revision);
+      stored.current = next;
       // A newer edit waiting in the queue stays on screen; its own save follows.
       dispatch({ type: "set-design", design: shownDesign.current ?? next, revision });
       if (shownDesign.current === next) shownDesign.current = null;
@@ -216,18 +223,32 @@ export function useEditorCommands({
       const takeBack = () => {
         if (shownDesign.current !== next) return;
         shownDesign.current = null;
-        dispatch({ type: "preview-design", design: base });
+        dispatch({ type: "preview-design", design: stored.current ?? base });
+      };
+      // W-1168: the connection can drop after the site stored a save. Taking the edit back then
+      // showed styles without it while the site (and Publish styles) had it. True when it landed.
+      const landed = async (design: DesignSystem, from: string | null) => {
+        const fresh = await loadDesign(fetcher).catch(() => null);
+        if (!fresh?.revision || JSON.stringify(fresh.design) !== JSON.stringify(design))
+          return false;
+        wrote(from, fresh.revision);
+        stored.current = design;
+        dispatch({ type: "set-design", design: newer ?? design, revision: fresh.revision });
+        settled();
+        return true;
       };
       if (error instanceof ApiError && error.status === 409) {
         // W-333: replay this tab's edit onto the styles saved elsewhere when those keys
         // were not also changed there. A real clash still loads the server copy (W-212).
         let clash: Error | undefined;
+        let retried: { design: DesignSystem; from: string | null } | undefined;
         try {
           const fresh = await loadDesign(fetcher);
           const merged = mergeDesign(base, next, fresh.design);
           const names = merged.conflicts.map((conflict) => conflict.name).join(", ");
           if (merged.conflicts.length > 0) {
             shownDesign.current = null;
+            stored.current = fresh.design;
             dispatch({ type: "load-design", ...fresh });
             clash = new Error(
               editorText(
@@ -241,16 +262,27 @@ export function useEditorCommands({
           const unchanged = JSON.stringify(merged.design) === JSON.stringify(fresh.design);
           if (unchanged) {
             dispatch({ type: "load-design", ...fresh, ...(newer ? { design: newer } : {}) });
+            // The next queued save goes on from this revision, not the stale one on screen.
+            if (fresh.revision) wrote(sent, fresh.revision);
+            stored.current = fresh.design;
             settled();
             return;
           }
+          retried = { design: merged.design, from: fresh.revision };
           const revision = await saveDesign(fetcher, merged.design, fresh.revision);
           wrote(fresh.revision, revision);
+          stored.current = merged.design;
           dispatch({ type: "set-design", design: newer ?? merged.design, revision });
           settled();
           return;
         } catch (retry) {
           if (clash && retry === clash) throw retry;
+          if (
+            retried &&
+            !(retry instanceof ApiError) &&
+            (await landed(retried.design, retried.from))
+          )
+            return;
           takeBack();
           throw new Error(
             editorText("Site styles were changed somewhere else. Reload the editor and try again."),
@@ -258,6 +290,7 @@ export function useEditorCommands({
           );
         }
       }
+      if (!(error instanceof ApiError) && (await landed(next, sent))) return;
       takeBack();
       throw new Error(
         error instanceof ApiError
