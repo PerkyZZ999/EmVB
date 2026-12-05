@@ -43,6 +43,7 @@ const METHODS: Record<string, string> = {
   "e2e-cf": "end to end",
   "e2e-prod-node": "end to end",
   "e2e-prod-cf": "end to end",
+  "e2e-races": "races and faults",
   properties: "property, model and fuzz tests",
   fuzz: "property, model and fuzz tests",
   mutation: "mutation testing",
