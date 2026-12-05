@@ -2337,16 +2337,23 @@
     {
       "id": "W-040/bench-budget-raised",
       "requirement": "N-002",
-      "description": "render budget is so high a slow render still passes",
+      "description": "render budget is so high a slow render still passes (W-1180: enforced by the bench job, no longer in the parallel bun test)",
       "edits": [
         {
-          "file": "scripts/bench-render.ts",
-          "search": "export const BUDGET_MS = 20;",
-          "replace": "export const BUDGET_MS = 0.0001;"
+          "file": "scripts/quality/budgets.json",
+          "search": "\"render\": { \"nodes\": 300, \"medianMs\": 20,",
+          "replace": "\"render\": { \"nodes\": 300, \"medianMs\": 0.0001,"
         }
       ],
-      "command": ["bun", "test", "./scripts/css-budget.test.ts", "-t", "under 20 ms"],
-      "expect": "\\(fail\\)"
+      "command": [
+        "bun",
+        "scripts/quality/bench.ts",
+        "--only",
+        "render",
+        "--out",
+        ".verify/seed-bench"
+      ],
+      "expect": "OVER renderPage 300 nodes, median \\(N-002\\)"
     },
     {
       "id": "W-040/css-budget-skipped",
@@ -2354,9 +2361,9 @@
       "description": "CSS gzip budget always passes",
       "edits": [
         {
-          "file": "scripts/css-budget.ts",
-          "search": "export const CSS_GZIP_BUDGET = 15 * 1024;",
-          "replace": "export const CSS_GZIP_BUDGET = 1;"
+          "file": "scripts/quality/budgets.json",
+          "search": "\"cssGzipBytes\": 15360,",
+          "replace": "\"cssGzipBytes\": 1,"
         }
       ],
       "command": ["bun", "test", "./scripts/css-budget.test.ts", "-t", "15 KB gzipped"],
@@ -13686,11 +13693,16 @@
     {
       "id": "W-091/svg-forbidden-skipped",
       "requirement": "R-032",
-      "description": "the pre-parse reject is skipped",
+      "description": "the forbidden-pattern reject is skipped, before the parse and on text (W-1167: since W-1166 checks text too, skipping only the pre-parse reject is an equivalent mutant)",
       "edits": [
         {
           "file": "packages/emvb/src/core/sanitize/svg.ts",
           "search": "  if (FORBIDDEN.test(trimmed)) return undefined;\n",
+          "replace": ""
+        },
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "      if (FORBIDDEN.test(value)) return undefined;\n",
           "replace": ""
         }
       ],
@@ -30889,9 +30901,9 @@
       "description": "The worker budget is raised in code but the guide still says 32 KB.",
       "edits": [
         {
-          "file": "scripts/image-editor-budget.ts",
-          "search": "export const IMAGE_EDITOR_WORKER_GZIP_BUDGET = 32 * 1024;",
-          "replace": "export const IMAGE_EDITOR_WORKER_GZIP_BUDGET = 64 * 1024;"
+          "file": "scripts/quality/budgets.json",
+          "search": "\"workerGzipBytes\": 32768",
+          "replace": "\"workerGzipBytes\": 65536"
         }
       ],
       "command": ["bun", "test", "./scripts/image-editor-docs.test.ts"],
@@ -46037,8 +46049,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/export-api.ts",
-          "search": "  const path = loopPermalink(pattern || `/${entry.collection}/{slug}`, entry);",
-          "replace": "  const path = loopPermalink(pattern || \"/{slug}\", entry);"
+          "search": "loopPermalink(pattern || `/${entry.collection}/{slug}`, entry)",
+          "replace": "loopPermalink(pattern || \"/{slug}\", entry)"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/export-api.test.ts"],
@@ -62073,7 +62085,9 @@
         "-g",
         "Site styles save the site stored"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
     },
     {
@@ -62096,7 +62110,9 @@
         "-g",
         "refuses \\(503\\)"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
     },
     {
@@ -62119,7 +62135,9 @@
         "-g",
         "design saves from two editors"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
     },
     {
@@ -62142,7 +62160,9 @@
         "-g",
         "two admins save"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
     },
     {
@@ -62165,7 +62185,9 @@
         "-g",
         "Save, an edit and Publish"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
     },
     {
@@ -62188,7 +62210,9 @@
         "-g",
         "Save, an edit and Publish"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
     },
     {
@@ -62211,8 +62235,1093 @@
         "-g",
         "Save, an edit and Publish"
       ],
-      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "env": {
+        "EMVB_E2E_NIGHTLY": "1"
+      },
       "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1188/report-drops-machine",
+      "requirement": "W-1188",
+      "description": "The QA report leaves out the machine it ran on, so a run can't be compared or reproduced.",
+      "edits": [
+        {
+          "file": "scripts/quality/report.ts",
+          "search": "    machine: extra.machine,\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/report.test.ts"],
+      "expect": "missing machine"
+    },
+    {
+      "id": "W-1183/order-dependent-test",
+      "requirement": "W-1183",
+      "description": "A test file shares module state between its tests, so one passes only when another ran first: the nightly random-order run must catch it and file it as flaky (order-dependent).",
+      "creates": [
+        {
+          "file": "scripts/quality/order-seed.test.ts",
+          "content": "import { expect, test } from \"bun:test\";\n\nconst cache = new Map<string, number>();\n\ntest(\"fills the cache\", () => {\n  cache.set(\"answer\", 42);\n  expect(cache.size).toBe(1);\n});\n\ntest(\"reads the cache\", () => {\n  expect(cache.get(\"answer\")).toBe(42);\n});\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/flaky.ts",
+        "unit",
+        "--seed",
+        "1",
+        "--orders",
+        "3",
+        "--ledger",
+        ".verify/seed-flaky.json",
+        "--out",
+        ".verify/seed-flaky/flaky",
+        "./scripts/quality/order-seed.test.ts"
+      ],
+      "expect": "flaky .*reads the cache: order-dependent"
+    },
+    {
+      "id": "W-1183/failure-counted-as-flake",
+      "requirement": "W-1183",
+      "description": "The flake triage files a test that also fails in file order as flaky, hiding a real failure as noise.",
+      "edits": [
+        {
+          "file": "scripts/quality/flaky.ts",
+          "search": "      again && !again.failed\n",
+          "replace": "      again\n"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/flaky.test.ts"],
+      "expect": "\\(fail\\).*(file order passes|every order)"
+    },
+    {
+      "id": "W-1181/pack-timestamp",
+      "requirement": "W-1181",
+      "description": "The MCP bridge's prepack writes a build time stamp into dist/, so two packs of the same commit differ and the tarball can't be reproduced.",
+      "edits": [
+        {
+          "file": "packages/emvb-mcp/package.json",
+          "search": "\"prepack\": \"bun run build\"",
+          "replace": "\"prepack\": \"bun run build && date +%s%N > dist/built-at.txt\""
+        }
+      ],
+      "command": ["bun", "scripts/quality/sbom.ts", "--out", ".verify/seed-sbom"],
+      "expect": "perkyzz-emvb-mcp-.*not reproducible"
+    },
+    {
+      "id": "W-1181/remixicon-bump",
+      "requirement": "W-1181",
+      "description": "Remix Icon is bumped to 4.9, whose licence forbids redistribution inside an icon library (D-052).",
+      "edits": [
+        {
+          "file": "bun.lock",
+          "search": "\"remixicon\": [\"remixicon@4.8.0\"",
+          "replace": "\"remixicon\": [\"remixicon@4.9.0\""
+        }
+      ],
+      "command": ["bun", "scripts/quality/sbom.ts", "--no-pack", "--out", ".verify/seed-sbom"],
+      "expect": "remixicon 4\\.9\\.0: .*D-052"
+    },
+    {
+      "id": "W-1181/licence-and-as-or",
+      "requirement": "W-1181",
+      "description": "The licence check reads AND as OR, so a package under MIT AND GPL passes the allowlist.",
+      "edits": [
+        {
+          "file": "scripts/quality/sbom.ts",
+          "search": "split(/ AND /i).every(licenceAllowed)",
+          "replace": "split(/ AND /i).some(licenceAllowed)"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/sbom.test.ts"],
+      "expect": "\\(fail\\).*OR needs one"
+    },
+    {
+      "id": "W-1180/render-children-twice",
+      "requirement": "W-1180",
+      "description": "renderPage renders every node's children twice: the output is the same, the work three to eight times as much; only the bench job's budgets can see it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/render/index.ts",
+          "search": "    children: (nodes, dynamic) =>\n      nodes\n        .map((child) => visit(child, false, dynamic))\n",
+          "replace": "    children: (nodes, dynamic) =>\n      nodes\n        .map((child) => (visit(child, false, dynamic), visit(child, false, dynamic)))\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "scripts/quality/bench.ts",
+        "--only",
+        "render,large",
+        "--out",
+        ".verify/seed-bench"
+      ],
+      "expect": "OVER renderPage .*CPU median"
+    },
+    {
+      "id": "W-1180/nan-within-budget",
+      "requirement": "W-1180",
+      "description": "A measure that couldn't be taken (NaN) counts as within budget, so a broken bench passes.",
+      "edits": [
+        {
+          "file": "scripts/quality/bench.ts",
+          "search": "export const overBudget = (m: Measure) => !(m.value <= m.budget);",
+          "replace": "export const overBudget = (m: Measure) => m.value > m.budget;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/bench.test.ts"],
+      "expect": "\\(fail\\).*couldn't be taken"
+    },
+    {
+      "id": "W-1182/runs-past-five",
+      "requirement": "W-1182",
+      "description": "The nightly service may run two hours, so with its stop time it runs past 05:00 into the working day.",
+      "edits": [
+        {
+          "file": "scripts/quality/systemd/emvb-quality.service",
+          "search": "RuntimeMaxSec=6900",
+          "replace": "RuntimeMaxSec=7200"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/nightly.test.ts"],
+      "expect": "\\(fail\\).*stopped before 05:00"
+    },
+    {
+      "id": "W-1182/weekly-part-never-runs",
+      "requirement": "W-1182",
+      "description": "No night runs weekly part 3, so mutation testing never runs on the schedule.",
+      "edits": [
+        {
+          "file": "scripts/quality/nightly.ts",
+          "search": "{ 5: 1, 6: 2, 0: 3 }",
+          "replace": "{ 5: 1, 6: 2 }"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/nightly.test.ts"],
+      "expect": "\\(fail\\).*every weekly part"
+    },
+    {
+      "id": "W-1167/timeouts-survive",
+      "requirement": "W-1167",
+      "description": "The mutation score leaves out timed-out mutants (an infinite loop the tests stopped), so a module scores lower than its tests earn.",
+      "edits": [
+        {
+          "file": "scripts/quality/mutation.ts",
+          "search": "const detected = n.killed + n.timeout;",
+          "replace": "const detected = n.killed;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/mutation.test.ts"],
+      "expect": "\\(fail\\).*killed and timed-out"
+    },
+    {
+      "id": "W-1167/tree-children-not-list",
+      "requirement": "W-1167",
+      "description": "An unknown node whose children isn't a list is walked as if it were one. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "  if (\"children\" in node && Array.isArray(node.children)) return node.children as LayoutNode[];",
+          "replace": "  if (\"children\" in node || Array.isArray(node.children)) return node.children as LayoutNode[];"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*children isn't a list"
+    },
+    {
+      "id": "W-1167/tree-map-skips-unknown",
+      "requirement": "W-1167",
+      "description": "updateNode stops at an unknown node, so an element inside it can't be edited. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "  if (\"children\" in mapped && Array.isArray(mapped.children)) {",
+          "replace": "  if (false) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*updateNode reaches a node under an unknown node"
+    },
+    {
+      "id": "W-1167/tree-remove-in-unknown",
+      "requirement": "W-1167",
+      "description": "removeNode takes a child out of an unknown node, which the editor can't put back. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "    if (!canParent(node)) return node;\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*never edit inside an unknown node"
+    },
+    {
+      "id": "W-1167/tree-insert-into-leaf",
+      "requirement": "W-1167",
+      "description": "insertNode gives a heading children. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "    if (!canParent(parent)) return parent;\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*never edit inside an unknown node"
+    },
+    {
+      "id": "W-1167/tree-index-last-wins",
+      "requirement": "W-1167",
+      "description": "The layout index keeps the last node of a repeated id. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "    if (!byId.has(node.id)) {",
+          "replace": "    if (true) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*repeated id"
+    },
+    {
+      "id": "W-1167/tree-index-root-parent",
+      "requirement": "W-1167",
+      "description": "The layout index records an empty parent for the root. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "      if (parentId) parents.set(node.id, parentId);",
+          "replace": "      parents.set(node.id, parentId as string);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*repeated id"
+    },
+    {
+      "id": "W-1167/tree-index-cycle",
+      "requirement": "W-1167",
+      "description": "The layout index walks a node it has seen again, so a cycle never ends. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "    seen.add(node);\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*cycle|RangeError|Maximum call stack"
+    },
+    {
+      "id": "W-1167/tree-path-one-digit",
+      "requirement": "W-1167",
+      "description": "A validation path with a two-digit child index selects the parent, not the element at fault. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "matchAll(/\\.children\\[(\\d+)\\]/g)",
+          "replace": "matchAll(/\\.children\\[(\\d)\\]/g)"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*two-digit index"
+    },
+    {
+      "id": "W-1167/tree-starter-style",
+      "requirement": "W-1167",
+      "description": "A new page's root loses its column layout and gap. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "      style: { flexDirection: \"column\", gap: { value: 16, unit: \"px\" } },",
+          "replace": "      style: {},"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*16 px gap"
+    },
+    {
+      "id": "W-1167/page-slug-hyphen-runs",
+      "requirement": "W-1167",
+      "description": "A page slug keeps runs of hyphens (a - b becomes a---b). (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "    .replace(/-+/g, \"-\")\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*pageSlug\\(\"a - b\"\\)"
+    },
+    {
+      "id": "W-1167/page-slug-marks-only",
+      "requirement": "W-1167",
+      "description": "A title of combining marks only gives a slug of invisible marks. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "  if (!/[\\p{L}\\p{N}]/u.test(slug)) return \"\";\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*pageSlug"
+    },
+    {
+      "id": "W-1167/page-slug-cut-hyphen",
+      "requirement": "W-1167",
+      "description": "A page slug cut at 80 characters can end in a hyphen. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "  return out.replace(/-+$/g, \"\");",
+          "replace": "  return out;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*pageSlug"
+    },
+    {
+      "id": "W-1167/slugify-cut-hyphen",
+      "requirement": "W-1167",
+      "description": "slugify's 80-character cut can leave a trailing hyphen. (Stryker survivor on tree-ops.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/tree-ops.ts",
+          "search": "    .slice(0, 80)\n    .replace(/-+$/g, \"\");",
+          "replace": "    .slice(0, 80);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/tree-ops.test.ts"],
+      "expect": "\\(fail\\).*slugify drops a hyphen"
+    },
+    {
+      "id": "W-1167/ext-unknown-type-passes",
+      "requirement": "W-1167",
+      "description": "An extension's render() output may return unknown element types and other extensions' elements. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "(typeof node.type !== \"string\" || !KNOWN.has(node.type) || isExtensionType(node.type))",
+          "replace": "(typeof node.type !== \"string\")"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*unknown element types"
+    },
+    {
+      "id": "W-1167/ext-props-not-object",
+      "requirement": "W-1167",
+      "description": "Extension output with props that aren't an object is passed to validation, which then refuses the whole output. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "    node.props !== undefined &&\n",
+          "replace": "    false &&\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*props aren't an object"
+    },
+    {
+      "id": "W-1167/ext-id-unanchored",
+      "requirement": "W-1167",
+      "description": "Extension output ids are checked without an end anchor, so an id with markup after four good characters gets through to validation and the whole output is refused. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "/^[A-Za-z0-9_-]{4,24}$/.test(node.id)\n      ? node.id\n      : newNodeId(random);\n  let children",
+          "replace": "/^[A-Za-z0-9_-]{4,24}/.test(node.id)\n      ? node.id\n      : newNodeId(random);\n  let children"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*isn't 4 to 24"
+    },
+    {
+      "id": "W-1167/ext-slot-any-name",
+      "requirement": "W-1167",
+      "description": "A slot with an invalid name is kept. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "  if (typeof node.name !== \"string\" || !SLOT_NAME_RULE.test(node.name)) return undefined;",
+          "replace": "  if (typeof node.name !== \"string\") return undefined;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*slot is an empty container"
+    },
+    {
+      "id": "W-1167/ext-slot-no-budget",
+      "requirement": "W-1167",
+      "description": "Slots don't count against the 200-node cap, so an extension can return any number of them. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "  budget.left -= 1;\n  const id =\n    typeof node.id === \"string\" && /^[A-Za-z0-9_-]{4,24}$/.test(node.id)\n      ? node.id\n      : newNodeId(random);\n  return {",
+          "replace": "  budget.left += 1;\n  const id =\n    typeof node.id === \"string\" && /^[A-Za-z0-9_-]{4,24}$/.test(node.id)\n      ? node.id\n      : newNodeId(random);\n  return {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*200-node cap"
+    },
+    {
+      "id": "W-1167/ext-roundtrip-slot",
+      "requirement": "W-1167",
+      "description": "withExtensionClasses returns a slot as a plain container, so the admin loses it. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "    if (slot !== undefined) return { type: SLOT_TYPE, name: slot };\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*check again"
+    },
+    {
+      "id": "W-1167/ext-roundtrip-vars",
+      "requirement": "W-1167",
+      "description": "withExtensionClasses drops a node's extVars on the way to the admin. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "      ...(vars ? { extVars: { ...vars } } : {}),\n    };\n  };\n  return nodes.map(copy);",
+          "replace": "    };\n  };\n  return nodes.map(copy);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*check again"
+    },
+    {
+      "id": "W-1167/ext-roundtrip-markup-text",
+      "requirement": "W-1167",
+      "description": "withExtensionClasses drops a markup node's text on the way to the admin. (Stryker survivor on safe-nodes.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
+          "search": "          ...(markup.text !== undefined ? { text: markup.text } : {}),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
+      "expect": "\\(fail\\).*check again"
+    },
+    {
+      "id": "W-1167/scope-describedby-unscoped",
+      "requirement": "W-1167",
+      "description": "aria-describedby is no longer treated as an id reference, so extension output can point it at the host page's ids. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "  \"aria-describedby\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*aria-describedby follows owned ids"
+    },
+    {
+      "id": "W-1167/scope-owns-unscoped",
+      "requirement": "W-1167",
+      "description": "aria-owns is no longer treated as an id reference. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "  \"aria-owns\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*aria-owns follows owned ids"
+    },
+    {
+      "id": "W-1167/scope-details-unscoped",
+      "requirement": "W-1167",
+      "description": "aria-details is no longer treated as an id reference. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "  \"aria-details\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*aria-details follows owned ids"
+    },
+    {
+      "id": "W-1167/scope-errormessage-unscoped",
+      "requirement": "W-1167",
+      "description": "aria-errormessage is no longer treated as an id reference. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "  \"aria-errormessage\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*aria-errormessage follows owned ids"
+    },
+    {
+      "id": "W-1167/scope-repeat-one-digit",
+      "requirement": "W-1167",
+      "description": "Only one-digit repeat endings are refused, so an author id like step-r12 collides with a second copy's generated id. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "const GENERATED_ENDING = /-r\\d+$/;",
+          "replace": "const GENERATED_ENDING = /-r\\d$/;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*ending like a repeat"
+    },
+    {
+      "id": "W-1167/scope-repeat-unanchored",
+      "requirement": "W-1167",
+      "description": "Any id containing -r and a digit is refused, not only one ending that way. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "const GENERATED_ENDING = /-r\\d+$/;",
+          "replace": "const GENERATED_ENDING = /-r\\d+/;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*ending like a repeat"
+    },
+    {
+      "id": "W-1167/scope-xlink-unscoped",
+      "requirement": "W-1167",
+      "description": "xlink:href is not scoped, so an extension's SVG <use> can point at the host page's symbols. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "(name === \"href\" || name === \"xlink:href\")",
+          "replace": "(name === \"href\")"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*xlink:href"
+    },
+    {
+      "id": "W-1167/scope-any-hash-value",
+      "requirement": "W-1167",
+      "description": "Every attribute value starting with # is read as an in-page link, so colours like fill=#ff0000 are dropped. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "if ((name === \"href\" || name === \"xlink:href\") && value.startsWith(\"#\")) {",
+          "replace": "if (value.startsWith(\"#\")) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*xlink:href"
+    },
+    {
+      "id": "W-1167/scope-id-list-joined",
+      "requirement": "W-1167",
+      "description": "Several scoped ids in one aria list are joined without a space, so the reference names no element. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "  return mapped.length > 0 ? mapped.join(\" \") : undefined;",
+          "replace": "  return mapped.length > 0 ? mapped.join(\"\") : undefined;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*follows owned ids"
+    },
+    {
+      "id": "W-1167/scope-radio-any-tag",
+      "requirement": "W-1167",
+      "description": "Any element with type=radio is treated as a radio and its name renamed. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "  node.tag === \"input\" && node.attrs.type?.toLowerCase() === \"radio\" && !!node.attrs.name;",
+          "replace": "  node.attrs.type?.toLowerCase() === \"radio\" && !!node.attrs.name;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*only an input is a radio"
+    },
+    {
+      "id": "W-1167/scope-group-uncut",
+      "requirement": "W-1167",
+      "description": "Radio group names are not cut, so an extension can make arbitrarily long names. (Stryker survivor on scope-ids.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/scope-ids.ts",
+          "search": "name.replace(/[^\\w-]/g, \"-\").slice(0, 64)",
+          "replace": "name.replace(/[^\\w-]/g, \"-\")"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/extensions/scope-ids.test.ts"],
+      "expect": "\\(fail\\).*cut to 64"
+    },
+    {
+      "id": "W-1167/proposal-style-unchecked",
+      "requirement": "W-1167",
+      "description": "A proposal's unsafe style values are no longer refused. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "    if (!safe) return `Unsafe style value at ${key}.`;\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*unsafe value on a new or changed node"
+    },
+    {
+      "id": "W-1167/proposal-fontfamily-as-css",
+      "requirement": "W-1167",
+      "description": "A proposal's quoted font stack is checked as a plain CSS value and refused. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "const safe = key === \"fontFamily\" ? isSafeFontStack(raw) : isSafeCssValue(raw);",
+          "replace": "const safe = isSafeCssValue(raw);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*quoted font stack"
+    },
+    {
+      "id": "W-1167/proposal-bg-media-as-css",
+      "requirement": "W-1167",
+      "description": "Background media URLs in a proposal skip the media URL rule. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "if ((name === \"src\" || name === \"url\") && typeof value === \"string\") {",
+          "replace": "if (false) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*background media URLs"
+    },
+    {
+      "id": "W-1167/proposal-unchanged-refused",
+      "requirement": "W-1167",
+      "description": "A proposal is refused for unsafe values that were already on the page and didn't change. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "const same = (a: unknown, b: unknown) => stableJson(a) === stableJson(b);",
+          "replace": "const same = (_a: unknown, _b: unknown) => false;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*already there"
+    },
+    {
+      "id": "W-1167/proposal-last-reason",
+      "requirement": "W-1167",
+      "description": "The refusal names the last unsafe node instead of the first. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "    if (reason) return;\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*first unsafe node"
+    },
+    {
+      "id": "W-1167/proposal-media-every",
+      "requirement": "W-1167",
+      "description": "An image is refused only when every one of its sources is unsafe. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "if (urls.some((url) =>",
+          "replace": "if (urls.every((url) =>"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*every image source"
+    },
+    {
+      "id": "W-1167/proposal-svg-blank",
+      "requirement": "W-1167",
+      "description": "A proposal with blank SVG markup is refused as unsafe. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "if (typeof markup === \"string\" && markup.trim() && !isSafeSvgMarkup(markup))",
+          "replace": "if (typeof markup === \"string\" && !isSafeSvgMarkup(markup))"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*blank markup"
+    },
+    {
+      "id": "W-1167/proposal-media-unchanged",
+      "requirement": "W-1167",
+      "description": "Unchanged unsafe media and SVG on a page make every proposal for it fail. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "    if (!same(node.props, old?.props)) {",
+          "replace": "    if (true) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*unchanged unsafe media"
+    },
+    {
+      "id": "W-1167/proposal-class-states",
+      "requirement": "W-1167",
+      "description": "A class's states and device styles in a proposal are not checked. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "for (const raw of [cls.style, cls.states, cls.devices]) reason ??= styleRefusal(raw);",
+          "replace": "for (const raw of [cls.style]) reason ??= styleRefusal(raw);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*style, states or devices"
+    },
+    {
+      "id": "W-1167/proposal-class-match",
+      "requirement": "W-1167",
+      "description": "A proposal's class is compared with the wrong old class. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "oldDesign.classes?.find((c) => c.id === cls.id),",
+          "replace": "oldDesign.classes?.find((c) => c.id !== cls.id),"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*unchanged unsafe class"
+    },
+    {
+      "id": "W-1167/proposal-font-match",
+      "requirement": "W-1167",
+      "description": "A proposal's font is compared with the wrong old font. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "oldDesign.variables.fonts?.find((v) => v.id === font.id),",
+          "replace": "oldDesign.variables.fonts?.find((v) => v.id !== font.id),"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*font stack is refused"
+    },
+    {
+      "id": "W-1167/proposal-font-overrides",
+      "requirement": "W-1167",
+      "description": "An unsafe font replaces the refusal already found on a node. (Stryker survivor on proposals-safety.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/proposals-safety.ts",
+          "search": "      reason ??= \"Unsafe font stack.\";",
+          "replace": "      reason = \"Unsafe font stack.\";"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/proposals-safety.test.ts"],
+      "expect": "\\(fail\\).*refusal is kept"
+    },
+    {
+      "id": "W-1167/incremental-ignores-tests",
+      "requirement": "W-1167",
+      "description": "The incremental file is keyed by test file names only, so a survivor a new test kills is reused as survived.",
+      "edits": [
+        {
+          "file": "scripts/quality/mutation.ts",
+          "search": "      hasher.update(readFileSync(file));\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/mutation.test.ts"],
+      "expect": "\\(fail\\).*changed test file starts over"
+    },
+    {
+      "id": "W-1167/validate-node-cap-message",
+      "requirement": "W-1167",
+      "description": "The too-many-elements refusal loses its message, so the editor shows an empty error. (Stryker survivor on validate.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/validate.ts",
+          "search": "        message: `A page can have at most ${MAX_NODES} elements.`,",
+          "replace": "        message: \"\","
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/validate.test.ts"],
+      "expect": "\\(fail\\).*each refusal says"
+    },
+    {
+      "id": "W-1167/validate-null-child-throws",
+      "requirement": "W-1167",
+      "description": "A null child makes validation throw instead of refusing the page. (Stryker survivor on validate.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/validate.ts",
+          "search": "const children = (node as { children?: unknown } | null)?.children;",
+          "replace": "const children = (node as { children?: unknown }).children;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/validate.test.ts"],
+      "expect": "\\(fail\\).*null or text child"
+    },
+    {
+      "id": "W-1167/v18-nest-drops-existing",
+      "requirement": "W-1167",
+      "description": "Folding 0.x motion keys into a style that already has style.motion throws its existing parts away. (Stryker survivor on migrate/v18.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "      if (!motion) motion = out[\"motion\"] = { ...existing };\n      continue;",
+          "replace": "      if (!motion) motion = out[\"motion\"] = {};\n      continue;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/migrate/v18-motion.test.ts"],
+      "expect": "\\(fail\\).*existing motion record"
+    },
+    {
+      "id": "W-1167/v18-nest-flat-wins",
+      "requirement": "W-1167",
+      "description": "A stray 0.x key overwrites the part style.motion already has. (Stryker survivor on migrate/v18.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "    if (!(part in motion)) motion[part] = value;",
+          "replace": "    motion[part] = value;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/migrate/v18-motion.test.ts"],
+      "expect": "\\(fail\\).*existing motion record"
+    },
+    {
+      "id": "W-1167/v18-patch-clear-keeps-key",
+      "requirement": "W-1167",
+      "description": "Clearing a motion part leaves it in the stored style as an empty value. (Stryker survivor on migrate/v18.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "      if (value === undefined) delete motion[part];",
+          "replace": "      if (value === undefined) motion[part] = value;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/migrate/v18-motion.test.ts"],
+      "expect": "\\(fail\\).*(sets or clears|clearing the last part)"
+    },
+    {
+      "id": "W-1167/v18-patch-empty-motion",
+      "requirement": "W-1167",
+      "description": "Clearing the last motion part leaves an empty style.motion behind. (Stryker survivor on migrate/v18.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "    if (motion && Object.keys(motion).length > 0) out[\"motion\"] = motion;",
+          "replace": "    if (motion) out[\"motion\"] = motion;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/migrate/v18-motion.test.ts"],
+      "expect": "\\(fail\\).*clearing the last part"
+    },
+    {
+      "id": "W-1167/v18-stray-keys-kept",
+      "requirement": "W-1167",
+      "description": "withoutStrayMotionKeys keeps the 0.x keys it should drop. (Stryker survivor on migrate/v18.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/migrate/v18.ts",
+          "search": "  for (const [key, value] of Object.entries(style)) if (!isFlatMotionKey(key)) out[key] = value;",
+          "replace": "  for (const [key, value] of Object.entries(style)) out[key] = value;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/migrate/v18-motion.test.ts"],
+      "expect": "\\(fail\\).*drops only the 0.x keys"
+    },
+    {
+      "id": "W-1167/timing-tests-under-stryker",
+      "requirement": "W-1167",
+      "description": "Stryker runs the ReDoS wall-time tests on its 4x slower instrumented code, so the module fails before any mutant.",
+      "edits": [
+        {
+          "file": "scripts/quality/mutation.ts",
+          "search": "  ...(module.skipTests ? [\"-t\", `^(?!.*${module.skipTests})`] : []),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/mutation.test.ts"],
+      "expect": "\\(fail\\).*wall-time tests are left out"
+    },
+    {
+      "id": "W-1167/svg-media-unanchored",
+      "requirement": "W-1167",
+      "description": "An SVG <image> on another host whose path looks like the media library counts as the site's own. (Stryker survivor on sanitize/svg.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "const SVG_IMAGE_MEDIA = /^\\/_emdash",
+          "replace": "const SVG_IMAGE_MEDIA = /\\/_emdash"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-mutation.test.ts"],
+      "expect": "\\(fail\\).*evil.example/_emdash"
+    },
+    {
+      "id": "W-1167/svg-data-unanchored",
+      "requirement": "W-1167",
+      "description": "An SVG <image> URL that merely contains a raster data URL counts as an embedded raster. (Stryker survivor on sanitize/svg.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "const SVG_IMAGE_DATA = /^data:",
+          "replace": "const SVG_IMAGE_DATA = /data:"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-mutation.test.ts"],
+      "expect": "\\(fail\\).*x.example/data:image"
+    },
+    {
+      "id": "W-1167/svg-data-trailing",
+      "requirement": "W-1167",
+      "description": "An embedded raster data URL may carry anything after its base64. (Stryker survivor on sanitize/svg.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": ";base64,[A-Za-z0-9+/]+={0,2}$/;",
+          "replace": ";base64,[A-Za-z0-9+/]+={0,2}/;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-mutation.test.ts"],
+      "expect": "\\(fail\\).*AA==x"
+    },
+    {
+      "id": "W-1167/svg-clip-path-any",
+      "requirement": "W-1167",
+      "description": "clip-path and mask accept any value, not only none or a reference inside the SVG. (Stryker survivor on sanitize/svg.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "  if (name === \"clip-path\" || name === \"mask\") {",
+          "replace": "  if (false) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-mutation.test.ts"],
+      "expect": "\\(fail\\).*clip-path and mask"
+    },
+    {
+      "id": "W-1167/svg-entity-surrogate",
+      "requirement": "W-1167",
+      "description": "Character references to lone surrogates are decoded, leaving broken text in the icon. (Stryker survivor on sanitize/svg.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "      return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)",
+          "replace": "      return code > 0 && code <= 0x10ffff"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-mutation.test.ts"],
+      "expect": "\\(fail\\).*out-of-range, NUL and surrogate"
+    },
+    {
+      "id": "W-1167/svg-entity-nul",
+      "requirement": "W-1167",
+      "description": "&#0; is decoded to a NUL character. (Stryker survivor on sanitize/svg.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/sanitize/svg.ts",
+          "search": "      return code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)",
+          "replace": "      return code >= 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff)"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/sanitize/svg-mutation.test.ts"],
+      "expect": "\\(fail\\).*out-of-range, NUL and surrogate"
+    },
+    {
+      "id": "W-1167/seed-env-overridden",
+      "requirement": "W-1167",
+      "description": "A seed's own generator seed is overridden by the mutation run's, so a fuzz seed that needs it escapes.",
+      "edits": [
+        {
+          "file": "scripts/quality/mutation.ts",
+          "search": "      env: { ...MUTATION_ENV, ...seed.env },",
+          "replace": "      env: { ...seed.env, ...MUTATION_ENV },"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/mutation.test.ts"],
+      "expect": "\\(fail\\).*runs against that module's test command"
+    },
+    {
+      "id": "W-1167/scope-url-unmasked",
+      "requirement": "W-1167",
+      "description": "An unquoted url() is read as CSS, so a brace inside it ends the rule and the next rule goes out unscoped onto the host page. (Stryker survivor on css/scope.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "    } else if ((ch === \"u\" || ch === \"U\") && /^url\\(\\s*(?![\"'\\s])/i.test(css.slice(i, i + 24))) {",
+          "replace": "    } else if (false) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/scope-mask.test.ts"],
+      "expect": "\\(fail\\).*(unquoted url|upper-case URL|space first)"
+    },
+    {
+      "id": "W-1167/scope-url-lower-only",
+      "requirement": "W-1167",
+      "description": "Only a lower-case url( is masked; URL( with a brace unscopes the next rule. (Stryker survivor on css/scope.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "(ch === \"u\" || ch === \"U\") && /^url\\(",
+          "replace": "ch === \"u\" && /^url\\("
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/scope-mask.test.ts"],
+      "expect": "\\(fail\\).*upper-case URL"
+    },
+    {
+      "id": "W-1167/scope-string-escape",
+      "requirement": "W-1167",
+      "description": "An escaped quote ends a string, so a brace after it in the string unscopes the next rule. (Stryker survivor on css/scope.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "        k += css[k] === \"\\\\\" ? 2 : 1;",
+          "replace": "        k += 1;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/scope-mask.test.ts"],
+      "expect": "\\(fail\\).*escaped quote"
+    },
+    {
+      "id": "W-1167/scope-comment-unmasked",
+      "requirement": "W-1167",
+      "description": "Comments are read as CSS, so a brace in one unscopes the next rule. (Stryker survivor on css/scope.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "    if (ch === \"/\" && css[i + 1] === \"*\") {",
+          "replace": "    if (false) {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/scope-mask.test.ts"],
+      "expect": "\\(fail\\).*comment with a brace"
+    },
+    {
+      "id": "W-1167/scope-token-uncut",
+      "requirement": "W-1167",
+      "description": "Scope tokens are not cut to 80 characters. (Stryker survivor on css/scope.ts)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/css/scope.ts",
+          "search": "  const token = id.replace(/[^A-Za-z0-9_-]/g, \"_\").slice(0, 80);",
+          "replace": "  const token = id.replace(/[^A-Za-z0-9_-]/g, \"_\");"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/scope-mask.test.ts"],
+      "expect": "\\(fail\\).*stops at 80"
     }
   ]
 }

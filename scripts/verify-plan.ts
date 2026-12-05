@@ -215,7 +215,8 @@ export type RunInfo = {
   lowestAvailableGB?: number;
 };
 
-const SEED_ENV = new Set(["EMVB_FC_SEED", "EMVB_FC_RUNS"]);
+// W-1183: EMVB_ORDER_SEED is the random test order of the flakiness run.
+const SEED_ENV = new Set(["EMVB_FC_SEED", "EMVB_FC_RUNS", "EMVB_ORDER_SEED"]);
 const round = (value: number | undefined, digits: number) =>
   value === undefined ? null : Number(value.toFixed(digits));
 

@@ -299,3 +299,54 @@ describe("summarizeIssues (W-091)", () => {
     expect(summarizeIssues([])).toBe("");
   });
 });
+
+// W-1167: what Stryker showed no test reads: the words people see, and odd children.
+describe("refusal messages people read (W-1167)", () => {
+  test("each refusal says what is wrong in words", () => {
+    const children = Array.from({ length: MAX_NODES }, (_, i) =>
+      heading(`h${String(i).padStart(7, "0")}`, "x"),
+    );
+    expect(issuesOf({ schemaVersion: 1, root: container("root0001", children) })).toEqual([
+      {
+        path: "root",
+        code: "too_many_nodes",
+        message: `A page can have at most ${MAX_NODES} elements.`,
+      },
+    ]);
+    expect(issuesOf(nested(MAX_DEPTH + 1))[0]?.message).toBe(
+      `Elements can be nested at most ${MAX_DEPTH} levels deep.`,
+    );
+    expect(issuesOf(null)[0]?.message).toBe("The document must be an object.");
+    expect(issuesOf({ root: {} })[0]?.message).toBe("The document has no valid schemaVersion.");
+    expect(issuesOf({ ...s1Page(), schemaVersion: 19 })[0]?.message).toBe(
+      "This was saved by a newer EmVB (schema 19). Update EmVB to edit it.",
+    );
+    expect(validateLayout({ ...s1Page(), schemaVersion: 2 }, {})).toEqual({
+      ok: false,
+      issues: [
+        {
+          path: "schemaVersion",
+          code: "no-migration",
+          message: "No migration exists from schema 2.",
+        },
+      ],
+    });
+    const big = validateDesign({
+      schemaVersion: 17,
+      variables: { colors: [], pad: "x".repeat(MAX_DESIGN_BYTES) },
+    });
+    expect(big.ok ? "" : big.issues[0]?.message).toMatch(
+      /^The design system is \d+ bytes; the limit is /,
+    );
+  });
+
+  test("a null or text child is refused with issues, never thrown", () => {
+    for (const child of [null, "text", 7]) {
+      const result = validateLayout({
+        schemaVersion: 18,
+        root: container("root0001", [child as never]),
+      });
+      expect(result.ok).toBe(false);
+    }
+  });
+});

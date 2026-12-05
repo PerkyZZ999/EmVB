@@ -1,7 +1,9 @@
 // N-002: renderPage on a 300-node layout must take ≤ 20 ms (median, Bun runtime, measured locally).
 import { renderPage, type DesignSystem, type Layout } from "../packages/emvb/src/core/index.ts";
+import budgets from "./quality/budgets.json";
 
-export const BUDGET_MS = 20;
+/** W-1180: from scripts/quality/budgets.json; enforced by the bench job, not by bun test. */
+export const BUDGET_MS = budgets.render.medianMs;
 export const ITERATIONS = 200;
 
 export function benchLayout(nodes = 300): Layout {
@@ -54,10 +56,10 @@ export function sortedTimes(run: () => unknown, warmup: number, iterations: numb
 const at = (sorted: number[], fraction: number) =>
   sorted[Math.floor(sorted.length * fraction)] ?? Number.NaN;
 
-export function benchRenderMedian(iterations = 40): number {
+export function benchRenderMedian(iterations = 40, warmup = 5): number {
   const layout = benchLayout();
   return at(
-    sortedTimes(() => renderPage(layout, design), 5, iterations),
+    sortedTimes(() => renderPage(layout, design), warmup, iterations),
     0.5,
   );
 }

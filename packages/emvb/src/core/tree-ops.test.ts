@@ -151,3 +151,86 @@ describe("shared tree walk (W-353)", () => {
     expect(someNode(unknown, (node) => node.id === "head0009")).toBe(true);
   });
 });
+
+// W-1167: gaps mutation testing found (Stryker survivors on tree-ops.ts).
+describe("tree edits around unknown and leaf nodes (W-1167)", () => {
+  const withUnknown = () => {
+    const page = twoHeadings();
+    page.root.children.push({
+      id: "car00001",
+      type: "future-widget",
+      props: {},
+      children: [{ id: "head0009", type: "heading", props: { text: "Slide", level: 2 } }],
+    } as (typeof page.root.children)[number]);
+    return page;
+  };
+
+  test("an unknown node whose children isn't a list has none", () => {
+    const odd = { id: "odd00001", type: "future-widget", props: {}, children: "head0001" };
+    const seen: string[] = [];
+    forEachNode(odd as never, (node) => seen.push(node.id));
+    expect(seen).toEqual(["odd00001"]);
+  });
+
+  test("updateNode reaches a node under an unknown node and keeps the unknown node", () => {
+    const after = updateNode(withUnknown(), "head0009", (node) => ({
+      ...node,
+      props: { text: "Moved", level: 3 },
+    }));
+    expect(findNode(after, "car00001")?.type).toBe("future-widget");
+    expect(findNode(after, "head0009")).toMatchObject({ props: { text: "Moved", level: 3 } });
+  });
+
+  test("removeNode and insertNode never edit inside an unknown node or a leaf", () => {
+    const page = withUnknown();
+    expect(removeNode(page, "head0009")).toEqual({ layout: page });
+    const node = { id: "head0010", type: "heading" as const, props: { text: "x", level: 3 } };
+    expect(insertNode(page, "head0001", 0, node)).toEqual(page);
+    expect(insertNode(page, "car00001", 0, node)).toEqual(page);
+  });
+
+  test("the index keeps the first node of a repeated id, gives the root no parent, and ends on a cycle", () => {
+    const page = twoHeadings();
+    page.root.children.push({
+      id: "head0001",
+      type: "heading",
+      props: { text: "Again", level: 3 },
+    });
+    const index = indexLayout(page);
+    expect(index.byId.get("head0001")).toMatchObject({ props: { text: "Welcome" } });
+    expect(index.parentOf.has("root0001")).toBe(false);
+    const looped = s1Page();
+    (looped.root.children as unknown[]).push(looped.root);
+    expect(indexLayout(looped).byId.size).toBe(2);
+  });
+
+  test("a validation path with a two-digit index finds its element", () => {
+    const page = s1Page();
+    for (let i = 2; i <= 12; i++)
+      page.root.children.push({
+        id: `head${String(i).padStart(4, "0")}`,
+        type: "heading",
+        props: { text: `H${i}`, level: 2 },
+      });
+    expect(nodeIdAtPath(page, "root.children[11].props.text")).toBe("head0012");
+  });
+
+  test("a new page's root is a column with a 16 px gap", () => {
+    expect(starterLayout("x").root.style).toEqual({
+      flexDirection: "column",
+      gap: { value: 16, unit: "px" },
+    });
+  });
+
+  test.each([
+    ["a - b", "a-b"],
+    ["́", ""],
+    [`${"a".repeat(79)} b`, "a".repeat(79)],
+  ])("pageSlug(%p) = %p", (input, slug) => {
+    expect(pageSlug(input)).toBe(slug);
+  });
+
+  test("slugify drops a hyphen left at the 80-character cut", () => {
+    expect(slugify(`${"a".repeat(79)} b`)).toBe("a".repeat(79));
+  });
+});

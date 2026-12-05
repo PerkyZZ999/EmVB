@@ -1,0 +1,20 @@
+# W-1182: EmVB's nightly quality run (installed by scripts/quality/systemd/install.ts, which fills
+# in the @…@ values). The verify jobs run in scopes of their own; on RuntimeMaxSec systemd sends
+# SIGTERM and verify.ts stops them before it exits. It never pushes, tags or publishes.
+[Unit]
+Description=EmVB nightly quality run (verify:nightly, or a weekly part)
+After=network-online.target
+
+[Service]
+# Not oneshot: systemd ignores RuntimeMaxSec for oneshot services.
+Type=exec
+WorkingDirectory=@REPO@
+Environment="PATH=@PATH@"
+Environment="HOME=@HOME@"
+# Started at 03:00, stopped by 04:55 at the latest (115 min), so the 03:00-05:00 window holds
+# even when stopping takes the whole TimeoutStopSec.
+RuntimeMaxSec=6900
+TimeoutStopSec=240
+# Waits at most 20 minutes for another heavy run to finish; inside the same window.
+ExecStart=@FLOCK@ -w 1200 @LOCK@ @BUN@ scripts/quality/nightly.ts
+Nice=5

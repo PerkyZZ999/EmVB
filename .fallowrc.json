@@ -27,7 +27,9 @@
     "@tabler/icons",
     "lucide-static",
     "remixicon",
-    "sharp"
+    "sharp",
+    "@stryker-mutator/core",
+    "@lhci/cli"
   ],
   "boundaries": {
     "zones": [

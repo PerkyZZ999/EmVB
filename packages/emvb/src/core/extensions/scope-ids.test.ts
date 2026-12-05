@@ -254,3 +254,76 @@ describe("radio groups (#60)", () => {
     expect(a?.attrs.name).toMatch(/^ext-group-plan-b/);
   });
 });
+
+// W-1167: gaps mutation testing found (Stryker survivors on scope-ids.ts).
+describe("scopeIds: every reference attribute (W-1167)", () => {
+  const kids = (root: VNode): VNode[] =>
+    root.children.filter((c): c is VNode => typeof c !== "string");
+
+  test.each(["aria-describedby", "aria-owns", "aria-details", "aria-errormessage"])(
+    "%s follows owned ids and drops the page's own",
+    (attr) => {
+      const out = scopeIds(
+        el(
+          "div",
+          {},
+          el("p", { id: "hint" }),
+          el("p", { id: "more" }),
+          el("input", { [attr]: "hint host-id more" }),
+        ),
+        uniqueIds(),
+      );
+      expect(kids(out)[2]?.attrs[attr]).toBe("ext-hint ext-more");
+      const foreign = scopeIds(el("input", { [attr]: "host-id" }), uniqueIds());
+      expect(foreign.attrs[attr]).toBeUndefined();
+    },
+  );
+
+  test("xlink:href is an in-page link like href; other values starting with # are not", () => {
+    const out = scopeIds(
+      el(
+        "svg",
+        {},
+        el("symbol", { id: "icon" }),
+        el("use", { "xlink:href": "#icon" }),
+        el("use", { "xlink:href": "#host-logo" }),
+        el("rect", { fill: "#ff0000", "data-x": "#icon" }),
+      ),
+      uniqueIds(),
+    );
+    const [, own, foreign, rect] = kids(out);
+    expect(own?.attrs).toEqual({ "xlink:href": "#ext-icon" });
+    expect(foreign?.attrs).toEqual({});
+    expect(rect?.attrs).toEqual({ fill: "#ff0000", "data-x": "#icon" });
+  });
+
+  test("only an id ending like a repeat (-r and digits, at the end) is dropped", () => {
+    const out = scopeIds(
+      el(
+        "div",
+        {},
+        el("p", { id: "step-r12" }),
+        el("p", { id: "step-r2x" }),
+        el("p", { id: "notes-emvb" }),
+      ),
+      uniqueIds(),
+    );
+    expect(kids(out).map((p) => p.attrs.id)).toEqual([undefined, "ext-step-r2x", "ext-notes-emvb"]);
+  });
+
+  test("only an input is a radio, and a long group name is cut to 64 characters", () => {
+    const long = "g".repeat(100);
+    const out = scopeIds(
+      el(
+        "div",
+        {},
+        el("button", { type: "radio", name: "plan" }),
+        el("input", { type: "radio", name: long }),
+      ),
+      uniqueIds(),
+    );
+    const [button, input] = kids(out);
+    expect(button?.attrs.name).toBe("plan");
+    expect(input?.attrs.name).toBe(`ext-group-${"g".repeat(64)}`);
+  });
+});

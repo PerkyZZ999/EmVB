@@ -1,0 +1,13 @@
+# W-1182: starts emvb-quality.service at 03:00 every night. No catch-up after a missed night
+# (Persistent=false): a run started late could run past 05:00.
+[Unit]
+Description=EmVB nightly quality run at 03:00
+
+[Timer]
+OnCalendar=*-*-* 03:00:00
+AccuracySec=1min
+Persistent=false
+Unit=emvb-quality.service
+
+[Install]
+WantedBy=timers.target

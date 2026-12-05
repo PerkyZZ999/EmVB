@@ -1,0 +1,23 @@
+{
+  "$comment": "W-1180: every performance budget in one place. Timing budgets are checked by the bench job (bun run bench, scripts/quality/bench.ts), never in the parallel bun test; sizes are checked by both. Lighthouse budgets are for the nightly lighthouse job (scripts/quality/lighthouse.ts).",
+  "render": { "nodes": 300, "medianMs": 20, "cpuMedianMs": 5 },
+  "cssGzipBytes": 15360,
+  "large": { "sections": 66, "cpuMedianMs": 45, "cssChars": 160000, "htmlChars": 200000 },
+  "imageEditor": { "gzipBytes": 358400, "workerGzipBytes": 32768 },
+  "editor": {
+    "sections": 33,
+    "openMs": 7000,
+    "duplicateMs": 500,
+    "undoMs": 500,
+    "mobileMs": 600,
+    "desktopMs": 500
+  },
+  "lighthouse": {
+    "categories": { "performance": 0.9, "accessibility": 0.95, "best-practices": 0.9, "seo": 0.9 },
+    "audits": {
+      "largest-contentful-paint": 2000,
+      "cumulative-layout-shift": 0.1,
+      "total-blocking-time": 200
+    }
+  }
+}

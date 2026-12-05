@@ -36,6 +36,7 @@ import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { join, resolve } from "node:path";
+import { writeReport } from "./quality/report.ts";
 import {
   nightlySeed,
   planProblems,
@@ -321,6 +322,15 @@ const jobs: Job[] = [
       cpu: 2,
     },
   ];
+  // W-1181: the tarballs pack the same twice, a CycloneDX SBOM, the licence allowlist.
+  releaseJobs.push({
+    name: "sbom",
+    title: "reproducible tarballs, SBOM and licence allowlist",
+    command: ["bun", "scripts/quality/sbom.ts", "--out", join(logs, "sbom")],
+    memGB: 2,
+    cpu: 1,
+    short: true,
+  });
   for (const job of releaseJobs) job.tags = ["release"];
   jobs.push(...releaseJobs);
 }
@@ -401,6 +411,91 @@ jobs.push({
 });
 
 /**
+ * W-1180: the performance budgets (scripts/quality/budgets.json) on every pull-request-size run,
+ * the editor part on a node demo of its own (port 6611); Lighthouse on the node demo's production
+ * build at night. Both run their node demo in this checkout: never beside a build of it.
+ */
+jobs.push(
+  {
+    name: "bench",
+    title: "performance budgets: render, CSS, large page, image editor, editor",
+    command: ["bun", "scripts/quality/bench.ts", "--out", join(logs, "bench"), "--port", "6611"],
+    env: { EMVB_VITE_CACHE: "node_modules/.vite-bench" },
+    excludes: ["e2e-prod-node", "lighthouse"],
+    // A dev server and Chromium: about the box round's.
+    memGB: 6,
+    cpu: 2,
+    maxMinutes: 20,
+    tags: ["quality"],
+  },
+  {
+    name: "lighthouse",
+    title: "Lighthouse CI on published fixture pages, node production build",
+    command: [
+      "bun",
+      "scripts/quality/lighthouse.ts",
+      "--out",
+      join(logs, "lighthouse"),
+      "--port",
+      "6711",
+    ],
+    env: { EMVB_VITE_CACHE: "node_modules/.vite-lighthouse" },
+    // It builds the node demo in this checkout.
+    excludes: ["e2e-node", "e2e-prod-node", "box", "bench", "flaky-e2e"],
+    memGB: 7,
+    cpu: 3,
+    maxMinutes: 30,
+    tags: ["nightly"],
+  },
+);
+
+/**
+ * W-1183: at night, the unit suite in a random order seeded from the date (an order-dependent test
+ * fails there and passes in file order: filed as flaky), and the e2e specs changed in the last day
+ * (or on this branch) three times each on the node demo. Both add to the ledger .verify/flaky.json.
+ */
+const orderSeed = nightlySeed(new Date());
+jobs.push(
+  {
+    name: "flaky",
+    title: `bun test in a random order, seed ${orderSeed}`,
+    command: [
+      "bun",
+      "scripts/quality/flaky.ts",
+      "unit",
+      "--parallel",
+      String(unitWorkers),
+      "--out",
+      join(logs, "flaky"),
+    ],
+    env: { EMVB_ORDER_SEED: String(orderSeed) },
+    memGB: Math.ceil(unitWorkers * 0.5) + 1,
+    cpu: unitWorkers,
+    maxMinutes: 20,
+    tags: ["nightly"],
+  },
+  {
+    name: "flaky-e2e",
+    title: "changed e2e specs three times each on the node demo",
+    command: [
+      "bun",
+      "scripts/quality/flaky.ts",
+      "e2e",
+      "--repeat",
+      "3",
+      "--port-base",
+      "4911",
+      "--out",
+      join(logs, "flaky"),
+    ],
+    memGB: 7,
+    cpu: 2,
+    maxMinutes: 60,
+    tags: ["nightly"],
+  },
+);
+
+/**
  * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
  * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
  */
@@ -438,6 +533,26 @@ jobs.push(
     part: 2,
   },
 );
+/**
+ * W-1167: weekly part 3, mutation testing: first every seeded bug on the critical modules against
+ * the module's Stryker test command (each must be killed), then Stryker itself, incremental
+ * (.verify/mutation/<module>.incremental.json), failing a module under its floor.
+ */
+jobs.push({
+  name: "mutation",
+  title: "seeded bugs as mutants, then Stryker on the critical core modules (incremental)",
+  command: [
+    "sh",
+    "-c",
+    `bun scripts/quality/mutation.ts --seeds --jobs 4 --out ${join(logs, "mutation")} && bun scripts/quality/mutation.ts --concurrency 6 --out ${join(logs, "mutation")}`,
+  ],
+  excludes: ["seeds-all-unit"],
+  memGB: 8,
+  cpu: 6,
+  maxMinutes: 110,
+  tags: ["weekly"],
+  part: 3,
+});
 const weeklyParts = Math.max(1, ...jobs.map((j) => j.part ?? 1));
 const part =
   profile === "weekly" ? Number(option("part") ?? weeklyPart(new Date(), weeklyParts)) : undefined;
@@ -700,4 +815,7 @@ await writeFile(
   join(logs, "summary.json"),
   `${JSON.stringify(summaryJson(run, ordered), null, 2)}\n`,
 );
+// W-1188: the run's QA report (JSON and Markdown) beside the summary.
+await writeReport(logs);
+print(`QA report: ${join(logs, "quality", "report.md")}`);
 process.exit(ordered.every((o) => o.status === "passed") ? 0 : 1);

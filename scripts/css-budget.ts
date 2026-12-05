@@ -3,8 +3,10 @@ import { gzipSync } from "node:zlib";
 import { emptyDesign, renderPage } from "../packages/emvb/src/core/index.ts";
 import { successSignalLayout } from "../packages/emvb/src/core/forms/success-layout.ts";
 import { benchLayout } from "./bench-render.ts";
+import budgets from "./quality/budgets.json";
 
-export const CSS_GZIP_BUDGET = 15 * 1024;
+/** W-1180: from scripts/quality/budgets.json. */
+export const CSS_GZIP_BUDGET = budgets.cssGzipBytes;
 
 export function cssGzipBytes(css: string): number {
   return gzipSync(Buffer.from(css, "utf8")).byteLength;

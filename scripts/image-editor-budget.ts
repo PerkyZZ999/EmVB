@@ -4,11 +4,12 @@
  * stays under its gzip budget. React, Kumo, icons and EmDash are the host's, so they are external.
  */
 import { gzipSync } from "node:zlib";
+import budgets from "./quality/budgets.json";
 
-/** 350 KB since W-484 (approved by Charles; was 300 KB). */
-export const IMAGE_EDITOR_GZIP_BUDGET = 350 * 1024;
+/** 350 KB since W-484 (approved by Charles; was 300 KB). W-1180: in scripts/quality/budgets.json. */
+export const IMAGE_EDITOR_GZIP_BUDGET = budgets.imageEditor.gzipBytes;
 /** The render worker (W-488): about 15 KB gzipped today, loaded only by the editor. */
-export const IMAGE_EDITOR_WORKER_GZIP_BUDGET = 32 * 1024;
+export const IMAGE_EDITOR_WORKER_GZIP_BUDGET = budgets.imageEditor.workerGzipBytes;
 /** Strings only photocn's code contains. */
 const PHOTOCN_MARKERS = ["transferControlToOffscreen", "mini-gl renderer", "bridge:worker"];
 
