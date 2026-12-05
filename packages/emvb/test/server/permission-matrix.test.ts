@@ -155,11 +155,14 @@ async function pageWithHistory() {
   const old = s1Page();
   old.root.children[0] = { ...old.root.children[0], props: { text: "Old", level: 1 } } as never;
   const pageId = await newPage(old);
-  const updated = (await t.runtime.handleContentUpdate(PAGES_COLLECTION, pageId, {
-    data: { layout: twoHeadings() },
-    actor: { id: SETUP.id, role: ROLE.editor },
-  } as never)) as { success: boolean };
-  if (!updated.success) throw new Error("setup update");
+  // Save "Old" once as well: EmDash 1.6 keeps the created state as a version, 1.4 only saves.
+  for (const layout of [old, twoHeadings()]) {
+    const updated = (await t.runtime.handleContentUpdate(PAGES_COLLECTION, pageId, {
+      data: { layout },
+      actor: { id: SETUP.id, role: ROLE.editor },
+    } as never)) as { success: boolean };
+    if (!updated.success) throw new Error("setup update");
+  }
   const { versions } = (await direct("list_versions", { pageId })) as {
     versions: { revisionId: string }[];
   };

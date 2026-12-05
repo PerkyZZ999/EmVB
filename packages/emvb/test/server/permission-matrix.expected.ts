@@ -15,6 +15,8 @@
  * permission-matrix.test.ts fails when a route, tool or token scope has no row here.
  */
 
+import { EMDASH_HAS_EDITED_BY } from "./emdash-version.ts";
+
 /** Who a route is for. */
 export type Access = "public" | "editor" | "admin";
 
@@ -286,6 +288,9 @@ export type SaveCase = {
   expect: "saved" | "rejected";
 };
 
+/** A lower-role co-editor in the room: rejected where EmDash has co-editing; 1.4 lists no room. */
+const roomed: SaveCase["expect"] = EMDASH_HAS_EDITED_BY ? "rejected" : "saved";
+
 const layoutSaves = (collection: SaveCase["collection"]): SaveCase[] => [
   { collection, role: "contributor", changes: "layout", expect: "rejected" },
   { collection, role: "author", changes: "layout", expect: "rejected" },
@@ -297,11 +302,11 @@ const layoutSaves = (collection: SaveCase["collection"]): SaveCase[] => [
     role: "editor",
     editedBy: ["contributor-2"],
     changes: "layout",
-    expect: "rejected",
+    expect: roomed,
   },
   { collection, role: "admin", editedBy: ["editor-2"], changes: "layout", expect: "saved" },
   // Fail closed: a co-editor EmVB can't look up counts as lower-role.
-  { collection, role: "editor", editedBy: ["missing-user"], changes: "layout", expect: "rejected" },
+  { collection, role: "editor", editedBy: ["missing-user"], changes: "layout", expect: roomed },
 ];
 
 export const SAVES: SaveCase[] = [

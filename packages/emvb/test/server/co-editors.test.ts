@@ -3,6 +3,7 @@ import { s1Page } from "../fixtures/layouts.ts";
 import { PAGES_COLLECTION, THEME_PARTS_COLLECTION } from "../../src/constants.ts";
 import { beforeSave } from "../../src/server/hooks.ts";
 import { createPlugin, PLUGIN_META } from "../../src/server/plugin.ts";
+import { EMDASH_VERSION } from "./emdash-version.ts";
 import { ROLES } from "./runtime.ts";
 
 // W-991 (S-04): EmDash 1.5 co-editing saves a room's changes as one actor and lists every
@@ -132,12 +133,9 @@ test("W-1005: EmVB names and describes itself for EmDash's plugins screen", () =
   });
 });
 
-test("W-1005: EmDash 1.5 gets EmVB's name and description; 1.4 ignores them", async () => {
-  // The installed EmDash: 1.4 here, 1.5 in CI's emdash-1-5 job.
-  const manifest = Bun.resolveSync("emdash/package.json", import.meta.dir);
-  const { version } = (await Bun.file(manifest).json()) as { version: string };
+test("W-1005: EmDash 1.5 gets EmVB's name and description; 1.4 ignores them", () => {
   const plugin = createPlugin() as unknown as { displayName?: string; description?: string };
-  if (Bun.semver.satisfies(version, ">=1.5.0")) {
+  if (Bun.semver.satisfies(EMDASH_VERSION, ">=1.5.0")) {
     expect(plugin.displayName).toBe("EmVB");
     expect(plugin.description).toContain("Visual page builder");
   } else {

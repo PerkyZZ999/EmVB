@@ -15,6 +15,7 @@ import {
   next,
   type Json,
 } from "../server/callers.ts";
+import { EMDASH_HAS_EDITED_BY } from "../server/emdash-version.ts";
 import { createTestRuntime } from "../server/runtime.ts";
 import { heading, s1Page } from "../fixtures/layouts.ts";
 
@@ -426,8 +427,10 @@ class SaveDraft extends Step {
         ...(this.room === "alone" ? {} : { editedBy: [PEOPLE[this.who].id, ROOM_ID[this.room]] }),
       } as never) as Promise<Result>;
     // A save holding a lower role's (or an unknown user's) edits is refused (S-04, fail closed).
+    // EmDash 1.4 has no co-editing room (no `editedBy`), so there only the actor counts.
     const lower =
-      PEOPLE[this.who].role < 40 || this.room === "contributor" || this.room === "unknown";
+      PEOPLE[this.who].role < 40 ||
+      (EMDASH_HAS_EDITED_BY && (this.room === "contributor" || this.room === "unknown"));
     if (lower || isStale(p, this.stale)) {
       let result: Result | undefined;
       await unchanged(s, async () => {
