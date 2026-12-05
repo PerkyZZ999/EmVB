@@ -69,6 +69,10 @@ export const ROUTE_ACCESS: Record<string, Access> = {
   "agents/save": "admin",
   // W-460: the version timeline's Agent badges; carries no settings.
   "agents/page": "editor",
+  // QA_1.7 D-1: the whole site's EmVB data (every editor's requests and undo steps among it), and
+  // an import that replaces Site styles: admins only.
+  "data/export": "admin",
+  "data/import": "admin",
   // D-056: the tools are for editors and above, by either door.
   "mcp/list_pages": "editor",
   "mcp/get_layout": "editor",

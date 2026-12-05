@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Export / import EmVB data (W-1170, D-1).** EmDash's own site export and import don't carry plugin storage, so a site moved or restored that way lost its Site styles (published, draft and history), saved sections, uploaded icons, font files, version names, saved undo steps, agent requests and proposals. Administrators now get an **EmVB data** card on Pages VisualBuilder: **Export EmVB data** downloads all of it as one JSON file with its format and EmVB version, and **Import EmVB data** shows what the file would add or change, writes nothing until confirmed, and keeps this site's version of anything that differs unless you choose Replace. Every row is checked again on import (design and section validation, the SVG allowlist, real WOFF2 files under their own checksum, each collection's limit). See [Back up, move or restore a site](docs/guides/install-in-a-host-site.md#back-up-move-or-restore-a-site).
+
 ### Changed
 
 - **Agents unpublishing EmVB pages follow the publish setting (W-1175).** With "Agents may publish pages" off (or agent access off), EmVB now refuses an AI agent that unpublishes an EmVB page, a theme part or an entry holding an EmVB layout through EmDash's own MCP tools (`content_unpublish`, or `content_update` with status draft). If a site relies on agents unpublishing EmVB pages, turn on "Agents may publish pages" in Pages VisualBuilder → AI agents. People in the admin are not affected. EmDash 1.4 to 1.6 don't tell EmVB when `content_create`, `content_update` or `content_delete` come from an agent, so those still reach EmVB pages with the switches off; see [AI agents](docs/guides/mcp.md#what-the-switches-dont-cover-yet).

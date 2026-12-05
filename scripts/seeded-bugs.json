@@ -63631,6 +63631,113 @@
       ],
       "command": ["bun", "test", "scripts/upgrade/compare.test.ts"],
       "expect": "\\(fail\\) W-1170: a gone row"
+    },
+    {
+      "id": "W-1170/emvb-data-drops-store",
+      "requirement": "W-1170",
+      "description": "D-1: Export / import EmVB data leaves one storage collection (saved undo steps) out of the file, so moving a site loses it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/emvb-data.ts",
+          "search": "  \"versionnames\",\n  \"undo\",\n",
+          "replace": "  \"versionnames\",\n"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/emvb-data.test.ts"],
+      "expect": "\\(fail\\) D-1: the file carries every storage collection"
+    },
+    {
+      "id": "W-1170/emvb-data-import-unchecked",
+      "requirement": "W-1170",
+      "description": "D-1: the EmVB data import stores rows as sent, skipping the design, SVG, font and section checks.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/emvb-data.ts",
+          "search": "    const checked = await spec.check(row.id, row.data);\n",
+          "replace": "    const checked: Checked = { ok: true, data: row.data };\n"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/test/server/emvb-data.test.ts"],
+      "expect": "\\(fail\\) D-1: hostile or damaged rows"
+    },
+    {
+      "id": "W-1170/emvb-data-import-editors",
+      "requirement": "W-1170",
+      "description": "D-1: the EmVB data import (which can replace Site styles) is open to editors instead of admins only.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/emvb-data.ts",
+          "search": "  permission: \"plugins:manage\",\n  input: ImportInput,\n",
+          "replace": "  permission: \"content:edit_any\",\n  input: ImportInput,\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "data/import"
+      ],
+      "expect": "\\(fail\\) plugin routes × callers.*data/import \\(admin\\)"
+    },
+    {
+      "id": "W-1170/emvb-data-newer-format",
+      "requirement": "W-1170",
+      "description": "D-1: an EmVB data file from a newer format is read as if this EmVB understood it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/emvb-data.ts",
+          "search": "  if (version > EMVB_DATA_VERSION)\n",
+          "replace": "  if (version > EMVB_DATA_VERSION + 1)\n"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/core/emvb-data.test.ts"],
+      "expect": "\\(fail\\) D-1: other files, newer formats"
+    },
+    {
+      "id": "W-1170/emvb-data-replaces-by-default",
+      "requirement": "W-1170",
+      "description": "D-1: Import EmVB data replaces this site's differing items even when the admin kept the default (keep this site's version).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/pages/EmvbData.tsx",
+          "search": "{ write: true, replace }",
+          "replace": "{ write: true, replace: true }"
+        }
+      ],
+      "command": ["bun", "test", "packages/emvb/src/admin/pages/emvb-data.test.tsx"],
+      "expect": "\\(fail\\) D-1: Import shows what would change"
+    },
+    {
+      "id": "W-1170/emvb-data-export-no-fonts",
+      "requirement": "W-1170",
+      "description": "D-1: Export EmVB data downloads no font files, so pages on the moved site lose their custom fonts.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/emvb-data-api.ts",
+          "search": "    stores[store] = rows;\n",
+          "replace": "    stores[store] = store === \"fonts\" ? [] : rows;\n"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/emvb-data.e2e.ts", "--project=node"],
+      "env": {
+        "CI": "1"
+      },
+      "expect": "✘.*\\[node\\].*D-1: Export EmVB data"
+    },
+    {
+      "id": "W-1170/backup-without-emvb-data",
+      "requirement": "W-1170",
+      "description": "D-1: the backup scenario restores with EmDash's site export/import alone (EmVB data only previewed, never written): Site styles, sections, icons and fonts are lost.",
+      "edits": [
+        {
+          "file": "scripts/upgrade/matrix.ts",
+          "search": "          write: true,\n",
+          "replace": "          write: false,\n"
+        }
+      ],
+      "command": ["bun", "scripts/upgrade-check.ts", "matrix", "--scenarios", "backup"],
+      "expect": "import plugin storage: not in the import: \\S+"
     }
   ]
 }

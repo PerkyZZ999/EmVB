@@ -13,7 +13,7 @@ Everything lives in your own EmDash database. Nothing is stored on an EmVB serve
 | Headers, footers, popups, floats, synced sections, loop items, page templates | The hidden `emvb_theme_parts` collection, with their display conditions and triggers. |
 | Layouts on your own collections | The `canvas` JSON field you added to them (Edit with EmVB). The entry's other fields are yours as before. |
 | Site styles (colours, fonts, sizes, classes) | EmVB's plugin storage, with its history. |
-| Saved sections, uploaded SVG icons, AI agent requests and proposals, version names, each editor's saved undo steps | EmVB's plugin storage. A page's version names and undo steps go when the page is deleted for good. |
+| Saved sections, uploaded SVG icons, font files, AI agent requests and proposals, version names, each editor's saved undo steps | EmVB's plugin storage. A page's version names and undo steps go when the page is deleted for good. |
 | Images | EmDash's media library. EmVB only links to them. |
 
 Layouts are typed JSON with a documented format, frozen for every 1.x release:
@@ -95,6 +95,10 @@ form"), never guessed at.
 - Layouts are in the content API like any other field:
   `GET /_emdash/api/content/emvb_pages` and `GET /_emdash/api/content/emvb_theme_parts`.
 - **Site styles → Export** downloads your colours, fonts, sizes and classes as JSON.
+- **Pages VisualBuilder → Export EmVB data** (administrators) downloads everything in EmVB's
+  plugin storage as one JSON file: Site styles and their history, saved sections, uploaded icons,
+  font files, version names, undo steps, agent requests and proposals. EmDash's own site export
+  doesn't include them; see [Back up, move or restore a site](install-in-a-host-site.md#back-up-move-or-restore-a-site).
 - The layout format is described in [SCHEMA.md](../SCHEMA.md), with JSON Schemas in
   [docs/schema/](../schema/).
 

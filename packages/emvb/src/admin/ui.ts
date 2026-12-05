@@ -122,6 +122,8 @@ export const UI_CSS = `
 .emvb-agents-status > span { width: 8px; height: 8px; border-radius: 999px; background: var(--text-color-kumo-subtle); }
 .emvb-agents-status[data-on="true"] > span { background: var(--text-color-kumo-success); }
 .emvb-agents-section { gap: 16px; padding: 20px; }
+.emvb-data-confirm { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--color-kumo-hairline); border-radius: 8px; }
+.emvb-data-confirm ul { margin: 0; padding-inline-start: 20px; }
 .emvb-agents-head { display: flex; align-items: flex-start; gap: 12px; }
 .emvb-agents-icon { display: grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: 10px; background: var(--color-kumo-tint); color: var(--text-color-kumo-default); }
 .emvb-agents-section h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; color: var(--text-color-kumo-default); }

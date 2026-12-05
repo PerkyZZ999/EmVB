@@ -216,6 +216,18 @@ When the cookie isn't allowed, **every visitor counts as new**: "New visitors" r
 
 EmVB needs no change for EmDash 1.5. Upgrade EmDash the usual way (with the Cloudflare adapter, upgrade `emdash` and `@emdash-cms/cloudflare` together); on its first start EmDash 1.5 runs its own migrations, and your EmVB pages, theme parts, Site styles, uploaded icons, agent settings and requests carry over (checked on Node with SQLite and on Cloudflare with D1, `bun run check:upgrade` in EmVB's repository).
 
+### Back up, move or restore a site
+
+EmDash's own export (`emdash site export` / `site import`, and its admin equivalent) carries your EmVB pages and theme parts, but **not EmVB's plugin storage**: Site styles (published, draft and history), saved sections, uploaded icons, font files, version names, saved undo steps, agent requests and proposals. A site moved or restored with EmDash's export alone opens with the pages but without their styles and fonts. Export EmVB data too:
+
+1. As an administrator, open **Pages VisualBuilder** and click **Export EmVB data** in the **EmVB data** card. One JSON file downloads (`emvb-data-<date>.json`, with its format version and the EmVB version that made it). Font files are inside it, so it can be large.
+2. On the other site, after EmDash's import, open **Pages VisualBuilder**, click **Import EmVB data** and pick the file. EmVB shows what the import would add, what is already there and what is different on this site, and writes nothing until you click **Import**. Items that differ keep this site's version unless you choose **Replace them with the file's**.
+3. Reload the editor.
+
+Every row is checked again on import, as if it were uploaded: Site styles and saved sections must be valid, icons pass the SVG allowlist, font files must be real WOFF2 files under their own checksum, and each collection keeps its limit. Only administrators can export or import. The file holds every editor's agent requests and undo steps, so keep it as private as a database backup. Version names and undo steps belong to a page's saved versions: they apply again only where EmDash's import keeps the page and version ids.
+
+A copy of the whole database (and the uploads folder) needs none of this: it carries everything.
+
 ## 4. First-run setup
 
 1. Start the site (`bunx --bun astro dev` or your host’s script).

@@ -52,6 +52,7 @@ import { mcpRoutes, mcpToolConfig } from "./mcp-routes.ts";
 import { versionNameRoute, versionNamesRoute } from "./version-names.ts";
 import { undoCheckpointReadRoute, undoCheckpointWriteRoute } from "./undo-checkpoints.ts";
 import { forgetDeletedEntry } from "./deleted-entries.ts";
+import { dataExportRoute, dataImportRoute } from "./emvb-data.ts";
 
 /** W-1005: the name and description EmDash 1.5 shows for the plugin. */
 export const PLUGIN_META = {
@@ -213,6 +214,9 @@ export function createPlugin(
       agents: agentsRoute,
       "agents/save": agentsSaveRoute,
       "agents/page": pageAgentVersionsRoute,
+      // QA_1.7 D-1: EmDash's site export leaves plugin storage out; admins move it with these.
+      "data/export": dataExportRoute,
+      "data/import": dataImportRoute,
       // R1 D-054: EmDash's /_emdash/api/mcp lists these as emvb__<tool> (EmDash 1.2+, mcp: true).
       ...mcpRoutes(TOOLS),
     },

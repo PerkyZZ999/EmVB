@@ -723,6 +723,27 @@ const ROUTE_CASES: Record<string, (as: UserInfo) => Promise<RouteCase>> = {
     (pageId) => ({ pageId }),
     (d) => expect(d["versions"]).toEqual([]),
   ),
+  "data/export": async () => {
+    const id = await icon();
+    return {
+      body: { store: "icons" },
+      verify: async (res) =>
+        expect((dataOf(res)["rows"] as { id: string }[]).map((r) => r.id)).toContain(id),
+    };
+  },
+  "data/import": async () => {
+    const id = next().toString(16).padStart(16, "0");
+    const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="${next() % 20}" height="4"/></svg>`;
+    return {
+      body: {
+        store: "icons",
+        rows: [{ id, data: { name: "Moved", svg, uploadedAt: "2026-12-05T00:00:00.000Z" } }],
+        write: true,
+        replace: false,
+      },
+      verify: async () => expect(await iconIds()).toContain(id),
+    };
+  },
 };
 
 /** `mcp/<tool>` routes use the tool's case; the answer is the tool's output. */
@@ -850,7 +871,7 @@ describe("the expected table covers everything (W-1176)", () => {
   test("every declared route has a row, and every row a declared route", () => {
     const routes = Object.keys((createPlugin() as unknown as { routes: Json }).routes).toSorted();
     expect(routes).toEqual(Object.keys(ROUTE_ACCESS).toSorted());
-    expect(routes).toHaveLength(71);
+    expect(routes).toHaveLength(73);
   });
 
   test("every tool EmDash serves has a gate row, and every route a case", async () => {

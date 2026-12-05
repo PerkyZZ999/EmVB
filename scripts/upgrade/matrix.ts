@@ -12,6 +12,7 @@ import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import { isDeepStrictEqual } from "node:util";
 import { httpRemote } from "../../packages/emvb-mcp/src/remote.ts";
+import { exportEmvbData, importEmvbData } from "../../packages/emvb/src/admin/emvb-data-api.ts";
 import { compareImages, decodePng, encodePng } from "../compat-look/image.ts";
 import { run } from "../stock-smoke/process.ts";
 import {
@@ -559,8 +560,10 @@ export async function interrupted(ctx: Context, fixture: Fixture, port: number):
 
 /**
  * Backup and restore of an upgraded site: (1) a copy of the database and uploads restored into a
- * fresh site must be identical; (2) EmDash's own site export imported into an empty site must keep
- * every EmVB page, theme part and their content (ids may change there, so by slug).
+ * fresh site must be identical; (2) EmDash's own site export imported into an empty site, followed by
+ * Export / import EmVB data (QA_1.7 D-1: EmDash's export leaves plugin storage out), must keep every
+ * EmVB page, theme part and their content (ids may change there, so by slug) and every plugin
+ * storage row.
  */
 export async function backup(ctx: Context, fixture: Fixture, port: number): Promise<Result> {
   const started = performance.now();
@@ -584,6 +587,9 @@ export async function backup(ctx: Context, fixture: Fixture, port: number): Prom
     await ctx.setup.runSetup(adminFetcher(site, cookie));
     const upgraded = snapshotOf(site);
     const render = await renderPages(site.base, Object.keys(fixture.render));
+    // EmVB's own data export, as the admin's Export EmVB data button takes it.
+    const emvbData = await exportEmvbData(adminFetcher(site, cookie));
+    await writeFile(join(work, "emvb-data.json"), JSON.stringify(emvbData));
     // EmDash's export, taken from the running site.
     const exported = join(work, "site.emdash");
     const code = await run(
@@ -643,6 +649,21 @@ export async function backup(ctx: Context, fixture: Fixture, port: number): Prom
       if (!imported.ok)
         findings.push({ check: "import", where: "emdash site import", detail: imported.note });
       else {
+        const moved = await importEmvbData(adminFetcher(restored, rcookie), emvbData, {
+          write: true,
+          replace: false,
+        });
+        for (const [store, c] of Object.entries(moved)) {
+          if (c.refused > 0 || c.written !== c.new)
+            findings.push({
+              check: "import",
+              where: `EmVB data ${store}`,
+              detail: `${c.written} of ${c.new} new rows written, ${c.refused} refused, ${c.changed} differ`,
+            });
+        }
+        notes.push(
+          `EmVB data: ${Object.values(moved).reduce((n, c) => n + c.written, 0)} rows imported`,
+        );
         const after = snapshotOf(restored);
         findings.push(...compareBySlug(upgraded, after, ctx.core));
         // EmDash's import stores each media file under a new key and rewrites the references

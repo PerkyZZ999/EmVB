@@ -54,7 +54,7 @@ type Kv = {
   set(key: string, value: unknown): Promise<void>;
 };
 
-function read(raw: unknown): Stored | null {
+export function readRequest(raw: unknown): Stored | null {
   if (!isRecord(raw) || !isRecord(raw.target)) return null;
   const target = ProposalTarget.safeParse(raw.target);
   if (
@@ -94,7 +94,7 @@ export function requestsPort(store: Store, kv: Kv, now: () => number = Date.now)
     const rows = await store.query({ orderBy: { createdAt: "desc" }, limit: 200 });
     const out: { id: string; stored: Stored }[] = [];
     for (const row of rows.items) {
-      const stored = read(row.data);
+      const stored = readRequest(row.data);
       if (stored) out.push({ id: row.id, stored });
     }
     return out;
@@ -162,7 +162,7 @@ export function requestsPort(store: Store, kv: Kv, now: () => number = Date.now)
     cancel: (id, userId, isAdmin) =>
       queued("requests", async () => {
         if (!ID.test(id)) return false;
-        const stored = read(await store.get(id));
+        const stored = readRequest(await store.get(id));
         // S-01: the author or an admin; anyone else sees no such request.
         if (!stored || !(isAdmin || ownedBy(stored, userId))) return false;
         return store.delete(id);
@@ -170,7 +170,7 @@ export function requestsPort(store: Store, kv: Kv, now: () => number = Date.now)
     answer: (id, target, proposalId, userId) =>
       queued("requests", async () => {
         if (!ID.test(id)) return false;
-        const stored = read(await store.get(id));
+        const stored = readRequest(await store.get(id));
         if (
           !stored ||
           stored.status !== "open" ||

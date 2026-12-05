@@ -66,7 +66,7 @@ type FontListStore = FontStore & {
 const store = (ctx: RouteContext<unknown>) => ctx.storage["fonts"] as unknown as FontListStore;
 
 /** A file name as a label: no folder, control characters or direction marks, at most 80. */
-const fileLabel = (name: string) =>
+export const fileLabel = (name: string) =>
   Array.from(name.replace(/^.*[\\/]/, ""), (ch) => (ch.charCodeAt(0) < 32 ? " " : ch))
     .join("")
     .replace(/[\u007F-\u009F​-‏‪-‮⁠⁦-⁩﻿]/g, "")

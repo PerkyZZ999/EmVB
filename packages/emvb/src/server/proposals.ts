@@ -29,7 +29,7 @@ type ProposalStore = {
   }>;
 };
 
-function readRecord(raw: unknown): { ok: true; record: ProposalRecord } | ProposalRefusal {
+export function readRecord(raw: unknown): { ok: true; record: ProposalRecord } | ProposalRefusal {
   if (
     !isRecord(raw) ||
     typeof raw.createdAt !== "string" ||
