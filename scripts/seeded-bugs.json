@@ -46037,8 +46037,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/export-api.ts",
-          "search": "  const path = (pattern || `/${entry.collection}/{slug}`)",
-          "replace": "  const path = (pattern || \"/{slug}\")"
+          "search": "  const path = loopPermalink(pattern || `/${entry.collection}/{slug}`, entry);",
+          "replace": "  const path = loopPermalink(pattern || \"/{slug}\", entry);"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/export-api.test.ts"],
