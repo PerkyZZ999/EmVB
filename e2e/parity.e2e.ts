@@ -3,7 +3,7 @@ import { expect, test, type Cookie, type FrameLocator, type Page } from "@playwr
 import { DEVICE_PREVIEW_PX } from "../packages/emvb/src/core/index.ts";
 import { buildSiteExport } from "../packages/emvb/src/core/export/site.ts";
 import { api, createPage, getPage, publishPage, setUpEmvbOnce } from "./support/api.ts";
-import { loadDesign, loadDraft } from "./support/design.ts";
+import { loadDesign, loadDraft, publishStyles } from "./support/design.ts";
 import { CANVAS_ONLY_CSS } from "./support/differential-allowlist.ts";
 import { differences, generatedLayouts, snapshot } from "./support/differential.ts";
 import { openEditor, unique } from "./support/helpers.ts";
@@ -125,9 +125,14 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
   browser,
 }, testInfo) => {
   test.setTimeout(60_000 + DIFF_LAYOUTS * 30_000);
-  const draft = await loadDraft(request);
-  const published = await loadDesign(request);
   // The canvas shows the style draft and the page the published styles: alike only when equal.
+  // Other specs on the shared demo can leave a style draft behind; publish it so both match.
+  let draft = await loadDraft(request);
+  if (draft.revision !== draft.publishedRevision) {
+    await publishStyles(request, draft.publishedRevision);
+    draft = await loadDraft(request);
+  }
+  const published = await loadDesign(request);
   expect(draft.revision).toBe(draft.publishedRevision);
   const failures: string[] = [];
   for (const [index, layout] of generatedLayouts(DIFF_SEED, DIFF_LAYOUTS).entries()) {

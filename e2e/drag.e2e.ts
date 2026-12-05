@@ -245,6 +245,12 @@ test("dragging into an empty nested container nests it there and names the targe
 }) => {
   const id = await createPage(request, "Nest drag", nestingLayout, `nest-${unique()}`);
   await openEditor(page, id, "Nest top");
+  // D-078: at Fit the 1440 px Desktop canvas draws the 48 px empty box shorter than the 22 px label,
+  // and a short target is designed to get its label above (drop-line.test.ts). Check the inside
+  // placement at 100 %, where the box is tall enough to hold it.
+  const zoom = overlay(page).getByRole("button", { name: /fit to canvas$/ });
+  await zoom.click();
+  await expect(zoom).toHaveText("100%");
   const inner = canvas(page).locator('[data-emvb-id="innr0001"]');
   const placeholder = await inner.evaluate((el) => ({
     text: getComputedStyle(el, "::after").content,
