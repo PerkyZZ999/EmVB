@@ -376,6 +376,31 @@ jobs.push({
 });
 
 /**
+ * W-1168/W-1169: at night, the race and fault specs (left out of the day-to-day e2e) on both
+ * demos, one run each, on ports of their own.
+ */
+jobs.push({
+  name: "e2e-races",
+  title: "race and fault specs on the node and Cloudflare demos",
+  command: [
+    "bun",
+    "scripts/e2e-full.ts",
+    "e2e/races.e2e.ts",
+    "e2e/faults.e2e.ts",
+    "--shards",
+    "1",
+    "--port-base",
+    "5011",
+  ],
+  env: { EMVB_E2E_NIGHTLY: "1" },
+  // One run per demo (4 and 5.5 GB) plus the restart spec's own node dev server.
+  memGB: 15,
+  cpu: 3,
+  maxMinutes: 40,
+  tags: ["nightly"],
+});
+
+/**
  * W-1160: the weekly jobs, one part a night. Part 1 is AGENTS.md's uncached sweep of every unit
  * seed, part 2 of every e2e seed; later items add theirs (mutation testing, soak) to a part.
  */

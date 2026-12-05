@@ -1,6 +1,9 @@
 import { expect, test } from "@playwright/test";
 import { api, createPage, getPage, setUpEmvbOnce } from "./support/api.ts";
+import { busy, faults } from "./support/faults.ts";
 import { openEditor, overlay, unique } from "./support/helpers.ts";
+
+const listed = (items: unknown[]) => ({ json: { data: { items } } });
 
 setUpEmvbOnce();
 test.use({ viewport: { width: 1440, height: 900 } });
@@ -157,49 +160,24 @@ test("W-736: timeline progress stays distinct from failures and empty results th
     layout,
     `timeline-feedback-${unique()}`,
   );
-  const first = Promise.withResolvers<void>();
-  const second = Promise.withResolvers<void>();
-  const metadata = Promise.withResolvers<void>();
-  let revisionRequests = 0;
-  let agentRequests = 0;
-  await page.route(`**/_emdash/api/content/emvb_pages/${id}/revisions?*`, async (route) => {
-    const attempt = ++revisionRequests;
-    if (attempt === 1) {
-      await first.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { code: "BUSY", message: "Try again." } },
-      });
-    } else {
-      if (attempt === 2) await second.promise;
-      await route.fulfill({
-        json: {
-          data: {
-            items:
-              attempt === 2
-                ? []
-                : [{ id: "r1", createdAt: "2026-10-15T10:00:00Z", data: { layout } }],
+  const revisions = await faults(page, `**/_emdash/api/content/emvb_pages/${id}/revisions?*`, (n) =>
+    n === 1
+      ? { hold: true, reply: busy("Try again.") }
+      : n === 2
+        ? { hold: true, reply: listed([]) }
+        : listed([{ id: "r1", createdAt: "2026-10-15T10:00:00Z", data: { layout } }]),
+  );
+  const agents = await faults(page, "**/_emdash/api/plugins/emvb/agents/page", (n) =>
+    n === 1
+      ? { hold: true, reply: busy("Try later.") }
+      : {
+          json: {
+            data: {
+              versions: [{ revisionId: "r1", tool: "update_element", summary: "Updated the page" }],
+            },
           },
         },
-      });
-    }
-  });
-  await page.route("**/_emdash/api/plugins/emvb/agents/page", async (route) => {
-    if (++agentRequests === 1) {
-      await metadata.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { code: "BUSY", message: "Try later." } },
-      });
-    } else
-      await route.fulfill({
-        json: {
-          data: {
-            versions: [{ revisionId: "r1", tool: "update_element", summary: "Updated the page" }],
-          },
-        },
-      });
-  });
+  );
   try {
     await openEditor(page, id, "Timeline feedback");
     const opener = overlay(page).getByRole("button", { name: "Version timeline", exact: true });
@@ -224,7 +202,7 @@ test("W-736: timeline progress stays distinct from failures and empty results th
     await expect(popup).toHaveCSS("transition-duration", "0s");
     await expect(status).toHaveText("Loading versions…");
     await page.screenshot({ path: `/tmp/emvb-timeline-${test.info().project.name}-loading.png` });
-    first.resolve();
+    revisions.release(1);
     await expect(popup.getByRole("alert")).toHaveText("Couldn't load versions: Try again.");
     await expect(status).toHaveCount(0);
     await expect(empty).toHaveCount(0);
@@ -233,11 +211,11 @@ test("W-736: timeline progress stays distinct from failures and empty results th
     await opener.click();
     await expect(status).toHaveText("Loading versions…");
     await expect(popup.getByRole("alert")).toHaveCount(0);
-    second.resolve();
-    await expect.poll(() => agentRequests).toBe(1);
+    revisions.release(2);
+    await expect.poll(() => agents.requests.length).toBe(1);
     await expect(status).toHaveText("Loading versions…");
     await expect(empty).toHaveCount(0);
-    metadata.resolve();
+    agents.release();
     await expect(empty).toHaveText("No saved versions yet. Each save adds one.");
     await expect(status).toHaveCount(0);
     await expect(popup.getByRole("alert")).toHaveCount(0);
@@ -256,11 +234,10 @@ test("W-736: timeline progress stays distinct from failures and empty results th
     await expect(version).toHaveAttribute("aria-current", "true");
     await expect(empty).toHaveCount(0);
     await close();
-    expect(revisionRequests).toBe(3);
-    expect(agentRequests).toBe(2);
+    expect(revisions.requests).toHaveLength(3);
+    expect(agents.requests).toHaveLength(2);
   } finally {
-    first.resolve();
-    second.resolve();
-    metadata.resolve();
+    await revisions.off();
+    await agents.off();
   }
 });

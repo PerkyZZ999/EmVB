@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createPage, setUpEmvbOnce } from "./support/api.ts";
+import { busy, faults } from "./support/faults.ts";
 import { canvas, openEditor, openLayers, overlay, unique } from "./support/helpers.ts";
 
 setUpEmvbOnce();
@@ -28,34 +29,25 @@ for (const width of [1440, 1024]) {
     const svg =
       '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"></path></svg>';
     const file = { name: "feedback.svg", mimeType: "image/svg+xml", buffer: Buffer.from(svg) };
-    const release = Promise.withResolvers<void>();
-    let uploads = 0;
     await page.route("**/_emdash/api/plugins/emvb/icons", (route) =>
       route.fulfill({ json: { data: { items: [] } } }),
     );
-    await page.route("**/_emdash/api/plugins/emvb/icons/upload", async (route) => {
-      if (++uploads === 1) {
-        await route.fulfill({
-          status: 503,
-          json: { error: { code: "BUSY", message: "Try saving again." } },
-        });
-      } else {
-        await release.promise;
-        await route.fulfill({
-          json: {
-            data: {
-              item: {
-                id: "aaaa000011112222",
-                name: "Feedback icon",
-                svg,
-                uploadedAt: "2026-10-16T09:00:00Z",
-              },
-              imagesLeftOut: 0,
-            },
+    const uploaded = {
+      json: {
+        data: {
+          item: {
+            id: "aaaa000011112222",
+            name: "Feedback icon",
+            svg,
+            uploadedAt: "2026-10-16T09:00:00Z",
           },
-        });
-      }
-    });
+          imagesLeftOut: 0,
+        },
+      },
+    };
+    const uploads = await faults(page, "**/_emdash/api/plugins/emvb/icons/upload", (n) =>
+      n === 1 ? busy() : { hold: true, reply: uploaded },
+    );
     try {
       await page.emulateMedia({ reducedMotion: "no-preference" });
       await openEditor(page, id);
@@ -108,7 +100,7 @@ for (const width of [1440, 1024]) {
       await expect(picked).toHaveAttribute("data-emvb-icon-picked", "lucide:star");
 
       await input.setInputFiles(file);
-      await expect.poll(() => uploads).toBe(2);
+      await expect.poll(() => uploads.requests.length).toBe(2);
       await expect(upload).toBeDisabled();
       await expect(upload).toHaveAccessibleName("Uploading…");
       await expect(upload.getByText("Uploading…", { exact: true })).toBeVisible();
@@ -119,7 +111,7 @@ for (const width of [1440, 1024]) {
       await page.screenshot({
         path: `/tmp/emvb-icon-upload-${test.info().project.name}-${width}-pending.png`,
       });
-      release.resolve();
+      uploads.release();
       await expect(note).toHaveText("Uploaded Feedback icon. Insert adds it to the page.");
       await expect(note).toHaveAttribute("role", "status");
       await expect(note).toHaveAttribute("aria-live", "polite");
@@ -139,7 +131,7 @@ for (const width of [1440, 1024]) {
       await expect(note).toHaveAttribute("role", "status");
       await expect(note).toHaveAttribute("aria-live", "polite");
       await expect(upload).toBeEnabled();
-      expect(uploads).toBe(2);
+      expect(uploads.requests).toHaveLength(2);
       expect(await measure()).toEqual(geometry);
       await expect(popup.locator('[data-emvb-icon-id="upload:aaaa000011112222"]')).toHaveAttribute(
         "aria-selected",
@@ -158,7 +150,7 @@ for (const width of [1440, 1024]) {
         "star",
       );
     } finally {
-      release.resolve();
+      await uploads.off();
     }
   });
 }

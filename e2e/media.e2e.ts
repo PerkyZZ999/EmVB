@@ -2,6 +2,7 @@ import path from "node:path";
 import { expect, test, type Page } from "@playwright/test";
 import { buildImageEdit } from "../packages/emvb/src/admin/image-editor/save.ts";
 import { createPage, setUpEmvbOnce, storedLayout } from "./support/api.ts";
+import { faults } from "./support/faults.ts";
 import { canvas, openEditor, openLayers, overlay, saveDraft, unique } from "./support/helpers.ts";
 import { uploadEmvbPixel } from "./support/media.ts";
 
@@ -173,15 +174,12 @@ test("W-713: a failed media library load can be retried without changing the ima
   await selectImage(page);
   await uploadPixel(page);
   const source = await overlay(page).getByLabel("Or paste a URL").inputValue();
-  let attempts = 0;
-  await page.route("**/_emdash/api/media?*", async (route) => {
-    if (route.request().method() === "GET" && ++attempts === 1) {
-      await route.fulfill({
-        status: 503,
-        json: { error: { message: "Library temporarily unavailable." } },
-      });
-    } else await route.continue();
-  });
+  const lists = await faults(
+    page,
+    "**/_emdash/api/media?*",
+    [{ status: 503, message: "Library temporarily unavailable." }],
+    { method: "GET" },
+  );
   await overlay(page).getByRole("button", { name: "Choose from library", exact: true }).click();
   const library = overlay(page).getByRole("dialog", { name: "Media library", exact: true });
   await expect(library.getByRole("alert")).toContainText("Library temporarily unavailable.");
@@ -195,7 +193,7 @@ test("W-713: a failed media library load can be retried without changing the ima
   await page.keyboard.press("Enter");
   await expect(library.locator("[data-emvb-media-id]").first()).toBeVisible();
   await expect(library.getByRole("alert")).toHaveCount(0);
-  expect(attempts).toBe(2);
+  expect(lists.requests).toHaveLength(2);
   await expect(overlay(page).getByLabel("Or paste a URL")).toHaveValue(source);
   const card = library.locator("[data-emvb-media-id]").first();
   const pickedSource = await card.locator("img").getAttribute("src");

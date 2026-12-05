@@ -895,13 +895,14 @@ if (import.meta.main) {
       command: [...seed.command, "--no-deps"],
     });
     /** Runs `command` on the clean code on the running warm server. */
-    const runClean = (command: string[], noDeps = true) =>
+    const runClean = (command: string[], noDeps = true, env: Record<string, string> = {}) =>
       runSeed(laneRoot, {
         id: "warm/clean",
         requirement: "",
         description: "",
         command: noDeps ? [...command, "--no-deps"] : command,
-        env: { ...ports, EMVB_REUSE_SERVER: "1" },
+        // W-1168: the seeds' own env too (EMVB_E2E_NIGHTLY), or their tests aren't found.
+        env: { ...env, ...ports, EMVB_REUSE_SERVER: "1" },
         expect: "$^",
       });
     const laneServer = warmServer({
@@ -997,7 +998,11 @@ if (import.meta.main) {
           // oxlint-disable-next-line no-await-in-loop -- once per group
           const clean =
             caught.length > 0 && (await startServer())
-              ? await runClean(["bun", "run", "e2e", ...tests, "--project=node"])
+              ? await runClean(
+                  ["bun", "run", "e2e", ...tests, "--project=node"],
+                  true,
+                  Object.assign({}, ...caught.map((d) => d.seed.env)),
+                )
               : undefined;
           const passed = passedTests(clean?.output ?? "", tests);
           if (clean?.status === "not-caught") for (const t of tests) passed.add(t);

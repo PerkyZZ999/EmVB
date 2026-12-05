@@ -1,5 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { setUpEmvbOnce } from "./support/api.ts";
+import { busy, faults } from "./support/faults.ts";
 
 setUpEmvbOnce();
 
@@ -40,17 +41,12 @@ for (const [path, collection, dialog, action, noun] of [
         },
       });
     });
-    const release = Promise.withResolvers<void>();
-    const titles: string[] = [];
-    await page.route(`**/_emdash/api/content/${collection}`, async (route) => {
-      const body = route.request().postDataJSON() as { data: { title: string } };
-      titles.push(body.data.title);
-      if (titles.length === 1) await release.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { code: "BUSY", message: "Try again shortly" } },
-      });
-    });
+    const refused = busy("Try again shortly");
+    const creates = await faults(page, `**/_emdash/api/content/${collection}`, (n) =>
+      n === 1 ? { hold: true, reply: refused } : refused,
+    );
+    const titles = () =>
+      creates.requests.map((r) => (r.postDataJSON() as { data: { title: string } }).data.title);
     try {
       await page.goto(`/_emdash/admin/plugins/emvb/${path}`);
       await page.getByRole("button", { name: action, exact: true }).click();
@@ -67,7 +63,7 @@ for (const [path, collection, dialog, action, noun] of [
       const width = await submit.evaluate((el) => el.getBoundingClientRect().width);
       const height = await form.evaluate((el) => el.getBoundingClientRect().height);
       await submit.click();
-      await expect.poll(() => titles.length).toBe(1);
+      await expect.poll(() => titles().length).toBe(1);
       await expect(status).toHaveText(`Creating ${noun}…`);
       await expect(submit).toBeDisabled();
       await expect(submit).toHaveAttribute("aria-busy", "true");
@@ -90,7 +86,7 @@ for (const [path, collection, dialog, action, noun] of [
       await page.screenshot({
         path: `/tmp/emvb-create-feedback-${test.info().project.name}-${dialog}-reduce.png`,
       });
-      release.resolve();
+      creates.release();
       await expect(form.getByRole("alert")).toHaveText(
         `Couldn't create the ${noun}. Try again shortly`,
       );
@@ -102,13 +98,13 @@ for (const [path, collection, dialog, action, noun] of [
       await expect(slug).toHaveValue("pending-custom");
       await title.fill("Retry creation");
       await submit.click();
-      await expect.poll(() => titles).toEqual(["Pending creation", "Retry creation"]);
+      await expect.poll(titles).toEqual(["Pending creation", "Retry creation"]);
       await expect(form.getByRole("alert")).toBeVisible();
       await expect(submit).toBeEnabled();
       await cancel.click();
       await expect(form).toHaveCount(0);
     } finally {
-      release.resolve();
+      await creates.off();
     }
   });
 }

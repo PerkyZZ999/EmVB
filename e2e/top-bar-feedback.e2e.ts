@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createPage, setUpEmvbOnce } from "./support/api.ts";
+import { faults } from "./support/faults.ts";
 import { openEditor, overlay, saveStatus, unique } from "./support/helpers.ts";
 
 setUpEmvbOnce();
@@ -21,25 +22,20 @@ for (const action of ["save", "publish"] as const) {
     );
     if (action === "save") await page.setViewportSize({ width: 1024, height: 900 });
     await openEditor(page, id);
-    const release = Promise.withResolvers<void>();
-    let writes = 0;
-    await page.route(
+    const writes = await faults(
+      page,
       `**/_emdash/api/content/emvb_pages/${id}${action === "publish" ? "/publish" : ""}`,
-      async (route) => {
-        if (++writes === 1) {
-          await release.promise;
-          await route.fulfill({
-            status: 503,
-            json: { error: { code: "UNAVAILABLE", message: "Temporary test failure" } },
-          });
-        } else {
-          await route.fulfill({
-            json: {
-              data: { _rev: "w726-simulated-revision", item: { slug: `top-feedback-${action}` } },
+      (n) =>
+        n === 1
+          ? {
+              hold: true,
+              reply: { status: 503, code: "UNAVAILABLE", message: "Temporary test failure" },
+            }
+          : {
+              json: {
+                data: { _rev: "w726-simulated-revision", item: { slug: `top-feedback-${action}` } },
+              },
             },
-          });
-        }
-      },
     );
     try {
       const active = overlay(page).locator(`.emvb-${action}-button`);
@@ -51,7 +47,7 @@ for (const action of ["save", "publish"] as const) {
         page.viewportSize()?.width ?? 0,
       );
       await active.click();
-      await expect.poll(() => writes).toBe(1);
+      await expect.poll(() => writes.requests.length).toBe(1);
       await expect(active).toBeDisabled();
       await expect(other).toBeDisabled();
       await expect(active).toHaveAttribute("aria-busy", "true");
@@ -73,7 +69,7 @@ for (const action of ["save", "publish"] as const) {
       await page.screenshot({
         path: `/tmp/emvb-top-feedback-${test.info().project.name}-${action}-reduce.png`,
       });
-      release.resolve();
+      writes.release();
       await expect(saveStatus(page)).toContainText(
         action === "save" ? "Couldn't save." : "Couldn't publish.",
       );
@@ -85,9 +81,9 @@ for (const action of ["save", "publish"] as const) {
       else await active.click();
       await expect(saveStatus(page)).toHaveText("Saved");
       await expect(active).toBeEnabled();
-      expect(writes).toBe(2);
+      expect(writes.requests).toHaveLength(2);
     } finally {
-      release.resolve();
+      await writes.off();
     }
   });
 }

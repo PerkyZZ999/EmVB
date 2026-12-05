@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createPage, setUpEmvbOnce } from "./support/api.ts";
+import { busy, faults } from "./support/faults.ts";
 import { canvas, openEditor, overlay, unique } from "./support/helpers.ts";
 
 setUpEmvbOnce();
@@ -46,25 +47,16 @@ test("W-734: bound color saves retain focus, stable feedback and retryable draft
       },
     }),
   );
-  const first = Promise.withResolvers<void>();
-  const retry = Promise.withResolvers<void>();
-  const values: string[] = [];
-  await page.route("**/_emdash/api/plugins/emvb/design/save", async (route) => {
-    const body = route.request().postDataJSON() as {
-      design: { variables: { colors: { value: string }[] } };
-    };
-    values.push(body.design.variables.colors[0]?.value ?? "");
-    if (values.length === 1) {
-      await first.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { code: "BUSY", message: "Try saving again." } },
-      });
-    } else {
-      await retry.promise;
-      await route.fulfill({ json: { data: { revision: "w734-simulated-revision" } } });
-    }
-  });
+  const saves = await faults(page, "**/_emdash/api/plugins/emvb/design/save", [
+    { hold: true, reply: busy() },
+    { hold: true, reply: { json: { data: { revision: "w734-simulated-revision" } } } },
+  ]);
+  const values = () =>
+    saves.requests.map(
+      (r) =>
+        (r.postDataJSON() as { design: { variables: { colors: { value: string }[] } } }).design
+          .variables.colors[0]?.value ?? "",
+    );
   try {
     await openEditor(page, id, text);
     const heading = canvas(page).getByRole("heading", { name: text, exact: true });
@@ -84,7 +76,7 @@ test("W-734: bound color saves retain focus, stable feedback and retryable draft
     const frameWidth = await frame.evaluate((el) => el.getBoundingClientRect().width);
     await value.fill("#abcdef");
     await value.press("Enter");
-    await expect.poll(() => values.length).toBe(1);
+    await expect.poll(() => values().length).toBe(1);
     await expect(value).toHaveJSProperty("readOnly", true);
     await expect(value).toHaveAttribute("aria-busy", "true");
     await expect(value).toBeFocused();
@@ -96,12 +88,12 @@ test("W-734: bound color saves retain focus, stable feedback and retryable draft
     await page.emulateMedia({ reducedMotion: "reduce" });
     await expect(status).toHaveText("Saving color variable…");
     await expect(value).toBeFocused();
-    expect(values).toEqual(["#abcdef"]);
+    expect(values()).toEqual(["#abcdef"]);
     expect(await feedback.evaluate((el) => el.getBoundingClientRect().height)).toBe(height);
     await page.screenshot({
       path: `/tmp/emvb-bound-color-${test.info().project.name}-pending.png`,
     });
-    first.resolve();
+    saves.release();
     await expect(control.getByRole("alert")).toContainText("Try saving again.");
     await expect(value).toHaveValue("#abcdef");
     await expect(value).toHaveJSProperty("readOnly", false);
@@ -109,10 +101,10 @@ test("W-734: bound color saves retain focus, stable feedback and retryable draft
     await expect(value).toBeFocused();
     await value.fill("#123456");
     await value.press("Enter");
-    await expect.poll(() => values.length).toBe(2);
+    await expect.poll(() => values().length).toBe(2);
     await expect(status).toHaveText("Saving color variable…");
     await expect(value).toHaveJSProperty("readOnly", true);
-    retry.resolve();
+    saves.release();
     await expect(status).toHaveText("Color variable saved. Publish styles to make it live.");
     await expect(value).toHaveJSProperty("readOnly", false);
     await expect(value).toHaveAttribute("aria-busy", "false");
@@ -121,10 +113,9 @@ test("W-734: bound color saves retain focus, stable feedback and retryable draft
     expect(await feedback.evaluate((el) => el.getBoundingClientRect().height)).toBe(height);
     await value.press("Enter");
     await value.press("Tab");
-    expect(values).toEqual(["#abcdef", "#123456"]);
+    expect(values()).toEqual(["#abcdef", "#123456"]);
   } finally {
-    first.resolve();
-    retry.resolve();
+    await saves.off();
   }
 });
 
@@ -161,21 +152,17 @@ test("W-728: color variable creation keeps stable feedback and retries without l
       },
     }),
   );
-  const release = Promise.withResolvers<void>();
-  const values: string[] = [];
-  await page.route("**/_emdash/api/plugins/emvb/design/save", async (route) => {
-    const body = route.request().postDataJSON() as {
-      design: { variables: { colors: { value: string }[] } };
-    };
-    values.push(body.design.variables.colors.at(-1)?.value ?? "");
-    if (values.length === 1) {
-      await release.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { code: "BUSY", message: "Try saving again." } },
-      });
-    } else await route.fulfill({ json: { data: { revision: "w728-simulated-revision" } } });
-  });
+  const saves = await faults(page, "**/_emdash/api/plugins/emvb/design/save", [
+    { hold: true, reply: busy() },
+    { json: { data: { revision: "w728-simulated-revision" } } },
+  ]);
+  const values = () =>
+    saves.requests.map(
+      (r) =>
+        (
+          r.postDataJSON() as { design: { variables: { colors: { value: string }[] } } }
+        ).design.variables.colors.at(-1)?.value ?? "",
+    );
   try {
     await openEditor(page, id, text);
     const heading = canvas(page).getByRole("heading", { name: text, exact: true });
@@ -198,7 +185,7 @@ test("W-728: color variable creation keeps stable feedback and retries without l
     const height = await form.evaluate((el) => el.getBoundingClientRect().height);
     const frameWidth = await frame.evaluate((el) => el.getBoundingClientRect().width);
     await create.click();
-    await expect.poll(() => values.length).toBe(1);
+    await expect.poll(() => values().length).toBe(1);
     await expect(name).toBeDisabled();
     await expect(value).toBeDisabled();
     await expect(cancel).toBeDisabled();
@@ -218,7 +205,7 @@ test("W-728: color variable creation keeps stable feedback and retries without l
     await page.screenshot({
       path: `/tmp/emvb-color-feedback-${test.info().project.name}-reduce.png`,
     });
-    release.resolve();
+    saves.release();
     await expect(form.getByRole("alert")).toContainText("Try saving again.");
     await expect(name).toBeEnabled();
     await expect(value).toBeEnabled();
@@ -234,8 +221,8 @@ test("W-728: color variable creation keeps stable feedback and retries without l
       "#123456",
     );
     await expect(heading).toHaveCSS("color", "rgb(18, 52, 86)");
-    expect(values).toEqual(["#abcdef", "#123456"]);
+    expect(values()).toEqual(["#abcdef", "#123456"]);
   } finally {
-    release.resolve();
+    await saves.off();
   }
 });

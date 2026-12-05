@@ -25,6 +25,7 @@ import { mkdir, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { availableParallelism, totalmem } from "node:os";
 import { join } from "node:path";
+import { nightlySpecs } from "../playwright.shared.ts";
 import {
   groupSeconds,
   mergeTimings,
@@ -60,7 +61,9 @@ function defaultShards(): number {
 }
 
 const named = namedFiles(args.playwright);
-const specs = (await Array.fromAsync(new Bun.Glob("e2e/*.e2e.ts").scan({ cwd: root }))).toSorted();
+const specs = (await Array.fromAsync(new Bun.Glob("e2e/*.e2e.ts").scan({ cwd: root })))
+  .filter((spec) => !nightlySpecs.some((pattern) => pattern.test(spec)))
+  .toSorted();
 const filesNamed = named.files.length > 0;
 const splittable = !named.lines && named.files.every((f) => existsSync(join(root, f)));
 /** Runs for `platform`: as asked (`--shards 3` or `--shards node=3,cloudflare=2`), else the default. */

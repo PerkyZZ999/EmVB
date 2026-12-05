@@ -54,6 +54,10 @@ export async function openInNewTab(
   tab.location.href = target;
 }
 
+/** W-1169: only a 4xx says the site refused a write; a 5xx or a cut-off answer can follow a stored one. */
+const refused = (error: unknown) =>
+  error instanceof ApiError && error.status >= 400 && error.status < 500;
+
 const STYLES_PENDING =
   "Site styles have unpublished changes, so the public page may look unstyled until you publish styles.";
 
@@ -277,12 +281,7 @@ export function useEditorCommands({
           return;
         } catch (retry) {
           if (clash && retry === clash) throw retry;
-          if (
-            retried &&
-            !(retry instanceof ApiError) &&
-            (await landed(retried.design, retried.from))
-          )
-            return;
+          if (retried && !refused(retry) && (await landed(retried.design, retried.from))) return;
           takeBack();
           throw new Error(
             editorText("Site styles were changed somewhere else. Reload the editor and try again."),
@@ -290,7 +289,7 @@ export function useEditorCommands({
           );
         }
       }
-      if (!(error instanceof ApiError) && (await landed(next, sent))) return;
+      if (!refused(error) && (await landed(next, sent))) return;
       takeBack();
       throw new Error(
         error instanceof ApiError

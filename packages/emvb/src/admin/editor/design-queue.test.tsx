@@ -196,7 +196,13 @@ test("a save sends the newest revision while the store shows an older one of thi
 });
 
 describe("a Site styles save whose answer is lost (W-1168)", () => {
-  function setup(stored: () => DesignSystem | null) {
+  function setup(
+    stored: () => DesignSystem | null,
+    // The connection drops on the way back, whether or not the site stored the save.
+    answer: () => Response = () => {
+      throw new TypeError("Failed to fetch");
+    },
+  ) {
     const actions: EditorAction[] = [];
     const base = emptyDesign();
     const fetcher: Fetcher = async (input) => {
@@ -204,8 +210,7 @@ describe("a Site styles save whose answer is lost (W-1168)", () => {
         const design = stored();
         return Response.json({ data: { design: design ?? base, revision: design ? "r2" : "r1" } });
       }
-      // The connection drops on the way back, whether or not the site stored the save.
-      throw new TypeError("Failed to fetch");
+      return answer();
     };
     let run: ((design: DesignSystem) => Promise<void>) | undefined;
     function Probe() {
@@ -241,6 +246,31 @@ describe("a Site styles save whose answer is lost (W-1168)", () => {
       { type: "set-design", design: next, revision: "r2" },
     ]);
   });
+
+  // W-1169: a step after the write failed (500), or the answer stopped half way: only a 4xx
+  // says the site refused it.
+  for (const [name, answer] of [
+    [
+      "a 500",
+      () =>
+        Response.json(
+          { error: { code: "INTERNAL_ERROR", message: "Plugin route error" } },
+          { status: 500 },
+        ),
+    ],
+    ["cut off", () => new Response('{"data":{"revis', { status: 200 })],
+  ] as const) {
+    test(`W-1169: stays on screen when the site stored it and the answer was ${name}`, async () => {
+      const next = edited();
+      const t = setup(() => next, answer);
+      await t.mount();
+      await t.run(next);
+      expect(t.actions).toEqual([
+        { type: "preview-design", design: next },
+        { type: "set-design", design: next, revision: "r2" },
+      ]);
+    });
+  }
 
   test("is taken back with the connection error when the site didn't store it", async () => {
     const next = edited();

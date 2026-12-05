@@ -1,5 +1,6 @@
 import { expect, test } from "@playwright/test";
 import { createPage, setUpEmvbOnce } from "./support/api.ts";
+import { faults } from "./support/faults.ts";
 import { openEditor, overlay, unique } from "./support/helpers.ts";
 
 setUpEmvbOnce();
@@ -27,19 +28,14 @@ test("W-724: publishing site styles shows stable pending feedback and recovers f
       json: { ...body, data: { ...body.data, unpublished: true } },
     });
   });
-  const release = Promise.withResolvers<void>();
-  let publishes = 0;
-  await page.route("**/_emdash/api/plugins/emvb/design/publish", async (route) => {
-    if (++publishes === 1) {
-      await release.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { code: "UNAVAILABLE", message: "Temporary style publish failure" } },
-      });
-    } else {
-      await route.fulfill({ json: { data: { revision: "w724-simulated-publish" } } });
-    }
-  });
+  const publishes = await faults(page, "**/_emdash/api/plugins/emvb/design/publish", (n) =>
+    n === 1
+      ? {
+          hold: true,
+          reply: { status: 503, code: "UNAVAILABLE", message: "Temporary style publish failure" },
+        }
+      : { json: { data: { revision: "w724-simulated-publish" } } },
+  );
   try {
     await openEditor(page, id);
     await overlay(page).getByRole("button", { name: "Site styles", exact: true }).click();
@@ -49,7 +45,7 @@ test("W-724: publishing site styles shows stable pending feedback and recovers f
     const beforeHeight = await status.evaluate((el) => el.getBoundingClientRect().height);
 
     await publish.click();
-    await expect.poll(() => publishes).toBe(1);
+    await expect.poll(() => publishes.requests.length).toBe(1);
     await expect(publish).toBeDisabled();
     await expect(publish).toHaveAttribute("aria-busy", "true");
     await expect(status).toHaveText("Publishing site styles…");
@@ -77,7 +73,7 @@ test("W-724: publishing site styles shows stable pending feedback and recovers f
       path: `/tmp/emvb-style-publish-${test.info().project.name}-reduce.png`,
     });
 
-    release.resolve();
+    publishes.release();
     await expect(overlay(page).getByRole("alert")).toContainText("Temporary style publish failure");
     await expect(publish).toBeEnabled();
     await expect(publish).toHaveAttribute("aria-busy", "false");
@@ -85,9 +81,9 @@ test("W-724: publishing site styles shows stable pending feedback and recovers f
     await expect(publish).toHaveCount(0);
     await expect(overlay(page).getByRole("alert")).toHaveCount(0);
     await expect(status).not.toContainText("Publishing");
-    expect(publishes).toBe(2);
+    expect(publishes.requests).toHaveLength(2);
   } finally {
-    release.resolve();
+    await publishes.off();
   }
 });
 

@@ -1,6 +1,6 @@
 import { defineConfig } from "@playwright/test";
 import { authFile, platformDataDir, pruneStaleRuns } from "./e2e/support/demo-data.ts";
-import { baseConfig, server } from "./playwright.shared.ts";
+import { baseConfig, nightlySpecs, server } from "./playwright.shared.ts";
 
 // W-1035: this run's own demo data; leftovers of interrupted runs go first.
 platformDataDir("node");
@@ -60,6 +60,7 @@ export default defineConfig({
   ...baseConfig,
   testDir: "./e2e",
   testMatch: /.*\.e2e\.ts$/,
+  testIgnore: nightlySpecs,
   globalTeardown: "./e2e/support/demo-data.ts",
   projects: platforms.flatMap(({ name, port }) => [
     {

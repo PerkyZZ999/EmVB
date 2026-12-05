@@ -123,16 +123,23 @@ async function recordDesign(
   const history = ctx.storage["designhistory"] as unknown as HistoryStore | undefined;
   if (!history) return;
   const at = new Date().toISOString();
-  await history.put(`${at}-${crypto.randomUUID().slice(0, 8)}`, {
-    at,
-    kind,
-    by,
-    userId: ctx.user?.id ?? null,
-    design,
-  });
-  const old = await history.query({ orderBy: { at: "desc" }, limit: 100 });
-  const extra = old.items.slice(DESIGN_HISTORY_LIMIT).map((item) => item.id);
-  if (extra.length > 0) await history.deleteMany(extra);
+  // W-1169: the change is already stored; failing here answered "not saved" for a saved change.
+  try {
+    await history.put(`${at}-${crypto.randomUUID().slice(0, 8)}`, {
+      at,
+      kind,
+      by,
+      userId: ctx.user?.id ?? null,
+      design,
+    });
+    const old = await history.query({ orderBy: { at: "desc" }, limit: 100 });
+    const extra = old.items.slice(DESIGN_HISTORY_LIMIT).map((item) => item.id);
+    if (extra.length > 0) await history.deleteMany(extra);
+  } catch (error) {
+    ctx.log.warn("emvb: Site styles history not recorded", {
+      code: (error as { code?: unknown }).code ?? "unknown",
+    });
+  }
 }
 
 type HistoryRecord = {

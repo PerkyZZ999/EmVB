@@ -40,3 +40,10 @@ export const server = (command: string, port: number, timeout: number, data: str
   stderr: "pipe" as const,
   env: { ...foregroundDevEnv, EMVB_DEMO_DATA: data },
 });
+
+/**
+ * W-1168/W-1169: the race and fault specs run at night (`verify:nightly`), or with
+ * EMVB_E2E_NIGHTLY=1; the day-to-day suite leaves them out.
+ */
+export const nightlySpecs: RegExp[] =
+  process.env["EMVB_E2E_NIGHTLY"] === "1" ? [] : [/(^|[/\\])(races|faults)\.e2e\.ts$/];

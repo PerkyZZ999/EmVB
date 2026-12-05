@@ -36,16 +36,55 @@ const bound = <T extends object>(target: T, key: PropertyKey) => {
   return typeof value === "function" ? value.bind(target) : value;
 };
 
+/** W-1169: a database fault: for a query's SQL, the error it fails with, or null to run it. */
+export type QueryFault = (sql: string) => Error | null;
+
+/**
+ * W-1169: makes database writes fail as SQLite does, with `code` (`SQLITE_BUSY`, `SQLITE_READONLY`,
+ * `SQLITE_FULL`, `SQLITE_IOERR`…): only writes to `table` when given, and only after `skip` of them
+ * went through, so a request that writes several times stops half way (a partial write).
+ */
+export function writeFault({
+  code,
+  table,
+  skip = 0,
+}: {
+  code: string;
+  table?: string;
+  skip?: number;
+}): QueryFault {
+  let seen = 0;
+  return (sql) => {
+    if (!/^\s*(insert|update|delete|replace)\b/i.test(sql)) return null;
+    if (table && !sql.includes(`"${table}"`)) return null;
+    if (seen++ < skip) return null;
+    return Object.assign(new Error(`${code}: injected fault`), { code });
+  };
+}
+
+/** W-1169: makes reads of `table` fail with `code`, as a locked or damaged database does. */
+export const readFault =
+  ({ code, table }: { code: string; table: string }): QueryFault =>
+  (sql) =>
+    /^\s*select\b/i.test(sql) && sql.includes(`"${table}"`)
+      ? Object.assign(new Error(`${code}: injected fault`), { code })
+      : null;
+
 /**
  * The dialect, with `before()` awaited ahead of every connection its driver hands out: each query
  * outside a transaction, and each transaction once. Kysely holds SQLite's one connection under a
  * lock taken before the driver is asked; this driver takes that lock itself, after `before()`, so
  * a gate can run another request's queries first without deadlocking.
  */
-function gated(dialect: Dialect, before: () => Promise<void> | undefined): Dialect {
+function gated(
+  dialect: Dialect,
+  before: () => Promise<void> | undefined,
+  fault: () => QueryFault | null,
+): Dialect {
   // One holder at a time; holders release in the order they acquired.
   let held: Promise<void> = Promise.resolve();
   const releases: (() => void)[] = [];
+  const faulted = new WeakSet<object>();
   const wrapDriver = (driver: Driver): Driver =>
     new Proxy(driver, {
       get: (target, key) => {
@@ -55,7 +94,17 @@ function gated(dialect: Dialect, before: () => Promise<void> | undefined): Diale
             const previous = held;
             held = new Promise((resolve) => releases.push(resolve));
             await previous;
-            return target.acquireConnection();
+            const connection = await target.acquireConnection();
+            // Patched in place, once: Kysely wraps this same method on the connection it gets.
+            if (!faulted.has(connection)) {
+              faulted.add(connection);
+              const run = connection.executeQuery.bind(connection);
+              connection.executeQuery = (query) => {
+                const error = fault()?.(query.sql);
+                return error ? Promise.reject(error) : run(query);
+              };
+            }
+            return connection;
           };
         if (key === "releaseConnection")
           return async (connection: Parameters<Driver["releaseConnection"]>[0]) => {
@@ -103,13 +152,19 @@ export async function createTestRuntime({
 } = {}) {
   // W-1168: races let `fc.scheduler` decide which pending database query runs next.
   let gate: (() => Promise<void>) | null = null;
+  let fault: QueryFault | null = null;
   const runtime = await EmDashRuntime.create({
     // The runtime caches its database per entrypoint, so each test runtime gets its own.
     config: {
       database: { entrypoint: `emvb-test-${crypto.randomUUID()}`, config: {}, type: "sqlite" },
     },
     plugins: [createPlugin(canvasCollections ? { canvasCollections } : {})],
-    createDialect: () => gated(createDialect({ url: ":memory:" }), () => gate?.()),
+    createDialect: () =>
+      gated(
+        createDialect({ url: ":memory:" }),
+        () => gate?.(),
+        () => fault,
+      ),
     createStorage: null,
     sandboxEnabled: false,
     sandboxedPluginEntries: [],
@@ -215,6 +270,10 @@ export async function createTestRuntime({
     /** Every database connection hand-out first awaits `next` (null: none). */
     gateQueries: (next: (() => Promise<void>) | null) => {
       gate = next;
+    },
+    /** W-1169: from now on, database queries fail as `next` says (null: none fail). */
+    failQueries: (next: QueryFault | null) => {
+      fault = next;
     },
     dispose: () => runtime.shutdown(),
   };

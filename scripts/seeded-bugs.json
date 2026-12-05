@@ -61227,7 +61227,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
-          "search": "      if (!(error instanceof ApiError) && (await landed(next, sent))) return;\n",
+          "search": "      if (!refused(error) && (await landed(next, sent))) return;\n",
           "replace": ""
         }
       ],
@@ -61247,7 +61247,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
-          "search": "      if (!(error instanceof ApiError) && (await landed(next, sent))) return;\n",
+          "search": "      if (!refused(error) && (await landed(next, sent))) return;\n",
           "replace": ""
         }
       ],
@@ -62018,6 +62018,201 @@
       ],
       "command": ["bun", "test", "./packages/emvb/src/admin/export-api.test.ts"],
       "expect": "URIError|\\(fail\\)"
+    },
+    {
+      "id": "W-1169/design-history-fails-save",
+      "requirement": "W-1169 (defect found by the runtime fault adapter)",
+      "description": "A Site styles save or publish that stored its change answers 500 when recording the history fails.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "    ctx.log.warn(\"emvb: Site styles history not recorded\", {",
+          "replace": "    throw error;\n    ctx.log.warn(\"emvb: Site styles history not recorded\", {"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/faults.test.ts", "-t", "Site styles"],
+      "expect": "\\(fail\\)"
+    },
+    {
+      "id": "W-1169/design-5xx-taken-back",
+      "requirement": "W-1169 (defect found by browser faults)",
+      "description": "A Site styles save the site stored but answered with a 5xx or a cut-off body is taken back on screen.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "  error instanceof ApiError && error.status >= 400 && error.status < 500;",
+          "replace": "  error instanceof ApiError;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/design-queue.test.tsx",
+        "-t",
+        "W-1169"
+      ],
+      "expect": "\\(fail\\).*W-1169"
+    },
+    {
+      "id": "W-1169/design-5xx-taken-back-browser",
+      "requirement": "W-1169 (defect found by browser faults)",
+      "description": "Same defect, caught in the browser (the AGENTS.md design-save flake).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useEditorCommands.ts",
+          "search": "  error instanceof ApiError && error.status >= 400 && error.status < 500;",
+          "replace": "  error instanceof ApiError;"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/faults.e2e.ts",
+        "--project=node",
+        "-g",
+        "Site styles save the site stored"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1169/failed-save-shown-saved",
+      "requirement": "W-1169",
+      "description": "A save the server refused is shown as Saved.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "        setStatus(failure.status);",
+          "replace": "        setStatus({ kind: \"saved\" });"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/faults.e2e.ts",
+        "--project=node",
+        "-g",
+        "refuses \\(503\\)"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1168/design-save-no-rev-browser",
+      "requirement": "W-1168",
+      "description": "design/save drops its revision check: two editors saving Site styles at once both win, one loses their change.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/design-routes.ts",
+          "search": "    const write = await writeDesignDraft(ctx, result.design, ctx.input.revision, \"editor\");",
+          "replace": "    const write = await writeDesignDraft(\n      ctx,\n      result.design,\n      (await store(ctx).getVersioned(DESIGN_DRAFT_KEY))?.revision ?? null,\n      \"editor\",\n    );"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/races.e2e.ts",
+        "--project=node",
+        "-g",
+        "design saves from two editors"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1168/save-without-rev-browser",
+      "requirement": "W-1168",
+      "description": "Page saves leave out _rev: two admins saving at once both get Saved and one edit is silently lost.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/content-api.ts",
+          "search": "        ...(rev ? { _rev: rev } : {}),",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/races.e2e.ts",
+        "--project=node",
+        "-g",
+        "two admins save"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1168/writes-race-browser",
+      "requirement": "W-1168 (proof: reverts W-1052/writes-race)",
+      "description": "A save or Publish asked for during a save runs alongside it: Publish publishes the old draft and the save conflicts with itself. (caught in the browser)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      const run = before ? before.then(step) : step(undefined);",
+          "replace": "      const run = step(undefined);"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/races.e2e.ts",
+        "--project=node",
+        "-g",
+        "Save, an edit and Publish"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1168/parallel-saves-browser",
+      "requirement": "W-1168 (proof: reverts W-199/parallel-saves)",
+      "description": "A save asked for during a save races it with a stale _rev. (caught in the browser)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "    if (!tail.current) return serial(() => write(revNow()));",
+          "replace": "    if (tail.current || !tail.current) return write(revNow());"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/races.e2e.ts",
+        "--project=node",
+        "-g",
+        "Save, an edit and Publish"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
+    },
+    {
+      "id": "W-1168/stale-queued-rev-browser",
+      "requirement": "W-1168 (proof: reverts W-199/stale-queued-rev)",
+      "description": "The queued save uses the pre-save revision and conflicts with itself. (caught in the browser)",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/useSave.ts",
+          "search": "      return write(prev ?? revNow());",
+          "replace": "      return write(\"r1\");"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/races.e2e.ts",
+        "--project=node",
+        "-g",
+        "Save, an edit and Publish"
+      ],
+      "env": { "EMVB_E2E_NIGHTLY": "1" },
+      "expect": "\\d+ failed"
     }
   ]
 }

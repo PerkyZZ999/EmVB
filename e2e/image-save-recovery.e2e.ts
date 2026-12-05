@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type APIRequestContext, type Locator, type Page } from "@playwright/test";
 import { createPage, setUpEmvbOnce } from "./support/api.ts";
+import { faults } from "./support/faults.ts";
 import { openEditor, openLayers, overlay, unique } from "./support/helpers.ts";
 
 setUpEmvbOnce();
@@ -243,33 +244,45 @@ test("W-716: Escape keeps an image save open so a failed upload can be retried",
   await openPhotoEditor(page, request, "Export recovery");
   await page.locator("[data-emvb-image-save]").click();
   const form = page.locator("[data-emvb-image-export]");
-  const release = Promise.withResolvers<void>();
-  let attempts = 0;
-  await page.route("**/_emdash/api/media", async (route) => {
-    if (route.request().method() === "POST" && ++attempts === 1) {
-      await release.promise;
-      await route.fulfill({
-        status: 503,
-        json: { error: { message: "Temporary upload failure" } },
-      });
-    } else await route.continue();
-  });
+  const uploads = await faults(
+    page,
+    "**/_emdash/api/media",
+    [{ hold: true, reply: { status: 503, message: "Temporary upload failure" } }],
+    { method: "POST" },
+  );
   try {
     await form.locator("[data-emvb-image-export-save]").click();
-    await expect.poll(() => attempts).toBe(1);
+    await expect.poll(() => uploads.requests.length).toBe(1);
     await expect(form.getByRole("button", { name: "Close", exact: true })).toBeDisabled();
     await page.keyboard.press("Escape");
     await expect(form).toBeVisible();
-    release.resolve();
+    uploads.release();
     await expect(form.getByRole("alert")).toContainText("Temporary upload failure");
     await expect(form.getByRole("button", { name: "Close", exact: true })).toBeEnabled();
     await form.getByRole("button", { name: "Retry", exact: true }).click();
     await expect(page.locator("[data-emvb-image-editor]")).toHaveCount(0);
-    expect(attempts).toBe(2);
+    expect(uploads.requests).toHaveLength(2);
     await expect(overlay(page).locator("[data-emvb-image-edited]")).toBeVisible();
   } finally {
-    release.resolve();
+    await uploads.off();
   }
+});
+
+test("W-1169: an image save whose upload is cut off says so, keeps the image as it was, and Retry saves it", async ({
+  page,
+  request,
+}) => {
+  await openPhotoEditor(page, request, "Export interrupted");
+  await page.locator("[data-emvb-image-save]").click();
+  const form = page.locator("[data-emvb-image-export]");
+  const uploads = await faults(page, "**/_emdash/api/media", ["abort"], { method: "POST" });
+  await form.locator("[data-emvb-image-export-save]").click();
+  await expect(form.getByRole("alert")).toBeVisible();
+  await expect(overlay(page).locator("[data-emvb-image-edited]")).toHaveCount(0);
+  await form.getByRole("button", { name: "Retry", exact: true }).click();
+  await expect(page.locator("[data-emvb-image-editor]")).toHaveCount(0);
+  expect(uploads.requests).toHaveLength(2);
+  await expect(overlay(page).locator("[data-emvb-image-edited]")).toBeVisible();
 });
 
 test("W-717: portrait export dimensions honor both side limits without rendering a large image", async ({
