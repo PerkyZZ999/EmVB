@@ -60673,6 +60673,126 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/core/elements/marketing.test.ts"],
       "expect": "\\(fail\\).*an address with a lone surrogate renders instead of throwing"
+    },
+    {
+      "id": "W-1176/route-permission-dropped",
+      "requirement": "W-1176",
+      "description": "The presence route loses its `permission`, so EmDash makes it admin-only and editors are locked out (D-020).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/presence.ts",
+          "search": "export const presenceRoute: PluginRoute<z.infer<typeof PresenceInput>> = {\n  permission: \"content:edit_any\",\n",
+          "replace": "export const presenceRoute: PluginRoute<z.infer<typeof PresenceInput>> = {\n"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "presence"
+      ],
+      "expect": "\\(fail\\).*presence \\(editor\\)"
+    },
+    {
+      "id": "W-1176/agents-route-widened",
+      "requirement": "W-1176",
+      "description": "The AI agents settings route is opened to editors (W-463 keeps it admin-only).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/agent-settings.ts",
+          "search": "export const agentsRoute: PluginRoute = {\n  permission: \"plugins:manage\",",
+          "replace": "export const agentsRoute: PluginRoute = {\n  permission: \"content:edit_any\","
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "agents"
+      ],
+      "expect": "\\(fail\\).*agents \\(admin\\)"
+    },
+    {
+      "id": "W-1176/s08-reopened",
+      "requirement": "W-1176",
+      "description": "S-08 re-opened: a collection with an emvb:canvas field but missing from canvasCollections takes layout changes from any role.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/hooks.ts",
+          "search": "  if (!OWNED.has(event.collection)) return canvasFieldsBeforeSave(event, ctx, true);",
+          "replace": "  if (!OWNED.has(event.collection)) return;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "unlisted"
+      ],
+      "expect": "\\(fail\\).*unlisted: contributor changes the layout"
+    },
+    {
+      "id": "W-1176/agent-publishes-pages-off",
+      "requirement": "W-1176",
+      "description": "An agent publishes a page while AI agents → publish pages is off (D-055).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/mcp/publish.ts",
+          "search": "  if (!(await ports.settings()).publishPages) throw off(\"pages\");",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "publish pages off"
+      ],
+      "expect": "\\(fail\\).*access on, publish pages off"
+    },
+    {
+      "id": "W-1176/co-editor-ignored",
+      "requirement": "W-1176",
+      "description": "S-04 re-opened: a lower-role co-editor in `editedBy` no longer makes the save a lower-role save.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/hooks.ts",
+          "search": "  if (others.size === 0) return false;",
+          "replace": "  return false;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "in the room"
+      ],
+      "expect": "\\(fail\\).*with contributor-2 in the room"
+    },
+    {
+      "id": "W-1176/request-cancel-anyone",
+      "requirement": "W-1176",
+      "description": "Any editor can cancel another person's request (co-design.md: the author or an admin).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/requests.ts",
+          "search": "        if (!stored || !(isAdmin || ownedBy(stored, userId))) return false;",
+          "replace": "        if (!stored) return false;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/server/permission-matrix.test.ts",
+        "-t",
+        "requests/cancel"
+      ],
+      "expect": "\\(fail\\) one person's.*requests/cancel"
     }
   ]
 }
