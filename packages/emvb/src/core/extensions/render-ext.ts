@@ -14,7 +14,11 @@ import {
 } from "./registry.ts";
 import { validateExtensionProps } from "./schema.ts";
 import { safeExtensionOutput } from "./safe-nodes.ts";
-import { extensionPlaceholderVNode } from "./placeholder.ts";
+import {
+  EXTENSION_OUTPUT_PENDING,
+  extensionPendingVNode,
+  extensionPlaceholderVNode,
+} from "./placeholder.ts";
 import { scopeIds } from "./scope-ids.ts";
 import { fillSlots } from "./slots.ts";
 import type { ExtensionElementManifest, ExtensionRenderContext } from "./types.ts";
@@ -226,6 +230,10 @@ export function renderExtensionNode(
   const childCount = storedChildrenOf(node).length;
   const key = extensionOutputKey({ ...node, mode, childCount });
   let safe = liveExtensionOutput(node, mode, childCount);
+  // W1184-1: not answered yet is not missing.
+  if (!safe && !liveElement(type) && outputs?.get(key) === EXTENSION_OUTPUT_PENDING) {
+    return extensionPendingVNode(type, id);
+  }
   if (!safe && !liveElement(type) && outputs?.has(key)) {
     // The server's output is checked again here, with the allowlist the admin was sent.
     safe = safeExtensionOutput(

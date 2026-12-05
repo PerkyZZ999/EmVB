@@ -40,3 +40,36 @@ describe("W-804 the canvas spells HTML attributes the way React expects", () => 
     }
   });
 });
+
+describe("W1171-4 a canvas background video is muted like the published one", () => {
+  test("muted is written as an attribute, not only set as a property", async () => {
+    // As in browsers, the `muted` property doesn't touch the attribute (happy-dom reflects it).
+    const proto = window.HTMLMediaElement.prototype;
+    const original = Object.getOwnPropertyDescriptor(proto, "muted");
+    const state = new WeakMap<object, boolean>();
+    Object.defineProperty(proto, "muted", {
+      configurable: true,
+      get(this: HTMLMediaElement) {
+        return state.get(this) ?? this.hasAttribute("muted");
+      },
+      set(this: HTMLMediaElement, value: boolean) {
+        state.set(this, !!value);
+      },
+    });
+    try {
+      const root = await mount(
+        vnodeToReact({
+          tag: "video",
+          attrs: { class: "emvb-bg-video", src: "/v.mp4", autoplay: "", muted: "", loop: "" },
+          children: [],
+        }),
+      );
+      const video = root.querySelector("video");
+      expect(video?.hasAttribute("muted")).toBe(true);
+      expect(video?.hasAttribute("autoplay")).toBe(true);
+      expect(video?.muted).toBe(true);
+    } finally {
+      if (original) Object.defineProperty(proto, "muted", original);
+    }
+  });
+});

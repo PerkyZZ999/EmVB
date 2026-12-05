@@ -1,5 +1,5 @@
 import * as fc from "fast-check";
-import type { FrameLocator, Page } from "@playwright/test";
+import { expect, type FrameLocator, type Page } from "@playwright/test";
 import { layoutArb } from "../../packages/emvb/test/arbitraries/layout.ts";
 import type { Layout, LayoutNode } from "../../packages/emvb/src/core/schema/layout.ts";
 import { validateLayout } from "../../packages/emvb/src/core/validate.ts";
@@ -74,11 +74,30 @@ export async function snapshot(
   target: Pick<Page | FrameLocator, "locator">,
   rootSelector = ".emvb-root",
 ) {
+  // W1171-5: an image still loading has no size yet (a broken one gets its alt box once it fails),
+  // so boxes are read once every image has loaded or failed. Pages open with scripts off, where
+  // Chromium loads every image eagerly.
+  await expect
+    .poll(() =>
+      target
+        .locator(`${rootSelector} img`)
+        .evaluateAll((images) => images.every((img) => (img as HTMLImageElement).complete)),
+    )
+    .toBe(true);
   return target
     .locator(rootSelector)
     .first()
     .evaluate(
       (root, { props, ignored, boolean }) => {
+        // W1171-5: Chromium can keep a stale used margin after incremental layout (a parsed page
+        // with a background video: `margin-inline:auto` read as 0px while the box sits at 150 px).
+        // A fresh layout of the whole document reads what the page renders.
+        const html = root.ownerDocument.documentElement;
+        const inline = html.getAttribute("style");
+        html.style.display = "none";
+        void html.offsetHeight;
+        if (inline === null) html.removeAttribute("style");
+        else html.setAttribute("style", inline);
         const origin = root.getBoundingClientRect();
         const out: Entry[] = [];
         // A page's UTF-8 can't hold a lone surrogate (U+FFFD instead); the canvas DOM can.

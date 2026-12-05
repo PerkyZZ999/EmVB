@@ -663,6 +663,7 @@ export {
   EXTENSION_API_VERSION,
   EXTENSION_PLACEHOLDER_TEXT,
   EXTENSION_PLACEHOLDER_CSS,
+  EXTENSION_OUTPUT_PENDING,
   defineExtension,
   rememberExtensions,
   listedExtensionManifests,

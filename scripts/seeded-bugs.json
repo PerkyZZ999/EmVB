@@ -54640,8 +54640,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/admin/extension-outputs.ts",
-          "search": "      return new Map([...previous].filter(([k]) => current.has(k)));\n",
-          "replace": "      return previous;\n"
+          "search": "        ...[...previous].filter(([k]) => current.has(k)),\n",
+          "replace": "        ...previous,\n"
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/extension-outputs.test.ts"],
@@ -64649,6 +64649,52 @@
       ],
       "command": ["bun", "test", "scripts/quality/soak.test.ts"],
       "expect": "\\(fail\\) W-1179: the soak's verdicts > an overload run passes only when the limit refused what it had to, and nothing broke"
+    },
+    {
+      "id": "W-1184/ext-pending-drawn-missing",
+      "requirement": "W-1184",
+      "description": "An extension element whose output the canvas is still waiting for says \"Missing extension\" again until the server answers (W1184-1).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/extensions/render-ext.ts",
+          "search": "    return extensionPendingVNode(type, id);\n",
+          "replace": "    return extensionPlaceholderVNode(type, id, mode);\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/extension-outputs.test.ts"],
+      "expect": "\\(fail\\).*W1184-1"
+    },
+    {
+      "id": "W-1184/ext-outputs-not-pending",
+      "requirement": "W-1184",
+      "description": "The canvas's extension outputs no longer mark elements not answered yet as pending, so they show \"Missing extension\" on every load (W1184-1).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/extension-outputs.ts",
+          "search": "        ...added.map((k): [string, unknown] => [k, EXTENSION_OUTPUT_PENDING]),\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/extension-outputs.test.ts"],
+      "expect": "\\(fail\\).*W1184-1"
+    },
+    {
+      "id": "W-1171/canvas-bg-video-muted-attribute",
+      "requirement": "W-1171",
+      "description": "The editor canvas's background videos lose their muted attribute again (React only sets the property), unlike the preview, the published page and the export (W1171-4).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/vnode-react.tsx",
+          "search": "  if (props[\"muted\"] === true) props[\"ref\"] = mutedAttribute;\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/canvas/vnode-react-attrs.test.tsx"
+      ],
+      "expect": "\\(fail\\).*W1171-4"
     }
   ]
 }

@@ -1,6 +1,7 @@
 import * as React from "react";
 import { PLUGIN_ID } from "../constants.ts";
 import {
+  EXTENSION_OUTPUT_PENDING,
   extensionOutputKey,
   isExtensionType,
   rememberExtensionManifests,
@@ -132,7 +133,9 @@ const MAX_RETRIES = 3;
  * it hasn't answered (a new element, or edited props), keeps earlier answers for elements still
  * on the page and drops the rest. Elements of a failed request are asked again a little later
  * (a few times) and on the next change. `mode` is what the outputs are for (#56): the canvas draws
- * `"editor"`; a preview of the public page asks for `"public"`.
+ * `"editor"`; a preview of the public page asks for `"public"`. W1184-1: an element still waiting
+ * for its answer maps to `EXTENSION_OUTPUT_PENDING` (a loading box, not "Missing extension"); once
+ * the server says it has no output, or the retries are spent, it leaves the map.
  */
 export function useExtensionOutputs(
   layout: unknown,
@@ -162,10 +165,16 @@ export function useExtensionOutputs(
     const seen = asked.current;
     // Outputs of elements no longer on the page are dropped (and asked again if they come back).
     for (const seenKey of seen) if (!current.has(seenKey)) seen.delete(seenKey);
-    // oxlint-disable-next-line react/set-state-in-effect -- pruning keeps the same map when nothing left.
+    // Elements not asked about yet are pending, unless an answer is already in.
+    const fresh = [...current].filter((k) => !seen.has(k));
+    // oxlint-disable-next-line react/set-state-in-effect -- keeps the same map when nothing changed.
     setOutputs((previous) => {
-      if ([...previous.keys()].every((k) => current.has(k))) return previous;
-      return new Map([...previous].filter(([k]) => current.has(k)));
+      const added = fresh.filter((k) => !previous.has(k));
+      if (added.length === 0 && [...previous.keys()].every((k) => current.has(k))) return previous;
+      return new Map([
+        ...[...previous].filter(([k]) => current.has(k)),
+        ...added.map((k): [string, unknown] => [k, EXTENSION_OUTPUT_PENDING]),
+      ]);
     });
     if (current.size === 0) return;
     const timer = setTimeout(() => {
@@ -183,14 +192,24 @@ export function useExtensionOutputs(
           failed = true;
         }
         failures.current = failed ? failures.current + 1 : 0;
-        if (failed && failures.current <= MAX_RETRIES) {
+        const retrying = failed && failures.current <= MAX_RETRIES;
+        if (retrying) {
           setTimeout(() => {
             if (mounted.current) setRetry((n) => n + 1);
           }, EXTENSION_OUTPUTS_RETRY_MS * failures.current);
         }
-        const keep = [...found].filter(([k]) => onPage.current.has(k));
-        if (!mounted.current || keep.length === 0) return;
-        setOutputs((previous) => new Map([...previous, ...keep]));
+        if (!mounted.current) return;
+        setOutputs((previous) => {
+          const next = new Map(previous);
+          for (const node of wanted) {
+            const wantedKey = keyOf(node);
+            if (!onPage.current.has(wantedKey)) next.delete(wantedKey);
+            else if (found.has(wantedKey)) next.set(wantedKey, found.get(wantedKey));
+            // Answered with no output, or given up on: the element is missing.
+            else if (answered.has(wantedKey) || !retrying) next.delete(wantedKey);
+          }
+          return next;
+        });
       });
     }, EXTENSION_OUTPUTS_DEBOUNCE_MS);
     return () => clearTimeout(timer);

@@ -109,15 +109,12 @@ const seen = extract((state): Seen => {
   const editor = window.location.pathname.includes("/plugins/emvb/editor");
   const canvas = canvasDocument(document);
   const mounted = !!document.querySelector("[data-emvb-editor]") && !!canvas?.body;
-  const top = window as Window & { emvbInjected?: unknown; emvbMissingSince?: number };
+  const top = window as Window & { emvbInjected?: unknown };
+  // W1184-1: an element still waiting for the server's output is a loading box, never the
+  // missing placeholder, so any placeholder for an installed extension breaks the property.
   const missing = [...(canvas?.querySelectorAll(".emvb-ext-missing") ?? [])].map(
     (el) => el.getAttribute("data-emvb-ext") ?? "?",
   );
-  // W1184-1: the canvas shows every extension element as missing until the server's outputs
-  // arrive (about 0.15 s after it mounts, 0.3 s after an insert); only a placeholder that stays
-  // breaks the property.
-  if (missing.length === 0) delete top.emvbMissingSince;
-  else top.emvbMissingSince ??= window.performance.now();
   return {
     console: state.console
       .filter((entry) => entry.level === "error")
@@ -135,10 +132,7 @@ const seen = extract((state): Seen => {
     injected:
       top.emvbInjected !== undefined ||
       ({} as Record<string, unknown>)["emvbPolluted"] !== undefined,
-    missingExtensions:
-      missing.length > 0 && window.performance.now() - (top.emvbMissingSince ?? 0) > 3000
-        ? missing
-        : [],
+    missingExtensions: missing,
     hiddenFocus: hiddenFocus(document),
   };
 });

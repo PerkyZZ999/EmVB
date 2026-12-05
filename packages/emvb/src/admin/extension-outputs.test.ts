@@ -1,7 +1,12 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
-import { extensionOutputKey } from "../core/index.ts";
+import {
+  EXTENSION_OUTPUT_PENDING,
+  extensionOutputKey,
+  renderPage,
+  emptyDesign,
+} from "../core/index.ts";
 import {
   EXTENSION_OUTPUTS_DEBOUNCE_MS,
   EXTENSION_OUTPUTS_RETRY_MS,
@@ -166,7 +171,11 @@ describe("useExtensionOutputs (W-1086)", () => {
     return {
       set: (next: unknown) =>
         act(async () => created.render(createElement(Probe, { layout: next }))),
-      outputs: () => [...latest.keys()],
+      outputs: () =>
+        [...latest].filter(([, value]) => value !== EXTENSION_OUTPUT_PENDING).map(([k]) => k),
+      pending: () =>
+        [...latest].filter(([, value]) => value === EXTENSION_OUTPUT_PENDING).map(([k]) => k),
+      latest: () => latest,
     };
   }
   const settle = () =>
@@ -176,7 +185,7 @@ describe("useExtensionOutputs (W-1086)", () => {
   function server() {
     const asked: string[][] = [];
     const modes: string[] = [];
-    const state = { failing: false };
+    const state = { failing: false, empty: false };
     const fetcher = async (_path: string, init?: { body?: string }) => {
       const body = JSON.parse(init?.body ?? "{}") as {
         mode?: string;
@@ -187,7 +196,9 @@ describe("useExtensionOutputs (W-1086)", () => {
       if (state.failing) return new Response("down", { status: 503 });
       const outputs = body.nodes.map((n) => ({
         key: extensionOutputKey({ ...n, mode: body.mode }),
-        nodes: [{ id: "h0000001", type: "heading", props: { text: "x", level: 2 } }],
+        nodes: state.empty
+          ? undefined
+          : [{ id: "h0000001", type: "heading", props: { text: "x", level: 2 } }],
       }));
       return new Response(JSON.stringify({ data: { outputs } }), {
         headers: { "content-type": "application/json" },
@@ -256,4 +267,54 @@ describe("useExtensionOutputs (W-1086)", () => {
     expect(asked[1]).toEqual(['{"text":"a"}']);
     expect(hook.outputs()).toEqual([keyOf("a"), keyOf("a", "a0000002"), keyOf("a", "a0000003")]);
   });
+
+  test("W1184-1: an element not answered yet is pending, drawn as a loading box", async () => {
+    const { fetcher } = server();
+    const hook = await mountHook(fetcher, pageWith(tile("a")));
+    expect(hook.pending()).toEqual([keyOf("a")]);
+    const draw = () =>
+      renderPage(pageWith(tile("a")) as never, emptyDesign(), {
+        mode: "editor",
+        extensionOutputs: hook.latest(),
+      });
+    const pending = draw();
+    expect(pending.html).toContain('class="emvb-ext-pending"');
+    expect(pending.html).toContain('aria-busy="true"');
+    expect(pending.html).not.toContain("Missing extension");
+    expect(pending.css).toContain(".emvb-ext-pending");
+    await settle();
+    expect(hook.pending()).toEqual([]);
+    expect(hook.outputs()).toEqual([keyOf("a")]);
+    // Answered: the box and its CSS are gone.
+    expect(draw().css).not.toContain("emvb-ext-pending");
+  });
+
+  test("W1184-1: an element the server has no output for is missing", async () => {
+    const empty = server();
+    empty.state.empty = true;
+    const hook = await mountHook(empty.fetcher, pageWith(tile("a")));
+    await settle();
+    expect(hook.latest().size).toBe(0);
+  });
+
+  test("W1184-1: an element whose requests are given up on is missing", async () => {
+    const down = server();
+    down.state.failing = true;
+    const failing = await mountHook(down.fetcher, pageWith(tile("a")));
+    await settle();
+    // Still retrying: still pending.
+    expect(failing.pending()).toEqual([keyOf("a")]);
+    // oxlint-disable-next-line no-await-in-loop -- retries, one after another
+    for (let n = 1; n <= 3; n++) {
+      // oxlint-disable-next-line no-await-in-loop -- retries, one after another
+      await act(
+        () => new Promise<void>((done) => setTimeout(done, EXTENSION_OUTPUTS_RETRY_MS * n)),
+      );
+      // oxlint-disable-next-line no-await-in-loop -- retries, one after another
+      await settle();
+    }
+    expect(down.asked).toHaveLength(4);
+    expect(failing.latest().size).toBe(0);
+    // Three retries at 1 s, 2 s and 3 s.
+  }, 10_000);
 });

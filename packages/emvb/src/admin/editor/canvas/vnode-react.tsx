@@ -65,6 +65,10 @@ function reactAttr(name: string): string {
   return name.replace(/[-:]([a-z])/g, (_match, letter: string) => letter.toUpperCase());
 }
 
+function mutedAttribute(element: HTMLElement | null): void {
+  element?.setAttribute("muted", "");
+}
+
 /**
  * Turns the core's VNode tree into React elements for the canvas (A-08). It applies the same tag
  * and attribute allowlists as `serialize`, so the canvas and the public page get the same markup
@@ -78,6 +82,8 @@ export function vnodeToReact(node: VNode | string, key?: React.Key): React.React
     if (!isAllowedAttr(name)) continue;
     props[reactAttr(name)] = name === "checked" || BOOLEAN_ATTRS.has(name) ? true : value;
   }
+  // W1171-4: React sets only the `muted` property; the attribute is what the published page has.
+  if (props["muted"] === true) props["ref"] = mutedAttribute;
   return React.createElement(
     REACT_TAG[node.tag] ?? node.tag,
     props,

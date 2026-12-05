@@ -81,7 +81,9 @@ import {
   isExtensionType,
   renderExtensionNode,
   isExtensionPlaceholder,
+  isExtensionPending,
   EXTENSION_PLACEHOLDER_CSS,
+  EXTENSION_PENDING_CSS,
   type ExtensionOutputs,
 } from "../extensions/index.ts";
 import { classStylesInListOrder, resolveCascade } from "../design/cascade.ts";
@@ -276,6 +278,8 @@ const MAX_SECTION_ELEMENTS = 20 * MAX_NODES;
 const baseCss = new Map(Object.entries(ELEMENTS).map(([type, def]) => [type, def.baseCss]));
 // W-927: placeholder + wrapper styles ship with every page that may hold an extension node.
 baseCss.set("ext", EXTENSION_PLACEHOLDER_CSS);
+// W1184-1: the editor's loading box, only with a render that draws one.
+baseCss.set("ext-pending", EXTENSION_PENDING_CSS);
 // W-1069: mega panel rules, only with a page that renders a mega panel.
 baseCss.set("menu-mega", MEGA_MENU_CSS);
 baseCss.set("loop-filters", LOOP_FILTER_CSS);
@@ -819,6 +823,7 @@ export function renderPage(
           return undefined;
         }
         usedTypes.add("ext");
+        if (isExtensionPending(ext)) usedTypes.add("ext-pending");
         return ext;
       }
       warnings.push({ nodeId, code: "unknown-type", detail: type });

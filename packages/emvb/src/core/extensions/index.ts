@@ -28,6 +28,9 @@ export { validateExtensionProps, schemaDefaults } from "./schema.ts";
 export {
   EXTENSION_PLACEHOLDER_TEXT,
   EXTENSION_PLACEHOLDER_CSS,
+  EXTENSION_OUTPUT_PENDING,
+  EXTENSION_PENDING_CSS,
+  isExtensionPending,
   extensionPlaceholderLabel,
   extensionPlaceholderVNode,
   isExtensionPlaceholder,
