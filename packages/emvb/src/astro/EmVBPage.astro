@@ -60,6 +60,8 @@ const filterStyles = page.runtimes?.includes("loop-filter") ? "" : undefined;
         {seo && (
           <meta name="twitter:card" content={seo.ogImage ? "summary_large_image" : "summary"} />
         )}
+        {/* W1171-3: no browser body margin, as on the canvas; a site layout keeps its own. */}
+        <style is:inline set:html="html,body{margin:0}" />
         <style is:inline data-emvb-page-styles={filterStyles} set:html={css} />
       </head>
       <body>

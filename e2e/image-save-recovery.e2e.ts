@@ -544,3 +544,37 @@ test("W-744: compact sheet grip resizes by keyboard and a drag dismiss returns f
   await page.keyboard.press("Escape");
   await expect(popup).toHaveCount(0);
 });
+
+// W1169-O1: the server stored the edited copy, but its answer never arrived (or was an error sent
+// after the write). Retry must end on that stored copy, not upload a second library item.
+for (const fault of ["lost", "stored"] as const) {
+  test(`W-1169: Retry after a ${fault} answer reuses the copy the server already stored`, async ({
+    page,
+    request,
+  }) => {
+    await openPhotoEditor(page, request, `Export ${fault}`);
+    await page.locator("[data-emvb-image-save]").click();
+    const form = page.locator("[data-emvb-image-export]");
+    const stored: string[] = [];
+    let posts = 0;
+    await page.route("**/_emdash/api/media", async (route) => {
+      if (route.request().method() !== "POST") return route.fallback();
+      if (++posts > 1) return route.fallback();
+      const response = await route.fetch();
+      stored.push(((await response.json()) as { data: { item: { url: string } } }).data.item.url);
+      if (fault === "lost") return route.abort("connectionreset");
+      return route.fulfill({
+        status: 502,
+        json: { error: { code: "FAULT", message: "Bad gateway" } },
+      });
+    });
+    await form.locator("[data-emvb-image-export-save]").click();
+    await expect(form.getByRole("alert")).toBeVisible();
+    await form.getByRole("button", { name: "Retry", exact: true }).click();
+    await expect(page.locator("[data-emvb-image-editor]")).toHaveCount(0);
+    expect(stored).toHaveLength(1);
+    await expect(
+      page.frameLocator("iframe[data-emvb-canvas]").locator("img").first(),
+    ).toHaveAttribute("src", stored[0] as string);
+  });
+}

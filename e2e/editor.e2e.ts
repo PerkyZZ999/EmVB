@@ -64,15 +64,16 @@ for (const [width, height, canvasWidth] of [
     const frame = page.locator("iframe[data-emvb-canvas]");
     await expect(frame).toHaveAttribute("sandbox", "allow-same-origin");
     const sizes = await frame.evaluate((el: HTMLIFrameElement) => ({
-      box: el.getBoundingClientRect().width,
+      // 1440 × (736 / 1440) lands a float hair off 736 (W1171-2); compare to 1/100 px.
+      box: Math.round(el.getBoundingClientRect().width * 100) / 100,
       inner: el.contentDocument?.documentElement.clientWidth ?? -1,
       transform: getComputedStyle(el).transform,
       zoom: getComputedStyle(el).zoom,
     }));
-    // W-158 (D-046): the page is laid out at least 1280 px wide and scaled to the stage width.
+    // W-158 (D-046), W1171-2: the page is laid out at least 1440 px wide and scaled to the stage width.
     expect(sizes).toEqual({
       box: canvasWidth,
-      inner: Math.max(1280, canvasWidth),
+      inner: Math.max(1440, canvasWidth),
       transform: "none",
       zoom: "1",
     });

@@ -160,7 +160,12 @@ test("a library picture opens in the worker under the admin CSP, with nothing lo
     timeout: 30_000,
   });
   expect(seen.scripts.length).toBeGreaterThan(before);
-  await expect(editor(page)).toHaveAttribute("data-emvb-render-mode", "worker");
+  // W1172-2: WebKitGTK runs workers with OffscreenCanvas but no WebGL 2 in them; the probe sees
+  // that and renders on the main thread instead of failing.
+  await expect(editor(page)).toHaveAttribute(
+    "data-emvb-render-mode",
+    test.info().project.name.includes("webkit") ? "main" : "worker",
+  );
   await expect(editor(page)).toHaveAttribute("data-layout", "desktop");
   // photocn's arrangement: Adjust first, the tool switcher and histogram on top of the sidebar.
   await expect(editor(page)).toHaveAttribute("data-emvb-image-tool-active", "adjust");

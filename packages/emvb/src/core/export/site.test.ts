@@ -83,6 +83,10 @@ describe("buildSiteExport (W-963)", () => {
     expect(about).toContain('<link rel="stylesheet" href="style.css">');
   });
 
+  test("the page has no body margin, as on the canvas (W1171-3)", () => {
+    expect(byPath.get("about/style.css")).toStartWith("html,body{margin:0}\n");
+  });
+
   test("the header and popup that match render with the page, and their scripts are linked", () => {
     const about = byPath.get("about/index.html") ?? "";
     expect(about).toContain('<header class="emvb-theme-header"');

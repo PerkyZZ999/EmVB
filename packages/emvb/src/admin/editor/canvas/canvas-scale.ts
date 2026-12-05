@@ -5,7 +5,7 @@ export type CanvasZoom = "fit" | "actual";
 
 /**
  * The canvas's page width and on-screen scale (W-158, D-046). Desktop lays the page out at least
- * 1280 px wide (wider when the stage is), Tablet at 768 and Mobile at 390. Fit scales it down to
+ * 1440 px wide (wider when the stage is), Tablet at 768 and Mobile at 390. Fit scales it down to
  * the stage width, never up; Actual keeps 100% and the stage scrolls sideways.
  */
 export function canvasScale(

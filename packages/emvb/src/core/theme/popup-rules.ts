@@ -24,11 +24,13 @@ export const STYLE_DEVICES = ["laptop", "tablet", "mobile"] as const;
 export type StyleDevice = (typeof STYLE_DEVICES)[number];
 
 /**
- * Widths that agree with `deviceForWidth` (W-096). The canvas lays the page out at 1280 on
- * desktop (at least), 768 on tablet and 390 on mobile, scaled to fit (W-158, D-046); Preview opens
- * the same widths. Public CSS uses the matching max-width queries.
+ * Widths that agree with `deviceForWidth` (W-096). The canvas lays the page out at 1440 on
+ * desktop (at least), 1200 on laptop, 768 on tablet and 390 on mobile, scaled to fit (W-158,
+ * D-046); Preview opens the same widths. Public CSS uses the matching max-width queries.
+ * W1171-2: desktop was 1280, inside the Laptop range (1025–1366.98 px), so the canvas showed
+ * Desktop rules where a visitor at that width gets the Laptop ones.
  */
-export const DEVICE_PREVIEW_PX = { desktop: 1280, laptop: 1200, tablet: 768, mobile: 390 } as const;
+export const DEVICE_PREVIEW_PX = { desktop: 1440, laptop: 1200, tablet: 768, mobile: 390 } as const;
 
 /**
  * W-959 (1.1): the devices the editor shows, Wide screen first. Wide screen is not a `hiddenOn`

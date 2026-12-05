@@ -482,7 +482,8 @@ export function buildSiteExport(input: {
           ),
         }),
       },
-      { path: `${folder}/style.css`, data: `${css}\n` },
+      // W1171-3: no browser body margin, as on the canvas and blank-canvas pages.
+      { path: `${folder}/style.css`, data: `html,body{margin:0}\n${css}\n` },
     );
     for (const url of mediaUrls(html, css)) media.add(url);
     const layouts = [

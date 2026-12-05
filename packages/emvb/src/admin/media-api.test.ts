@@ -104,7 +104,7 @@ describe("media API requests (W-091, R-007)", () => {
     ]);
   });
 
-  test("uploadImage sends the file with its size, and alt only when given", async () => {
+  test("uploadImage sends the file with its size, alt only when given, and asks for deduplication (W1169-O1)", async () => {
     const { uploadImage } = await import("./media-api.ts");
     const bodies: FormData[] = [];
     const fetcher: Fetcher = async (_path, init) => {
@@ -123,8 +123,8 @@ describe("media API requests (W-091, R-007)", () => {
       }),
     );
     expect(fields).toEqual([
-      ["alt=Hero", "file=hero.png", "height=480", "width=0"],
-      ["file=hero.png"],
+      ["alt=Hero", "deduplicate=true", "file=hero.png", "height=480", "width=0"],
+      ["deduplicate=true", "file=hero.png"],
     ]);
   });
 

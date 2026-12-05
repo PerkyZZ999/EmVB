@@ -43,9 +43,11 @@ function readWorkerEnv(g: typeof globalThis = globalThis): WorkerEnv {
 }
 
 /**
- * Start a worker and wait for proof it runs: photocn's worker answers a
- * stateless `dispose` request with `{ type: "ok" }`. A CSP block, a 404 or
- * a syntax error shows up as a throw, an `error` event or a timeout.
+ * Start a worker and wait for proof it can render: photocn's worker answers
+ * an `init` on a 1×1 OffscreenCanvas with `{ type: "ok" }` only when it gets a
+ * WebGL 2 context there. A CSP block, a 404 or a syntax error shows up as a
+ * throw, an `error` event or a timeout; no WebGL 2 in workers (WebKitGTK,
+ * Safari before 17, W1172-2) as an `error` answer.
  */
 export function probeWorker(spawn: () => Worker, timeoutMs = 4000): Promise<true | string> {
   return new Promise((resolve) => {
@@ -63,16 +65,30 @@ export function probeWorker(spawn: () => Worker, timeoutMs = 4000): Promise<true
     };
     const timer = setTimeout(() => done("Worker did not start in time"), timeoutMs);
     worker.addEventListener("message", (event: MessageEvent) => {
-      const data = event.data as { type?: string; reqId?: number } | null;
-      if (data?.reqId === -480 && data.type === "ok") done(true);
+      const data = event.data as {
+        type?: string;
+        reqId?: number;
+        error?: { message?: string };
+      } | null;
+      if (data?.reqId !== -480) return;
+      if (data.type === "ok") done(true);
+      else done(`Worker can't render: ${data.error?.message ?? data.type}`);
     });
     worker.addEventListener("error", (event) => {
       event.preventDefault?.();
       done("Worker failed to load");
     });
-    // A Worker's postMessage has no targetOrigin.
-    // oxlint-disable-next-line unicorn/require-post-message-target-origin
-    worker.postMessage({ type: "dispose", reqId: -480 });
+    try {
+      const canvas = new OffscreenCanvas(1, 1);
+      const image = new ImageData(1, 1);
+      // A Worker's postMessage has no targetOrigin.
+      // oxlint-disable-next-line unicorn/require-post-message-target-origin
+      worker.postMessage({ type: "init", reqId: -480, canvas, image, colorspace: "srgb" }, [
+        canvas,
+      ]);
+    } catch (err) {
+      done(`Worker can't render: ${err instanceof Error ? err.message : String(err)}`);
+    }
   });
 }
 

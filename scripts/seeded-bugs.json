@@ -19405,7 +19405,7 @@
     {
       "id": "W-158/desktop-not-1280",
       "requirement": "W-158",
-      "description": "The Desktop canvas takes the stage width again instead of a 1280 px page.",
+      "description": "The Desktop canvas takes the stage width again instead of a 1440 px page.",
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/canvas/canvas-scale.ts",
@@ -19414,7 +19414,7 @@
         }
       ],
       "command": ["bun", "test", "packages/emvb/src/admin/editor/canvas/canvas-scale.test.ts"],
-      "expect": "\\(fail\\).*Desktop lays out at 1280 and fits a narrower stage by scaling down"
+      "expect": "\\(fail\\).*Desktop lays out at 1440 and fits a narrower stage by scaling down"
     },
     {
       "id": "W-158/preview-not-sized",
@@ -19448,12 +19448,12 @@
         "e2e/canvas-scale.e2e.ts",
         "--project=node",
         "-g",
-        "the Desktop canvas lays the page out at 1280"
+        "the Desktop canvas lays the page out at 1440"
       ],
       "env": {
         "CI": "1"
       },
-      "expect": "✘.*\\[node\\].*the Desktop canvas lays the page out at 1280"
+      "expect": "✘.*\\[node\\].*the Desktop canvas lays the page out at 1440"
     },
     {
       "id": "W-159/container-no-typography",
@@ -63432,6 +63432,108 @@
         "CI": "1"
       },
       "expect": "1 failed\\s+\\[node-webkit\\].*a click on the canvas"
+    },
+    {
+      "id": "W-1171/desktop-canvas-in-laptop-range",
+      "requirement": "W-1171",
+      "description": "The Desktop canvas lays the page out at 1280 px again, inside the Laptop range, so it shows Desktop rules where a visitor gets the Laptop ones.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/theme/popup-rules.ts",
+          "search": "{ desktop: 1440, laptop: 1200,",
+          "replace": "{ desktop: 1280, laptop: 1200,"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/css/devices.test.ts"],
+      "expect": "\\(fail\\).*Desktop and Laptop preview widths fall in their own ranges"
+    },
+    {
+      "id": "W-1171/export-body-margin",
+      "requirement": "W-1171",
+      "description": "The static HTML export keeps the browser's 8 px body margin, which the canvas resets.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/export/site.ts",
+          "search": "data: `html,body{margin:0}\\n${css}\\n`",
+          "replace": "data: `${css}\\n`"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/export/site.test.ts"],
+      "expect": "\\(fail\\).*no body margin, as on the canvas"
+    },
+    {
+      "id": "W-1171/blank-canvas-body-margin",
+      "requirement": "W-1171",
+      "description": "A blank-canvas page keeps the browser's 8 px body margin, which the canvas resets.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/astro/EmVBPage.astro",
+          "search": "        <style is:inline set:html=\"html,body{margin:0}\" />\n",
+          "replace": ""
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "--cwd",
+        "packages/emvb",
+        "test:astro",
+        "test/astro/emvb-page.vitest.ts"
+      ],
+      "expect": "FAIL.*emvb-page\\.vitest\\.ts.*blank canvas mode renders a whole document"
+    },
+    {
+      "id": "W-1172/worker-probe-ignores-webgl2",
+      "requirement": "W-1172",
+      "description": "The image editor's worker probe takes a worker that answers without WebGL 2 as able to render, so WebKitGTK (and Safari 16.4-16.x) pick worker mode and fail.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/image-editor/worker.ts",
+          "search": "      else done(`Worker can't render: ${data.error?.message ?? data.type}`);",
+          "replace": "      else done(true);"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/image-editor/worker.test.ts"],
+      "expect": "\\(fail\\).*no WebGL 2"
+    },
+    {
+      "id": "W-1169/image-save-no-dedup",
+      "requirement": "W-1169",
+      "description": "Image uploads ask EmDash not to deduplicate, so a Retry after a lost answer adds a second copy.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/media-api.ts",
+          "search": "  body.set(\"deduplicate\", \"true\");",
+          "replace": "  body.set(\"deduplicate\", \"false\");"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/media-api.test.ts"],
+      "expect": "\\(fail\\).*asks for deduplication"
+    },
+    {
+      "id": "W-1169/image-save-retry-duplicates",
+      "requirement": "W-1169",
+      "description": "Retry after the server stored the edited copy but its answer was lost uploads a second library item instead of reusing the first.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/media-api.ts",
+          "search": "  body.set(\"deduplicate\", \"true\");",
+          "replace": "  body.set(\"deduplicate\", \"false\");"
+        }
+      ],
+      "command": [
+        "bun",
+        "run",
+        "e2e",
+        "e2e/image-save-recovery.e2e.ts",
+        "--project=node",
+        "-g",
+        "reuses the copy the server already stored"
+      ],
+      "env": {
+        "CI": "1"
+      },
+      "expect": "✘.*\\[node\\].*Retry after a lost answer reuses the copy"
     }
   ]
 }

@@ -19,7 +19,7 @@ const layoutFor = (text: string) => ({
 
 const near = (a: number, b: number) => expect(Math.abs(a - b)).toBeLessThan(2);
 
-test("the Desktop canvas lays the page out at 1280 px and scales it to fit, with clicks and the selection outline where the element is (W-158)", async ({
+test("the Desktop canvas lays the page out at 1440 px and scales it to fit, with clicks and the selection outline where the element is (W-158)", async ({
   page,
   request,
 }) => {
@@ -33,11 +33,11 @@ test("the Desktop canvas lays the page out at 1280 px and scales it to fit, with
     canvas(page)
       .locator("body")
       .evaluate(() => window.innerWidth);
-  expect(await pageWidth()).toBe(1280);
+  expect(await pageWidth()).toBe(1440);
   const stage = page.locator(".emvb-stage-frame");
   const scale = Number(await stage.getAttribute("data-emvb-canvas-scale"));
   expect(scale).toBeLessThan(1);
-  near((await frame.boundingBox())?.width ?? 0, 1280 * scale);
+  near((await frame.boundingBox())?.width ?? 0, 1440 * scale);
   const zoom = overlay(page).getByRole("button", { name: /fit to canvas$/ });
   await expect(zoom).toHaveText(`Fit · ${Math.round(scale * 100)}%`);
   await expect(zoom).toHaveAttribute("aria-pressed", "true");
@@ -59,7 +59,7 @@ test("the Desktop canvas lays the page out at 1280 px and scales it to fit, with
   await zoom.click();
   await expect(zoom).toHaveText("100%");
   await expect(stage).toHaveAttribute("data-emvb-canvas-scale", "1");
-  near((await frame.boundingBox())?.width ?? 0, 1280);
+  near((await frame.boundingBox())?.width ?? 0, 1440);
   const scrolls = await page
     .locator(".emvb-stage")
     .evaluate((el) => el.scrollWidth > el.clientWidth + 1);

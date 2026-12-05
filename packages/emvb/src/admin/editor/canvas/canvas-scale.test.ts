@@ -3,12 +3,12 @@ import { canvasScale, zoomBox } from "./CanvasFrame.tsx";
 import { previewWindowFeatures } from "../useEditorCommands.ts";
 
 describe("canvas scale (W-158, D-046)", () => {
-  test("Desktop lays out at 1280 and fits a narrower stage by scaling down", () => {
-    expect(canvasScale("desktop", 896, "fit")).toEqual({ width: 1280, scale: 0.7 });
-    expect(canvasScale("desktop", 896, "actual")).toEqual({ width: 1280, scale: 1 });
+  test("Desktop lays out at 1440 and fits a narrower stage by scaling down", () => {
+    expect(canvasScale("desktop", 1008, "fit")).toEqual({ width: 1440, scale: 0.7 });
+    expect(canvasScale("desktop", 1008, "actual")).toEqual({ width: 1440, scale: 1 });
   });
 
-  test("a stage wider than 1280 shows a wider desktop page, never scaled up", () => {
+  test("a stage wider than 1440 shows a wider desktop page, never scaled up", () => {
     expect(canvasScale("desktop", 1600, "fit")).toEqual({ width: 1600, scale: 1 });
   });
 
@@ -19,7 +19,7 @@ describe("canvas scale (W-158, D-046)", () => {
   });
 
   test("before the stage is measured the page is unscaled", () => {
-    expect(canvasScale("desktop", 0, "fit")).toEqual({ width: 1280, scale: 1 });
+    expect(canvasScale("desktop", 0, "fit")).toEqual({ width: 1440, scale: 1 });
   });
 
   test("page boxes are scaled into overlay pixels", () => {

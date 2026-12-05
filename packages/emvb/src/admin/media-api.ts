@@ -50,6 +50,9 @@ export async function uploadImage(
   if (meta.width !== undefined) body.set("width", String(meta.width));
   if (meta.height !== undefined) body.set("height", String(meta.height));
   if (meta.alt) body.set("alt", meta.alt);
+  // W1169-O1: the same bytes return the item already stored, so a Retry after a lost answer
+  // reuses that copy instead of adding a duplicate. EmDash's default; sent so it can't drift.
+  body.set("deduplicate", "true");
   const response = await fetcher(MEDIA_API_PATH, { method: "POST", body });
   const payload = await readEnvelope<{ item?: MediaLibraryItem; deduplicated?: boolean }>(response);
   if (!response.ok || !payload.data?.item) throw envelopeError(response, payload);

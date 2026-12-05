@@ -6,7 +6,6 @@ import { validateLayout } from "../../packages/emvb/src/core/validate.ts";
 import {
   DATA_TYPES,
   IGNORED_ATTRIBUTES,
-  KNOWN_DEFECTS,
   STRIPPED_FIELDS,
   STYLE_PROPERTIES,
 } from "./differential-allowlist.ts";
@@ -39,12 +38,6 @@ export function generatedLayouts(seed: number, count: number): Layout[] {
 function strip(node: LayoutNode): LayoutNode | null {
   const out = { ...node } as Record<string, unknown>;
   for (const field of Object.keys(STRIPPED_FIELDS)) delete out[field];
-  const hidden = out["hiddenOn"];
-  if ("laptop-width" in KNOWN_DEFECTS && Array.isArray(hidden)) {
-    const kept = hidden.filter((device) => device !== "laptop" && device !== "desktop");
-    if (kept.length > 0) out["hiddenOn"] = kept;
-    else delete out["hiddenOn"];
-  }
   const children = (node as { children?: LayoutNode[] }).children;
   if (!children) return out as LayoutNode;
   const kept = children

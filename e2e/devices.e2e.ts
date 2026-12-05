@@ -62,8 +62,8 @@ test("the Desktop canvas uses desktop styles even in a window narrower than a de
   const frameWidth = await canvas(page)
     .locator("body")
     .evaluate(() => window.innerWidth);
-  // W-158: the page is laid out 1280 px wide and scaled down to fit the narrower stage.
-  expect(frameWidth).toBe(1280);
+  // W-158, W1171-2: the page is laid out 1440 px wide and scaled down to fit the narrower stage.
+  expect(frameWidth).toBe(1440);
   expect((await page.locator("iframe[data-emvb-canvas]").boundingBox())?.width ?? 0).toBeLessThan(
     1025,
   );

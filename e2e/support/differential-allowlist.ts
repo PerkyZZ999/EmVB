@@ -131,9 +131,4 @@ export const TARGET_STYLE_EXCEPTIONS: Record<string, Record<string, string>> = {
  * neutralized only while it is listed here: delete the entry with the fix, and the spec holds
  * the targets to the canvas again.
  */
-export const KNOWN_DEFECTS: Record<string, string> = {
-  "laptop-width":
-    "W-1171 ticket: the Desktop canvas lays a page out 1280 px wide (DEVICE_PREVIEW_PX.desktop), inside the Laptop range (1025–1366.98 px), but shows Desktop rules; at that width the site applies the Laptop ones (Hide on Laptop shows nothing, Hide on Desktop still shows, laptop styles apply), so the canvas shows a page no visitor gets. Generated layouts drop `laptop` and `desktop` from hiddenOn while this is open.",
-  "body-margin":
-    "W-1171 ticket: blank-canvas pages and the HTML export keep the browser's 8 px body margin, the canvas resets it to 0 (CanvasFrame SRCDOC), so the page is 16 px narrower and inset 8 px against what the editor shows. Which side is right is a design call.",
-};
+export const KNOWN_DEFECTS: Record<string, string> = {};

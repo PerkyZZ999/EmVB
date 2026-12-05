@@ -73,15 +73,15 @@ const tests = baseProjects.filter((p) => !p.name?.endsWith("-setup"));
  * container, not EmVB defects (each was checked on the engine itself; see CONTRIBUTING).
  */
 const ENGINE_LIMITS: Record<string, Pick<Project, "testIgnore" | "grepInvert">> = {
-  // Firefox here has no WebGL 2 at all (its software GL is blocklisted), WebKitGTK none inside a
-  // worker's OffscreenCanvas; the image editor renders with WebGL 2 only.
+  // Firefox here has no WebGL 2 at all (its software GL is blocklisted); the image editor renders
+  // with WebGL 2 only. WebKitGTK has none inside a worker, so the editor renders on the main
+  // thread there (W1172-2).
   firefox: {
     testIgnore: /image-editor\.prod\.ts$/,
     // Playwright's Firefox content process crashes ("Page crashed") while axe-core scans the
     // open UIkit modal; WebKit and Chromium pass it.
     grepInvert: /W-1144: UIkit's Modal opens/,
   },
-  webkit: { testIgnore: /image-editor\.prod\.ts$/ },
 };
 
 const variant = (p: Project, suffix: string, device: (typeof PHONES)[keyof typeof PHONES]) => {

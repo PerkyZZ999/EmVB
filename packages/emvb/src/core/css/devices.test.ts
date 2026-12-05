@@ -4,7 +4,12 @@ import { patchDeviceStyle, toggleHidden } from "../design/devices.ts";
 import { clearVariableRefs } from "../design/variables.ts";
 import { emptyDesign } from "../schema/design.ts";
 import { renderPage } from "../render/index.ts";
-import { DEVICE_MEDIA, DEVICE_PREVIEW_PX, deviceForWidth } from "../theme/popup-rules.ts";
+import {
+  DEVICE_MEDIA,
+  DEVICE_PREVIEW_PX,
+  WIDE_MIN_PX,
+  deviceForWidth,
+} from "../theme/popup-rules.ts";
 
 describe("per-device styles (W-096)", () => {
   test("preview widths sit on the same side of the breakpoints as the media queries", () => {
@@ -16,6 +21,15 @@ describe("per-device styles (W-096)", () => {
     expect(deviceForWidth(1025)).toBe("desktop");
     expect(DEVICE_MEDIA.mobile).toBe("(max-width: 767.98px)");
     expect(DEVICE_MEDIA.tablet).toBe("(max-width: 1024.98px)");
+  });
+
+  test("the Desktop and Laptop preview widths fall in their own ranges (W1171-2)", () => {
+    const laptopMax = Number(/max-width: ([0-9.]+)px/.exec(DEVICE_MEDIA.laptop)?.[1]);
+    const tabletMax = Number(/max-width: ([0-9.]+)px/.exec(DEVICE_MEDIA.tablet)?.[1]);
+    expect(DEVICE_PREVIEW_PX.desktop).toBeGreaterThan(laptopMax);
+    expect(DEVICE_PREVIEW_PX.desktop).toBeLessThan(WIDE_MIN_PX);
+    expect(DEVICE_PREVIEW_PX.laptop).toBeGreaterThan(tabletMax);
+    expect(DEVICE_PREVIEW_PX.laptop).toBeLessThanOrEqual(laptopMax);
   });
 
   test("hide queries leave no gap at fractional widths from zoom (W-506)", () => {

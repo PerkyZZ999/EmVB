@@ -49,6 +49,8 @@ test("blank canvas mode renders a whole document with the page's title and no sc
   expect(output).toContain(`<style>${page.css}</style>`);
   expect(output).toContain(`<body>${page.html}</body>`);
   expect(output).not.toContain("<script");
+  // W1171-3: no browser body margin, as on the canvas; the site's own layout keeps its own.
+  expect(output).toContain("<style>html,body{margin:0}</style>");
 });
 
 test("blank canvas mode prints the page's SEO tags: canonical, robots and Open Graph (W-274)", async () => {

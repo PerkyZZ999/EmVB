@@ -1,17 +1,49 @@
-import { describe, expect, test } from "bun:test";
+import { beforeAll, describe, expect, test } from "bun:test";
 import { hasWebGL2, planRendering, probeWorker } from "./worker.ts";
 
 const env = { hasWorker: true, hasOffscreenCanvas: true, canTransfer: true };
 
+type Reply = "ok" | "error" | "silent" | "no-webgl2";
+
+// The probe hands the worker a canvas and a pixel; the test runtime has neither.
+beforeAll(() => {
+  const g = globalThis as Record<string, unknown>;
+  g["OffscreenCanvas"] ??= class {
+    constructor(
+      public width: number,
+      public height: number,
+    ) {}
+  };
+  g["ImageData"] ??= class {
+    constructor(
+      public width: number,
+      public height: number,
+    ) {}
+  };
+});
+
+/** Answers like photocn's worker: `init` is ok only with a WebGL 2 context in the worker. */
 class FakeWorker extends EventTarget {
   terminated = false;
-  constructor(private reply: "ok" | "error" | "silent") {
+  received: { msg: { type: string; reqId: number; canvas?: unknown }; transfer: unknown[] }[] = [];
+  constructor(private reply: Reply) {
     super();
   }
-  postMessage(msg: { reqId: number }) {
+  postMessage(msg: { type: string; reqId: number; canvas?: unknown }, transfer: unknown[] = []) {
+    this.received.push({ msg, transfer });
     queueMicrotask(() => {
       if (this.reply === "ok")
         this.dispatchEvent(new MessageEvent("message", { data: { type: "ok", reqId: msg.reqId } }));
+      if (this.reply === "no-webgl2")
+        this.dispatchEvent(
+          new MessageEvent("message", {
+            data: {
+              type: "error",
+              reqId: msg.reqId,
+              error: { name: "Error", message: "webgl2 not available in worker context" },
+            },
+          }),
+        );
       if (this.reply === "error") this.dispatchEvent(new Event("error"));
     });
   }
@@ -20,8 +52,7 @@ class FakeWorker extends EventTarget {
   }
 }
 
-const spawner = (reply: "ok" | "error" | "silent") => () =>
-  new FakeWorker(reply) as unknown as Worker;
+const spawner = (reply: Reply) => () => new FakeWorker(reply) as unknown as Worker;
 
 describe("probeWorker", () => {
   test("resolves true when the worker answers", async () => {
@@ -39,6 +70,19 @@ describe("probeWorker", () => {
   test("times out", async () => {
     expect(await probeWorker(spawner("silent"), 10)).toBe("Worker did not start in time");
   });
+  test("asks the worker to start a renderer on a transferred canvas (W1172-2)", async () => {
+    const worker = new FakeWorker("ok");
+    await probeWorker(() => worker as unknown as Worker);
+    const [sent] = worker.received;
+    expect(sent?.msg.type).toBe("init");
+    expect(sent?.transfer).toEqual([sent?.msg.canvas]);
+    expect(worker.terminated).toBe(true);
+  });
+  test("reports a worker that starts but has no WebGL 2 (W1172-2)", async () => {
+    expect(await probeWorker(spawner("no-webgl2"))).toBe(
+      "Worker can't render: webgl2 not available in worker context",
+    );
+  });
 });
 
 describe("planRendering", () => {
@@ -54,6 +98,9 @@ describe("planRendering", () => {
       renderMode: "main",
       reason: "Worker failed to load",
     });
+  });
+  test("falls back to the main thread when the worker has no WebGL 2 (W1172-2)", async () => {
+    expect((await planRendering({ env, spawn: spawner("no-webgl2") })).renderMode).toBe("main");
   });
   test("falls back without OffscreenCanvas", async () => {
     const plan = await planRendering({

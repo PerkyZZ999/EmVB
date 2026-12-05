@@ -4,7 +4,7 @@ import { DEVICE_PREVIEW_PX } from "../packages/emvb/src/core/index.ts";
 import { buildSiteExport } from "../packages/emvb/src/core/export/site.ts";
 import { api, createPage, getPage, publishPage, setUpEmvbOnce } from "./support/api.ts";
 import { loadDesign, loadDraft } from "./support/design.ts";
-import { CANVAS_ONLY_CSS, KNOWN_DEFECTS } from "./support/differential-allowlist.ts";
+import { CANVAS_ONLY_CSS } from "./support/differential-allowlist.ts";
 import { differences, generatedLayouts, snapshot } from "./support/differential.ts";
 import { openEditor, unique } from "./support/helpers.ts";
 
@@ -159,7 +159,7 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
         Object.keys(CANVAS_ONLY_CSS).join(""),
       );
     const canvasSnap = await snapshot(frame);
-    // A desktop page is laid out 1280 px wide on the canvas (D-025), less its own scrollbar.
+    // A desktop page is laid out 1440 px wide on the canvas (D-046, W1171-2), less its own scrollbar.
     const canvasScrollbar = await frame
       .locator("html")
       .evaluate((html) => window.innerWidth - html.clientWidth);
@@ -197,14 +197,7 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
       await other.goto(url);
       // The same content width as the canvas's, whatever each scrollbar takes.
       const scrollbar = await other.evaluate(
-        (bodyMargin) =>
-          window.innerWidth -
-          document.documentElement.clientWidth +
-          (bodyMargin
-            ? parseFloat(getComputedStyle(document.body).marginLeft) +
-              parseFloat(getComputedStyle(document.body).marginRight)
-            : 0),
-        "body-margin" in KNOWN_DEFECTS,
+        () => window.innerWidth - document.documentElement.clientWidth,
       );
       await other.setViewportSize({
         width: DEVICE_PREVIEW_PX.desktop - canvasScrollbar + scrollbar,
