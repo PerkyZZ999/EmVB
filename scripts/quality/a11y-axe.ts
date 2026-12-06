@@ -15,7 +15,7 @@
  * Exits non-zero on any finding. Writes <out>/a11y-axe.json.
  */
 import { AxeBuilder } from "@axe-core/playwright";
-import { chromium } from "@playwright/test";
+import { chromium, type Page } from "@playwright/test";
 import * as fc from "fast-check";
 import { mkdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -36,6 +36,7 @@ const layouts = Number(option("layouts") ?? 40);
 const seed = Number(option("seed") ?? process.env["EMVB_FC_SEED"] ?? Date.now() % 2 ** 31) | 0;
 const out = resolve(option("out") ?? join(import.meta.dir, "../../.verify/a11y-axe"));
 const onlyKit = process.argv.includes("--only-kit");
+const parallel = Math.max(1, Number(option("parallel") ?? 6) || 1);
 
 /** axe rule → the `core/a11y` rule that should have warned the author first. */
 export const MODELLED: Record<string, A11yIssue["rule"][]> = {
@@ -107,8 +108,6 @@ const ownersOf = (classes: string[], rootId: string) =>
 const browser = await chromium.launch({
   executablePath: process.env["EMVB_CHROMIUM"] ?? "/usr/bin/chromium",
 });
-const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
-const page = await context.newPage();
 const findings: Finding[] = [];
 /** Each failing page's layout, so a finding replays without the generator. */
 const failing: Record<string, Layout> = {};
@@ -156,14 +155,21 @@ function knownWhy(rule: string, path: LayoutNode[]): string | undefined {
   return undefined;
 }
 
-async function check(source: string, layout: Layout, kit: boolean) {
+async function check(
+  page: Page,
+  source: string,
+  layout: Layout,
+  kit: boolean,
+): Promise<{ checked: number; found: Finding[] }> {
   const design = emptyDesign();
   const byId = new Map<string, LayoutNode>();
   forEachNode(layout.root, (n) => byId.set(n.id, n));
   const issues = auditPage(layout, design).issues;
   const { html, css } = renderPage(layout, design, { scope: "emvb-a11y" });
+  const localFindings: Finding[] = [];
+  let localChecked = 0;
   for (const scheme of ["light", "dark"] as const) {
-    // oxlint-disable-next-line no-await-in-loop -- one page at a time
+    // oxlint-disable-next-line no-await-in-loop -- one page at a time per tab
     await page.emulateMedia({ colorScheme: scheme, reducedMotion: "reduce" });
     // oxlint-disable-next-line no-await-in-loop -- same
     await page.setContent(
@@ -174,7 +180,7 @@ async function check(source: string, layout: Layout, kit: boolean) {
     const result = await new AxeBuilder({ page })
       .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
       .analyze();
-    checked++;
+    localChecked++;
     for (const v of result.violations) {
       const modelled = MODELLED[v.id];
       for (const n of v.nodes) {
@@ -218,28 +224,57 @@ async function check(source: string, layout: Layout, kit: boolean) {
                 owners.flatMap((id) => byId.get(id) ?? []),
               );
           if (!warned)
-            findings.push(why ? { kind: "known", why, ...base } : { kind: "missed", ...base });
+            localFindings.push(why ? { kind: "known", why, ...base } : { kind: "missed", ...base });
         } else if (kit && (v.impact === "serious" || v.impact === "critical"))
-          findings.push({ kind: "render", ...base });
-        const last = findings.at(-1);
-        if (last?.source === source && last.kind !== "known") failing[source] = layout;
+          localFindings.push({ kind: "render", ...base });
       }
     }
   }
+  return { checked: localChecked, found: localFindings };
+}
+
+type Task = { source: string; layout: Layout; kit: boolean };
+const tasks: Task[] = TYPES.map((type) => ({
+  source: `kit ${type}`,
+  layout: kitLayout(type),
+  kit: true,
+}));
+if (!onlyKit) {
+  const samples = fc.sample(layoutArb({ maxDepth: 4, maxChildren: 4 }), {
+    numRuns: layouts,
+    seed,
+  });
+  for (const [i, layout] of samples.entries())
+    tasks.push({ source: `layout ${i} (seed ${seed})`, layout, kit: false });
 }
 
 try {
-  for (const type of TYPES)
-    // oxlint-disable-next-line no-await-in-loop -- one page at a time
-    await check(`kit ${type}`, kitLayout(type), true);
-  if (!onlyKit) {
-    const samples = fc.sample(layoutArb({ maxDepth: 4, maxChildren: 4 }), {
-      numRuns: layouts,
-      seed,
-    });
-    for (const [i, layout] of samples.entries())
-      // oxlint-disable-next-line no-await-in-loop -- one page at a time
-      await check(`layout ${i} (seed ${seed})`, layout, false);
+  const results = Array.from<{ checked: number; found: Finding[]; task: Task }>({
+    length: tasks.length,
+  });
+  let next = 0;
+  const slots = Math.min(parallel, tasks.length);
+  await Promise.all(
+    Array.from({ length: slots }, async () => {
+      const context = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+      const page = await context.newPage();
+      try {
+        while (next < tasks.length) {
+          const index = next++;
+          const task = tasks[index] as Task;
+          // oxlint-disable-next-line no-await-in-loop -- one task at a time per tab
+          const res = await check(page, task.source, task.layout, task.kit);
+          results[index] = { ...res, task };
+        }
+      } finally {
+        await context.close();
+      }
+    }),
+  );
+  for (const r of results) {
+    checked += r.checked;
+    findings.push(...r.found);
+    if (r.found.some((f) => f.kind !== "known")) failing[r.task.source] = r.task.layout;
   }
 } finally {
   await browser.close();

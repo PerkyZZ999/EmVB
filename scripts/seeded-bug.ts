@@ -34,8 +34,8 @@
  */
 import { createLogger, initLogger } from "evlog";
 import { createHash } from "node:crypto";
-import { existsSync } from "node:fs";
-import { copyFile, lstat, mkdir, readFile, rm, writeFile } from "node:fs/promises";
+import { existsSync, statSync } from "node:fs";
+import { copyFile, lstat, mkdir, readFile, rename, rm, writeFile } from "node:fs/promises";
 import { availableParallelism } from "node:os";
 import { dirname, join } from "node:path";
 
@@ -272,13 +272,20 @@ const laneData = (laneRoot: string, lane: number) => join(laneRoot, "e2e/.data",
  * Lane n's ports. A warm lane (laneRoot given) also names its data folder, so every run on its
  * warm server finds that server's database; a cold run makes its own fresh one (W-1035).
  */
-const laneEnv = (lane: number, laneRoot?: string): Record<string, string> => ({
+const laneEnv = (
+  lane: number,
+  laneRoot?: string,
+  primaryRoot = join(import.meta.dir, ".."),
+): Record<string, string> => ({
   ...(laneRoot ? { EMVB_E2E_DATA: laneData(laneRoot, lane) } : {}),
   EMVB_E2E_NODE_PORT: String(lanePort("node", lane)),
   EMVB_E2E_CF_PORT: String(lanePort("cloudflare", lane)),
   // W-986: and the production servers of e2e:prod seeds, ten above the dev servers.
   EMVB_E2E_NODE_PROD_PORT: String(lanePort("node", lane) + 10),
   EMVB_E2E_CF_PROD_PORT: String(lanePort("cloudflare", lane) + 10),
+  // Keep browser-container seeds and compat:look base checkouts isolated from verify's own ports.
+  EMVB_PW_SERVER_PORT: String(3570 + lane),
+  EMVB_LOOK_BASE_DIR: join(primaryRoot, ".verify/look-base"),
 });
 
 async function sh(cmd: string[], cwd: string): Promise<string> {
@@ -301,13 +308,32 @@ const portInUse = async (port: number) => {
   }
 };
 
+const viteMetaMtime = (dir: string) => {
+  const meta = join(dir, "deps", "_metadata.json");
+  return existsSync(meta) ? statSync(meta).mtimeMs : -1;
+};
+
 /** A demo dev server in `root`, in its own process group so all of it stops together. */
-async function startDemo(root: string, platform: "node" | "cloudflare", lane: number) {
+async function startDemo(
+  root: string,
+  platform: "node" | "cloudflare",
+  lane: number,
+  primaryRoot?: string,
+) {
   const port = lanePort(platform, lane);
   if (await portInUse(port))
     throw new Error(
       `port ${port} is in use: stop that demo server first (seeds must use their own)`,
     );
+  // Copy-on-write seed of the warm Vite cache from the primary checkout when missing/older.
+  if (primaryRoot && primaryRoot !== root) {
+    const src = join(primaryRoot, DEMOS[platform].dir, "node_modules/.vite");
+    const dst = join(root, DEMOS[platform].dir, "node_modules/.vite");
+    if (viteMetaMtime(src) > 0 && viteMetaMtime(dst) < viteMetaMtime(src)) {
+      await rm(dst, { recursive: true, force: true });
+      await sh(["cp", "-a", "--reflink=auto", src, dst], root).catch(() => undefined);
+    }
+  }
   const proc = Bun.spawn(
     ["setsid", "bun", "x", "astro", "dev", "--host", "127.0.0.1", "--port", String(port)],
     {
@@ -540,6 +566,111 @@ export function nextSeed(queue: Seed[], heavyBusy: boolean): Seed | undefined {
 }
 
 /**
+ * Adds `--bail` (and `--no-isolate` when parallel) and anchors bare relative file/folder paths
+ * with `./` (so `bun test packages/foo.test.ts` opens the path directly instead of treating it as
+ * a substring filter across the whole tree and `scratch/seed-worktrees/`). Purely an optimization:
+ * callers fall back to `seed` as written if not caught.
+ */
+export function fastUnitSeed(seed: Seed, workers: number, root?: string): Seed {
+  const [bin, verb] = seed.command;
+  if (bin !== "bun" || verb !== "test") return seed;
+  const par = inParallel(seed, workers);
+  const [, , ...parRest] = par.command;
+  const anchored = parRest.map((part, i) => {
+    if (
+      part.startsWith("-") ||
+      part.startsWith("./") ||
+      part.startsWith("/") ||
+      /^(-t|--test-name-pattern|--timeout)$/.test(parRest[i - 1] ?? "")
+    )
+      return part;
+    if (root ? existsSync(join(root, part)) : /^(packages|scripts|test|examples)\//.test(part))
+      return `./${part}`;
+    return part;
+  });
+  const extra: string[] = [];
+  if (!anchored.includes("--bail")) extra.push("--bail");
+  if (par !== seed && !anchored.includes("--no-isolate")) extra.push("--no-isolate");
+  const changed = extra.length > 0 || anchored.some((p, i) => p !== parRest[i]);
+  return changed ? { ...par, command: [bin, verb, ...extra, ...anchored] } : par;
+}
+
+/** Appends `--trace=off` to a Playwright e2e seed command unless `--trace` is already set. */
+export function withoutTrace(seed: Seed): Seed {
+  const cmd = seed.command.join(" ");
+  const isPw = /\bbun run e2e(:[\w-]+)?(\s|$)/.test(cmd) || /\bplaywright test\b/.test(cmd);
+  if (!isPw || seed.command.some((a) => a === "--trace" || a.startsWith("--trace="))) return seed;
+  return { ...seed, command: [...seed.command, "--trace=off"] };
+}
+
+/**
+ * Extracts the first failing test file path (`*.test.ts(x)`) from `bun test` output so future runs
+ * of a heavy folder-wide seed can try that specific file first (falling back to the full folder
+ * command on any miss).
+ */
+export function failedUnitFile(output: string): string | undefined {
+  let current: string | undefined;
+  for (const line of output.split("\n")) {
+    const header = line.match(/^([^\s:]+\.(?:test|spec)\.[cm]?[jt]sx?):\s*$/);
+    if (header?.[1]) current = header[1].replace(/^\.\//, "");
+    if (/^\(fail\)\s+/.test(line) && current) return current;
+    const at = line.match(
+      /\b((?:packages|scripts|test|examples)\/[^\s:)]+\.(?:test|spec)\.[cm]?[jt]sx?):\d+/,
+    );
+    if (at?.[1] && !current) current = at[1];
+  }
+  return undefined;
+}
+
+/**
+ * Narrows a heavy folder-wide `bun test` seed to a remembered failing test file inside one of its
+ * folder paths, or narrows a whole-spec Playwright e2e seed (no `-g`/`:line`) to its remembered
+ * `file:line`. Returns undefined when the hint does not belong to the seed's command.
+ */
+export function hintedSeed(seed: Seed, hint: string | undefined): Seed | undefined {
+  if (!hint) return undefined;
+  const [bin, verb, ...rest] = seed.command;
+  if (bin === "bun" && verb === "test" && isHeavySeed(seed)) {
+    const clean = hint.replace(/^\.\//, "");
+    const flags: string[] = [];
+    const paths: string[] = [];
+    for (let i = 0; i < rest.length; i++) {
+      const part = rest[i] ?? "";
+      if (part.startsWith("-")) {
+        flags.push(part);
+        if (/^(-t|--test-name-pattern|--timeout)$/.test(part) && rest[i + 1] !== undefined) {
+          flags.push(rest[++i] as string);
+        }
+      } else {
+        paths.push(part.replace(/^\.\//, "").replace(/\/$/, ""));
+      }
+    }
+    const inScope =
+      paths.length === 0 || paths.some((p) => clean === p || clean.startsWith(`${p}/`));
+    if (!inScope) return undefined;
+    return {
+      ...seed,
+      command: [bin, verb, ...(flags.includes("--bail") ? [] : ["--bail"]), ...flags, `./${clean}`],
+    };
+  }
+  if (warmPlatform(seed) !== null) {
+    const hasFilter = seed.command.some(
+      (a) => a === "-g" || a === "--grep" || a.startsWith("--grep=") || /\.ts:\d+/.test(a),
+    );
+    if (hasFilter) return undefined;
+    const specFile = hint.replace(/:\d+$/, "");
+    const index = seed.command.findIndex(
+      (a) => a === specFile || a.replace(/^\.\//, "") === specFile,
+    );
+    if (index === -1) return undefined;
+    const command = [...seed.command];
+    command[index] = hint;
+    return { ...seed, command };
+  }
+  return undefined;
+}
+
+/**
  * W-986: what a warm dev server shows for some files: the probe's instance, each file's module
  * generation on the server (or its import error), and a hash of each file's browser module.
  */
@@ -732,6 +863,15 @@ if (import.meta.main) {
   // W-986: warm e2e lanes by default; --cold-e2e gives every e2e seed its own fresh server.
   const warmMode = !process.argv.includes("--cold-e2e");
   const useCache = process.argv.includes("--cache");
+  const useHints = !process.argv.includes("--no-hints");
+  const hintsPath = join(root, ".verify", "seed-catchers.json");
+  const hints: Record<string, string> =
+    useHints && existsSync(hintsPath)
+      ? ((await readFile(hintsPath, "utf8")
+          .then((t) => JSON.parse(t))
+          .catch(() => ({}))) as Record<string, string>)
+      : {};
+  const newHints: Record<string, string> = {};
   /** Each worktree is prepared once per run, even if the self-check uses it first. */
   const prepared = new Map<string, Promise<string>>();
   const worktree = (name: string) => {
@@ -744,7 +884,11 @@ if (import.meta.main) {
   const selfCheckRoot = () => worktree(selected.some((s) => !startsDemos(s)) ? "unit-0" : "e2e-0");
   const jobs = Math.max(
     1,
-    Number(arg("jobs") ?? Math.min(4, Math.floor(availableParallelism() / 4))) || 1,
+    Number(arg("jobs") ?? Math.min(8, Math.floor(availableParallelism() / 2))) || 1,
+  );
+  const requestedE2eLanes = Math.max(
+    1,
+    Number(arg("e2e-lanes") ?? Math.min(4, Math.floor(availableParallelism() / 4))) || 1,
   );
   const inputs = useCache ? await cacheInputs(root) : undefined;
   const cachePath = join(root, ".seeded-bug-cache");
@@ -761,7 +905,8 @@ if (import.meta.main) {
   if (known) {
     // W-1096: in a worktree whenever there are any, never in this checkout: its demo servers (an
     // e2e run beside this one) would pick the self-check's mutation up.
-    const problem = await selfCheck(jobs === 1 ? root : await selfCheckRoot(), known);
+    const scRoot = jobs === 1 ? root : await selfCheckRoot();
+    const problem = await selfCheck(scRoot, fastUnitSeed(known, 1, scRoot));
     if (problem) {
       process.stderr.write(`seeded bugs: self-check failed: ${problem}\n`);
       process.exit(1);
@@ -822,18 +967,43 @@ if (import.meta.main) {
       // oxlint-disable-next-line no-await-in-loop -- one cheap read per seed
       if (laneRoot !== root) await assertOwned(laneRoot);
       const heavy = isHeavySeed(seed);
-      if (heavy) heavyBusy = true;
+      const hinted = heavy && useHints ? hintedSeed(seed, hints[seed.id]) : undefined;
+      const hintFile = hinted?.command.at(-1)?.replace(/^\.\//, "");
+      const hasHint = Boolean(hinted && hintFile && existsSync(join(laneRoot, hintFile)));
+      let tookHeavy = false;
       try {
-        // Cold e2e seeds start their own demo server; never two at once on the same port.
-        // oxlint-disable-next-line no-await-in-loop -- one seed at a time per worktree
-        let done = await timed(`unit-${lane}`, laneRoot, inParallel(seed, heavyWorkers));
-        if (heavy && heavyWorkers > 1 && done.result.status !== "caught") {
-          // oxlint-disable-next-line no-await-in-loop -- rare: the seed exactly as written
-          done = await timed(`unit-${lane} (as written)`, laneRoot, seed);
+        let done: Done | undefined;
+        if (hasHint && hinted) {
+          // Try the remembered failing test file inside this seed's folder first; falls back below.
+          // oxlint-disable-next-line no-await-in-loop -- one seed at a time per worktree
+          const quick = await timed(`unit-${lane} (hint)`, laneRoot, hinted);
+          if (quick.result.status === "caught") done = quick;
+        }
+        if (!done) {
+          if (heavy) {
+            // oxlint-disable-next-line no-unmodified-loop-condition -- cleared asynchronously when another lane finishes
+            while (heavyBusy) {
+              // oxlint-disable-next-line no-await-in-loop -- waits for the heavy slot
+              await Bun.sleep(200);
+            }
+            heavyBusy = true;
+            tookHeavy = true;
+          }
+          const fast = fastUnitSeed(seed, heavyWorkers, laneRoot);
+          // oxlint-disable-next-line no-await-in-loop -- one seed at a time per worktree
+          done = await timed(`unit-${lane}`, laneRoot, fast);
+          if (fast !== seed && done.result.status !== "caught") {
+            // oxlint-disable-next-line no-await-in-loop -- rare: the seed exactly as written
+            done = await timed(`unit-${lane} (as written)`, laneRoot, seed);
+          }
+          if (heavy && done.result.status === "caught") {
+            const caughtFile = failedUnitFile(done.result.output ?? "");
+            if (caughtFile) newHints[seed.id] = caughtFile;
+          }
         }
         report({ ...done, seed });
       } finally {
-        if (heavy) heavyBusy = false;
+        if (tookHeavy) heavyBusy = false;
       }
     }
   };
@@ -848,13 +1018,7 @@ if (import.meta.main) {
   }
   const groups = [...byFile.values()].toSorted((a, b) => b.length - a.length);
   const e2eQueue = [...groups];
-  const e2eLanes = Math.max(
-    1,
-    Math.min(
-      Number(arg("e2e-lanes") ?? Math.min(4, Math.floor(availableParallelism() / 4))) || 1,
-      groups.length,
-    ),
-  );
+  const e2eLanes = Math.max(1, Math.min(requestedE2eLanes, groups.length));
   const e2e = async (lane: number) => {
     if (e2eQueue.length === 0) return;
     const laneRoot = jobs === 1 && lane === 0 ? root : await worktree(`e2e-${lane}`);
@@ -865,10 +1029,14 @@ if (import.meta.main) {
       for (let group = e2eQueue.shift(); group; group = e2eQueue.shift()) {
         for (const seed of group) {
           // oxlint-disable-next-line no-await-in-loop -- one seed at a time per lane
-          const done = await timed(`e2e-${lane}`, laneRoot, {
-            ...seed,
-            env: { ...seed.env, ...ports },
-          });
+          const done = await timed(
+            `e2e-${lane}`,
+            laneRoot,
+            withoutTrace({
+              ...seed,
+              env: { ...seed.env, ...ports },
+            }),
+          );
           report({ ...done, seed });
         }
       }
@@ -891,25 +1059,35 @@ if (import.meta.main) {
     // run, a probe timeout): the setup is also what warms a new server up (Vite's first dependency
     // optimisation, the admin's first hydration), and without it the first runs on a restarted
     // server failed for those reasons, so every later group's clean re-run failed and went cold.
-    const onWarm = (seed: Seed): Seed => ({
-      ...seed,
-      env: { ...seed.env, ...ports, EMVB_REUSE_SERVER: "1" },
-      command: [...seed.command, "--no-deps"],
-    });
+    const onWarm = (seed: Seed): Seed =>
+      withoutTrace({
+        ...seed,
+        env: {
+          ...seed.env,
+          ...ports,
+          EMVB_REUSE_SERVER: "1",
+          // Fail fast on missing/broken UI selectors on mutated warm attempts; cold fallback uses 60 s.
+          EMVB_SEED_ACTION_TIMEOUT: "15000",
+        },
+        command: [...seed.command, "--no-deps"],
+      });
     /** Runs `command` on the clean code on the running warm server. */
     const runClean = (command: string[], noDeps = true, env: Record<string, string> = {}) =>
-      runSeed(laneRoot, {
-        id: "warm/clean",
-        requirement: "",
-        description: "",
-        command: noDeps ? [...command, "--no-deps"] : command,
-        // W-1168: the seeds' own env too (EMVB_E2E_NIGHTLY), or their tests aren't found.
-        env: { ...env, ...ports, EMVB_REUSE_SERVER: "1" },
-        expect: "$^",
-      });
+      runSeed(
+        laneRoot,
+        withoutTrace({
+          id: "warm/clean",
+          requirement: "",
+          description: "",
+          command: noDeps ? [...command, "--no-deps"] : command,
+          // W-1168: the seeds' own env too (EMVB_E2E_NIGHTLY), or their tests aren't found.
+          env: { ...env, ...ports, EMVB_REUSE_SERVER: "1" },
+          expect: "$^",
+        }),
+      );
     const laneServer = warmServer({
       start: async () => {
-        servers.node = await startDemo(laneRoot, "node", lane);
+        servers.node = await startDemo(laneRoot, "node", lane, root);
       },
       stop: async () => {
         await stopDemo(servers.node);
@@ -974,8 +1152,13 @@ if (import.meta.main) {
                   },
                 );
               };
+              const hinted = useHints ? hintedSeed(seed, hints[seed.id]) : undefined;
               // oxlint-disable-next-line no-await-in-loop -- same
-              const result = await attempt(seed.command);
+              let result = hinted ? await attempt(hinted.command) : await attempt(seed.command);
+              if (hinted && result.status !== "caught") {
+                // oxlint-disable-next-line no-await-in-loop -- line shifted; fall back to full spec
+                result = await attempt(seed.command);
+              }
               const ms = performance.now() - t;
               const test = result.status === "caught" ? failedTest(result.output ?? "") : undefined;
               if (test) caught.push({ seed, result, ms, lane: `e2e-warm-${lane}`, test });
@@ -1015,16 +1198,23 @@ if (import.meta.main) {
           );
           caught.splice(0, caught.length, ...caught.filter((d) => passed.has(d.test)));
         }
-        for (const { test: _, ...done } of caught) report(done);
+        for (const { test, ...done } of caught) {
+          newHints[done.seed.id] = test;
+          report(done);
+        }
         if (redo.length > 0) {
           // oxlint-disable-next-line no-await-in-loop -- a cold run starts its own server
           await stopServer();
           for (const [seed, why] of redo) {
             // oxlint-disable-next-line no-await-in-loop -- one seed at a time per lane
-            const done = await timed(`e2e-cold-${lane}`, laneRoot, {
-              ...seed,
-              env: { ...seed.env, ...laneEnv(lane) },
-            });
+            const done = await timed(
+              `e2e-cold-${lane}`,
+              laneRoot,
+              withoutTrace({
+                ...seed,
+                env: { ...seed.env, ...laneEnv(lane) },
+              }),
+            );
             report({ ...done, seed, lane: `e2e-cold-${lane} (${why})` });
           }
         }
@@ -1037,6 +1227,36 @@ if (import.meta.main) {
     }
   };
 
+  /** Runs remaining cold demo seeds (e.g. `compat:look --screens`) across parallel e2e worktrees. */
+  const runColdE2e = async (coldE2e: Seed[]) => {
+    if (coldE2e.length === 0) return;
+    if (cold || jobs === 1) {
+      for (const seed of coldE2e)
+        // oxlint-disable-next-line no-await-in-loop -- single lane requested
+        report(await timed("e2e-cold", root, withoutTrace(seed)));
+      return;
+    }
+    const coldQueue = [...coldE2e];
+    const lanes = Math.max(1, Math.min(requestedE2eLanes, coldQueue.length));
+    await Promise.all(
+      Array.from({ length: lanes }, async (_, lane) => {
+        const laneRoot = await worktree(`e2e-${lane}`);
+        const ports = laneEnv(lane);
+        for (let seed = coldQueue.shift(); seed; seed = coldQueue.shift()) {
+          // oxlint-disable-next-line no-await-in-loop -- one cheap read per seed
+          await assertOwned(laneRoot);
+          // oxlint-disable-next-line no-await-in-loop -- one seed at a time per lane
+          const done = await timed(
+            `e2e-cold-${lane}`,
+            laneRoot,
+            withoutTrace({ ...seed, env: { ...seed.env, ...ports } }),
+          );
+          report({ ...done, seed });
+        }
+      }),
+    );
+  };
+
   // Cold e2e seeds in the unit queue would fight the warm server for the demo ports.
   if (warm.length > 0 && rest.some((s) => warmPlatform({ ...s }) !== null || startsDemos(s))) {
     const coldE2e = rest.filter(startsDemos);
@@ -1045,13 +1265,13 @@ if (import.meta.main) {
       ...unitLanes.map(unit),
       ...Array.from({ length: e2eLanes }, (_, lane) => e2e(lane)),
     ]);
-    for (const seed of coldE2e) report(await timed("e2e-cold", root, seed));
+    await runColdE2e(coldE2e);
   } else if (jobs > 1 && rest.some(startsDemos)) {
     // --one-lane-e2e with several jobs: e2e seeds one at a time after the parallel unit seeds.
     const coldE2e = rest.filter(startsDemos);
     for (const s of coldE2e) queue.splice(queue.indexOf(s), 1);
     await Promise.all(unitLanes.map(unit));
-    for (const seed of coldE2e) report(await timed("e2e-cold", root, seed));
+    await runColdE2e(coldE2e);
   } else {
     await Promise.all([
       ...unitLanes.map(unit),
@@ -1060,6 +1280,18 @@ if (import.meta.main) {
   }
 
   for (const seed of timing) report(await timed("timing", root, seed));
+  if (useHints && Object.keys(newHints).length > 0) {
+    await mkdir(dirname(hintsPath), { recursive: true });
+    const latest = existsSync(hintsPath)
+      ? ((await readFile(hintsPath, "utf8")
+          .then((t) => JSON.parse(t))
+          .catch(() => ({}))) as Record<string, string>)
+      : {};
+    const merged = { ...latest, ...newHints };
+    const tmp = `${hintsPath}.${process.pid}.tmp`;
+    await writeFile(tmp, `${JSON.stringify(merged, null, 2)}\n`);
+    await rename(tmp, hintsPath);
+  }
   if (inputs) {
     await Promise.all(
       results

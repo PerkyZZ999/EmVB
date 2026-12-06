@@ -18,7 +18,7 @@
  */
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import type { Seed } from "../seeded-bug.ts";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -389,7 +389,7 @@ async function main(argv: string[]): Promise<number> {
   const unknown = wanted.filter((w) => !MODULES.some((m) => m.name === w));
   if (unknown.length > 0) throw new Error(`unknown modules: ${unknown.join(", ")}`);
   const modules = wanted.length ? MODULES.filter((m) => wanted.includes(m.name)) : MODULES;
-  const out = join(ROOT, arg(argv, "out") ?? ".verify/mutation");
+  const out = resolve(ROOT, arg(argv, "out") ?? ".verify/mutation");
   await mkdir(out, { recursive: true });
 
   if (argv.includes("--list")) {
@@ -422,43 +422,67 @@ async function main(argv: string[]): Promise<number> {
   }
 
   const concurrency = Number(arg(argv, "concurrency") ?? 6);
-  const scores: ModuleScore[] = [];
-  for (const module of modules) {
-    const config = join(out, `${module.name}.stryker.json`);
-    const hash = testsHash(module);
-    const kept = join(ROOT, ".verify/mutation");
-    // An incremental file from other tests is stale for good: drop it.
-    if (existsSync(kept))
-      for (const old of new Bun.Glob(`${module.name}.*.incremental.json`).scanSync(kept))
-        if (!old.includes(hash)) await rm(join(kept, old));
-    await writeFile(config, JSON.stringify(strykerConfig(module, out, concurrency, hash), null, 2));
-    const started = performance.now();
-    print(`mutation: ${module.name} (${testCommand(module).join(" ")})`);
-    const code = await Bun.spawn(
-      ["bun", "--bun", "node_modules/@stryker-mutator/core/bin/stryker.js", "run", config],
-      {
-        cwd: ROOT,
-        env: { ...process.env, ...MUTATION_ENV },
-        stdout: "inherit",
-        stderr: "inherit",
-      },
-    ).exited;
-    const reportPath = join(out, `${module.name}.json`);
-    if (code !== 0 || !existsSync(reportPath)) {
-      print(`mutation: ${module.name}: stryker exited ${code}`);
-      return 1;
-    }
-    const score = scoreReport(module, JSON.parse(await readFile(reportPath, "utf8")) as Report);
-    scores.push(score);
-    print(
-      `mutation: ${module.name} ${score.score} % in ${((performance.now() - started) / 60_000).toFixed(1)} min`,
-    );
-  }
-  const table = scoreTable(scores);
+  const parallelModules = Math.max(1, Number(arg(argv, "parallel-modules") ?? 1) || 1);
+  const scores = Array.from<ModuleScore | undefined>({ length: modules.length });
+  let next = 0;
+  let failedModule = false;
+  const slots = Math.min(parallelModules, modules.length);
+  await Promise.all(
+    Array.from({ length: slots }, async () => {
+      while (next < modules.length && !failedModule) {
+        const index = next++;
+        const module = modules[index] as MutationModule;
+        const config = join(out, `${module.name}.stryker.json`);
+        const hash = testsHash(module);
+        const kept = join(ROOT, ".verify/mutation");
+        // An incremental file from other tests is stale for good: drop it.
+        if (existsSync(kept))
+          for (const old of new Bun.Glob(`${module.name}.*.incremental.json`).scanSync(kept))
+            if (!old.includes(hash))
+              // oxlint-disable-next-line no-await-in-loop -- clean stale incremental file
+              await rm(join(kept, old), { force: true });
+        // oxlint-disable-next-line no-await-in-loop -- write config per module
+        await writeFile(
+          config,
+          JSON.stringify(strykerConfig(module, out, concurrency, hash), null, 2),
+        );
+        const started = performance.now();
+        print(`mutation: ${module.name} (${testCommand(module).join(" ")})`);
+        // oxlint-disable-next-line no-await-in-loop -- run one module per slot
+        const code = await Bun.spawn(
+          ["bun", "--bun", "node_modules/@stryker-mutator/core/bin/stryker.js", "run", config],
+          {
+            cwd: ROOT,
+            env: { ...process.env, ...MUTATION_ENV },
+            stdout: "inherit",
+            stderr: "inherit",
+          },
+        ).exited;
+        const reportPath = join(out, `${module.name}.json`);
+        if (code !== 0 || !existsSync(reportPath)) {
+          print(`mutation: ${module.name}: stryker exited ${code}`);
+          failedModule = true;
+          return;
+        }
+        // oxlint-disable-next-line no-await-in-loop -- read module report
+        const score = scoreReport(module, JSON.parse(await readFile(reportPath, "utf8")) as Report);
+        scores[index] = score;
+        print(
+          `mutation: ${module.name} ${score.score} % in ${((performance.now() - started) / 60_000).toFixed(1)} min`,
+        );
+      }
+    }),
+  );
+  if (failedModule) return 1;
+  const completed = scores.filter((s): s is ModuleScore => s !== undefined);
+  const table = scoreTable(completed);
   print(`\n${table}`);
-  await writeFile(join(out, "summary.json"), `${JSON.stringify({ modules: scores }, null, 2)}\n`);
+  await writeFile(
+    join(out, "summary.json"),
+    `${JSON.stringify({ modules: completed }, null, 2)}\n`,
+  );
   await writeFile(join(out, "summary.txt"), `${table}\n`);
-  return scores.every((s) => s.score >= s.floor) ? 0 : 1;
+  return completed.every((s) => s.score >= s.floor) ? 0 : 1;
 }
 
 if (import.meta.main) process.exit(await main(process.argv.slice(2)));

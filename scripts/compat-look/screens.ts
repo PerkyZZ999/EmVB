@@ -30,7 +30,13 @@ import { newElement } from "../../packages/emvb/src/admin/editor/dnd/new-element
 import { schemaDefaults } from "../../packages/emvb/src/core/extensions/schema.ts";
 import type { LayoutNode } from "../../packages/emvb/src/core/schema/layout.ts";
 import { validateLayout } from "../../packages/emvb/src/core/validate.ts";
-import { CHROMIUM, publishPage, signInAndSetUp, startNodeDemo } from "../quality/demo.ts";
+import {
+  CHROMIUM,
+  prepareIsolatedNodeDemo,
+  publishPage,
+  signInAndSetUp,
+  startNodeDemo,
+} from "../quality/demo.ts";
 import { loadSite, siteLayouts } from "../quality/sites.ts";
 import { compareImages, decodePng, encodePng, type Rgba } from "./image.ts";
 
@@ -1033,11 +1039,12 @@ export function defaultBase(): string {
  * run that stops halfway never leaves one that looks ready.
  */
 async function baseWorktree(sha: string): Promise<string> {
-  const dir = join(ROOT, ".verify/look-base", sha.slice(0, 12));
-  mkdirSync(join(ROOT, ".verify/look-base"), { recursive: true });
+  const baseRootDir = resolve(process.env["EMVB_LOOK_BASE_DIR"] ?? join(ROOT, ".verify/look-base"));
+  const dir = join(baseRootDir, sha.slice(0, 12));
+  mkdirSync(baseRootDir, { recursive: true });
   // Other bases unused for a day go (each is a checkout with its dependencies).
-  for (const old of readdirSync(join(ROOT, ".verify/look-base"), { withFileTypes: true })) {
-    const path = join(ROOT, ".verify/look-base", old.name);
+  for (const old of readdirSync(baseRootDir, { withFileTypes: true })) {
+    const path = join(baseRootDir, old.name);
     if (!old.isDirectory() || path === dir) continue;
     if (Date.now() - statSync(path).mtimeMs < 86_400_000) continue;
     Bun.spawnSync(["git", "worktree", "remove", "--force", path], { cwd: ROOT });
@@ -1062,10 +1069,16 @@ async function baseWorktree(sha: string): Promise<string> {
     if (install.exitCode !== 0)
       throw new Error(`bun install in ${temp}: ${install.stderr.toString().slice(-400)}`);
     writeFileSync(join(temp, ".look-ready"), `${sha}\n`);
+    if (existsSync(join(dir, ".look-ready"))) {
+      // Another concurrent process finished creating the same base checkout first.
+      Bun.spawnSync(["git", "worktree", "remove", "--force", temp], { cwd: ROOT });
+      return dir;
+    }
     if (existsSync(dir)) git(["worktree", "remove", "--force", dir]);
     git(["worktree", "move", temp, dir]);
   } catch (error) {
     Bun.spawnSync(["git", "worktree", "remove", "--force", temp], { cwd: ROOT });
+    if (existsSync(join(dir, ".look-ready"))) return dir;
     throw error;
   }
   return dir;
@@ -1118,13 +1131,31 @@ export async function runScreens(options: {
   await rm(work, { recursive: true, force: true });
   await mkdir(work, { recursive: true });
   const ports = { base: freePort(), head: freePort() };
+  const [baseIso, headIso] = await Promise.all([
+    prepareIsolatedNodeDemo(join(work, "base-demo"), baseRoot),
+    prepareIsolatedNodeDemo(join(work, "head-demo")),
+  ]);
   const demos = await Promise.all([
-    startNodeDemo("dev", ports.base, join(work, "base-data"), join(work, "base.log"), baseRoot),
-    startNodeDemo("dev", ports.head, join(work, "head-data"), join(work, "head.log")),
+    startNodeDemo(
+      "dev",
+      ports.base,
+      join(work, "base-data"),
+      join(work, "base.log"),
+      baseRoot,
+      baseIso,
+    ),
+    startNodeDemo(
+      "dev",
+      ports.head,
+      join(work, "head-data"),
+      join(work, "head.log"),
+      ROOT,
+      headIso,
+    ),
   ]);
   const { chromium } = await import("@playwright/test");
   const browser = await chromium.launch({ executablePath: CHROMIUM });
-  const results: ScreenResult[] = [];
+  const results = Array.from<ScreenResult>({ length: chosen.length });
   const changes = readScreenChanges();
   try {
     const [base, head] = await Promise.all([
@@ -1139,66 +1170,84 @@ export async function runScreens(options: {
         auth: join(work, "head-auth.json"),
       }),
     ]);
-    const [bases, heads] = await Promise.all([
-      openSession(browser, base, out, true),
-      openSession(browser, head, out, true),
-    ]);
-    const [baseVisitor, headVisitor] = await Promise.all([
-      openSession(browser, base, out, false),
-      openSession(browser, head, out, false),
-    ]);
-    for (const screen of chosen) {
-      // oxlint-disable-next-line no-await-in-loop -- one screen at a time keeps them comparable
-      const after = await capture(screen.visitor ? headVisitor : heads, screen).catch(
-        (error: unknown) => String(error),
-      );
-      // oxlint-disable-next-line no-await-in-loop -- same
-      const before = await capture(screen.visitor ? baseVisitor : bases, screen).catch(
-        (error: unknown) => String(error),
-      );
-      if (typeof after === "string" || typeof before === "string") {
-        const status = typeof after === "string" ? "error" : "new";
-        const detail = (typeof after === "string" ? after : String(before)).split("\n")[0] ?? "";
-        results.push({ screen: screen.id, status, detail });
-        print(`${status}: ${screen.id}: ${detail}`);
-        continue;
-      }
-      const { differentPixels, sameSize, diff } = compareImages(
-        before.image,
-        after.image,
-        TOLERANCE,
-      );
-      let status: ScreenResult["status"] =
-        differentPixels === 0
-          ? "same-look"
-          : isScreenApproved(changes, screen.id, after.image)
-            ? "approved"
-            : "changed";
-      if (status === "changed" && (!before.stable || !after.stable)) status = "unstable";
-      results.push({ screen: screen.id, status, differentPixels });
-      if (differentPixels > 0) {
-        mkdirSync(out, { recursive: true });
-        const file = (kind: string) => join(out, `${screen.id}-${kind}.png`);
-        writeFileSync(file("expected"), encodePng(before.image));
-        writeFileSync(file("actual"), encodePng(after.image));
-        writeFileSync(file("diff"), encodePng(diff));
-      }
-      if (options.shots && differentPixels === 0) {
-        mkdirSync(join(out, "shots"), { recursive: true });
-        writeFileSync(join(out, "shots", `${screen.id}.png`), encodePng(after.image));
-      }
-      const size = sameSize
-        ? ""
-        : ` (${before.image.width}x${before.image.height} -> ${after.image.width}x${after.image.height})`;
-      print(
-        `${status === "changed" ? "look changed" : status}: ${screen.id}${differentPixels ? ` (${differentPixels} px differ${size})` : ""}`,
-      );
-      if (status === "changed") {
-        print(
-          `  If this is deliberate, add to look-changes.json "screens": ${JSON.stringify({ screen: screen.id, output: shotHash(after.image), why: "W-…: …" })}`,
-        );
-      }
-    }
+    // Run up to 3 independent (base, head) worker pairs in parallel, capturing both sides together.
+    const workers = Math.max(1, Math.min(3, chosen.length));
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: workers }, async () => {
+        const [bases, heads, baseVisitor, headVisitor] = await Promise.all([
+          openSession(browser, base, out, true),
+          openSession(browser, head, out, true),
+          openSession(browser, base, out, false),
+          openSession(browser, head, out, false),
+        ]);
+        try {
+          while (next < chosen.length) {
+            const index = next++;
+            const screen = chosen[index] as Screen;
+            // oxlint-disable-next-line no-await-in-loop -- one screen at a time per worker pair
+            const [after, before] = await Promise.all([
+              capture(screen.visitor ? headVisitor : heads, screen).catch((error: unknown) =>
+                String(error),
+              ),
+              capture(screen.visitor ? baseVisitor : bases, screen).catch((error: unknown) =>
+                String(error),
+              ),
+            ]);
+            if (typeof after === "string" || typeof before === "string") {
+              const status = typeof after === "string" ? "error" : "new";
+              const detail =
+                (typeof after === "string" ? after : String(before)).split("\n")[0] ?? "";
+              results[index] = { screen: screen.id, status, detail };
+              print(`${status}: ${screen.id}: ${detail}`);
+              continue;
+            }
+            const { differentPixels, sameSize, diff } = compareImages(
+              before.image,
+              after.image,
+              TOLERANCE,
+            );
+            let status: ScreenResult["status"] =
+              differentPixels === 0
+                ? "same-look"
+                : isScreenApproved(changes, screen.id, after.image)
+                  ? "approved"
+                  : "changed";
+            if (status === "changed" && (!before.stable || !after.stable)) status = "unstable";
+            results[index] = { screen: screen.id, status, differentPixels };
+            if (differentPixels > 0) {
+              mkdirSync(out, { recursive: true });
+              const file = (kind: string) => join(out, `${screen.id}-${kind}.png`);
+              writeFileSync(file("expected"), encodePng(before.image));
+              writeFileSync(file("actual"), encodePng(after.image));
+              writeFileSync(file("diff"), encodePng(diff));
+            }
+            if (options.shots && differentPixels === 0) {
+              mkdirSync(join(out, "shots"), { recursive: true });
+              writeFileSync(join(out, "shots", `${screen.id}.png`), encodePng(after.image));
+            }
+            const size = sameSize
+              ? ""
+              : ` (${before.image.width}x${before.image.height} -> ${after.image.width}x${after.image.height})`;
+            print(
+              `${status === "changed" ? "look changed" : status}: ${screen.id}${differentPixels ? ` (${differentPixels} px differ${size})` : ""}`,
+            );
+            if (status === "changed") {
+              print(
+                `  If this is deliberate, add to look-changes.json "screens": ${JSON.stringify({ screen: screen.id, output: shotHash(after.image), why: "W-…: …" })}`,
+              );
+            }
+          }
+        } finally {
+          await Promise.all([
+            bases.context.close(),
+            heads.context.close(),
+            baseVisitor.context.close(),
+            headVisitor.context.close(),
+          ]);
+        }
+      }),
+    );
   } finally {
     await browser.close();
     await Promise.all(demos.map((demo) => demo.stop()));

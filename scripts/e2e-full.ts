@@ -21,7 +21,7 @@
  * e2e/timings.json). Traces are off unless you pass --trace. Exits non-zero when any run fails.
  */
 import { existsSync, statSync } from "node:fs";
-import { mkdir, rm } from "node:fs/promises";
+import { mkdir, rename, rm } from "node:fs/promises";
 import { createServer } from "node:net";
 import { availableParallelism, totalmem } from "node:os";
 import { join } from "node:path";
@@ -79,8 +79,14 @@ const options = filesNamed
   ? args.playwright.filter((a) => !named.files.includes(a))
   : args.playwright;
 
-const readTimings = async (path: string): Promise<Timings> =>
-  existsSync(path) ? ((await Bun.file(path).json()) as Timings) : {};
+const readTimings = async (path: string): Promise<Timings> => {
+  if (!existsSync(path)) return {};
+  try {
+    return (await Bun.file(path).json()) as Timings;
+  } catch {
+    return {};
+  }
+};
 const localTimings = join(out, "timings.json");
 const timings = mergeTimings(
   await readTimings(join(root, "e2e/timings.json")),
@@ -141,11 +147,12 @@ const stamp = (dir: string) => {
   const meta = join(dir, "deps", "_metadata.json");
   return existsSync(meta) ? statSync(meta).mtimeMs : -1;
 };
-async function seedViteCache(platform: "node" | "cloudflare", shard: number) {
-  const demo = join(root, "demos", platform === "node" ? "node" : "cloudflare", "node_modules");
-  const from = join(demo, ".vite");
-  const to = join(demo, `.vite-e2e-${shard + 1}`);
-  if (shard === 0 || stamp(from) < 0 || stamp(to) >= stamp(from)) return;
+async function seedViteCache(platform: "node" | "cloudflare", shard: number, cacheRel?: string) {
+  const demo = join(root, "demos", platform === "node" ? "node" : "cloudflare");
+  const from = join(demo, "node_modules/.vite");
+  const to = cacheRel ? join(demo, cacheRel) : join(demo, `node_modules/.vite-e2e-${shard + 1}`);
+  if ((!cacheRel && shard === 0) || to === from || stamp(from) < 0 || stamp(to) >= stamp(from))
+    return;
   await rm(to, { recursive: true, force: true });
   await Bun.spawn(["cp", "-a", "--reflink=auto", from, to]).exited;
 }
@@ -155,9 +162,16 @@ async function seedViteCache(platform: "node" | "cloudflare", shard: number) {
 // memory.
 const turn = startGates();
 const started = Date.now();
+const jsonOut = process.env["PLAYWRIGHT_JSON_OUTPUT_NAME"];
+const customBase = portBase !== 4411;
+const shardJsonPath = (shardIndex: number, name: string) =>
+  jsonOut && runs.length > 1
+    ? jsonOut.replace(/(\.json)?$/, `.${name}-${shardIndex}.json`)
+    : jsonOut;
 const results = await Promise.all(
-  runs.map(async ({ platform, shard, files: group }) => {
+  runs.map(async ({ platform, shard, files: group }, runIndex) => {
     const name = split ? `${platform}-${shard + 1}` : platform;
+    const tag = customBase ? `p${portBase}-${name}` : name;
     const ports = shardPorts(portBase, shard);
     const done = await turn(platform);
     // One server starting at a time across every e2e:full on the machine (verify runs each demo
@@ -178,9 +192,19 @@ const results = await Promise.all(
         stdout: message,
       };
     }
-    await seedViteCache(platform, shard);
+    const viteCache = customBase
+      ? `node_modules/.vite-e2e-${portBase}-${shard + 1}`
+      : shard > 0
+        ? `node_modules/.vite-e2e-${shard + 1}`
+        : undefined;
+    await seedViteCache(platform, shard, viteCache);
     const runStarted = Date.now();
-    const authDir = shard > 0 ? `e2e/.auth/shard-${shard + 1}` : "e2e/.auth";
+    const authDir = customBase
+      ? `e2e/.auth-${portBase}/shard-${shard + 1}`
+      : shard > 0
+        ? `e2e/.auth/shard-${shard + 1}`
+        : "e2e/.auth";
+    const shardJson = shardJsonPath(runIndex, name);
     const child = Bun.spawn(
       [
         "bunx",
@@ -188,7 +212,7 @@ const results = await Promise.all(
         "test",
         `--project=${platform}`,
         // Each run has its own results folder: one cleaning it must not break another.
-        `--output=test-results/${name}`,
+        `--output=test-results/${tag}`,
         // Recording a trace for every test costs about a third of the CPU; re-run one with --trace on.
         ...(options.some((arg) => arg.startsWith("--trace")) ? [] : ["--trace=off"]),
         ...options,
@@ -202,10 +226,10 @@ const results = await Promise.all(
           CI: process.env["CI"] ?? "1",
           EMVB_E2E_NODE_PORT: String(ports.node),
           EMVB_E2E_CF_PORT: String(ports.cloudflare),
-          // Shard 0 keeps the usual sign-in file and Vite cache; the others get their own.
-          ...(shard > 0
-            ? { EMVB_E2E_AUTH_DIR: authDir, EMVB_VITE_CACHE: `node_modules/.vite-e2e-${shard + 1}` }
-            : {}),
+          ...(shardJson ? { PLAYWRIGHT_JSON_OUTPUT_NAME: shardJson } : {}),
+          // Shard 0 on default portBase keeps the usual sign-in file and Vite cache; others get their own.
+          ...(customBase || shard > 0 ? { EMVB_E2E_AUTH_DIR: authDir } : {}),
+          ...(viteCache ? { EMVB_VITE_CACHE: viteCache } : {}),
         },
         stdout: "pipe",
         stderr: "pipe",
@@ -220,24 +244,50 @@ const results = await Promise.all(
       new Response(child.stderr).text(),
     ]);
     const code = await child.exited;
-    await Bun.write(join(out, `${name}.log`), stdout + stderr);
+    await Bun.write(join(out, `${tag}.log`), stdout + stderr);
     const summary = (stdout.match(/^\s+\d+ (passed|failed|flaky|skipped|did not run).*$/gm) ?? [])
       .map((line) => line.trim())
       .join(", ");
     const failures = stdout.match(/^\s+✘.*$/gm) ?? [];
     const minutes = ((Date.now() - runStarted) / 60_000).toFixed(1);
-    return { platform, name, code, summary, failures, minutes, stdout: stdout + stderr };
+    return { platform, name, code, summary, failures, minutes, stdout: stdout + stderr, shardJson };
   }),
 );
+
+// Merge per-shard Playwright JSON reports back into PLAYWRIGHT_JSON_OUTPUT_NAME when sharded.
+if (jsonOut && runs.length > 1) {
+  const suites: unknown[] = [];
+  const errors: unknown[] = [];
+  let baseReport: Record<string, unknown> | undefined;
+  for (const r of results) {
+    const file = "shardJson" in r ? r.shardJson : undefined;
+    if (!file || !existsSync(file)) continue;
+    // oxlint-disable-next-line no-await-in-loop -- a handful of shard files
+    const parsed = (await Bun.file(file).json()) as {
+      suites?: unknown[];
+      errors?: unknown[];
+    } & Record<string, unknown>;
+    baseReport ??= parsed;
+    if (Array.isArray(parsed.suites)) suites.push(...parsed.suites);
+    if (Array.isArray(parsed.errors)) errors.push(...parsed.errors);
+    // oxlint-disable-next-line no-await-in-loop -- clean up shard fragment
+    await rm(file, { force: true });
+  }
+  if (baseReport) {
+    await Bun.write(jsonOut, JSON.stringify({ ...baseReport, suites, errors }, null, 2));
+  }
+}
 
 const fresh: Timings = {};
 for (const result of results) {
   fresh[result.platform] = { ...fresh[result.platform], ...parseListTimings(result.stdout) };
 }
+const timingsTmp = `${localTimings}.${process.pid}.tmp`;
 await Bun.write(
-  localTimings,
+  timingsTmp,
   `${JSON.stringify(mergeTimings(await readTimings(localTimings), fresh), null, 2)}\n`,
 );
+await rename(timingsTmp, localTimings);
 if (split) {
   // The usual per-platform log, for anyone who reads e2e/.results/<platform>.log.
   for (const platform of platforms) {

@@ -23,7 +23,12 @@ import { basename, dirname, join, resolve } from "node:path";
 import { createPage, publishPage } from "../../e2e/support/api.ts";
 import { httpRemote } from "../../packages/emvb-mcp/src/remote.ts";
 import { LAYOUT_SCHEMA_VERSION } from "../../packages/emvb/src/core/schema/layout.ts";
-import { CHROMIUM, signInAndSetUp, startNodeDemo } from "../quality/demo.ts";
+import {
+  CHROMIUM,
+  prepareIsolatedNodeDemo,
+  signInAndSetUp,
+  startNodeDemo,
+} from "../quality/demo.ts";
 import {
   campaigns,
   isCampaign,
@@ -268,6 +273,8 @@ type RunOptions = {
   /** Replay these steps (step campaigns), or this trace (open campaigns). */
   replay?: RecordedStep[];
   reproduce?: string;
+  /** Optional mutex to stagger demo Vite startup across parallel personas. */
+  startGate?: () => Promise<() => void>;
 };
 
 const WIDTH = 1400;
@@ -311,9 +318,16 @@ export async function runOnce(options: RunOptions): Promise<RunResult> {
   let agent: Awaited<ReturnType<typeof startAgent>> | undefined;
   say(`${persona} / ${campaign}: ${run}`);
   try {
-    demo = await startNodeDemo("dev", port, join(run, "data"), join(run, "demo.log"));
-    session = await provision(origin, campaign);
-    const fixture = await session.fresh();
+    let fixture: Awaited<ReturnType<Awaited<ReturnType<typeof provision>>["fresh"]>>;
+    const releaseStart = await options.startGate?.();
+    try {
+      const iso = await prepareIsolatedNodeDemo(join(run, "demo"));
+      demo = await startNodeDemo("dev", port, join(run, "data"), join(run, "demo.log"), ROOT, iso);
+      session = await provision(origin, campaign);
+      fixture = await session.fresh();
+    } finally {
+      releaseStart?.();
+    }
     abort.signal.throwIfAborted();
     if (campaign === "agent-editor") agent = await startAgent(origin, fixture);
     const args = [
@@ -407,8 +421,9 @@ export async function runOnce(options: RunOptions): Promise<RunResult> {
     await agent?.stop().catch(() => undefined);
     await session?.close().catch(() => undefined);
     await demo?.stop();
-    // The throwaway database and uploads; the trace, logs and findings stay.
+    // The throwaway database, isolated demo dir and uploads; the trace, logs and findings stay.
     await rm(join(run, "data"), { recursive: true, force: true });
+    await rm(join(run, "demo"), { recursive: true, force: true });
     result.seconds = Math.round((performance.now() - started) / 1000);
     await Bun.write(join(run, "result.json"), `${JSON.stringify(result, null, 2)}\n`);
   }
@@ -603,9 +618,36 @@ async function main(argv: string[]): Promise<number> {
   }
   if (command === "nightly") {
     const plan = nightPlan(date, perNight);
-    const results: RunResult[] = [];
-    for (const { persona, campaign } of plan)
-      results.push(await runOnce({ persona, campaign, seconds, out, ...(port ? { port } : {}) }));
+    const parallel = Math.max(1, Number(option(args, "parallel") ?? 1) || 1);
+    const results = Array.from<RunResult>({ length: plan.length });
+    // Serialize isolated demo Vite warmups so parallel personas never overlap their 3–4 GB spikes.
+    let startChain = Promise.resolve();
+    const startGate = async (): Promise<() => void> => {
+      const prev = startChain;
+      const next = Promise.withResolvers<void>();
+      startChain = next.promise;
+      await prev;
+      return next.resolve;
+    };
+    let next = 0;
+    const slots = Math.min(parallel, plan.length);
+    await Promise.all(
+      Array.from({ length: slots }, async () => {
+        while (next < plan.length) {
+          const index = next++;
+          const { persona, campaign } = plan[index] as (typeof plan)[number];
+          // oxlint-disable-next-line no-await-in-loop -- one persona at a time per worker slot
+          results[index] = await runOnce({
+            persona,
+            campaign,
+            seconds,
+            out,
+            ...(port && parallel === 1 ? { port } : {}),
+            ...(parallel > 1 ? { startGate } : {}),
+          });
+        }
+      }),
+    );
     const findings = results.flatMap((r) => r.findings);
     const summary = {
       date: date.toISOString().slice(0, 10),

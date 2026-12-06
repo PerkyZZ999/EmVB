@@ -207,7 +207,7 @@ async function unit(argv: string[], out: string) {
       "test",
       "--randomize",
       `--seed=${seed + i}`,
-      ...(parallel ? [`--parallel=${parallel}`] : []),
+      ...(parallel ? [`--parallel=${parallel}`, "--no-isolate"] : []),
       "--reporter=junit",
       `--reporter-outfile=${xml}`,
       ...targets,
@@ -266,6 +266,7 @@ async function defaultSince(): Promise<string> {
 
 async function e2e(argv: string[], out: string) {
   const repeat = Number(arg(argv, "repeat") ?? 3);
+  const shards = Math.max(1, Number(arg(argv, "shards") ?? 1) || 1);
   const given = positional(argv.slice(1));
   let since = arg(argv, "since");
   if (given.length === 0 && since === undefined) since = await defaultSince();
@@ -282,7 +283,7 @@ async function e2e(argv: string[], out: string) {
       "--platform",
       "node",
       "--shards",
-      "1",
+      String(Math.min(shards, specs.length)),
       "--port-base",
       arg(argv, "port-base") ?? "4911",
       ...specs,

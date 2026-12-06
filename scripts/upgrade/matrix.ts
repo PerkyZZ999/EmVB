@@ -5,7 +5,7 @@
  * page opened in the editor, saved and published, and copied by an agent over MCP; nothing a
  * page held may be lost on the way.
  */
-import { chromium, type Page } from "@playwright/test";
+import { chromium, type Browser, type Page } from "@playwright/test";
 import { Database } from "bun:sqlite";
 import { existsSync } from "node:fs";
 import { mkdir, readdir, readFile, rm, writeFile } from "node:fs/promises";
@@ -195,13 +195,19 @@ async function shot(page: Page, url: string) {
  * of the old release is served at the page's own URL, so both load the same site's media and
  * fonts. Scripts are off on both sides. Writes both screenshots and the diff when they differ.
  */
-async function screenshots(site: UpgradeSite, fixture: Fixture, out: string, notes: string[]) {
-  const browser = await chromium.launch({ executablePath });
+async function screenshots(
+  site: UpgradeSite,
+  fixture: Fixture,
+  out: string,
+  notes: string[],
+  sharedBrowser?: Browser,
+) {
+  const browser = sharedBrowser ?? (await chromium.launch({ executablePath }));
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    viewport: { width: 1280, height: 900 },
+  });
   try {
-    const context = await browser.newContext({
-      javaScriptEnabled: false,
-      viewport: { width: 1280, height: 900 },
-    });
     const page = await context.newPage();
     for (const [slug, html] of Object.entries(fixture.render)) {
       if (!html.startsWith("<!-- status 200 -->")) continue;
@@ -224,7 +230,8 @@ async function screenshots(site: UpgradeSite, fixture: Fixture, out: string, not
       await writeFile(join(out, `${slug}-diff.png`), encodePng(diff));
     }
   } finally {
-    await browser.close();
+    await context.close();
+    if (!sharedBrowser) await browser.close();
   }
 }
 
@@ -234,10 +241,11 @@ async function editEveryPage(
   cookie: string,
   fixture: Fixture,
   findings: Finding[],
+  sharedBrowser?: Browser,
 ) {
-  const browser = await chromium.launch({ executablePath });
+  const browser = sharedBrowser ?? (await chromium.launch({ executablePath }));
+  const context = await browser.newContext({ baseURL: site.base });
   try {
-    const context = await browser.newContext({ baseURL: site.base });
     const [name, value] = cookie.split("=") as [string, string];
     await context.addCookies([{ name, value, url: site.base }]);
     const page = await context.newPage();
@@ -276,7 +284,8 @@ async function editEveryPage(
         detail: [...new Set(errors)].slice(0, 3).join(" | "),
       });
   } finally {
-    await browser.close();
+    await context.close();
+    if (!sharedBrowser) await browser.close();
   }
 }
 
@@ -408,8 +417,19 @@ export async function direct(
     const cookie = await devSession(site.base);
     await upgradeTwice(ctx, site, cookie, findings, notes);
     const { after } = await verify(ctx, site, fixture, findings);
-    await screenshots(site, fixture, join(ctx.logs, `${scenario}-${fixture.name}-look`), notes);
-    await editEveryPage(site, cookie, fixture, findings);
+    const browser = await chromium.launch({ executablePath });
+    try {
+      await screenshots(
+        site,
+        fixture,
+        join(ctx.logs, `${scenario}-${fixture.name}-look`),
+        notes,
+        browser,
+      );
+      await editEveryPage(site, cookie, fixture, findings, browser);
+    } finally {
+      await browser.close();
+    }
     await agentCopies(site, cookie, fixture, after, findings, notes);
     // Editing keeps every page's content; their renders keep every word, link and picture.
     const edited = snapshotOf(site);

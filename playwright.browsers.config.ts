@@ -114,7 +114,7 @@ const container = {
     `${IMAGE} node /pw/cli.js run-server --port ${serverPort} --host 0.0.0.0`,
   ].join(" "),
   url: `http://127.0.0.1:${serverPort}/`,
-  reuseExistingServer: false,
+  reuseExistingServer: process.env["EMVB_PW_SERVER_REUSE"] === "1",
   timeout: 120_000,
   stdout: "ignore" as const,
   stderr: "pipe" as const,

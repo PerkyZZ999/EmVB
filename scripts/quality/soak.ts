@@ -36,7 +36,7 @@ import { emptyDesign, renderPage, snapshotSection } from "../../packages/emvb/sr
 import { countNodes, largeLayout } from "../bench-large.ts";
 import { cpuMedianMs } from "./bench.ts";
 import budgets from "./budgets.json";
-import { CHROMIUM, signInAndSetUp, startNodeDemo } from "./demo.ts";
+import { CHROMIUM, prepareIsolatedNodeDemo, signInAndSetUp, startNodeDemo } from "./demo.ts";
 import { call, loadSite, seedSite } from "./sites.ts";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -824,7 +824,8 @@ if (import.meta.main) {
   await mkdir(out, { recursive: true });
   const data = join(out, "demo");
   await rm(data, { recursive: true, force: true });
-  const demo = await startNodeDemo("dev", port, join(data, "db"), join(out, "demo.log"));
+  const iso = await prepareIsolatedNodeDemo(join(data, "app"));
+  const demo = await startNodeDemo("dev", port, join(data, "db"), join(out, "demo.log"), ROOT, iso);
   const browser = await chromium.launch({
     executablePath: CHROMIUM,
     args: ["--js-flags=--expose-gc"],

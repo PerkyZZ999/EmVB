@@ -13,6 +13,9 @@ const foregroundDevEnv = {
   ASTRO_DEV_BACKGROUND: "1",
 };
 
+/** Optional shorter action timeout used ONLY on warm mutated seeded-bug attempts (falls back cold at full 60 s). */
+const seedActionTimeout = Number(process.env["EMVB_SEED_ACTION_TIMEOUT"] ?? 0);
+
 /** Run settings both suites share: one worker, no retries, system Chromium. */
 export const baseConfig = {
   fullyParallel: false,
@@ -20,9 +23,15 @@ export const baseConfig = {
   forbidOnly: Boolean(process.env["CI"]),
   retries: 0,
   reporter: [["list"]],
-  timeout: 60_000,
+  timeout: seedActionTimeout > 0 ? Math.max(25_000, seedActionTimeout + 10_000) : 60_000,
   expect: { timeout: 10_000 },
-  use: { launchOptions: { executablePath }, trace: "retain-on-failure" },
+  use: {
+    launchOptions: { executablePath },
+    trace: "retain-on-failure",
+    ...(seedActionTimeout > 0
+      ? { actionTimeout: seedActionTimeout, navigationTimeout: seedActionTimeout }
+      : {}),
+  },
 } satisfies PlaywrightTestConfig;
 
 /**

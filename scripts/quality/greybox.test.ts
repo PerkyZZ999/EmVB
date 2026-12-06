@@ -6,6 +6,7 @@ import {
   mutateString,
   mutateValue,
   rng,
+  runPool,
   summarize,
   type TargetRun,
 } from "./greybox.ts";
@@ -134,4 +135,45 @@ describe("greybox fuzzer (W-1166b)", () => {
       expect(run.kept).toBeGreaterThan(0);
       expect(run.msToFind).toBeNull();
     });
+
+  test("runPool caps concurrency and preserves input order", async () => {
+    let active = 0;
+    let peak = 0;
+    const out = await runPool([40, 10, 30, 5, 20], 2, async (ms) => {
+      active++;
+      peak = Math.max(peak, active);
+      await new Promise((r) => setTimeout(r, ms));
+      active--;
+      return ms * 2;
+    });
+    expect(peak).toBe(2);
+    expect(out).toEqual([80, 20, 60, 10, 40]);
+  });
+
+  test("--targets --parallel runs multiple targets concurrently and reports each", () => {
+    const child = spawnSync(
+      process.execPath,
+      [
+        "scripts/quality/greybox.ts",
+        "--targets",
+        "embed-url,css,share-link",
+        "--seconds",
+        "0.5",
+        "--seed",
+        "1",
+        "--parallel",
+        "3",
+        "--json",
+        "--no-save",
+      ],
+      { encoding: "utf8", timeout: 60_000 },
+    );
+    expect(child.status).toBe(0);
+    const lines = child.stdout
+      .trim()
+      .split("\n")
+      .map((line) => JSON.parse(line) as TargetRun);
+    expect(lines.map((r) => r.target)).toEqual(["embed-url", "css", "share-link"]);
+    expect(lines.every((r) => r.runs > 0 && r.msToFind === null)).toBe(true);
+  });
 });

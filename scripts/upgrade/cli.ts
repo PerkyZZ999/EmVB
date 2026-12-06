@@ -53,17 +53,20 @@ async function packCurrent(dir: string): Promise<{ current: string[]; hello: str
   const kits = ["bulma", "carbon", "uikit", "pure", "spectrum"].map(
     (k) => `examples/emvb-ext-${k}`,
   );
-  for (const pkg of ["packages/emvb-icons", "packages/emvb", ...kits, "examples/emvb-ext-hello"]) {
-    // oxlint-disable-next-line no-await-in-loop -- one pack after another
-    if (
-      (await run(
-        ["bun", "pm", "pack", "--destination", dir, "--quiet"],
-        join(ROOT, pkg),
-        join(dir, "pack.log"),
-      )) !== 0
-    )
-      throw new Error(`packing ${pkg} failed (${dir}/pack.log)`);
-  }
+  const pkgs = ["packages/emvb-icons", "packages/emvb", ...kits, "examples/emvb-ext-hello"];
+  await Promise.all(
+    pkgs.map(async (pkg) => {
+      const log = join(dir, `pack-${pkg.replaceAll("/", "-")}.log`);
+      if (
+        (await run(
+          ["bun", "pm", "pack", "--destination", dir, "--quiet"],
+          join(ROOT, pkg),
+          log,
+        )) !== 0
+      )
+        throw new Error(`packing ${pkg} failed (${log})`);
+    }),
+  );
   const files = (await readdir(dir)).filter((f) => f.endsWith(".tgz")).map((f) => join(dir, f));
   const hello = files.find((f) => f.includes("emvb-ext-hello"));
   if (!hello || files.length !== 8)

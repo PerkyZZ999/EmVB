@@ -26,7 +26,7 @@ import { benchLayout, benchRenderMedian } from "../bench-render.ts";
 import { cssGzipBytes, densePageCss, successPageCss } from "../css-budget.ts";
 import { imageEditorChunks, imageEditorWorker } from "../image-editor-budget.ts";
 import budgets from "./budgets.json";
-import { CHROMIUM, signInAndSetUp, startNodeDemo } from "./demo.ts";
+import { CHROMIUM, prepareIsolatedNodeDemo, signInAndSetUp, startNodeDemo } from "./demo.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 export const PARTS = ["render", "css", "large", "image-editor", "editor"] as const;
@@ -114,7 +114,15 @@ async function measure(part: Part, out: string, port: number): Promise<Measure[]
     case "editor": {
       const data = join(out, "demo");
       await rm(data, { recursive: true, force: true });
-      const demo = await startNodeDemo("dev", port, join(data, "db"), join(out, "demo.log"));
+      const iso = await prepareIsolatedNodeDemo(join(data, "app"));
+      const demo = await startNodeDemo(
+        "dev",
+        port,
+        join(data, "db"),
+        join(out, "demo.log"),
+        ROOT,
+        iso,
+      );
       const browser = await chromium.launch({ executablePath: CHROMIUM });
       try {
         const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });

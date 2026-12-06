@@ -3,7 +3,7 @@
  * (`packages/emvb/test/fuzz/targets.ts`), with no new dependency:
  *
  *   bun run fuzz:greybox --target svg-upload --seconds 60 [--seed 1] [--strategy greybox|plain]
- *   bun run fuzz:greybox --all --seconds 120          (nightly: each target in turn)
+ *   bun run fuzz:greybox --all --seconds 120 [--parallel 5] (nightly: each target, up to N at once)
  *   bun run fuzz:greybox --compare --target svg-upload --seconds 60 --trials 5
  *
  * Feedback: block coverage through `node:inspector`'s `Profiler.takePreciseCoverage` (call counts;
@@ -19,7 +19,7 @@
  * target, saves the input to the corpus (unless `--no-save`) and exits 1. `--strategy plain` is
  * plain fast-check sampling on the same budget. `--json` prints one JSON line per target.
  */
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { Session } from "node:inspector/promises";
 import * as fc from "fast-check";
 import {
@@ -318,13 +318,81 @@ function option(args: readonly string[], name: string): string | undefined {
   return i >= 0 ? args[i + 1] : undefined;
 }
 
+/** Runs `items` with at most `limit` concurrent workers, preserving input order in results. */
+export async function runPool<T, R>(
+  items: readonly T[],
+  limit: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const out = Array.from<R>({ length: items.length });
+  let next = 0;
+  const slots = Math.max(1, Math.min(limit, items.length));
+  await Promise.all(
+    Array.from({ length: slots }, async () => {
+      while (next < items.length) {
+        const index = next++;
+        // oxlint-disable-next-line no-await-in-loop -- one item per worker slot at a time
+        out[index] = await worker(items[index] as T);
+      }
+    }),
+  );
+  return out;
+}
+
+function spawnTarget(
+  name: string,
+  opts: {
+    seconds: number;
+    seed: number;
+    strategy: "greybox" | "plain";
+    feedback: "coverage" | "cost";
+    json: boolean;
+    save: boolean;
+  },
+): Promise<{ code: number; stdout: string; stderr: string }> {
+  return new Promise((resolve) => {
+    const child = spawn(
+      process.execPath,
+      [
+        import.meta.filename,
+        "--target",
+        name,
+        "--seconds",
+        String(opts.seconds),
+        "--seed",
+        String(opts.seed),
+        "--strategy",
+        opts.strategy,
+        "--feedback",
+        opts.feedback,
+        ...(opts.json ? ["--json"] : []),
+        ...(opts.save ? [] : ["--no-save"]),
+      ],
+      { stdio: ["ignore", "pipe", "pipe"] },
+    );
+    let stdout = "";
+    let stderr = "";
+    child.stdout.on("data", (chunk: Buffer) => {
+      stdout += chunk.toString("utf8");
+    });
+    child.stderr.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString("utf8");
+    });
+    child.on("close", (code) => resolve({ code: code ?? 1, stdout, stderr }));
+  });
+}
+
 async function main(args: readonly string[]): Promise<number> {
   const seconds = Number(option(args, "seconds") ?? 30);
   const seed = Number(option(args, "seed") ?? Date.now() % 2 ** 31);
   const strategy = option(args, "strategy") === "plain" ? "plain" : "greybox";
   const feedback = option(args, "feedback") === "cost" ? "cost" : "coverage";
+  const parallel = Math.max(1, Number(option(args, "parallel") ?? 1) || 1);
   const json = args.includes("--json");
-  const names = args.includes("--all") ? Object.keys(TARGETS) : [option(args, "target") ?? ""];
+  const save = !args.includes("--no-save");
+  const names = args.includes("--all")
+    ? Object.keys(TARGETS)
+    : (option(args, "targets") ?? option(args, "target") ?? "").split(",").filter(Boolean);
   const targets = TARGETS as Record<string, FuzzTarget>;
   for (const name of names)
     if (!targets[name]) throw new Error(`no target "${name}": ${Object.keys(TARGETS).join(", ")}`);
@@ -367,6 +435,18 @@ async function main(args: readonly string[]): Promise<number> {
     return 0;
   }
 
+  if (parallel > 1 && names.length > 1) {
+    // Each target gets its own process and inspector coverage session, up to `parallel` at once.
+    const results = await runPool(names, parallel, (name) =>
+      spawnTarget(name, { seconds, seed, strategy, feedback, json, save }),
+    );
+    for (const r of results) {
+      if (r.stdout) process.stdout.write(r.stdout);
+      if (r.stderr) process.stderr.write(r.stderr);
+    }
+    return results.every((r) => r.code === 0) ? 0 : 1;
+  }
+
   let failed = false;
   for (const name of names) {
     // oxlint-disable-next-line no-await-in-loop -- targets run one after the other, each in its box
@@ -375,7 +455,7 @@ async function main(args: readonly string[]): Promise<number> {
       seed,
       strategy,
       feedback,
-      save: !args.includes("--no-save"),
+      save,
     });
     failed ||= run.msToFind !== null;
     print(

@@ -17,7 +17,14 @@ import { join, resolve } from "node:path";
 import { largeLayout } from "../bench-large.ts";
 import { benchLayout } from "../bench-render.ts";
 import budgets from "./budgets.json";
-import { CHROMIUM, publishPage, signInAndSetUp, startNodeDemo } from "./demo.ts";
+import {
+  buildNodeDemo,
+  CHROMIUM,
+  prepareIsolatedNodeDemo,
+  publishPage,
+  signInAndSetUp,
+  startNodeDemo,
+} from "./demo.ts";
 
 const ROOT = join(import.meta.dir, "../..");
 const LHCI = join(ROOT, "node_modules/@lhci/cli/src/cli.js");
@@ -72,13 +79,15 @@ if (import.meta.main) {
   const port = Number(arg("port") ?? 6711);
   const runs = Number(arg("runs") ?? 3);
   const data = join(out, "data");
+  const demoDir = join(out, "demo");
   await rm(data, { recursive: true, force: true });
+  await rm(demoDir, { recursive: true, force: true });
   await mkdir(data, { recursive: true });
   let code = 1;
   try {
-    if ((await run(["bun", "run", "demo:node:build"], ROOT, { EMVB_DEMO_DATA: data })) !== 0)
-      throw new Error("the node demo build failed");
-    const dev = await startNodeDemo("dev", port, data, join(out, "dev.log"));
+    const iso = await prepareIsolatedNodeDemo(demoDir);
+    if ((await buildNodeDemo(data, iso)) !== 0) throw new Error("the node demo build failed");
+    const dev = await startNodeDemo("dev", port, data, join(out, "dev.log"), ROOT, iso);
     const browser = await chromium.launch({ executablePath: CHROMIUM });
     try {
       const context = await browser.newContext();
@@ -91,7 +100,7 @@ if (import.meta.main) {
       await browser.close();
       await dev.stop();
     }
-    const prod = await startNodeDemo("prod", port + 1, data, join(out, "prod.log"));
+    const prod = await startNodeDemo("prod", port + 1, data, join(out, "prod.log"), ROOT, iso);
     try {
       const urls = FIXTURES.map((f) => `${prod.base}/${f.slug}`);
       for (const url of urls) {
@@ -112,6 +121,7 @@ if (import.meta.main) {
     }
   } finally {
     await rm(data, { recursive: true, force: true });
+    await rm(demoDir, { recursive: true, force: true });
   }
   process.stdout.write(
     `lighthouse: ${code === 0 ? "every page within budget" : "over budget or failed"}; reports in ${join(out, ".lighthouseci")}\n`,

@@ -7,6 +7,9 @@ import {
   runSeed,
   selectSeeds,
   failedTest,
+  failedUnitFile,
+  fastUnitSeed,
+  hintedSeed,
   inParallel,
   isHeavySeed,
   nextSeed,
@@ -14,6 +17,7 @@ import {
   passedTests,
   startsDemos,
   warmServer,
+  withoutTrace,
   probeShows,
   servedFiles,
   withoutReloadStamps,
@@ -431,4 +435,78 @@ test("W-1096: a seed worktree another live run holds is refused; a dead or missi
   expect(ownerConflict("99 /w/old", 7, alive)).toBeUndefined();
   expect(ownerConflict(undefined, 7, alive)).toBeUndefined();
   expect(ownerConflict("", 7, alive)).toBeUndefined();
+});
+
+test("fastUnitSeed adds --bail, anchors bare paths, and adds --no-isolate on parallel heavy seeds", () => {
+  const bare = seed({
+    command: ["bun", "test", "packages/emvb/src/a.test.ts", "-t", "packages/x"],
+  });
+  expect(fastUnitSeed(bare, 4).command).toEqual([
+    "bun",
+    "test",
+    "--bail",
+    "./packages/emvb/src/a.test.ts",
+    "-t",
+    "packages/x",
+  ]);
+  const heavy = seed({ command: ["bun", "test", "packages/emvb/src/admin"] });
+  expect(fastUnitSeed(heavy, 4).command).toEqual([
+    "bun",
+    "test",
+    "--bail",
+    "--no-isolate",
+    "--parallel=4",
+    "./packages/emvb/src/admin",
+  ]);
+  const nonBun = seed({ command: ["bun", "run", "lint"] });
+  expect(fastUnitSeed(nonBun, 4)).toBe(nonBun);
+});
+
+test("withoutTrace appends --trace=off to Playwright e2e commands unless already set", () => {
+  const e2e = seed({ command: ["bun", "run", "e2e", "e2e/a.e2e.ts", "--project=node"] });
+  expect(withoutTrace(e2e).command).toEqual([
+    "bun",
+    "run",
+    "e2e",
+    "e2e/a.e2e.ts",
+    "--project=node",
+    "--trace=off",
+  ]);
+  const withTrace = seed({ command: ["bun", "run", "e2e", "--trace=on"] });
+  expect(withoutTrace(withTrace)).toBe(withTrace);
+  const unit = seed({ command: ["bun", "test", "./a.test.ts"] });
+  expect(withoutTrace(unit)).toBe(unit);
+});
+
+test("failedUnitFile and hintedSeed narrow folder-wide unit seeds and whole-spec e2e seeds safely", () => {
+  const out = [
+    "packages/emvb/src/admin/a.test.ts:",
+    "(pass) fine [1ms]",
+    "packages/emvb/src/admin/b.test.ts:",
+    "(fail) catches bug [2ms]",
+  ].join("\n");
+  expect(failedUnitFile(out)).toBe("packages/emvb/src/admin/b.test.ts");
+  const folder = seed({ command: ["bun", "test", "./packages/emvb/src/admin"] });
+  expect(hintedSeed(folder, "packages/emvb/src/admin/b.test.ts")?.command).toEqual([
+    "bun",
+    "test",
+    "--bail",
+    "./packages/emvb/src/admin/b.test.ts",
+  ]);
+  // Hint outside the seed's folder is rejected.
+  expect(hintedSeed(folder, "packages/emvb/src/core/c.test.ts")).toBeUndefined();
+  // Whole-spec warm e2e seed narrows to file:line; a seed with -g is left alone.
+  const spec = seed({ command: ["bun", "run", "e2e", "e2e/editing.e2e.ts", "--project=node"] });
+  expect(hintedSeed(spec, "e2e/editing.e2e.ts:42")?.command).toEqual([
+    "bun",
+    "run",
+    "e2e",
+    "e2e/editing.e2e.ts:42",
+    "--project=node",
+  ]);
+  expect(hintedSeed(spec, "e2e/other.e2e.ts:42")).toBeUndefined();
+  const filtered = seed({
+    command: ["bun", "run", "e2e", "e2e/editing.e2e.ts", "--project=node", "-g", "W-1"],
+  });
+  expect(hintedSeed(filtered, "e2e/editing.e2e.ts:42")).toBeUndefined();
 });

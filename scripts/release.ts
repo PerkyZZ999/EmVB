@@ -160,14 +160,22 @@ async function pack(version: string, out: string) {
   await mkdir(out, { recursive: true });
   const lines = [`Tarballs in ${out}:`];
   const publish: string[] = [];
-  for (const p of PACKAGES) {
-    await $`bun pm pack --destination ${out} --quiet`.cwd(join(ROOT, p.dir)).quiet();
-    const file = `${p.name.replace("@", "").replace("/", "-")}-${version}.tgz`;
-    const bytes = new Uint8Array(await Bun.file(join(out, file)).arrayBuffer());
-    const sha1 = createHash("sha1").update(bytes).digest("hex");
-    const sha512 = createHash("sha512").update(bytes).digest("base64");
-    lines.push(`  ${file}  sha1 ${sha1}  integrity sha512-${sha512}`);
-    publish.push(`npm publish ${join(out, file)} --access public`);
+  const packed = await Promise.all(
+    PACKAGES.map(async (p) => {
+      await $`bun pm pack --destination ${out} --quiet`.cwd(join(ROOT, p.dir)).quiet();
+      const file = `${p.name.replace("@", "").replace("/", "-")}-${version}.tgz`;
+      const bytes = new Uint8Array(await Bun.file(join(out, file)).arrayBuffer());
+      const sha1 = createHash("sha1").update(bytes).digest("hex");
+      const sha512 = createHash("sha512").update(bytes).digest("base64");
+      return {
+        line: `  ${file}  sha1 ${sha1}  integrity sha512-${sha512}`,
+        publish: `npm publish ${join(out, file)} --access public`,
+      };
+    }),
+  );
+  for (const item of packed) {
+    lines.push(item.line);
+    publish.push(item.publish);
   }
   const notes = join(out, "release-notes.md");
   await Bun.write(notes, releaseNotes(await Bun.file(join(ROOT, "CHANGELOG.md")).text(), version));

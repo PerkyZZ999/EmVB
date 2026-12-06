@@ -27,7 +27,14 @@ import type { z } from "zod";
 import { zodArb } from "../../packages/emvb/test/arbitraries/zod.ts";
 import { largeLayout } from "../bench-large.ts";
 import { createPlugin } from "../../packages/emvb/src/server/plugin.ts";
-import { CHROMIUM, publishPage, signInAndSetUp, startNodeDemo } from "./demo.ts";
+import {
+  buildNodeDemo,
+  CHROMIUM,
+  prepareIsolatedNodeDemo,
+  publishPage,
+  signInAndSetUp,
+  startNodeDemo,
+} from "./demo.ts";
 import triageFile from "./zap-triage.json";
 
 const ROOT = join(import.meta.dir, "../..");
@@ -149,7 +156,7 @@ export function plan(o: { base: string; quick: boolean; minutes: number }) {
                 context: "demo",
                 maxScanDurationInMins: o.minutes,
                 maxRuleDurationInMins: 4,
-                threadPerHost: 4,
+                threadPerHost: 8,
               },
               policyDefinition: { rules: DISABLED_RULES },
             },
@@ -304,17 +311,19 @@ if (import.meta.main) {
   const minutes = Number(arg("minutes") ?? 40);
   const quick = process.argv.includes("--quick");
   const data = join(out, "data");
+  const demoDir = join(out, "demo");
   const wrk = join(out, "wrk");
   const proxy = `http://127.0.0.1:${port + 2}`;
   await rm(data, { recursive: true, force: true });
+  await rm(demoDir, { recursive: true, force: true });
   await rm(wrk, { recursive: true, force: true });
   await mkdir(data, { recursive: true });
   await mkdir(wrk, { recursive: true });
   let code = 1;
   try {
-    if ((await run(["bun", "run", "demo:node:build"], ROOT, { EMVB_DEMO_DATA: data })) !== 0)
-      throw new Error("the node demo build failed");
-    const dev = await startNodeDemo("dev", port, data, join(out, "dev.log"));
+    const iso = await prepareIsolatedNodeDemo(demoDir);
+    if ((await buildNodeDemo(data, iso)) !== 0) throw new Error("the node demo build failed");
+    const dev = await startNodeDemo("dev", port, data, join(out, "dev.log"), ROOT, iso);
     const browser = await chromium.launch({ executablePath: CHROMIUM });
     let storageState: Awaited<ReturnType<BrowserContext["storageState"]>>;
     try {
@@ -329,7 +338,7 @@ if (import.meta.main) {
       await browser.close();
       await dev.stop();
     }
-    const prod = await startNodeDemo("prod", port + 1, data, join(out, "prod.log"));
+    const prod = await startNodeDemo("prod", port + 1, data, join(out, "prod.log"), ROOT, iso);
     const name = `emvb-zap-${port}`;
     const zap = Bun.spawn(containerCommand({ name, demoPort: port + 1, zapPort: port + 2, wrk }), {
       stdout: Bun.file(join(out, "zap-container.log")),
@@ -431,6 +440,7 @@ if (import.meta.main) {
     }
   } finally {
     await rm(data, { recursive: true, force: true });
+    await rm(demoDir, { recursive: true, force: true });
   }
   process.stdout.write(
     `zap: ${code === 0 ? "no alert outside the triage rules" : "alerts outside the triage rules, or the scan failed"}; ${((Date.now() - started) / 60_000).toFixed(1)} min; summary in ${join(out, "zap-summary.md")}\n`,

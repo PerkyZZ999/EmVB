@@ -135,12 +135,9 @@ export async function setupInBrowser(base: string): Promise<string> {
     for (let attempt = 1; ; attempt++) {
       // oxlint-disable-next-line no-await-in-loop -- one load after another
       await page.goto("/_emdash/admin/plugins/emvb/pages", { timeout: 180_000 });
-      // oxlint-disable-next-line no-await-in-loop -- same
-      await welcome.waitFor({ timeout: 15_000 }).catch(() => undefined);
-      // oxlint-disable-next-line no-await-in-loop -- same
-      if (await welcome.isVisible()) await welcome.click();
-      // oxlint-disable-next-line no-await-in-loop -- same
-      const shown = await action
+      // oxlint-disable-next-line no-await-in-loop -- race welcome against setup/ready (no 15 s sleep)
+      const shown = await welcome
+        .or(action)
         .or(ready)
         .first()
         .waitFor({ timeout: 60_000 })
@@ -150,6 +147,10 @@ export async function setupInBrowser(base: string): Promise<string> {
         );
       if (shown) break;
       if (attempt === 3) throw new Error("EmVB's setup screen didn't show after three loads");
+    }
+    if (await welcome.isVisible()) {
+      await welcome.click();
+      await action.or(ready).first().waitFor({ timeout: 60_000 });
     }
     if (await action.isVisible()) await action.click();
     await ready.waitFor({ timeout: 60_000 });
@@ -164,12 +165,11 @@ export async function setupInBrowser(base: string): Promise<string> {
 
 /** The published HTML of each page, read as a visitor (no session). */
 export async function renderPages(base: string, slugs: string[]): Promise<Record<string, string>> {
-  const out: Record<string, string> = {};
-  for (const slug of slugs) {
-    // oxlint-disable-next-line no-await-in-loop -- one page at a time on a dev server
-    const res = await fetch(`${base}/v/${slug}`);
-    // oxlint-disable-next-line no-await-in-loop -- same
-    out[slug] = `<!-- status ${res.status} -->\n${await res.text()}`;
-  }
-  return out;
+  const entries = await Promise.all(
+    slugs.map(async (slug): Promise<[string, string]> => {
+      const res = await fetch(`${base}/v/${slug}`);
+      return [slug, `<!-- status ${res.status} -->\n${await res.text()}`];
+    }),
+  );
+  return Object.fromEntries(entries);
 }

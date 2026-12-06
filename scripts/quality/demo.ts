@@ -4,14 +4,96 @@
  * round's (scripts/box-round.ts).
  */
 import type { BrowserContext, Page } from "@playwright/test";
-import { mkdir } from "node:fs/promises";
-import { join } from "node:path";
+import { existsSync, statSync } from "node:fs";
+import { mkdir, rm, symlink } from "node:fs/promises";
+import { join, resolve } from "node:path";
 
 const ROOT = join(import.meta.dir, "../..");
 export const CHROMIUM = process.env["EMVB_CHROMIUM"] ?? "/usr/bin/chromium";
 
 /** W-1179: `group` is the server's process group (its whole process tree), for its memory. */
 export type Demo = { base: string; stop: () => Promise<void>; group: number };
+
+const viteStamp = (dir: string) => {
+  const meta = join(dir, "deps", "_metadata.json");
+  return existsSync(meta) ? statSync(meta).mtimeMs : -1;
+};
+
+/**
+ * Copy-on-write seeds `target` from `source`'s warm Vite cache when `source` is newer, so a fresh
+ * dev server skips the 20–40 s / 3–4 GB Vite dependency optimisation spike.
+ */
+async function seedViteCacheDir(target: string, root = ROOT): Promise<void> {
+  const from = join(root, "demos/node/node_modules/.vite");
+  if (viteStamp(from) < 0 || viteStamp(target) >= viteStamp(from)) return;
+  await rm(target, { recursive: true, force: true });
+  await mkdir(join(target, ".."), { recursive: true });
+  await Bun.spawn(["cp", "-a", "--reflink=auto", from, target], {
+    stdout: "ignore",
+    stderr: "ignore",
+  }).exited;
+}
+
+const DEMO_COPIES = [
+  "astro.config.mjs",
+  "package.json",
+  "tsconfig.json",
+  "public",
+  "seed",
+  "src",
+  ".env",
+] as const;
+
+/**
+ * Prepares a lightweight isolated copy of `demos/node` at `dir` (copies tiny source/config files
+ * so Astro's `src/live.config.ts` root check resolves inside `dir`, symlinks `node_modules`, and
+ * gives the job its own `.astro/`, `.emdash/`, `dist/` and Vite cache). Jobs using this never
+ * touch `demos/node/`, so builds and dev servers run side by side safely.
+ */
+export async function prepareIsolatedNodeDemo(
+  dir: string,
+  root = ROOT,
+): Promise<{ cwd: string; viteCache: string }> {
+  const cwd = resolve(dir);
+  const srcDemo = join(root, "demos/node");
+  await rm(cwd, { recursive: true, force: true });
+  await mkdir(cwd, { recursive: true });
+  const toCopy = DEMO_COPIES.map((name) => join(srcDemo, name)).filter((p) => existsSync(p));
+  if (toCopy.length > 0) {
+    const cp = Bun.spawn(["cp", "-a", "--reflink=auto", ...toCopy, cwd], {
+      stdout: "ignore",
+      stderr: "pipe",
+    });
+    if ((await cp.exited) !== 0) {
+      const err = await new Response(cp.stderr).text();
+      throw new Error(`prepareIsolatedNodeDemo copy failed: ${err.trim()}`);
+    }
+  }
+  const nodeModules = join(srcDemo, "node_modules");
+  if (existsSync(nodeModules)) await symlink(nodeModules, join(cwd, "node_modules"));
+  const viteCache = join(cwd, ".vite");
+  await seedViteCacheDir(viteCache, root);
+  if (root !== ROOT && viteStamp(viteCache) < 0) await seedViteCacheDir(viteCache, ROOT);
+  return { cwd, viteCache };
+}
+
+/** Builds the node demo inside `cwd` (either `demos/node` or an isolated demo dir). */
+export async function buildNodeDemo(
+  data: string,
+  opts: { cwd?: string; viteCache?: string } = {},
+): Promise<number> {
+  const cwd = opts.cwd ?? join(ROOT, "demos/node");
+  return Bun.spawn(["bun", "x", "astro", "build"], {
+    cwd,
+    env: {
+      ...process.env,
+      EMVB_DEMO_DATA: data,
+      ...(opts.viteCache ? { EMVB_VITE_CACHE: opts.viteCache } : {}),
+    },
+    stdout: "inherit",
+    stderr: "inherit",
+  }).exited;
+}
 
 async function answers(url: string, seconds: number): Promise<boolean> {
   const until = Date.now() + seconds * 1000;
@@ -39,8 +121,17 @@ export async function startNodeDemo(
   data: string,
   log: string,
   root = ROOT,
+  opts: { cwd?: string; viteCache?: string } = {},
 ): Promise<Demo> {
   await mkdir(data, { recursive: true });
+  const cwd = opts.cwd ?? join(root, "demos/node");
+  const viteCache = opts.viteCache ?? process.env["EMVB_VITE_CACHE"];
+  if (mode === "dev" && viteCache) {
+    const resolvedCache = resolve(cwd, viteCache);
+    if (resolvedCache !== join(root, "demos/node/node_modules/.vite")) {
+      await seedViteCacheDir(resolvedCache, root);
+    }
+  }
   const command =
     mode === "dev"
       ? [
@@ -57,11 +148,12 @@ export async function startNodeDemo(
         ]
       : ["setsid", "bun", "./dist/server/entry.mjs"];
   const proc = Bun.spawn(command, {
-    cwd: join(root, "demos/node"),
+    cwd,
     env: {
       ...process.env,
       ASTRO_DEV_BACKGROUND: "1",
       EMVB_DEMO_DATA: data,
+      ...(viteCache ? { EMVB_VITE_CACHE: viteCache } : {}),
       HOST: "127.0.0.1",
       PORT: String(port),
     },
@@ -103,13 +195,30 @@ export async function signInAndSetUp(page: Page, base: string) {
       if (i === 5) throw error;
     }
   }
-  await page.goto(`${base}/_emdash/admin/plugins/emvb/pages`, { timeout: 120_000 });
   const welcome = page.getByRole("button", { name: "Get Started" });
-  await welcome.waitFor({ timeout: 15_000 }).catch(() => undefined);
-  if (await welcome.isVisible()) await welcome.click();
   const action = page.getByRole("button", { name: /^(Set up|Upgrade) EmVB$/ });
   const ready = page.locator('[data-emvb-setup="ready"]');
-  await action.or(ready).first().waitFor({ timeout: 120_000 });
+  // A cold dev server's first admin load can stall on "Loading EmDash...": reload up to 3 times.
+  for (let attempt = 1; ; attempt++) {
+    // oxlint-disable-next-line no-await-in-loop -- retries on cold admin stall
+    await page.goto(`${base}/_emdash/admin/plugins/emvb/pages`, { timeout: 120_000 });
+    // oxlint-disable-next-line no-await-in-loop -- race welcome against setup/ready (no 15 s sleep)
+    const shown = await welcome
+      .or(action)
+      .or(ready)
+      .first()
+      .waitFor({ timeout: 45_000 })
+      .then(
+        () => true,
+        () => false,
+      );
+    if (shown) break;
+    if (attempt === 3) throw new Error("EmVB setup screen did not load after 3 attempts");
+  }
+  if (await welcome.isVisible()) {
+    await welcome.click();
+    await action.or(ready).first().waitFor({ timeout: 60_000 });
+  }
   if (await action.isVisible()) await action.click();
   await ready.waitFor({ timeout: 60_000 });
 }
