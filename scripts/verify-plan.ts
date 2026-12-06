@@ -33,17 +33,37 @@ export type Job = {
   part?: number;
   /** W-1160: stopped (and failed) after this many minutes. */
   maxMinutes?: number;
+  /**
+   * Strict superset jobs: when any named job is in the same plan, this job is dropped with zero
+   * coverage loss (e.g. `box` when `a11y` runs `box-round --deep`).
+   */
+  supersededBy?: readonly string[];
+  /** Approximate duration in minutes, used by `orderPlan` to start longest critical-path jobs first. */
+  estMinutes?: number;
 };
 
 /**
- * W-1160: what each run takes. `verify` is today's day-to-day run and `release` what
- * `verify:release` adds (both unchanged); `quality` jobs are the generative tests (properties,
- * models, fuzzing), sized per profile; `nightly` and `weekly` the longer ones.
+ * W-1160: what each run takes. `dev` is the fast inner-loop gate (static checks + unit/Astro tests);
+ * `verify` is day-to-day; `release` what `verify:release` adds; `quality` the generative/budget
+ * checks; `nightly` and `weekly` the longer ones. `prod` is regular pre-merge/release confidence
+ * (`verify` + `release` + `quality`); `test` is everything together.
  */
-export type Tag = "verify" | "release" | "quality" | "nightly" | "weekly";
-export const PROFILES = ["pr", "quality", "nightly", "weekly", "battle"] as const;
+export type Tag = "dev" | "verify" | "release" | "quality" | "nightly" | "weekly";
+export const PROFILES = [
+  "dev",
+  "prod",
+  "test",
+  "pr",
+  "quality",
+  "nightly",
+  "weekly",
+  "battle",
+] as const;
 export type Profile = (typeof PROFILES)[number];
 const PROFILE_TAGS: Record<Profile, readonly Tag[]> = {
+  dev: ["dev"],
+  prod: ["verify", "release", "quality"],
+  test: ["verify", "release", "quality", "nightly", "weekly"],
   pr: ["verify", "quality"],
   quality: ["quality"],
   nightly: ["verify", "quality", "nightly"],
@@ -55,7 +75,7 @@ const PROFILE_TAGS: Record<Profile, readonly Tag[]> = {
 /**
  * The jobs of a run: no profile is today's `verify` (`--release`: `verify:release`); a profile
  * takes the jobs tagged with any of its tags, `--release` adding the release jobs. A weekly run
- * takes one `part`; battle takes every part.
+ * takes one `part`; battle and test take every part.
  */
 export function profileJobs(
   jobs: readonly Job[],
@@ -72,9 +92,50 @@ export function profileJobs(
   );
 }
 
-/** W-1160: runs per property: 100 for a pull request, 10,000 at night and for a release. */
+/**
+ * Drops any job whose `supersededBy` names a strict superset job already in `jobs`. Run after
+ * `--only`/`--skip` so skipping a superset keeps its subset and `--only` can still pick it.
+ */
+export function dedupeSuperseded(jobs: readonly Job[]): Job[] {
+  const names = new Set(jobs.map((j) => j.name));
+  return jobs.filter((job) => !(job.supersededBy ?? []).some((sup) => names.has(sup)));
+}
+
+/**
+ * Orders jobs longest-first (LPT) by `estMinutes`, hoisting prerequisites above the jobs that
+ * depend on them so long critical-path chains start at t=0. Ties preserve original plan order.
+ */
+export function orderPlan(jobs: readonly Job[]): Job[] {
+  const byName = new Map(jobs.map((j) => [j.name, j]));
+  const dependents = new Map<string, string[]>();
+  for (const job of jobs) {
+    for (const dep of job.after ?? []) {
+      dependents.set(dep, [...(dependents.get(dep) ?? []), job.name]);
+    }
+  }
+  const memo = new Map<string, number>();
+  const visiting = new Set<string>();
+  const weight = (name: string): number => {
+    const cached = memo.get(name);
+    if (cached !== undefined) return cached;
+    if (visiting.has(name)) return byName.get(name)?.estMinutes ?? 0;
+    visiting.add(name);
+    const own = byName.get(name)?.estMinutes ?? 0;
+    let best = own;
+    for (const child of dependents.get(name) ?? []) best = Math.max(best, weight(child) + 0.01);
+    visiting.delete(name);
+    memo.set(name, best);
+    return best;
+  };
+  return jobs
+    .map((job, index) => ({ job, index, weight: weight(job.name) }))
+    .toSorted((a, b) => b.weight - a.weight || a.index - b.index)
+    .map((entry) => entry.job);
+}
+
+/** W-1160: runs per property: 100 for a pull request, 10,000 at night, in battle and in test. */
 export const propertyRuns = (profile: Profile | undefined): number =>
-  profile === "nightly" || profile === "battle" ? 10_000 : 100;
+  profile === "nightly" || profile === "battle" || profile === "test" ? 10_000 : 100;
 
 /**
  * W-1160: the night's fast-check seed, the date as YYYYMMDD (local time), so every night tries

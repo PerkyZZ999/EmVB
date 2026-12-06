@@ -1,6 +1,8 @@
 import { expect, test } from "bun:test";
 import {
+  dedupeSuperseded,
   nightlySeed,
+  orderPlan,
   planProblems,
   previousRelease,
   profileJobs,
@@ -277,4 +279,54 @@ test("W-1160: summary.json has the run and, per job, result, duration, peak memo
     },
   ]);
   expect(JSON.parse(JSON.stringify(summary))).toEqual(summary);
+});
+
+test("dev, prod and test profiles select their expected job tiers and property run counts", () => {
+  const plan: Job[] = [
+    job("lint", 2, { tags: ["dev", "verify"] }),
+    job("unit", 3, { tags: ["dev", "verify"] }),
+    job("e2e-node", 8, { tags: ["verify"] }),
+    job("stock", 11, { tags: ["release"] }),
+    job("properties", 4, { tags: ["quality"] }),
+    job("fuzz", 4, { tags: ["nightly"] }),
+    job("soak", 4, { tags: ["weekly"], part: 1 }),
+  ];
+  expect(names(profileJobs(plan, "dev", false))).toEqual(["lint", "unit"]);
+  expect(names(profileJobs(plan, "prod", false))).toEqual([
+    "lint",
+    "unit",
+    "e2e-node",
+    "stock",
+    "properties",
+  ]);
+  expect(names(profileJobs(plan, "test", false))).toEqual(names(plan));
+  // Plain verify still takes only verify-tagged jobs (including dev+verify).
+  expect(names(profileJobs(plan, undefined, false))).toEqual(["lint", "unit", "e2e-node"]);
+  expect(propertyRuns("dev")).toBe(100);
+  expect(propertyRuns("prod")).toBe(100);
+  expect(propertyRuns("test")).toBe(10_000);
+});
+
+test("dedupeSuperseded drops strict subset jobs only when their superset is in the plan", () => {
+  const box = job("box", 5, { supersededBy: ["a11y"] });
+  const a11y = job("a11y", 5);
+  const seedsUnit = job("seeds-unit", 6, { supersededBy: ["seeds-all-unit"] });
+  const seedsAllUnit = job("seeds-all-unit", 6);
+  expect(names(dedupeSuperseded([box, a11y, seedsUnit, seedsAllUnit]))).toEqual([
+    "a11y",
+    "seeds-all-unit",
+  ]);
+  // Without the superset (e.g. prod or --skip a11y), the subset stays.
+  expect(names(dedupeSuperseded([box, seedsUnit]))).toEqual(["box", "seeds-unit"]);
+});
+
+test("orderPlan starts longest jobs first and hoists prerequisites above their dependents", () => {
+  const plan = [
+    job("lint", 1, { estMinutes: 0.1 }),
+    job("pack", 2, { estMinutes: 0.2 }),
+    job("stock", 10, { after: ["pack"], estMinutes: 4 }),
+    job("soak", 4, { estMinutes: 60 }),
+    job("e2e", 8, { estMinutes: 8 }),
+  ];
+  expect(names(orderPlan(plan))).toEqual(["soak", "e2e", "pack", "stock", "lint"]);
 });

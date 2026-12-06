@@ -64721,6 +64721,118 @@
         "EMVB_FUZZ_SAVE": "0"
       },
       "expect": "\\(fail\\).*elementor-import: every saved input still passes"
+    },
+    {
+      "id": "verify-profiles/dev-prod-test-runs",
+      "requirement": "W-1160",
+      "description": "propertyRuns drops the test profile to 100 runs instead of 10,000.",
+      "edits": [
+        {
+          "file": "scripts/verify-plan.ts",
+          "search": "  profile === \"nightly\" || profile === \"battle\" || profile === \"test\" ? 10_000 : 100;",
+          "replace": "  profile === \"nightly\" || profile === \"battle\" ? 10_000 : 100;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/verify-plan.test.ts"],
+      "expect": "\\(fail\\).*dev, prod and test profiles"
+    },
+    {
+      "id": "verify-profiles/dedupe-superseded-noop",
+      "requirement": "W-1160",
+      "description": "dedupeSuperseded stops dropping strict subset jobs when their superset is in the plan.",
+      "edits": [
+        {
+          "file": "scripts/verify-plan.ts",
+          "search": "  return jobs.filter((job) => !(job.supersededBy ?? []).some((sup) => names.has(sup)));",
+          "replace": "  return [...jobs];"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/verify-plan.test.ts"],
+      "expect": "\\(fail\\).*dedupeSuperseded"
+    },
+    {
+      "id": "verify-profiles/order-plan-ignores-est",
+      "requirement": "W-1160",
+      "description": "orderPlan sorts shortest jobs first instead of longest critical-path jobs first.",
+      "edits": [
+        {
+          "file": "scripts/verify-plan.ts",
+          "search": "    .toSorted((a, b) => b.weight - a.weight || a.index - b.index)",
+          "replace": "    .toSorted((a, b) => a.weight - b.weight || a.index - b.index)"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/verify-plan.test.ts"],
+      "expect": "\\(fail\\).*orderPlan"
+    },
+    {
+      "id": "verify-opt/greybox-runpool-drops-order",
+      "requirement": "W-1166",
+      "description": "runPool appends results in completion order instead of preserving input order.",
+      "edits": [
+        {
+          "file": "scripts/quality/greybox.ts",
+          "search": "        out[index] = await worker(items[index] as T);",
+          "replace": "        out.push(await worker(items[index] as T));"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/greybox.test.ts"],
+      "expect": "\\(fail\\).*runPool"
+    },
+    {
+      "id": "verify-opt/seeded-bug-fast-unit-no-anchor",
+      "requirement": "W-1096",
+      "description": "fastUnitSeed omits the ./ prefix on bare relative paths, letting bun test scan seed worktrees.",
+      "edits": [
+        {
+          "file": "scripts/seeded-bug.ts",
+          "search": "    if (root ? existsSync(join(root, part)) : /^(packages|scripts|test|examples)\\//.test(part))\n      return `./${part}`;",
+          "replace": "    if (root ? existsSync(join(root, part)) : /^(packages|scripts|test|examples)\\//.test(part))\n      return part;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/seeded-bug.test.ts"],
+      "expect": "\\(fail\\).*fastUnitSeed"
+    },
+    {
+      "id": "verify-opt/seeded-bug-without-trace-noop",
+      "requirement": "W-1096",
+      "description": "withoutTrace fails to append --trace=off to Playwright e2e seed commands.",
+      "edits": [
+        {
+          "file": "scripts/seeded-bug.ts",
+          "search": "  return { ...seed, command: [...seed.command, \"--trace=off\"] };",
+          "replace": "  return seed;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/seeded-bug.test.ts"],
+      "expect": "\\(fail\\).*withoutTrace"
+    },
+    {
+      "id": "verify-opt/seeded-bug-hinted-seed-ignores-hint",
+      "requirement": "W-1096",
+      "description": "hintedSeed ignores valid unit and e2e catcher hints.",
+      "edits": [
+        {
+          "file": "scripts/seeded-bug.ts",
+          "search": "  if (!hint) return undefined;\n  const [bin, verb, ...rest] = seed.command;",
+          "replace": "  if (hint !== undefined) return undefined;\n  const [bin, verb, ...rest] = seed.command;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/seeded-bug.test.ts"],
+      "expect": "\\(fail\\).*hintedSeed"
+    },
+    {
+      "id": "verify-opt/browsers-shards-missing-engine",
+      "requirement": "W-1172",
+      "description": "buildBrowserShards drops WebKit shards in full cross-browser mode.",
+      "edits": [
+        {
+          "file": "scripts/e2e-browsers.ts",
+          "search": "  return ([\"firefox\", \"webkit\"] as const).flatMap((engine) =>",
+          "replace": "  return ([\"firefox\"] as const).flatMap((engine) =>"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/e2e-browsers.test.ts"],
+      "expect": "\\(fail\\).*full mode partitions"
     }
   ]
 }

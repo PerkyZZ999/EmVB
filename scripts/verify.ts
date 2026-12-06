@@ -1,14 +1,24 @@
 /**
  * W-1096: one command for every gate, run side by side within a memory budget.
  *
+ *   bun run verify:dev        development inner loop: lint, format, typecheck, fallow, runtime,
+ *                             seed anchors, Astro tests, and full parallel unit test suite (~30 s)
+ *   bun run verify:prod       regular gate: verify + release + quality checks (e2e on both demos,
+ *                             prod builds, changed seeds, stock installs, upgrade matrix, pack,
+ *                             SBOM, box round, bench, visual look, contracts, 100-run properties)
+ *   bun run verify:test       full bug-hunting suite: everything together (verify + release +
+ *                             quality + nightly + all weekly parts, deduplicated and LPT-scheduled
+ *                             to finish in ~1 hour alongside the 60-minute soak)
  *   bun run verify            day to day: everything `bun run check` runs, the whole e2e suite on
  *                             both demos, and the seeded bugs of files changed since main
  *   bun run verify:release    a release: the same, with the seeded bugs changed since the last
  *                             release, plus e2e:prod, pack:smoke and the release tarballs, the stock
  *                             EmDash install smoke and the box round
  *
- *   bun run verify --profile pr|quality|nightly|weekly|battle   (W-1160; scripts verify:quality,
- *                             verify:nightly, verify:weekly, verify:battle)
+ *   bun run verify --profile dev|prod|test|pr|quality|nightly|weekly|battle   (W-1160)
+ *     dev      fast development checks: static gates + Astro + parallel unit tests
+ *     prod     verify + release + quality checks at 100 property runs
+ *     test     everything together (verify + release + quality + nightly + all weekly parts)
  *     pr       today's verify plus the generative tests (properties, models, fuzzing) at 100 runs
  *     quality  only the generative tests, at 100 runs
  *     nightly  today's verify plus the generative tests at 10,000 runs, seeded from the date
@@ -35,11 +45,13 @@
  */
 import { closeSync, existsSync, openSync, readFileSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
-import { availableParallelism } from "node:os";
+import { availableParallelism, totalmem } from "node:os";
 import { join, resolve } from "node:path";
 import { writeReport } from "./quality/report.ts";
 import {
+  dedupeSuperseded,
   nightlySeed,
+  orderPlan,
   planProblems,
   previousRelease,
   profileJobs,
@@ -79,14 +91,16 @@ if (profileOption !== undefined && !(PROFILES as readonly string[]).includes(pro
   throw new Error(`--profile must be one of ${PROFILES.join(", ")}`);
 }
 const profile = profileOption as Profile | undefined;
-const release = flag("release") || profile === "battle";
+const release = flag("release") || profile === "battle" || profile === "prod" || profile === "test";
+const allSuite = profile === "battle" || profile === "test";
 const version = (
   JSON.parse(readFileSync(join(ROOT, "packages/emvb/package.json"), "utf8")) as { version: string }
 ).version;
 const stamp = new Date().toISOString().replace(/[:.]/g, "-").slice(0, 19);
 const logs = resolve(option("logs") ?? join(ROOT, ".verify", stamp));
+const defaultBudgetGB = Math.max(24, Math.min(28, Math.floor((totalmem() / 2 ** 30) * 0.72)));
 const budget: Budget = {
-  memGB: Number(option("budget") ?? 24),
+  memGB: Number(option("budget") ?? defaultBudgetGB),
   // No more than the machine has: with half again as many, unit tests and unit seeds beside the
   // Cloudflare e2e slowed its editor loads past their timeouts (5 failures, 2026-11-21).
   cpu: Number(option("cpu") ?? availableParallelism()),
@@ -107,18 +121,22 @@ async function seedBase(): Promise<string | undefined> {
 
 const since = await seedBase();
 /**
- * e2e runs per demo (W-1096, measured on the 16-core machine): a node run (dev server, Chromium,
- * runner) holds about 4 GB (its dev server reaches 3–4 GB while Vite optimises dependencies), a
- * Cloudflare one (Vite, workerd) about 5.5 GB, and Cloudflare's suite is the longer one; two runs
- * each end about together. Each demo is its own job, so the node demo's memory goes to the next
- * jobs as soon as its runs end.
+ * e2e runs per demo (W-1096, measured on the 16-core machine): with warm reflinked Vite caches and
+ * traces off, a node shard holds ~2.3 GB resident and a Cloudflare shard ~3.2 GB resident. Regular
+ * runs use 4 shards per demo for minimum latency; full `test`/`battle` runs use 3 shards per demo
+ * so both demos bin-pack alongside the 60-minute soak and other heavy jobs within the memory budget.
  */
-const [nodeShards = 2, cfShards = nodeShards] = (option("e2e-shards") ?? "2,2")
+const defaultE2eShards = allSuite ? "3,3" : "4,4";
+const [nodeShards = 3, cfShards = nodeShards] = (option("e2e-shards") ?? defaultE2eShards)
   .split(",")
   .map(Number);
-const seedJobs = Number(option("seed-jobs") ?? 4);
-const seedLanes = Number(option("seed-lanes") ?? 2);
-const unitWorkers = Math.max(2, Math.min(8, Math.floor(availableParallelism() / 2)));
+const seedJobs = Number(
+  option("seed-jobs") ?? Math.max(4, Math.min(8, Math.floor(availableParallelism() / 2))),
+);
+const seedLanes = Number(
+  option("seed-lanes") ?? Math.max(2, Math.min(4, Math.floor(availableParallelism() / 4))),
+);
+const unitWorkers = Math.max(4, Math.min(12, availableParallelism() - 4));
 const seedSince = since ? ["--changed-since", since] : [];
 const seedCache = release && since ? ["--cache"] : [];
 const seedsWhat = since ? `changed since ${since.slice(0, 12)}` : "all";
@@ -136,19 +154,22 @@ const e2eJob = (platform: "node" | "cloudflare", shards: number, perRunGB: numbe
     "--port-base",
     "4811",
   ],
+  excludes:
+    platform === "node" ? ["e2e-prod-node", "browsers-public"] : ["e2e-prod-cf", "browsers-public"],
   memGB: Math.ceil(shards * perRunGB + 2),
-  cpu: shards * 1.5,
+  cpu: Math.ceil(shards * 1.5),
+  estMinutes: platform === "node" ? (shards >= 4 ? 8 : 10) : shards >= 4 ? 9.5 : 12,
 });
 
-// Caps from the 2026-11-21 runs: each job's resident peak plus 10–30 % (a dev server reaches
-// 3.3 GB while Vite optimises dependencies). Longest jobs first.
+// Caps calibrated from measured cgroup peaks on the 16-core machine with warm reflinked Vite
+// caches. `orderPlan` sorts longest critical-path jobs first using `estMinutes`.
 const jobs: Job[] = [
-  e2eJob("cloudflare", cfShards, 5),
-  e2eJob("node", nodeShards, 4.5),
+  e2eJob("cloudflare", cfShards, 3.2),
+  e2eJob("node", nodeShards, 2.3),
   {
     name: "seeds-e2e",
     title: `seeded bugs on the demos (${seedsWhat}), ${seedLanes} warm lanes`,
-    // --jobs 2 keeps every lane in a worktree, away from this checkout's servers and builds.
+    // --jobs >= 2 keeps every lane in a worktree, away from this checkout's servers and builds.
     command: [
       "bun",
       "scripts/seeded-bug.ts",
@@ -157,12 +178,14 @@ const jobs: Job[] = [
       "--kind",
       "e2e",
       "--jobs",
-      "2",
+      String(Math.max(2, seedLanes)),
       "--e2e-lanes",
       String(seedLanes),
     ],
-    memGB: seedLanes * 5 + 2,
-    cpu: seedLanes * 2,
+    memGB: Math.ceil(seedLanes * 2.5 + 2),
+    cpu: Math.ceil(seedLanes * 1.25),
+    supersededBy: ["seeds-all-e2e"],
+    estMinutes: 4,
   },
   {
     // Unit seeds need little memory and none of the demos' ports; they go wherever they fit.
@@ -178,11 +201,11 @@ const jobs: Job[] = [
       "--jobs",
       String(seedJobs),
     ],
-    // 1.6: folder-wide seeds also run the kits' tests; 0.5 GB a lane hit the OOM killer at 4 GB, and 1.6 peaked at 5.9.
-    memGB: Math.ceil(seedJobs * 1.5 + 2),
-    // Its lanes, plus bun test --parallel=4 for a folder-wide seed.
-    cpu: seedJobs + 4,
+    memGB: Math.ceil(seedJobs + 2),
+    cpu: seedJobs,
     short: true,
+    supersededBy: ["seeds-all-unit"],
+    estMinutes: 1,
   },
   {
     name: "unit",
@@ -192,6 +215,7 @@ const jobs: Job[] = [
       "bun",
       "test",
       `--parallel=${unitWorkers}`,
+      "--no-isolate",
       `--timings=${join(ROOT, ".verify", "bun-timings.json")}`,
       "--update-timings",
       "./packages",
@@ -199,9 +223,11 @@ const jobs: Job[] = [
       "./test",
       "./examples",
     ],
-    memGB: Math.ceil(unitWorkers * 0.5),
-    cpu: unitWorkers,
+    memGB: Math.ceil(unitWorkers * 0.55 + 1),
+    cpu: Math.min(8, unitWorkers),
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.6,
   },
   {
     name: "astro",
@@ -210,8 +236,19 @@ const jobs: Job[] = [
     memGB: 2,
     cpu: 1,
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.1,
   },
-  { name: "lint", title: "oxlint", command: ["bun", "run", "lint"], memGB: 2, cpu: 2, short: true },
+  {
+    name: "lint",
+    title: "oxlint",
+    command: ["bun", "run", "lint"],
+    memGB: 2,
+    cpu: 2,
+    short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.05,
+  },
   {
     name: "format",
     title: "oxfmt --check",
@@ -219,6 +256,8 @@ const jobs: Job[] = [
     memGB: 1,
     cpu: 1,
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.02,
   },
   {
     name: "types",
@@ -227,6 +266,8 @@ const jobs: Job[] = [
     memGB: 3,
     cpu: 2,
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.05,
   },
   {
     name: "fallow",
@@ -235,6 +276,8 @@ const jobs: Job[] = [
     memGB: 2,
     cpu: 2,
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.05,
   },
   {
     name: "runtime",
@@ -243,6 +286,8 @@ const jobs: Job[] = [
     memGB: 1,
     cpu: 1,
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.02,
   },
   {
     name: "anchors",
@@ -251,6 +296,8 @@ const jobs: Job[] = [
     memGB: 1,
     cpu: 1,
     short: true,
+    tags: ["dev", "verify"],
+    estMinutes: 0.02,
   },
 ];
 
@@ -265,33 +312,52 @@ const jobs: Job[] = [
         "run",
         "e2e:prod",
         `--project=${platform}-public`,
+        "--trace=off",
         `--output=test-results/prod-${platform}`,
       ],
-      // It builds its demo in this checkout: never beside that demo's other dev servers (e2e on
-      // it, and the box round on the node demo). Cloudflare's dev and production workerd share one
-      // local D1 file, and beside the e2e seed lanes a read hit SQLITE_BUSY (2 of 3 runs): alone.
-      excludes: platform === "node" ? ["e2e-node", "box"] : ["e2e-cf", "seeds-e2e"],
+      // It builds its demo in this checkout: never beside that demo's other dev servers (isolated
+      // quality demos no longer touch demos/node). Cloudflare's dev and prod workerd share local D1.
+      excludes:
+        platform === "node"
+          ? [
+              "e2e-node",
+              "browsers-public",
+              "browsers-editor",
+              "browsers-full",
+              "differential",
+              "sites",
+              "matrix",
+            ]
+          : [
+              "e2e-cf",
+              "seeds-e2e",
+              "seeds-all-e2e",
+              "browsers-public",
+              "differential",
+              "sites",
+              "matrix",
+            ],
       env: {
         CI: "1",
         EMVB_E2E_NODE_PORT: "6411",
         EMVB_E2E_CF_PORT: "6412",
         EMVB_E2E_NODE_PROD_PORT: "6421",
         EMVB_E2E_CF_PROD_PORT: "6422",
-        // Its dev server uses the demo's usual Vite cache, warm from the e2e runs (never beside
-        // them): a cold one took a Cloudflare dev server to 4.4 GB.
       },
-      // A build, a production server, a dev server and Chromium: 2.6–5.4 GB measured (node),
-      // up to 6.8 (Cloudflare, cold cache).
-      memGB: platform === "node" ? 7 : 9,
-      cpu: 3,
+      // Measured cgroup peak: 2.7 GB (node), 4.25 GB (Cloudflare).
+      memGB: platform === "node" ? 4 : 6,
+      cpu: 2,
+      short: true,
+      estMinutes: platform === "node" ? 3 : 3.5,
     })),
     {
       name: "pack",
       title: `pack:smoke and the ${version} tarballs`,
       command: ["bun", "scripts/release.ts", "pack", version, "--out", tarballs],
       memGB: 2,
-      cpu: 1,
+      cpu: 2,
       short: true,
+      estMinutes: 0.05,
     },
     {
       name: "stock",
@@ -303,24 +369,25 @@ const jobs: Job[] = [
         tarballs,
         "--logs",
         join(logs, "stock"),
-        // Two sites at a time: each runs a dev server, a build and Chromium.
+        // Three sites at a time finishes all 6 sites in 2 waves while fitting beside other jobs.
         "--parallel",
-        "2",
+        "3",
       ],
       after: ["pack"],
-      // 9.4–11.6 GB measured for two sites at a time.
-      memGB: 13,
+      memGB: 10,
       cpu: 4,
+      short: true,
+      estMinutes: 3.5,
     },
     {
       name: "box",
       title: "box round: axe, overflow and console on the node demo",
       command: ["bun", "scripts/box-round.ts", "--logs", join(logs, "box"), "--port", "6511"],
-      // Its node demo dev server must not run beside a node demo build.
-      excludes: ["e2e-prod-node"],
-      env: { EMVB_VITE_CACHE: "node_modules/.vite-box" },
-      memGB: 7,
+      memGB: 6,
       cpu: 2,
+      short: true,
+      supersededBy: ["a11y"],
+      estMinutes: 0.8,
     },
   ];
   // W-1181: the tarballs pack the same twice, a CycloneDX SBOM, the licence allowlist.
@@ -331,10 +398,69 @@ const jobs: Job[] = [
     memGB: 2,
     cpu: 1,
     short: true,
+    estMinutes: 0.1,
   });
   for (const job of releaseJobs) job.tags = ["release"];
   jobs.push(...releaseJobs);
 }
+
+/**
+ * Discovers generative test files strictly inside the workspace source directories (`./packages`,
+ * `./scripts`, `./test`, `./examples`) so Bun never scans worktree copies under `scratch/`.
+ * Splits `.fuzz.test.` into time-boxed `fuzz(...)` targets (which `fuzz` runs for 180 s each with
+ * the exact same `EMVB_FC_SEED`) and `fcParams()` adversarial tests.
+ */
+function discoverGenerativeFiles() {
+  const roots = ["packages", "scripts", "test", "examples"] as const;
+  const scan = (kind: "property" | "model" | "fuzz") => {
+    const out: string[] = [];
+    const glob = new Bun.Glob(`**/*.${kind}.test.{ts,tsx}`);
+    for (const dir of roots) {
+      if (!existsSync(join(ROOT, dir))) continue;
+      for (const file of glob.scanSync({ cwd: join(ROOT, dir) })) {
+        out.push(`./${dir}/${file}`);
+      }
+    }
+    return out.toSorted();
+  };
+  const properties = scan("property");
+  const models = scan("model");
+  const fuzzAll = scan("fuzz");
+  const fuzzBoxed: { file: string; targets: number }[] = [];
+  const fuzzFc: string[] = [];
+  for (const file of fuzzAll) {
+    const text = readFileSync(join(ROOT, file), "utf8");
+    const count = (text.match(/\bfuzz\(/g) ?? []).length;
+    if (count > 0) fuzzBoxed.push({ file, targets: count });
+    else fuzzFc.push(file);
+  }
+  // Multi-target files (e.g. svg.fuzz.test.ts: 2 x 180 s = 360 s) start first under --parallel=6.
+  const fuzzBoxedSorted = fuzzBoxed
+    .toSorted((a, b) => b.targets - a.targets || a.file.localeCompare(b.file))
+    .map((entry) => entry.file);
+  // Put the heaviest property/model files first so --parallel=8 finishes longest-first.
+  const heavyOrder = [
+    "clipboard.property.test.ts",
+    "arrange.property.test.ts",
+    "server.model.test.ts",
+    "json-schema.property.test.ts",
+    "render.property.test.ts",
+    "editor.model.test.ts",
+  ];
+  const rank = (file: string) => {
+    const idx = heavyOrder.findIndex((name) => file.endsWith(name));
+    return idx === -1 ? heavyOrder.length : idx;
+  };
+  const propertyAndModel = [...properties, ...models, ...fuzzFc].toSorted(
+    (a, b) => rank(a) - rank(b) || a.localeCompare(b),
+  );
+  return {
+    propertyAndModel,
+    fuzzBoxed: fuzzBoxedSorted,
+    fuzzAll: [...fuzzBoxedSorted, ...fuzzFc],
+  };
+}
+const genFiles = discoverGenerativeFiles();
 
 /**
  * W-1160: the generative tests (fast-check properties, models, fuzz targets: `*.property.test.ts`,
@@ -342,48 +468,52 @@ const jobs: Job[] = [
  * logged: random for a pull request, the date at night, so a failure replays from the summary.
  */
 const fcRuns = propertyRuns(profile);
-const nightly = profile === "nightly" || profile === "battle";
+const nightly = profile === "nightly" || profile === "battle" || profile === "test";
 const fcSeed = Number(
   option("fc-seed") ?? (nightly ? nightlySeed(new Date()) : Math.floor(Math.random() * 2 ** 31)),
 );
+const propertiesCommand = (includeFuzzBoxed: boolean) => [
+  "bun",
+  "test",
+  "--parallel=8",
+  "--no-isolate",
+  "--timeout",
+  String(nightly ? 20 * 60_000 : 60_000),
+  ...genFiles.propertyAndModel,
+  ...(includeFuzzBoxed ? genFiles.fuzzBoxed : []),
+];
 jobs.push({
   name: "properties",
   title: `property, model and fuzz tests, ${fcRuns} runs each, seed ${fcSeed}`,
-  // A path filter per kind; at 10,000 runs one property takes minutes, not bun's 5 s default.
-  command: [
-    "bun",
-    "test",
-    "--timeout",
-    String(nightly ? 20 * 60_000 : 60_000),
-    ".property.test.",
-    ".model.test.",
-    ".fuzz.test.",
-  ],
+  command: propertiesCommand(true),
   env: { EMVB_FC_RUNS: String(fcRuns), EMVB_FC_SEED: String(fcSeed) },
-  memGB: 3,
-  cpu: 1,
-  short: !nightly,
-  maxMinutes: nightly ? 90 : 15,
+  memGB: 6,
+  cpu: 6,
+  short: true,
+  maxMinutes: nightly ? 30 : 10,
   tags: ["quality"],
+  estMinutes: nightly ? 5.5 : 0.5,
 });
 
 /**
  * W-1166: at night, every fuzz target (`*.fuzz.test.ts`) in a time box with the night's seed, then
- * the grey-box fuzzer (W-1166b) on each target. A failure is saved to `test/corpus/<target>/`.
+ * the grey-box fuzzer (W-1166b) on each target in parallel. A failure is saved to `test/corpus/`.
  */
 jobs.push({
   name: "fuzz",
-  title: `fuzz targets 180 s each, then the grey-box fuzzer 120 s each, seed ${fcSeed}`,
+  title: `fuzz targets 180 s each (parallel), then grey-box fuzzer 120 s each (parallel), seed ${fcSeed}`,
   command: [
     "sh",
     "-c",
-    `bun test .fuzz.test. && bun scripts/quality/greybox.ts --all --seconds 120 --seed ${fcSeed}`,
+    `bun test --parallel=6 ${genFiles.fuzzAll.join(" ")} && bun scripts/quality/greybox.ts --all --seconds 120 --parallel 5 --seed ${fcSeed}`,
   ],
   env: { EMVB_FUZZ_SECONDS: "180", EMVB_FC_SEED: String(fcSeed) },
   memGB: 4,
-  cpu: 1,
-  maxMinutes: 75,
+  cpu: 5,
+  short: true,
+  maxMinutes: 30,
   tags: ["nightly"],
+  estMinutes: 10,
 });
 
 /**
@@ -404,11 +534,12 @@ jobs.push({
     "5011",
   ],
   env: { EMVB_E2E_NIGHTLY: "1" },
-  // One run per demo (4 and 5.5 GB) plus the restart spec's own node dev server.
-  memGB: 15,
+  memGB: 9,
   cpu: 3,
-  maxMinutes: 40,
+  short: true,
+  maxMinutes: 20,
   tags: ["nightly"],
+  estMinutes: 2,
 });
 
 /**
@@ -435,25 +566,25 @@ jobs.push({
   short: true,
   maxMinutes: 5,
   tags: ["quality"],
+  estMinutes: 0.15,
 });
 
 /**
  * W-1180: the performance budgets (scripts/quality/budgets.json) on every pull-request-size run,
- * the editor part on a node demo of its own (port 6611); Lighthouse on the node demo's production
- * build at night. Both run their node demo in this checkout: never beside a build of it.
+ * and Lighthouse on an isolated node demo's production build at night. Both use isolated demo
+ * folders so they never collide with demos/node builds or dev servers.
  */
 jobs.push(
   {
     name: "bench",
     title: "performance budgets: render, CSS, large page, image editor, editor",
-    command: ["bun", "scripts/quality/bench.ts", "--out", join(logs, "bench"), "--port", "6611"],
-    env: { EMVB_VITE_CACHE: "node_modules/.vite-bench" },
-    excludes: ["e2e-prod-node", "lighthouse"],
-    // A dev server and Chromium: about the box round's.
+    command: ["bun", "scripts/quality/bench.ts", "--out", join(logs, "bench"), "--port", "6631"],
     memGB: 6,
     cpu: 2,
-    maxMinutes: 20,
+    short: true,
+    maxMinutes: 15,
     tags: ["quality"],
+    estMinutes: 1,
   },
   {
     name: "lighthouse",
@@ -464,15 +595,14 @@ jobs.push(
       "--out",
       join(logs, "lighthouse"),
       "--port",
-      "6711",
+      "6731",
     ],
-    env: { EMVB_VITE_CACHE: "node_modules/.vite-lighthouse" },
-    // It builds the node demo in this checkout.
-    excludes: ["e2e-node", "e2e-prod-node", "box", "bench", "flaky-e2e"],
-    memGB: 7,
-    cpu: 3,
-    maxMinutes: 30,
+    memGB: 6,
+    cpu: 2,
+    short: true,
+    maxMinutes: 20,
     tags: ["nightly"],
+    estMinutes: 2,
   },
 );
 
@@ -496,10 +626,12 @@ jobs.push(
       join(logs, "flaky"),
     ],
     env: { EMVB_ORDER_SEED: String(orderSeed) },
-    memGB: Math.ceil(unitWorkers * 0.5) + 1,
-    cpu: unitWorkers,
-    maxMinutes: 20,
+    memGB: Math.ceil(unitWorkers * 0.55 + 1),
+    cpu: Math.min(8, unitWorkers),
+    short: true,
+    maxMinutes: 15,
     tags: ["nightly"],
+    estMinutes: 0.6,
   },
   {
     name: "flaky-e2e",
@@ -510,22 +642,26 @@ jobs.push(
       "e2e",
       "--repeat",
       "3",
+      "--shards",
+      "3",
       "--port-base",
       "4911",
       "--out",
       join(logs, "flaky"),
     ],
-    memGB: 7,
-    cpu: 2,
-    maxMinutes: 60,
+    memGB: 8,
+    cpu: 4,
+    short: true,
+    maxMinutes: 40,
     tags: ["nightly"],
+    estMinutes: 7,
   },
 );
 
 /**
  * W-1186: at night, the editor's accessibility check against axe on every element and the night's
- * generated layouts (no server), and the deep box round on a node demo of its own: every admin
- * screen and dialog and the editor's panels through axe in light, dark, French and the
+ * generated layouts (no server, 6 parallel tabs), and the deep box round on an isolated node demo:
+ * every admin screen and dialog and the editor's panels through axe in light, dark, French and the
  * pseudo-locale, forced colours, reduced motion, 320 px reflow and 400 % zoom, right to left.
  */
 jobs.push(
@@ -537,15 +673,19 @@ jobs.push(
       "scripts/quality/a11y-axe.ts",
       "--layouts",
       "200",
+      "--parallel",
+      "6",
       "--seed",
       String(fcSeed),
       "--out",
       join(logs, "a11y-axe"),
     ],
-    memGB: 3,
-    cpu: 1,
-    maxMinutes: 20,
+    memGB: 2,
+    cpu: 3,
+    short: true,
+    maxMinutes: 10,
     tags: ["nightly"],
+    estMinutes: 0.5,
   },
   {
     name: "a11y",
@@ -557,97 +697,117 @@ jobs.push(
       "--logs",
       join(logs, "a11y"),
       "--port",
-      "7011",
+      "7111",
     ],
-    env: { EMVB_VITE_CACHE: "node_modules/.vite-a11y" },
-    excludes: ["e2e-prod-node", "lighthouse"],
-    memGB: 7,
+    memGB: 6,
     cpu: 2,
-    maxMinutes: 45,
+    short: true,
+    maxMinutes: 25,
     tags: ["nightly"],
+    estMinutes: 2.5,
   },
 );
 
 /**
  * W-1172: other engines (Firefox, WebKit, Playwright's Chromium as the Edge stand-in, touch
- * phones) from the Playwright container (playwright.browsers.config.ts). Nightly: the production
- * pages on both demos, and the editor smoke, touch widgets and Bombadil's widget checks on the
- * node demo. Each has its own demo ports, container port and sign-in folder. The container's own
- * 8 GB cap is outside the job's scope, so it is counted in the job's memory.
+ * phones) from one Playwright container per job (`scripts/e2e-browsers.ts`), with independent
+ * shards running side by side and traces off.
  * W-1171: the differential (generated layouts in canvas, preview, page, export) at 40 layouts on
- * both demos, seeded with the night's seed.
+ * both demos in parallel (`scripts/e2e-full.ts`), seeded with the night's seed.
  */
-const ownPorts = (base: number, server: number) => ({
-  CI: "1",
-  EMVB_E2E_NODE_PORT: String(base),
-  EMVB_E2E_CF_PORT: String(base + 1),
-  EMVB_E2E_NODE_PROD_PORT: String(base + 10),
-  EMVB_E2E_CF_PROD_PORT: String(base + 11),
-  EMVB_E2E_AUTH_DIR: `e2e/.auth-${base}`,
-  EMVB_PW_SERVER_PORT: String(server),
-});
 jobs.push(
   {
     name: "browsers-public",
-    title: "production pages in Firefox, WebKit and Chromium (container), both demos",
-    command: ["bun", "run", "e2e:browsers:prod", "--output=test-results/browsers-public"],
-    env: ownPorts(6611, 3555),
+    title: "production pages in Firefox, WebKit and Chromium (container), both demos in parallel",
+    command: [
+      "bun",
+      "scripts/e2e-browsers.ts",
+      "--mode",
+      "public",
+      "--port-base",
+      "6611",
+      "--server-port",
+      "3555",
+      "--output",
+      "test-results/browsers-public",
+    ],
     // It builds both demos in this checkout, as e2e:prod does.
-    excludes: ["e2e-node", "e2e-cf", "e2e-prod-node", "e2e-prod-cf", "box", "seeds-e2e"],
-    memGB: 9 + 8,
+    excludes: [
+      "e2e-node",
+      "e2e-cf",
+      "e2e-prod-node",
+      "e2e-prod-cf",
+      "seeds-e2e",
+      "seeds-all-e2e",
+      "browsers-editor",
+      "browsers-full",
+      "differential",
+      "sites",
+      "matrix",
+    ],
+    memGB: 9,
     cpu: 4,
-    maxMinutes: 60,
+    maxMinutes: 30,
     tags: ["nightly"],
+    estMinutes: 7,
   },
   {
     name: "browsers-editor",
     title: "editor smoke, touch widgets and Bombadil's checks in every engine, node demo",
     command: [
       "bun",
-      "run",
-      "e2e:browsers",
-      "e2e/engines.e2e.ts",
-      "e2e/bombadil.e2e.ts",
-      "--project=node-*",
-      "--output=test-results/browsers-editor",
+      "scripts/e2e-browsers.ts",
+      "--mode",
+      "editor",
+      "--parallel",
+      "3",
+      "--port-base",
+      "6711",
+      "--server-port",
+      "3556",
+      "--output",
+      "test-results/browsers-editor",
     ],
-    env: { ...ownPorts(6711, 3556), EMVB_VITE_CACHE: "node_modules/.vite-browsers" },
     excludes: ["e2e-prod-node", "browsers-public"],
-    memGB: 5 + 8,
+    memGB: 8,
     cpu: 3,
-    maxMinutes: 45,
+    short: true,
+    maxMinutes: 20,
     tags: ["nightly"],
+    estMinutes: 1.5,
   },
   {
     name: "differential",
     title: `generated layouts in canvas, preview, page and export, 40 layouts, seed ${fcSeed}`,
     command: [
       "bun",
-      "run",
-      "e2e",
+      "scripts/e2e-full.ts",
+      "--shards",
+      "1",
+      "--port-base",
+      "6811",
       "e2e/parity.e2e.ts",
       "-g",
       "W-1171",
-      "--output=test-results/differential",
     ],
     env: {
-      ...ownPorts(6811, 3557),
-      EMVB_VITE_CACHE: "node_modules/.vite-differential",
       EMVB_DIFF_LAYOUTS: "40",
       EMVB_DIFF_SEED: String(fcSeed),
     },
     excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
-    memGB: 11,
+    memGB: 9,
     cpu: 3,
-    maxMinutes: 60,
+    short: true,
+    maxMinutes: 25,
     tags: ["nightly"],
+    estMinutes: 2.5,
   },
 );
 
 /**
- * W-1174: the editor and published screens compared by look (compat:look --screens), the base
- * commit's node demo beside this checkout's in one browser: on a pull-request-size run only the
- * screens the changed files draw, at night every screen. Two dev servers and Chromium.
+ * W-1174: the editor and published screens compared by look (compat:look --screens), both demos
+ * isolated from demos/node and captured in parallel: on a pull-request-size run only the screens
+ * the changed files draw, at night every screen.
  */
 jobs.push({
   name: "look",
@@ -660,45 +820,43 @@ jobs.push({
     "--out",
     join(logs, "look"),
   ],
-  env: { EMVB_VITE_CACHE: "node_modules/.vite-look" },
-  // Its head demo serves this checkout's demos/node: never beside a build of it.
-  excludes: ["e2e-prod-node", "lighthouse", "browsers-public"],
-  memGB: 11,
+  memGB: 9,
   cpu: 3,
-  maxMinutes: nightly ? 45 : 30,
+  short: true,
+  maxMinutes: nightly ? 25 : 15,
   tags: ["quality"],
+  estMinutes: 3,
 });
 
 /**
  * W-1184: at night, Bombadil explores as four of the eight personas (scripts/explore/campaigns.ts,
- * rotating night by night, so each comes round every other night), 10 minutes each, one after
- * another, each on a node demo of its own (a free port, a throwaway database). A violation is an
- * unverified finding: the job fails and its findings.md says how to replay it.
+ * rotating night by night, so each comes round every other night), 10 minutes each, in parallel on
+ * isolated node demos. A violation is an unverified finding: the job fails and its findings.md
+ * says how to replay it.
  */
 const explorePerNight = Number(option("explore-personas") ?? 4);
+const exploreParallel = Math.min(4, Math.max(1, explorePerNight));
 jobs.push({
   name: "explore",
-  title: `Bombadil exploration: ${explorePerNight} personas, 10 min each`,
+  title: `Bombadil exploration: ${explorePerNight} personas, 10 min each (${exploreParallel} parallel)`,
   command: [
     "bun",
     "scripts/explore/explore.ts",
     "nightly",
     "--per-night",
     String(explorePerNight),
+    "--parallel",
+    String(exploreParallel),
     "--seconds",
     "600",
     "--out",
     join(logs, "explore"),
   ],
-  env: { EMVB_VITE_CACHE: "node_modules/.vite-explore" },
-  // Its node demo dev server must not run beside a node demo build.
-  excludes: ["e2e-prod-node"],
-  // A node dev server (3–4 GB), the sign-in Chromium, Bombadil's Chromium.
-  memGB: 7,
-  cpu: 3,
-  // 10 minutes and about 1.5 to start and provision, per persona.
-  maxMinutes: explorePerNight * 12 + 10,
+  memGB: 12,
+  cpu: exploreParallel,
+  maxMinutes: Math.ceil(explorePerNight / exploreParallel) * 14 + 10,
   tags: ["nightly"],
+  estMinutes: Math.ceil(explorePerNight / exploreParallel) * 11.5,
 });
 
 /**
@@ -711,11 +869,13 @@ jobs.push(
     title: "every seeded bug without the demos, uncached",
     command: ["bun", "scripts/seeded-bug.ts", "--kind", "unit", "--jobs", String(seedJobs)],
     excludes: ["seeds-unit"],
-    memGB: Math.ceil(seedJobs * 1.5 + 2),
-    cpu: seedJobs + 4,
-    maxMinutes: 115,
+    memGB: Math.ceil(seedJobs + 2),
+    cpu: seedJobs,
+    short: true,
+    maxMinutes: 45,
     tags: ["weekly"],
     part: 1,
+    estMinutes: 5,
   },
   {
     name: "seeds-all-e2e",
@@ -726,17 +886,18 @@ jobs.push(
       "--kind",
       "e2e",
       "--jobs",
-      "2",
+      String(Math.max(2, seedLanes)),
       "--e2e-lanes",
       String(seedLanes),
     ],
     // The same lane ports and worktrees as seeds-e2e.
     excludes: ["seeds-e2e"],
-    memGB: seedLanes * 5 + 2,
-    cpu: seedLanes * 2,
-    maxMinutes: 115,
+    memGB: Math.ceil(seedLanes * 2.5 + 2),
+    cpu: Math.ceil(seedLanes * 1.25),
+    maxMinutes: 90,
     tags: ["weekly"],
     part: 2,
+    estMinutes: 25,
   },
 );
 /**
@@ -750,59 +911,65 @@ jobs.push({
   command: [
     "sh",
     "-c",
-    `bun scripts/quality/mutation.ts --seeds --jobs 4 --out ${join(logs, "mutation")} && bun scripts/quality/mutation.ts --concurrency 6 --out ${join(logs, "mutation")}`,
+    `bun scripts/quality/mutation.ts --seeds --jobs ${seedJobs} --out ${join(logs, "mutation")} && bun scripts/quality/mutation.ts --concurrency 4 --parallel-modules 2 --out ${join(logs, "mutation")}`,
   ],
   excludes: ["seeds-all-unit"],
   memGB: 8,
-  cpu: 6,
-  maxMinutes: 110,
+  cpu: 5,
+  short: true,
+  maxMinutes: 60,
   tags: ["weekly"],
   part: 3,
+  estMinutes: 8,
 });
-// W-1172: the whole dev-server suite in Firefox and WebKit on the node demo, one night a week.
+// W-1172: the whole dev-server suite in Firefox and WebKit on the node demo, sharded in parallel.
 jobs.push({
   name: "browsers-full",
   title: "whole e2e suite in Firefox and WebKit (container), node demo",
   command: [
     "bun",
-    "run",
-    "e2e:browsers",
-    "--project=node-firefox",
-    "--project=node-webkit",
-    "--output=test-results/browsers-full",
+    "scripts/e2e-browsers.ts",
+    "--mode",
+    "full",
+    "--shards",
+    "2",
+    "--parallel",
+    allSuite ? "2" : "4",
+    "--port-base",
+    "6911",
+    "--server-port",
+    "3558",
+    "--output",
+    "test-results/browsers-full",
   ],
-  env: { ...ownPorts(6911, 3558), EMVB_VITE_CACHE: "node_modules/.vite-browsers-full" },
-  memGB: 5 + 8,
-  cpu: 3,
-  maxMinutes: 115,
+  excludes: ["e2e-prod-node", "browsers-public"],
+  memGB: allSuite ? 9 : 12,
+  cpu: allSuite ? 3 : 4,
+  maxMinutes: 60,
   tags: ["weekly"],
   part: 3,
+  estMinutes: allSuite ? 14 : 9,
 });
 /**
  * W-1178: weekly part 1, the DAST scan: OWASP ZAP (container, no network but the demo's port)
- * against the node demo's production build, signed in, baseline + EmVB route inventory + active
- * scan (time box 40 min); an alert outside scripts/quality/zap-triage.json fails it. It builds
- * the node demo in this checkout.
+ * against an isolated node demo's production build, signed in, baseline + EmVB route inventory +
+ * active scan (time box 40 min); an alert outside scripts/quality/zap-triage.json fails it.
  */
 jobs.push({
   name: "zap",
   title: "ZAP baseline, API and signed-in active scan of the node production demo",
-  command: ["bun", "scripts/quality/zap.ts", "--out", join(logs, "zap"), "--port", "6811"],
-  env: { EMVB_VITE_CACHE: "node_modules/.vite-zap" },
-  excludes: ["e2e-node", "e2e-prod-node", "box", "bench", "flaky-e2e", "lighthouse"],
-  // The 4 GB container, the production server and Chromium.
-  memGB: 7,
-  cpu: 4,
-  maxMinutes: 70,
+  command: ["bun", "scripts/quality/zap.ts", "--out", join(logs, "zap"), "--port", "7211"],
+  memGB: 5,
+  cpu: 3,
+  maxMinutes: 60,
   tags: ["weekly"],
   part: 1,
+  estMinutes: 20,
 });
 /**
- * W-1170: the historical upgrade matrix, in weekly part 2 (beside the e2e seeds: 12 + 10 GB) and
- * every release. Each 1.x release's real site (the corpus `bun run check:upgrade fixtures` builds
- * once into .verify/upgrade-fixtures) upgraded straight, release by release, with EmDash,
- * interrupted and restored, then edited; any loss fails it. Two sites at a time, each a dev server
- * and Chromium: 19 runs in 18 minutes on the 16-core machine (2026-12-05).
+ * W-1170: the historical upgrade matrix, in weekly part 2 and every release. Each 1.x release's
+ * real site (.verify/upgrade-fixtures) upgraded straight, release by release, with EmDash,
+ * interrupted and restored, then edited; any loss fails it.
  */
 jobs.push({
   name: "upgrade",
@@ -814,21 +981,21 @@ jobs.push({
     "--logs",
     join(logs, "upgrade"),
     "--parallel",
-    "2",
+    allSuite ? "3" : "4",
   ],
-  memGB: 10,
+  memGB: allSuite ? 9 : 11,
   cpu: 4,
-  maxMinutes: 60,
+  maxMinutes: 45,
   tags: ["weekly", "release"],
   part: 2,
+  estMinutes: allSuite ? 8 : 6.5,
 });
 /**
- * W-1179: the soak (scripts/quality/soak.ts) in weekly part 1, beside the unit seeds and ZAP (8 +
- * 7 + 8 GB): an hour on a node dev server of its own (port 7411), its budgets in
- * scripts/quality/budgets.json. A release can ask for a long run, 1 to 24 hours:
- * `--soak-minutes 1440` (only when asked: it holds the machine and the heavy lock that long).
- * W-1185: the ecosystem fixtures (e2e/sites.e2e.ts) on both demos in weekly part 2, the blog at
- * 10,000 posts; it starts once the upgrade matrix leaves room beside the e2e seeds.
+ * W-1179: the soak (scripts/quality/soak.ts) in weekly part 1: an hour on an isolated node dev
+ * server (port 7411), its budgets in scripts/quality/budgets.json. A release can ask for a long
+ * run, 1 to 24 hours: `--soak-minutes 1440`.
+ * W-1185: the ecosystem fixtures (e2e/sites.e2e.ts) on both demos in parallel in weekly part 2,
+ * the blog at 10,000 posts (2,000 on Cloudflare).
  */
 const soakMinutes = Number(option("soak-minutes") ?? 60);
 if (!(soakMinutes >= 1 && soakMinutes <= 1440)) throw new Error("--soak-minutes must be 1 to 1440");
@@ -846,33 +1013,39 @@ jobs.push(
       "--port",
       "7411",
     ],
-    env: { EMVB_VITE_CACHE: "node_modules/.vite-soak" },
-    // Its node demo serves this checkout's demos/node: never beside a build of it.
-    excludes: ["e2e-prod-node", "lighthouse", "browsers-public"],
-    memGB: 8,
-    cpu: 3,
-    maxMinutes: soakMinutes + 30,
+    memGB: 7,
+    cpu: 2,
+    maxMinutes: soakMinutes + 20,
     tags: ["weekly"],
     part: 1,
+    estMinutes: soakMinutes + 1.5,
   },
   {
     name: "sites",
     title: "ecosystem fixtures on both demos, the blog at 10,000 posts (2,000 on Cloudflare)",
-    command: ["bun", "run", "e2e", "e2e/sites.e2e.ts", "--output=test-results/sites"],
+    command: [
+      "bun",
+      "scripts/e2e-full.ts",
+      "--shards",
+      "1",
+      "--port-base",
+      "7511",
+      "e2e/sites.e2e.ts",
+    ],
     env: {
-      ...ownPorts(7511, 3559),
       EMVB_E2E_NIGHTLY: "1",
       EMVB_SITES_POSTS: "10000",
       // Local D1 seeds posts too slowly for 10,000 in a night (over 20 minutes for a part).
       EMVB_SITES_POSTS_CLOUDFLARE: "2000",
-      EMVB_VITE_CACHE: "node_modules/.vite-sites",
     },
     excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
-    memGB: 10,
+    memGB: 9,
     cpu: 3,
-    maxMinutes: 90,
+    short: true,
+    maxMinutes: 45,
     tags: ["weekly"],
     part: 2,
+    estMinutes: 3.5,
   },
 );
 /**
@@ -884,25 +1057,26 @@ jobs.push({
   title: "pairwise matrix: one smoke per row, 3 engines, node and Cloudflare demos",
   command: [
     "bun",
-    "run",
-    "e2e:browsers",
-    "e2e/matrix.e2e.ts",
-    ...["node", "cloudflare"].flatMap((demo) =>
-      ["chromium", "firefox", "webkit"].map((engine) => `--project=${demo}-${engine}`),
-    ),
-    "--output=test-results/matrix",
+    "scripts/e2e-browsers.ts",
+    "--mode",
+    "matrix",
+    "--parallel",
+    "3",
+    "--port-base",
+    "7011",
+    "--server-port",
+    "3559",
+    "--output",
+    "test-results/matrix",
   ],
-  env: {
-    ...ownPorts(7011, 3559),
-    EMVB_E2E_NIGHTLY: "1",
-    EMVB_VITE_CACHE: "node_modules/.vite-matrix",
-  },
-  // Both dev demos (4 + 5.5 GB) and the browsers' container (8 GB).
-  memGB: 4 + 6 + 8,
-  cpu: 4,
-  maxMinutes: 90,
+  excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
+  memGB: 9,
+  cpu: 3,
+  short: true,
+  maxMinutes: 45,
   tags: ["weekly"],
   part: 1,
+  estMinutes: 2.5,
 });
 const weeklyParts = Math.max(1, ...jobs.map((j) => j.part ?? 1));
 const part =
@@ -913,9 +1087,16 @@ if (part !== undefined && !(part >= 1 && part <= weeklyParts)) {
 
 const only = list("only");
 const skipped = list("skip");
-const plan = profileJobs(jobs, profile, release, part).filter(
+const selected = profileJobs(jobs, profile, release, part).filter(
   (j) => (only.length === 0 || only.includes(j.name)) && !skipped.includes(j.name),
 );
+const plan = orderPlan(dedupeSuperseded(selected));
+// When `fuzz` runs in the same plan with the exact same EMVB_FC_SEED, its 180 s time-boxed fuzz()
+// targets strictly supersede the 60 s fuzz() pass inside `properties`; keep the fcParams() files.
+if (plan.some((j) => j.name === "fuzz")) {
+  const propJob = plan.find((j) => j.name === "properties");
+  if (propJob) propJob.command = propertiesCommand(false);
+}
 // Keep `after` and `excludes` to jobs in this run.
 for (const job of plan) {
   const names = new Set(plan.map((j) => j.name));
