@@ -62,4 +62,14 @@ describe("DAST findings (W-1178)", () => {
       expect({ collection, status: r.status }).toEqual({ collection, status: 404 });
     }
   });
+
+  test("data/export refuses a cursor EmDash's storage can't read with a 400 (ZAP-3)", async () => {
+    for (const cursor of ["x", "!!!", "e30", "a".repeat(1000)]) {
+      const r = await t.route("data/export", { user: admin, body: { store: "design", cursor } });
+      expect({ cursor: cursor.slice(0, 8), status: r.status }).toEqual({
+        cursor: cursor.slice(0, 8),
+        status: 400,
+      });
+    }
+  });
 });

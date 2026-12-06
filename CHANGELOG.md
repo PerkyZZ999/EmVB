@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **An Elementor export with an empty class variant imports instead of failing (W-1166).** A `null` entry in a global class's variants made the import stop with a script error; it is now skipped.
+- **Exporting EmVB data with a damaged page cursor answers 400 (W-1178).** A cursor EmDash couldn't read made the export route fail with a server error.
 - **Malformed saves of site styles and agent settings get a clear refusal (W-1178).** A site styles save or publish, or an agent settings save, that sent an empty revision or one longer than 128 characters made EmDash's storage throw, and the route answered 500 with a stack in the log. EmVB now refuses it with a 400 first. Found by the OWASP ZAP scan.
 - **Labelling accepted agent changes only works on EmVB entries (W-1178).** The editor's "changes accepted from a proposal" note took any collection: one that doesn't exist answered 500, and another collection's entries could get agent-log entries. It now answers 404 outside EmVB pages, theme parts and canvas collections, as the other proposal routes do.
 - **The install guide's site page route type-checks (W-1187).** Its example passed `decodeSlug()`'s possibly undefined result to `getEmDashEntry`, a type error in a strict Astro site; it now checks the slug first, as the node demo does.

@@ -64833,6 +64833,20 @@
       ],
       "command": ["bun", "test", "./scripts/e2e-browsers.test.ts"],
       "expect": "\\(fail\\).*full mode partitions"
+    },
+    {
+      "id": "W-1178/export-cursor-500",
+      "requirement": "W-1178",
+      "description": "The data export route passes a cursor EmDash can't decode straight through again: its InvalidCursorError reaches the route and it answers 500 instead of 400 (ZAP-3).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/emvb-data.ts",
+          "search": "        if (error instanceof Error && error.name === \"InvalidCursorError\")\n",
+          "replace": "        if (error instanceof Error && error.name === \"NoSuchError\")\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/dast-findings.test.ts"],
+      "expect": "\\(fail\\).*data/export refuses a cursor"
     }
   ]
 }

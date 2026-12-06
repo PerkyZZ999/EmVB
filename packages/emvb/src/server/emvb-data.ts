@@ -271,10 +271,14 @@ export const dataExportRoute: PluginRoute<z.infer<typeof ExportInput>> = {
   input: ExportInput,
   handler: async (ctx) => {
     const { store, cursor } = ctx.input;
-    const page = await storeOf(ctx, store).query({
-      limit: SPECS[store].page,
-      ...(cursor ? { cursor } : {}),
-    });
+    const page = await storeOf(ctx, store)
+      .query({ limit: SPECS[store].page, ...(cursor ? { cursor } : {}) })
+      .catch((error: unknown) => {
+        // ZAP-3: a cursor EmDash can't decode threw a 500. By name: older EmDash doesn't export the class.
+        if (error instanceof Error && error.name === "InvalidCursorError")
+          throw new PluginRouteError("INVALID_CURSOR", "This export cursor isn't valid.", 400);
+        throw error;
+      });
     return {
       rows: page.items.map(({ id, data }) => ({ id, data })),
       ...(page.hasMore && page.cursor ? { cursor: page.cursor } : {}),

@@ -13,6 +13,7 @@ export const FRENCH_ADMIN: Record<string, string> = {
   "No such page.": "Cette page n’existe pas.",
   "No such proposal.": "Cette proposition n’existe pas.",
   "No saved version to label.": "Aucune version enregistrée à nommer.",
+  "This export cursor isn't valid.": "Ce curseur d’exportation n’est pas valide.",
   "No such request.": "Cette demande n’existe pas.",
   "This site keeps up to {n} font files.": "Ce site conserve au plus {n} fichiers de police.",
   "No such font.": "Cette police n’existe pas.",
