@@ -207,7 +207,7 @@ async function unit(argv: string[], out: string) {
       "test",
       "--randomize",
       `--seed=${seed + i}`,
-      ...(parallel ? [`--parallel=${parallel}`, "--no-isolate"] : []),
+      ...(parallel ? [`--parallel=${parallel}`] : []),
       "--reporter=junit",
       `--reporter-outfile=${xml}`,
       ...targets,

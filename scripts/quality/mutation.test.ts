@@ -101,6 +101,14 @@ describe("mutation testing (W-1167)", () => {
     const [own] = seedManifest([{ ...seed, env: { EMVB_FC_SEED: "3" } }], MODULES);
     expect(own?.env).toEqual({ EMVB_FC_SEED: "3", EMVB_FC_RUNS: "100" });
     expect(new RegExp(derived?.expect ?? "$^").test("(fail) a test")).toBe(true);
+    // A seed only a left-out wall-time test catches stays out of the manifest.
+    const svg = MODULES.find((m) => m.name === "sanitize-svg-upload");
+    const timing = {
+      ...seed,
+      id: "W-988/prefixed-regex",
+      edits: [{ file: svg?.mutate[0] ?? "", search: "a", replace: "b" }],
+    };
+    expect(seedManifest([timing], MODULES)).toEqual([]);
   });
 
   test("Stryker runs the module's bun tests on Bun, incrementally, without Stryker's own break", () => {

@@ -1170,8 +1170,9 @@ export async function runScreens(options: {
         auth: join(work, "head-auth.json"),
       }),
     ]);
-    // Run up to 3 independent (base, head) worker pairs in parallel, capturing both sides together.
-    const workers = Math.max(1, Math.min(3, chosen.length));
+    // Run up to 2 independent (base, head) worker pairs in parallel, capturing both sides together.
+    // Three pairs pushed a demo dev server past 4 GB (OOM at a 12 GB cap, 2026-12-06).
+    const workers = Math.max(1, Math.min(2, chosen.length));
     let next = 0;
     await Promise.all(
       Array.from({ length: workers }, async () => {

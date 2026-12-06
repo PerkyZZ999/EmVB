@@ -566,7 +566,7 @@ export function nextSeed(queue: Seed[], heavyBusy: boolean): Seed | undefined {
 }
 
 /**
- * Adds `--bail` (and `--no-isolate` when parallel) and anchors bare relative file/folder paths
+ * Adds `--bail` and anchors bare relative file/folder paths
  * with `./` (so `bun test packages/foo.test.ts` opens the path directly instead of treating it as
  * a substring filter across the whole tree and `scratch/seed-worktrees/`). Purely an optimization:
  * callers fall back to `seed` as written if not caught.
@@ -590,7 +590,7 @@ export function fastUnitSeed(seed: Seed, workers: number, root?: string): Seed {
   });
   const extra: string[] = [];
   if (!anchored.includes("--bail")) extra.push("--bail");
-  if (par !== seed && !anchored.includes("--no-isolate")) extra.push("--no-isolate");
+  // No --no-isolate: files sharing a process leak DOM and globals, so a seed could "fail" for another file's reason.
   const changed = extra.length > 0 || anchored.some((p, i) => p !== parRest[i]);
   return changed ? { ...par, command: [bin, verb, ...extra, ...anchored] } : par;
 }

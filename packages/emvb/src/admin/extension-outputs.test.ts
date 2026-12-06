@@ -159,7 +159,14 @@ describe("useExtensionOutputs (W-1086)", () => {
       const id = nextTimerId++;
       const delay = Number.isFinite(Number(ms)) ? Math.max(0, Number(ms)) : 0;
       timers.push({ id, at: now + delay, fn: () => fn(...args) });
-      return id as unknown as ReturnType<typeof setTimeout>;
+      // Node's timer shape: under --no-isolate another file's socket may call .unref() on it.
+      const handle = {
+        unref: () => handle,
+        ref: () => handle,
+        hasRef: () => false,
+        [Symbol.toPrimitive]: () => id,
+      };
+      return handle as unknown as ReturnType<typeof setTimeout>;
     }) as typeof setTimeout;
     globalThis.clearTimeout = ((id: ReturnType<typeof setTimeout> | undefined) => {
       timers = timers.filter((t) => t.id !== Number(id));

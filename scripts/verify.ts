@@ -131,10 +131,12 @@ const [nodeShards = 3, cfShards = nodeShards] = (option("e2e-shards") ?? default
   .split(",")
   .map(Number);
 const seedJobs = Number(
-  option("seed-jobs") ?? Math.max(4, Math.min(8, Math.floor(availableParallelism() / 2))),
+  // Each seed job is a worktree running bun test or a demo build (2-3 GB): 4 fit their cap.
+  option("seed-jobs") ?? 4,
 );
 const seedLanes = Number(
-  option("seed-lanes") ?? Math.max(2, Math.min(4, Math.floor(availableParallelism() / 4))),
+  // A warm e2e lane is a demo dev server (up to 4 GB while it builds) plus a browser.
+  option("seed-lanes") ?? 2,
 );
 const unitWorkers = Math.max(4, Math.min(12, availableParallelism() - 4));
 const seedSince = since ? ["--changed-since", since] : [];
@@ -164,8 +166,9 @@ const e2eJob = (platform: "node" | "cloudflare", shards: number, perRunGB: numbe
 // Caps calibrated from measured cgroup peaks on the 16-core machine with warm reflinked Vite
 // caches. `orderPlan` sorts longest critical-path jobs first using `estMinutes`.
 const jobs: Job[] = [
-  e2eJob("cloudflare", cfShards, 3.2),
-  e2eJob("node", nodeShards, 2.3),
+  // Caps per run are measured peaks plus headroom (W-1160 run 2026-12-06: 14 jobs hit lower caps).
+  e2eJob("cloudflare", cfShards, 5),
+  e2eJob("node", nodeShards, 4.5),
   {
     name: "seeds-e2e",
     title: `seeded bugs on the demos (${seedsWhat}), ${seedLanes} warm lanes`,
@@ -182,7 +185,8 @@ const jobs: Job[] = [
       "--e2e-lanes",
       String(seedLanes),
     ],
-    memGB: Math.ceil(seedLanes * 2.5 + 2),
+    // Each warm lane holds a demo dev server plus a browser: ~3.5 GB, more while lanes build at once.
+    memGB: Math.ceil(seedLanes * 5 + 2),
     cpu: Math.ceil(seedLanes * 1.25),
     supersededBy: ["seeds-all-e2e"],
     estMinutes: 4,
@@ -215,7 +219,7 @@ const jobs: Job[] = [
       "bun",
       "test",
       `--parallel=${unitWorkers}`,
-      "--no-isolate",
+      // Isolated: --no-isolate halved the time but let files leak DOM and fake timers into each other (2026-12-06).
       `--timings=${join(ROOT, ".verify", "bun-timings.json")}`,
       "--update-timings",
       "./packages",
@@ -345,7 +349,7 @@ const jobs: Job[] = [
         EMVB_E2E_CF_PROD_PORT: "6422",
       },
       // Measured cgroup peak: 2.7 GB (node), 4.25 GB (Cloudflare).
-      memGB: platform === "node" ? 4 : 6,
+      memGB: platform === "node" ? 5 : 9,
       cpu: 2,
       short: true,
       estMinutes: platform === "node" ? 3 : 3.5,
@@ -476,7 +480,6 @@ const propertiesCommand = (includeFuzzBoxed: boolean) => [
   "bun",
   "test",
   "--parallel=8",
-  "--no-isolate",
   "--timeout",
   String(nightly ? 20 * 60_000 : 60_000),
   ...genFiles.propertyAndModel,
@@ -534,7 +537,7 @@ jobs.push({
     "5011",
   ],
   env: { EMVB_E2E_NIGHTLY: "1" },
-  memGB: 9,
+  memGB: 15,
   cpu: 3,
   short: true,
   maxMinutes: 20,
@@ -626,7 +629,7 @@ jobs.push(
       join(logs, "flaky"),
     ],
     env: { EMVB_ORDER_SEED: String(orderSeed) },
-    memGB: Math.ceil(unitWorkers * 0.55 + 1),
+    memGB: Math.ceil(unitWorkers * 0.8 + 1),
     cpu: Math.min(8, unitWorkers),
     short: true,
     maxMinutes: 15,
@@ -649,7 +652,7 @@ jobs.push(
       "--out",
       join(logs, "flaky"),
     ],
-    memGB: 8,
+    memGB: 12,
     cpu: 4,
     short: true,
     maxMinutes: 40,
@@ -699,7 +702,7 @@ jobs.push(
       "--port",
       "7111",
     ],
-    memGB: 6,
+    memGB: 10,
     cpu: 2,
     short: true,
     maxMinutes: 25,
@@ -795,7 +798,7 @@ jobs.push(
       EMVB_DIFF_SEED: String(fcSeed),
     },
     excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
-    memGB: 9,
+    memGB: 11,
     cpu: 3,
     short: true,
     maxMinutes: 25,
@@ -820,7 +823,7 @@ jobs.push({
     "--out",
     join(logs, "look"),
   ],
-  memGB: 9,
+  memGB: 16,
   cpu: 3,
   short: true,
   maxMinutes: nightly ? 25 : 15,
@@ -835,7 +838,8 @@ jobs.push({
  * says how to replay it.
  */
 const explorePerNight = Number(option("explore-personas") ?? 4);
-const exploreParallel = Math.min(4, Math.max(1, explorePerNight));
+// Each persona runs its own demo dev server (3-4 GB) and an instrumented Chrome (up to 2.5 GB).
+const exploreParallel = Math.min(2, Math.max(1, explorePerNight));
 jobs.push({
   name: "explore",
   title: `Bombadil exploration: ${explorePerNight} personas, 10 min each (${exploreParallel} parallel)`,
@@ -852,7 +856,7 @@ jobs.push({
     "--out",
     join(logs, "explore"),
   ],
-  memGB: 12,
+  memGB: 16,
   cpu: exploreParallel,
   maxMinutes: Math.ceil(explorePerNight / exploreParallel) * 14 + 10,
   tags: ["nightly"],
@@ -869,7 +873,8 @@ jobs.push(
     title: "every seeded bug without the demos, uncached",
     command: ["bun", "scripts/seeded-bug.ts", "--kind", "unit", "--jobs", String(seedJobs)],
     excludes: ["seeds-unit"],
-    memGB: Math.ceil(seedJobs + 2),
+    // The last seeds build a demo and drive Chromium (~2.5 GB each): OOM at 1.5 GB per job.
+    memGB: Math.ceil(seedJobs * 2.5 + 2),
     cpu: seedJobs,
     short: true,
     maxMinutes: 45,
@@ -892,7 +897,8 @@ jobs.push(
     ],
     // The same lane ports and worktrees as seeds-e2e.
     excludes: ["seeds-e2e"],
-    memGB: Math.ceil(seedLanes * 2.5 + 2),
+    // Each warm lane holds a demo dev server plus a browser: ~3.5 GB, more while lanes build at once.
+    memGB: Math.ceil(seedLanes * 5 + 2),
     cpu: Math.ceil(seedLanes * 1.25),
     maxMinutes: 90,
     tags: ["weekly"],
@@ -943,7 +949,7 @@ jobs.push({
     "test-results/browsers-full",
   ],
   excludes: ["e2e-prod-node", "browsers-public"],
-  memGB: allSuite ? 9 : 12,
+  memGB: 13,
   cpu: allSuite ? 3 : 4,
   maxMinutes: 60,
   tags: ["weekly"],
@@ -959,7 +965,7 @@ jobs.push({
   name: "zap",
   title: "ZAP baseline, API and signed-in active scan of the node production demo",
   command: ["bun", "scripts/quality/zap.ts", "--out", join(logs, "zap"), "--port", "7211"],
-  memGB: 5,
+  memGB: 7,
   cpu: 3,
   maxMinutes: 60,
   tags: ["weekly"],
@@ -983,7 +989,7 @@ jobs.push({
     "--parallel",
     allSuite ? "3" : "4",
   ],
-  memGB: allSuite ? 9 : 11,
+  memGB: 14,
   cpu: 4,
   maxMinutes: 45,
   tags: ["weekly", "release"],
@@ -1039,7 +1045,7 @@ jobs.push(
       EMVB_SITES_POSTS_CLOUDFLARE: "2000",
     },
     excludes: ["e2e-prod-node", "e2e-prod-cf", "browsers-public"],
-    memGB: 9,
+    memGB: 12,
     cpu: 3,
     short: true,
     maxMinutes: 45,

@@ -51,6 +51,10 @@ export const STRIPPED_FIELDS: Record<string, string> = {
 export const CANVAS_ONLY_CSS: Record<string, string> = {
   ".emvb-image-missing{display:revert;min-width:revert;min-height:revert;background:revert}":
     "an image without a usable source shows a grey 48 px placeholder on the canvas only",
+  ":is(.emvb-accordion:empty,.emvb-tabs:not(:has(.emvb-tab-panel)),.emvb-list:empty){min-height:revert;outline:revert}:is(.emvb-accordion:empty,.emvb-tabs:not(:has(.emvb-tab-panel)),.emvb-list:empty)::after{content:none}":
+    "an Accordion, Tabs or List with no items says so in a 48 px hint on the canvas only (W-130)",
+  ":is(.emvb-tab-panel:empty,.emvb-accordion-body:empty,.emvb-layout-section-inner:empty){min-height:revert;outline:revert}:is(.emvb-tab-panel:empty,.emvb-accordion-body:empty,.emvb-layout-section-inner:empty)::after{content:none}":
+    "an empty drop area shows a 48 px 'Drop elements here' box on the canvas only (W-128)",
 };
 
 /**

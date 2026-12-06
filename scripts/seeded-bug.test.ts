@@ -437,7 +437,7 @@ test("W-1096: a seed worktree another live run holds is refused; a dead or missi
   expect(ownerConflict("", 7, alive)).toBeUndefined();
 });
 
-test("fastUnitSeed adds --bail, anchors bare paths, and adds --no-isolate on parallel heavy seeds", () => {
+test("fastUnitSeed adds --bail and anchors bare paths, and keeps parallel heavy seeds isolated", () => {
   const bare = seed({
     command: ["bun", "test", "packages/emvb/src/a.test.ts", "-t", "packages/x"],
   });
@@ -454,7 +454,6 @@ test("fastUnitSeed adds --bail, anchors bare paths, and adds --no-isolate on par
     "bun",
     "test",
     "--bail",
-    "--no-isolate",
     "--parallel=4",
     "./packages/emvb/src/admin",
   ]);

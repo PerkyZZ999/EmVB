@@ -40,6 +40,8 @@ export type MutationModule = {
    * code (4x slower) before any mutant runs. Their regressions are the fuzz job's to catch.
    */
   skipTests?: string;
+  /** Seeds only those left-out tests catch: the manifest drops them (they would escape by design). */
+  skipSeeds?: string[];
 };
 
 const c = (path: string) => `${CORE}/${path}`;
@@ -153,6 +155,7 @@ export const MODULES: MutationModule[] = [
       "packages/emvb/test/fuzz/corpus-replay.test.ts",
     ],
     skipTests: "cost time in proportion to their size",
+    skipSeeds: ["W-988/prefixed-regex", "W-988/style-has-rescans"],
     floor: 65,
   },
   {
@@ -355,7 +358,7 @@ export function seedManifest(seeds: readonly Seed[], modules: readonly MutationM
       ...(seed.creates ?? []).map((e) => e.file),
     ]);
     const module = modules.find((m) => m.mutate.some((f) => files.has(f)));
-    if (!module) continue;
+    if (!module || module.skipSeeds?.includes(seed.id)) continue;
     out.push({
       ...seed,
       id: `${seed.id}@mutation`,
