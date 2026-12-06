@@ -38481,8 +38481,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/a11y/audit.ts",
-          "search": "    if (linked && !boxHasName(node)) {",
-          "replace": "    if (linked && !boxHasName(node) && node.id === \"\") {"
+          "search": "      if (empty.length > 0) {",
+          "replace": "      if (empty.length > 0 && node.id === \"\") {"
         }
       ],
       "command": [
@@ -64450,8 +64450,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/a11y/audit.ts",
-          "search": "    if (linked && !boxHasName(node)) {",
-          "replace": "    if (linked && !boxHasName(node) && node.id === \"\") {"
+          "search": "      if (empty.length > 0) {",
+          "replace": "      if (empty.length > 0 && node.id === \"\") {"
         }
       ],
       "command": [
@@ -64670,6 +64670,20 @@
         "./packages/emvb/src/admin/editor/canvas/vnode-react-attrs.test.tsx"
       ],
       "expect": "\\(fail\\).*W1171-4"
+    },
+    {
+      "id": "W-1186/box-link-name-hidden-device",
+      "requirement": "W-1186",
+      "description": "core/a11y: a linked box's text hidden on a device names its link again, so a box whose only text is hidden on Laptop passes the check while the published page has an empty link there.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/a11y/audit.ts",
+          "search": "    if (node.hiddenOn?.includes(seen.device) || node.audience) return false;",
+          "replace": "    if (node.audience) return false;"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/core/a11y/box-link-name.test.ts"],
+      "expect": "\\(fail\\).*W-1186"
     }
   ]
 }

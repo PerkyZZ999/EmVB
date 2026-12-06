@@ -6,7 +6,8 @@ import { boxBecomesLink } from "../render/extras.ts";
 import { MAX_SECTION_DEPTH } from "../render/section.ts";
 import { ICON_ANIMATION_LIMIT_MS, iconAnimationRuns } from "../icons/animation-runs.ts";
 import { someNode, updateNode } from "../tree-ops.ts";
-import { DEVICES } from "../theme/popup-rules.ts";
+import { DEVICES, type Device } from "../theme/popup-rules.ts";
+import { type AbArm, loneAbTests } from "../audience/variants.ts";
 import { loopContextNote } from "../theme/loop-context.ts";
 import type { ThemePartType } from "../theme/part-types.ts";
 import { hiddenOnEveryDevice } from "../design/devices.ts";
@@ -233,7 +234,14 @@ function largeText(node: LayoutNode, design: DesignSystem): boolean {
  * non-decorative image's alt, or an icon's or SVG's title. Bound and dynamic content counts, as
  * its text isn't known here; a binding of anything else (a box's own link, W-1186) doesn't.
  */
-function boxHasName(node: LayoutNode): boolean {
+function boxHasName(node: LayoutNode, seen?: Seen, inside = false): boolean {
+  // W-1186: with `seen`, only what renders on that device for that arm names it; an element
+  // with an audience may be left out for any visitor, so it never does.
+  if (seen && inside) {
+    const v = node.variant;
+    if (node.hiddenOn?.includes(seen.device) || node.audience) return false;
+    if (v && !seen.lone.has(v.test) && v.arm !== seen.arm) return false;
+  }
   if (node.type.startsWith("post-") || node.type === "loop" || node.type === "part-ref")
     return true;
   const props = node.props as Record<string, unknown>;
@@ -244,8 +252,11 @@ function boxHasName(node: LayoutNode): boolean {
       ? !decorative && says(node.type === "image" ? "alt" : "title")
       : ["text", "title", "label", "summary", "caption"].some(says);
   if (named) return true;
-  return isParentNode(node) && node.children.some(boxHasName);
+  return isParentNode(node) && node.children.some((child) => boxHasName(child, seen, true));
 }
+
+/** What a visitor sees: their device and their arm of every running A/B test (W-1186). */
+type Seen = { device: Device; arm: AbArm; lone: ReadonlySet<string> };
 
 /**
  * `panels` are the Section parts the page's mega menu items open (W-1126): what's inside a panel
@@ -295,6 +306,7 @@ export function auditPage(
   const carouselNames = DEVICES.map(() => new Set<string>());
   // W-1069: inside a menu item's dropdown, where a mega panel would open from a flyout.
   let inDropdown = false;
+  const lone = loneAbTests(layout);
   const walk = (node: LayoutNode, bg: string | undefined, color: string | undefined): void => {
     // W-413: an element hidden on every device (and what's inside it) is never shown or read.
     if (node !== layout.root && hiddenOnEveryDevice(node)) {
@@ -776,13 +788,26 @@ export function auditPage(
     const linked = node.bind?.["href"]
       ? boxBecomesLink({ ...node, props: { ...node.props, href: "/" } } as LayoutNode)
       : boxBecomesLink(node);
-    if (linked && !boxHasName(node)) {
-      add({
-        nodeId: node.id,
-        rule: "link-name",
-        severity: "error",
-        message: "This box is a link, but nothing inside it has text, so the link has no name.",
-      });
+    if (linked) {
+      // W-1186: judged per device the box shows on (Desktop when only Wide screen shows it) and
+      // per arm, like H1s. shortcut: every running test on the same arm, not each mix of arms;
+      // enumerate the mixes if boxes with several tests inside get reported.
+      const devices = DEVICES.filter((_, i) => shownOn[i]);
+      const v = node.variant;
+      const arms: AbArm[] = v && !lone.has(v.test) ? [v.arm] : ["a", "b"];
+      const empty = (devices.length > 0 ? devices : (["desktop"] as const)).filter((device) =>
+        arms.some((arm) => !boxHasName(node, { device, arm, lone })),
+      );
+      if (empty.length > 0) {
+        add({
+          nodeId: node.id,
+          rule: "link-name",
+          severity: "error",
+          message: boxHasName(node)
+            ? `This box is a link, but its text is hidden on ${empty.join(", ")} or shown only to some visitors, so there the link has no name.`
+            : "This box is a link, but nothing inside it has text, so the link has no name.",
+        });
+      }
     }
     // W-1069: a mega panel's toggle is named by its item's text ("Open Products", or the text
     // itself), so a vague one says nothing about what opens; and one in a dropdown is a whole

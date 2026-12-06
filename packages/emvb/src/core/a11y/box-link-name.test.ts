@@ -97,3 +97,67 @@ describe("W-798 a linked box needs something to name its link", () => {
     ).toBe(false);
   });
 });
+
+// W-1186 (found by scripts/quality/a11y-axe.ts): a name the page doesn't show is no name. Text
+// hidden on a device, or shown only to an audience or one running A/B arm, leaves the link empty
+// there, so it doesn't name the link; the box itself being hidden there is fine.
+describe("W-1186 a linked box's name must show wherever the link does", () => {
+  const go = (more: Record<string, unknown>) => ({
+    id: "tx000001",
+    type: "text",
+    props: { text: "Go" },
+    ...more,
+  });
+  const linked = (...children: unknown[]) => ({
+    props: { href: "/e" },
+    children,
+  });
+  test("text hidden on one device doesn't name the link", () => {
+    expect(flagged(linked(go({ hiddenOn: ["laptop"] })))).toBe(true);
+    // Shrunk from the nightly's layout 179: a titled icon hidden on laptop and desktop.
+    expect(flagged(linked({ ...icon({ title: "Star" }), hiddenOn: ["laptop", "desktop"] }))).toBe(
+      true,
+    );
+  });
+  test("text shown wherever the box is, or a second text on that device, names it", () => {
+    expect(
+      flagged({
+        ...linked(go({ hiddenOn: ["mobile"] })),
+        hiddenOn: ["mobile"],
+      }),
+    ).toBe(false);
+    expect(
+      flagged(
+        linked(go({ hiddenOn: ["mobile"] }), {
+          id: "tx000002",
+          type: "text",
+          props: { text: "Go" },
+          hiddenOn: ["desktop", "laptop", "tablet"],
+        }),
+      ),
+    ).toBe(false);
+  });
+  test("text only some visitors get doesn't name the link", () => {
+    expect(flagged(linked(go({ audience: { visitor: "new" } })))).toBe(true);
+    expect(
+      flagged(
+        linked(go({ variant: { test: "t", arm: "a" } }), {
+          ...icon({ decorative: true }),
+          variant: { test: "t", arm: "b" },
+        }),
+      ),
+    ).toBe(true);
+  });
+  test("each running arm with its own text, or a lone arm, names it", () => {
+    expect(
+      flagged(
+        linked(go({ variant: { test: "t", arm: "a" } }), {
+          ...go({ variant: { test: "t", arm: "b" } }),
+          id: "tx000002",
+        }),
+      ),
+    ).toBe(false);
+    // A test with only one arm isn't run: its element shows to everyone (W-625).
+    expect(flagged(linked(go({ variant: { test: "t", arm: "b" } })))).toBe(false);
+  });
+});
