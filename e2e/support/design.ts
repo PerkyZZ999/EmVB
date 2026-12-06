@@ -26,6 +26,7 @@ type DraftDoc = {
   design: DesignDoc;
   revision: string | null;
   publishedRevision: string | null;
+  unpublished: boolean;
 };
 
 /** The style draft the editor saves to (W-100); `loadDesign` reads the published design. */

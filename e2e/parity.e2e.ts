@@ -142,14 +142,14 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
   test.setTimeout(60_000 + layouts.length * 30_000);
   // The canvas shows the style draft and the page the published styles: alike only when equal.
   // Other specs on the shared demo can leave a style draft behind; publish it so both match.
-  // Nightly specs may save a new draft between our publish and the re-read: publish until it holds.
+  // (Draft and published styles are separate keys: their revisions never match, `unpublished` says.)
   let draft = await loadDraft(request);
-  for (let tries = 0; tries < 5 && draft.revision !== draft.publishedRevision; tries++) {
+  if (draft.unpublished) {
     await publishStyles(request, draft.publishedRevision);
     draft = await loadDraft(request);
   }
   const published = await loadDesign(request);
-  expect(draft.revision).toBe(draft.publishedRevision);
+  expect(draft.unpublished).toBe(false);
   const failures: string[] = [];
   for (const [index, layout] of layouts.entries()) {
     const slug = `diff-${DIFF_SEED}-${index}-${unique()}`;
