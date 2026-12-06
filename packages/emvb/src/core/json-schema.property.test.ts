@@ -30,14 +30,37 @@ function fromJsonSchema(schema: Record<string, unknown>): z.ZodType {
   }
 }
 
-const LAYOUT = fromJsonSchema(layoutJsonSchema());
+/**
+ * zod reads the `node` anyOf as a plain union, which parses a child under all 74 element branches
+ * before their `type` const rules 73 out: exponential in depth (1.4 s for one 19-node layout), so
+ * runs timed out under load. A branch whose `type` differs fails anyway: run only the one that
+ * matches, and anything else through the whole union. Same verdict, linear time.
+ */
+function dispatchOnType(layout: z.ZodType): z.ZodType {
+  const root = (layout as unknown as { shape: { root: z.ZodObject } }).shape.root;
+  const node = (root.shape["children"] as z.ZodArray).element;
+  // Children that are not the element union (a broken export) are left as they are.
+  if (!(node instanceof z.ZodUnion)) return layout;
+  // The container branch is a lazy: the schema refers back to it.
+  const typeOf = (o: z.core.$ZodType) =>
+    (((o instanceof z.ZodLazy ? o.unwrap() : o) as z.ZodObject).shape["type"] as z.ZodLiteral)
+      .value as string;
+  // oxlint-disable-next-line no-underscore-dangle -- a parse step lives on zod's internals
+  const byType = new Map(node.options.map((o) => [typeOf(o), o._zod.run]));
+  // oxlint-disable-next-line no-underscore-dangle -- same
+  const union = node._zod;
+  const all = union.run;
+  union.run = (payload, ctx) =>
+    (byType.get((payload.value as { type?: string } | null)?.type ?? "") ?? all)(payload, ctx);
+  return layout;
+}
+
+const LAYOUT = dispatchOnType(fromJsonSchema(layoutJsonSchema()));
 const DESIGN = fromJsonSchema(designJsonSchema());
 const issues = (schema: z.ZodType, doc: unknown) =>
   schema.safeParse(doc).error?.issues.slice(0, 3) ?? [];
 
-/** About 80 ms per layout through the read-back schema: a fifth of the runs. */
-const layoutRuns = Math.max(10, Math.ceil((fcParams().numRuns ?? 100) / 5));
-const SCHEMA_LEVEL_LAYOUT = new Set(["bad-id", "bad-prop", "newer-version"]);
+const SCHEMA_LEVEL_LAYOUT = ["bad-id", "bad-prop", "newer-version"] as const;
 
 describe("JSON Schema exports agree with the validators (W-1187)", () => {
   test("a valid layout passes the layout schema", () => {
@@ -46,23 +69,20 @@ describe("JSON Schema exports agree with the validators (W-1187)", () => {
         expect(validateLayout(layout).ok).toBe(true);
         expect(issues(LAYOUT, layout)).toEqual([]);
       }),
-      fcParams({ numRuns: layoutRuns }),
+      fcParams(),
     );
   });
 
   test("a layout broken at the schema level fails the layout schema too", () => {
     fc.assert(
-      fc.property(
-        invalidLayoutArb().filter((x) => SCHEMA_LEVEL_LAYOUT.has(x.mutation)),
-        ({ layout, mutation }) => {
-          expect(validateLayout(layout).ok).toBe(false);
-          expect({ mutation, passes: LAYOUT.safeParse(layout).success }).toEqual({
-            mutation,
-            passes: false,
-          });
-        },
-      ),
-      fcParams({ numRuns: layoutRuns }),
+      fc.property(invalidLayoutArb({}, SCHEMA_LEVEL_LAYOUT), ({ layout, mutation }) => {
+        expect(validateLayout(layout).ok).toBe(false);
+        expect({ mutation, passes: LAYOUT.safeParse(layout).success }).toEqual({
+          mutation,
+          passes: false,
+        });
+      }),
+      fcParams(),
     );
   });
 

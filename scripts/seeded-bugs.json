@@ -41262,7 +41262,7 @@
           "replace": "iframe { flex: none;"
         }
       ],
-      "command": ["bun", "run", "e2e", "e2e/canvas-field.e2e.ts", "--project=node"],
+      "command": ["bun", "run", "e2e", "e2e/canvas-field.e2e.ts", "--project=node", "-g", "W-920:"],
       "env": {
         "CI": "1"
       },
@@ -64684,6 +64684,20 @@
       ],
       "command": ["bun", "test", "./packages/emvb/src/core/a11y/box-link-name.test.ts"],
       "expect": "\\(fail\\).*W-1186"
+    },
+    {
+      "id": "W-1183/timeout-called-order-dependent",
+      "requirement": "W-1183",
+      "description": "The flaky ledger records a test that timed out under the loaded random-order run as order-dependent, which sends triage after shared state that isn't there.",
+      "edits": [
+        {
+          "file": "scripts/quality/flaky.ts",
+          "search": "            detail: f.timedOut\n",
+          "replace": "            detail: false\n"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/quality/flaky.test.ts"],
+      "expect": "\\(fail\\).*too slow, not order-dependent"
     }
   ]
 }

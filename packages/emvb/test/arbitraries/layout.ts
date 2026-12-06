@@ -258,8 +258,14 @@ const heading = (id: string): LayoutNode => ({
   props: { text: "x", level: 2 },
 });
 
-/** A valid layout broken in one controlled way (see LAYOUT_MUTATIONS). */
-export function invalidLayoutArb(options: LayoutArbOptions = {}): fc.Arbitrary<InvalidLayout> {
+/**
+ * A valid layout broken in one controlled way (see LAYOUT_MUTATIONS). `only` limits it to some
+ * mutations: cheaper than `.filter`, which builds and throws away every other case.
+ */
+export function invalidLayoutArb(
+  options: LayoutArbOptions = {},
+  only?: readonly LayoutMutation[],
+): fc.Arbitrary<InvalidLayout> {
   // fast-check reuses generated values while shrinking: every mapper below changes a copy.
   const base = layoutArb(options).map((layout) =>
     appendToRoot(structuredClone(layout), heading("extra001")),
@@ -300,44 +306,50 @@ export function invalidLayoutArb(options: LayoutArbOptions = {}): fc.Arbitrary<I
       } as LayoutNode;
       return done("nesting", { reason: pair.reason })(appendToRoot(copy, parent));
     });
-  return fc.oneof(
+  const cases: Record<
+    LayoutMutation,
+    fc.Arbitrary<InvalidLayout> | fc.WeightedArbitrary<InvalidLayout>
+  > = {
     // 24 refusal reasons against one case for each other mutation.
-    { arbitrary: nesting, weight: 6 },
-    base.map((orig) => {
+    nesting: { arbitrary: nesting, weight: 6 },
+    "duplicate-id": base.map((orig) => {
       const l = structuredClone(orig);
       (l.root.children.at(-1) as LayoutNode).id = l.root.id;
       return done("duplicate-id")(l);
     }),
-    base.map((orig) => {
+    "duplicate-html-id": base.map((orig) => {
       const l = structuredClone(orig);
       l.root.htmlId = "dup";
       (l.root.children.at(-1) as LayoutNode).htmlId = "dup";
       return done("duplicate-html-id")(l);
     }),
-    fc
+    "bad-id": fc
       .tuple(base, fc.constantFrom("x", "a b c d", "<img>", "", "x".repeat(25)))
       .map(([orig, id]) => {
         const l = structuredClone(orig);
         (l.root.children.at(-1) as LayoutNode).id = id;
         return done("bad-id")(l);
       }),
-    fc.tuple(base, fc.constantFrom<unknown>("2", null, {}, [], true)).map(([orig, level]) => {
-      const l = structuredClone(orig);
-      (l.root.children.at(-1) as { props: Record<string, unknown> }).props["level"] = level;
-      return done("bad-prop")(l);
-    }),
-    base.map((orig) => {
+    "bad-prop": fc
+      .tuple(base, fc.constantFrom<unknown>("2", null, {}, [], true))
+      .map(([orig, level]) => {
+        const l = structuredClone(orig);
+        (l.root.children.at(-1) as { props: Record<string, unknown> }).props["level"] = level;
+        return done("bad-prop")(l);
+      }),
+    "too-deep": base.map((orig) => {
       const l = structuredClone(orig);
       let node: LayoutNode = heading("deepleaf");
       for (let d = MAX_DEPTH; d >= 2; d--)
         node = { id: `deep${d}xx`, type: "container", props: {}, children: [node] } as LayoutNode;
       return done("too-deep")(appendToRoot(l, node));
     }),
-    base.map((l) =>
+    "newer-version": base.map((l) =>
       done("newer-version")({
         ...l,
         schemaVersion: LAYOUT_SCHEMA_VERSION + 1,
       } as unknown as Layout),
     ),
-  );
+  };
+  return fc.oneof(...(only ?? (Object.keys(cases) as LayoutMutation[])).map((m) => cases[m]));
 }

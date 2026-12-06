@@ -121,7 +121,7 @@ describe("clipboard text (W-1161)", () => {
       fc.property(
         headerArb,
         copiedNodeArb,
-        invalidLayoutArb().filter((x) => x.mutation === "bad-prop" || x.mutation === "bad-id"),
+        invalidLayoutArb({}, ["bad-prop", "bad-id"]),
         fc.constantFrom(
           "valid",
           "valid",

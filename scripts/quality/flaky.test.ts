@@ -111,6 +111,19 @@ describe("flakiness hunting (W-1183)", () => {
     ]);
   });
 
+  test("a timeout that passes in file order is reported as too slow, not order-dependent", () => {
+    const [timedOut] = junitCases(
+      `<testcase name="t1" classname="s" file="a.test.ts"><failure type="TimeoutError" message="test timed out" /></testcase>`,
+    );
+    expect(timedOut).toEqual({ file: "a.test.ts", name: "s > t1", failed: true, timedOut: true });
+    const [found] = classifyUnit(
+      [{ file: "a.test.ts", name: "s > t1", failed: true, timedOut: true, seed: 5 }],
+      [{ file: "a.test.ts", name: "s > t1", failed: false }],
+    );
+    expect(found?.class).toBe("flaky");
+    expect(found?.detail).toStartWith("timed out with bun test --randomize --seed=5");
+  });
+
   test("Playwright repeats group per test: some failed is flaky, all failed is a failure", () => {
     const spec = (title: string, statuses: string[]) => ({
       title,

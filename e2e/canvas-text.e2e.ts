@@ -45,7 +45,15 @@ test("the text being edited stays visible in the heading's colour (W-117)", asyn
   if (heading) heading.style = { color: "#123456" };
   const id = await createPage(request, text, layout);
   await openEditor(page, id, text);
-  await canvas(page).getByRole("heading", { name: text }).dblclick();
+  // A double-click whose second press drifts over the text drag-selects it on the canvas (the
+  // input layer selects by dragging, W1172-1); that highlight must not show through the field.
+  const box = await canvas(page).getByRole("heading", { name: text }).boundingBox();
+  if (!box) throw new Error("the heading has no box");
+  const y = box.y + box.height / 2;
+  await page.mouse.click(box.x + 4, y);
+  await page.mouse.down({ clickCount: 2 });
+  await page.mouse.move(box.x + box.width / 2, y, { steps: 4 });
+  await page.mouse.up({ clickCount: 2 });
   const field = overlay(page).getByRole("textbox", { name: "Edit text" });
   await expect(field).toBeVisible();
   const color = () => field.evaluate((el) => getComputedStyle(el).color);

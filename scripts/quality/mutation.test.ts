@@ -142,7 +142,10 @@ describe("mutation testing (W-1167)", () => {
     const line = strykerConfig(upload, join(ROOT, ".verify/mutation"), 6, "h").commandRunner
       .command;
     expect(line).toContain("-t '^(?!.*cost time in proportion to their size)' ./packages");
-    const run = Bun.spawnSync(["sh", "-c", line], { cwd: ROOT, stdout: "pipe", stderr: "pipe" });
+    // Run the line on the file that holds the wall-time tests only: with the module's fuzz tests
+    // it took over bun's 5 s in a loaded parallel run, and the pattern is what is under test.
+    const short = `${line.slice(0, line.indexOf(" ./packages"))} ./packages/emvb/src/core/sanitize/svg-upload.test.ts`;
+    const run = Bun.spawnSync(["sh", "-c", short], { cwd: ROOT, stdout: "pipe", stderr: "pipe" });
     const out = run.stderr.toString();
     expect(out).toMatch(/\d+ filtered out/);
     expect(out).not.toContain("cost time in proportion");

@@ -25,7 +25,8 @@ import { nightlySeed } from "../verify-plan.ts";
 const ROOT = join(import.meta.dir, "../..");
 const UNIT_PATHS = ["./packages", "./scripts", "./test", "./examples"];
 
-export type Case = { file: string; name: string; failed: boolean };
+/** `timedOut`: it failed on bun's per-test time limit, not an assertion. */
+export type Case = { file: string; name: string; failed: boolean; timedOut?: boolean };
 
 const unxml = (s: string) =>
   s
@@ -44,7 +45,13 @@ export function junitCases(xml: string): Case[] {
       [...(m[1] ?? "").matchAll(/(\w+)="([^"]*)"/g)].map((a) => [a[1], unxml(a[2] ?? "")]),
     );
     const name = [attrs["classname"], attrs["name"]].filter(Boolean).join(" > ");
-    cases.push({ file: attrs["file"] ?? "", name, failed: /<failure|<error/.test(m[3] ?? "") });
+    const body = m[3] ?? "";
+    cases.push({
+      file: attrs["file"] ?? "",
+      name,
+      failed: /<failure|<error/.test(body),
+      ...(/type="TimeoutError"/.test(body) ? { timedOut: true } : {}),
+    });
   }
   return cases;
 }
@@ -106,7 +113,11 @@ export function classifyUnit(
             id,
             kind: "unit-order",
             class: "flaky",
-            detail: `order-dependent: fails with bun test --randomize --seed=${f.seed}, passes in file order`,
+            // A timeout in the loaded random-order run that passes alone is a slow test, not an
+            // order dependence.
+            detail: f.timedOut
+              ? `timed out with bun test --randomize --seed=${f.seed} (a loaded parallel run), passes in file order: too slow, not order-dependent`
+              : `order-dependent: fails with bun test --randomize --seed=${f.seed}, passes in file order`,
           }
         : {
             id,
