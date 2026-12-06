@@ -235,7 +235,8 @@ function atomicStyle(
   if (BASE[type] && !only)
     variants.push({ meta: { breakpoint: "desktop", state: null }, props: BASE[type] });
   for (const def of only ?? classesOf(el, snap)) {
-    const own = Array.isArray(def.variants) ? def.variants : [];
+    // Untrusted export: a variant may be null or not an object (W1166-4).
+    const own = Array.isArray(def.variants) ? def.variants.filter((v): v is ClassVariant => isRecord(v)) : [];
     // Within a class, wider breakpoints first so narrower ones override them.
     variants.push(
       ...own.toSorted(

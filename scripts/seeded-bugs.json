@@ -64698,6 +64698,29 @@
       ],
       "command": ["bun", "test", "./scripts/quality/flaky.test.ts"],
       "expect": "\\(fail\\).*too slow, not order-dependent"
+    },
+    {
+      "id": "W-1166/elementor-null-variant",
+      "requirement": "W-1166",
+      "description": "A null class variant in an Elementor export throws in importElementor (W1166-4 fix reverted).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/core/import/elementor/atomic.ts",
+          "search": "def.variants.filter((v): v is ClassVariant => isRecord(v)) : [];",
+          "replace": "def.variants : [];"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/test/fuzz/corpus-replay.test.ts",
+        "-t",
+        "elementor-import"
+      ],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*elementor-import: every saved input still passes"
     }
   ]
 }
