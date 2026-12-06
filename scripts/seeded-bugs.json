@@ -64706,8 +64706,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/import/elementor/atomic.ts",
-          "search": "def.variants.filter((v): v is ClassVariant => isRecord(v)) : [];",
-          "replace": "def.variants : [];"
+          "search": "      ? def.variants.filter((v): v is ClassVariant => isRecord(v))\n",
+          "replace": "      ? def.variants\n"
         }
       ],
       "command": [

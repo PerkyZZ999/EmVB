@@ -9,9 +9,7 @@
         "settings": {
           "classes": {
             "$$type": "classes",
-            "value": [
-              "g-hero"
-            ]
+            "value": ["g-hero"]
           },
           "tag": {
             "$$type": "string",
@@ -25,9 +23,7 @@
             "settings": {
               "classes": {
                 "$$type": "classes",
-                "value": [
-                  "g-wrap"
-                ]
+                "value": ["g-wrap"]
               }
             },
             "elements": [
@@ -37,9 +33,7 @@
                 "settings": {
                   "classes": {
                     "$$type": "classes",
-                    "value": [
-                      "g-title"
-                    ]
+                    "value": ["g-title"]
                   },
                   "title": {
                     "$$type": "html",
@@ -91,9 +85,7 @@
                 "settings": {
                   "classes": {
                     "$$type": "classes",
-                    "value": [
-                      "g-btn"
-                    ]
+                    "value": ["g-btn"]
                   },
                   "text": {
                     "$$type": "html",
@@ -125,9 +117,7 @@
                 "settings": {
                   "classes": {
                     "$$type": "classes",
-                    "value": [
-                      "g-mobile-hide"
-                    ]
+                    "value": ["g-mobile-hide"]
                   },
                   "paragraph": {
                     "$$type": "string",
@@ -159,9 +149,7 @@
         "settings": {
           "classes": {
             "$$type": "classes",
-            "value": [
-              "g-grid"
-            ]
+            "value": ["g-grid"]
           }
         },
         "elements": [
@@ -290,9 +278,7 @@
             "settings": {
               "classes": {
                 "$$type": "classes",
-                "value": [
-                  "g-wide"
-                ]
+                "value": ["g-wide"]
               }
             },
             "elements": [
@@ -883,15 +869,7 @@
           ]
         }
       },
-      "order": [
-        "g-hero",
-        "g-title",
-        "g-wrap",
-        "g-grid",
-        "g-wide",
-        "g-btn",
-        "g-mobile-hide"
-      ]
+      "order": ["g-hero", "g-title", "g-wrap", "g-grid", "g-wide", "g-btn", "g-mobile-hide"]
     },
     "global_variables": {
       "data": {
