@@ -1,6 +1,6 @@
 import { dispatchPluginApiRequest, type UserInfo } from "emdash/internal/plugin-test-runtime";
 import { PLUGIN_ID } from "../../src/constants.ts";
-import type { createTestRuntime } from "./runtime.ts";
+import { DB_DIRTY_TABLES, type createTestRuntime } from "./runtime.ts";
 
 /**
  * How tests call a test runtime the way the site does (W-1176, W-1165): EmVB's plugin routes
@@ -22,7 +22,11 @@ export type Snapshot = Map<string, string[]>;
 export type Ignore = (table: string, row: Json) => boolean;
 
 export const changedTables = (a: Snapshot, b: Snapshot) =>
-  [...a.keys()].filter((k) => JSON.stringify(a.get(k)) !== JSON.stringify(b.get(k)));
+  [...a.keys()].filter((k) => {
+    const x = a.get(k) ?? [];
+    const y = b.get(k) ?? [];
+    return x.length !== y.length || x.some((row, i) => row !== y[i]);
+  });
 
 /**
  * EmDash's MCP endpoint audits every tool call and EmVB counts it against the caller's rate limit
@@ -34,6 +38,56 @@ export const MCP_BOOKKEEPING: Ignore = (table, row) =>
   (table === "options" && /ratelimit:|mcp:served/.test(String(row["name"] ?? "")));
 
 export type ToolCall = { success: boolean; data?: Json; error?: { code: string; message: string } };
+
+/** Maps each table to every other table a trigger or CASCADE foreign key on it can write to. */
+async function loadDeps(
+  db: {
+    selectFrom(t: string): { selectAll(): { execute(): Promise<Json[]> } };
+  },
+  tableList: readonly string[],
+): Promise<Map<string, Set<string>>> {
+  const map = new Map<string, Set<string>>();
+  const add = (from: string, to: string) => {
+    if (from === to) return;
+    (map.get(from) ?? map.set(from, new Set()).get(from))?.add(to);
+  };
+  const known = new Set(tableList);
+  const master = await db.selectFrom("sqlite_master").selectAll().execute();
+  for (const row of master) {
+    const sql = String(row["sql"] ?? "");
+    if (row["type"] === "trigger") {
+      const src = String(row["tbl_name"] ?? "");
+      for (const m of sql.matchAll(
+        /\b(?:into|update(?:\s+or\s+\w+)?|delete\s+from)\s+["`]?(\w+)["`]?\b/gi,
+      )) {
+        const dst = m[1] ?? "";
+        if (known.has(dst)) add(src, dst);
+      }
+    } else if (row["type"] === "table" && /cascade/i.test(sql)) {
+      const child = String(row["name"] ?? "");
+      for (const m of sql.matchAll(/\breferences\s+["`]?(\w+)["`]?\b/gi)) {
+        const parent = m[1] ?? "";
+        if (known.has(parent)) add(parent, child);
+      }
+    }
+  }
+  return map;
+}
+
+function expandDirty(seed: ReadonlySet<string>, graph: ReadonlyMap<string, Set<string>>) {
+  const out = new Set<string>(seed);
+  const stack = [...seed];
+  while (stack.length > 0) {
+    const cur = stack.pop() as string;
+    for (const nextTable of graph.get(cur) ?? []) {
+      if (!out.has(nextTable)) {
+        out.add(nextTable);
+        stack.push(nextTable);
+      }
+    }
+  }
+  return out;
+}
 
 /** `runtime` is a getter so a file can build the callers before its runtime exists. */
 export function callers(runtime: () => Runtime) {
@@ -95,25 +149,84 @@ export function callers(runtime: () => Runtime) {
     return result.data as Json;
   }
 
+  let lastDb: object | undefined;
   let tables: string[] | undefined;
+  let deps: Map<string, Set<string>> | undefined;
+  const cachedFull = new Map<string, string[]>();
+  const cachedMcpOptions: { rows?: string[] } = {};
+
   /** Every row of every table, as sorted JSON per table. */
   async function snapshot(ignore?: Ignore): Promise<Snapshot> {
     const db = runtime().db as unknown as {
       selectFrom(t: string): { selectAll(): { execute(): Promise<Json[]> } };
       introspection: { getTables(): Promise<{ name: string }[]> };
     };
-    tables ??= (await db.introspection.getTables()).map((table) => table.name);
-    const snap: Snapshot = new Map();
-    for (const name of tables) {
+    if (db !== lastDb) {
+      lastDb = db;
+      tables = undefined;
+      deps = undefined;
+      cachedFull.clear();
+      cachedMcpOptions.rows = undefined;
+    }
+    const dirty = DB_DIRTY_TABLES.get(db as object);
+    if (!tables || dirty?.has("*")) {
+      tables = (await db.introspection.getTables()).map((table) => table.name);
+      deps = await loadDeps(db, tables);
+    }
+    const mcpIgnore = ignore === MCP_BOOKKEEPING;
+    const customIgnore = ignore !== undefined && !mcpIgnore;
+    const fullScan = customIgnore || !dirty || dirty.has("*") || cachedFull.size === 0;
+    if (customIgnore) {
+      const snap: Snapshot = new Map();
+      for (const name of tables) {
+        // oxlint-disable-next-line no-await-in-loop -- one table at a time on one connection
+        const rows = await db.selectFrom(name).selectAll().execute();
+        snap.set(
+          name,
+          rows
+            .filter((row) => !ignore(name, row))
+            .map((row) => JSON.stringify(row))
+            .toSorted(),
+        );
+      }
+      return snap;
+    }
+    const expanded = fullScan ? undefined : expandDirty(dirty, deps ?? new Map());
+    const toQuery = fullScan
+      ? tables.filter((name) => !(mcpIgnore && name === "audit_logs"))
+      : tables.filter(
+          (name) =>
+            !(mcpIgnore && name === "audit_logs") &&
+            (expanded?.has(name) ||
+              !cachedFull.has(name) ||
+              (mcpIgnore && name === "options" && cachedMcpOptions.rows === undefined)),
+        );
+    for (const name of toQuery) {
       // oxlint-disable-next-line no-await-in-loop -- one table at a time on one connection
       const rows = await db.selectFrom(name).selectAll().execute();
-      snap.set(
-        name,
-        rows
-          .filter((row) => !ignore?.(name, row))
+      cachedFull.set(name, rows.map((row) => JSON.stringify(row)).toSorted());
+      if (name === "options") {
+        cachedMcpOptions.rows = rows
+          .filter((row) => !MCP_BOOKKEEPING(name, row))
           .map((row) => JSON.stringify(row))
-          .toSorted(),
-      );
+          .toSorted();
+      }
+    }
+    if (dirty) {
+      if (fullScan) {
+        dirty.clear();
+        if (mcpIgnore) dirty.add("audit_logs");
+      } else {
+        const keepAudit = mcpIgnore && expanded?.has("audit_logs");
+        dirty.clear();
+        if (keepAudit) dirty.add("audit_logs");
+      }
+    }
+    const snap: Snapshot = new Map();
+    for (const name of tables) {
+      if (mcpIgnore && name === "audit_logs") snap.set(name, []);
+      else if (mcpIgnore && name === "options") snap.set(name, cachedMcpOptions.rows ?? []);
+      else snap.set(name, cachedFull.get(name) ?? []);
     }
     return snap;
   }

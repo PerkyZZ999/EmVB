@@ -1189,7 +1189,7 @@ describe("content saves through EmDash × roles and co-editors (D-020, D-061, S-
         row.changes === "layout"
           ? { [FIELD[kind]]: twoHeadings() }
           : { title: `Renamed ${next()}`, [FIELD[kind]]: s1Page() };
-      const before = await snapshot();
+      const before = row.expect === "rejected" ? await snapshot() : undefined;
       const result = (await t.runtime.handleContentUpdate(COLLECTION[kind], id, {
         data,
         actor: { id: actor.id, role: actor.role },
@@ -1199,7 +1199,7 @@ describe("content saves through EmDash × roles and co-editors (D-020, D-061, S-
       } as never)) as { success: boolean; error?: { code: string } };
       if (row.expect === "rejected") {
         expect(result).toMatchObject({ success: false, error: { code: "SAVE_REJECTED" } });
-        expect(changedTables(before, await snapshot())).toEqual([]);
+        expect(changedTables(before as NonNullable<typeof before>, await snapshot())).toEqual([]);
       } else {
         expect(result).toMatchObject({ success: true });
         const after = await stored(kind, id);
@@ -1218,7 +1218,7 @@ describe("publishing an EmVB layout through EmDash × agent settings (D-055, W-1
         const id = await entry(row.collection);
         const allowed =
           row.allowedWhen === "always" || (settings.mcpEnabled && settings.publishPages);
-        const before = await snapshot();
+        const before = allowed ? undefined : await snapshot();
         const result = (await (
           t.runtime as unknown as {
             handleContentPublish(
@@ -1239,7 +1239,8 @@ describe("publishing an EmVB layout through EmDash × agent settings (D-055, W-1
           settings: label(settings),
           success: allowed,
         });
-        if (!allowed) expect(changedTables(before, await snapshot())).toEqual([]);
+        if (!allowed)
+          expect(changedTables(before as NonNullable<typeof before>, await snapshot())).toEqual([]);
       }
       await setAgents(ALL_ON);
     });
@@ -1253,7 +1254,7 @@ describe("layout writes through EmDash's own MCP content tools × agent settings
         await setAgents(settings);
         const id = await entry(row.collection);
         const allowed = row.allowedWhen === "always" || settings.mcpEnabled;
-        const before = await snapshot();
+        const before = allowed ? undefined : await snapshot();
         const result = (await t.runtime.handleContentUpdate(COLLECTION[row.collection], id, {
           data:
             row.changes === "title"
@@ -1266,7 +1267,8 @@ describe("layout writes through EmDash's own MCP content tools × agent settings
           settings: label(settings),
           success: allowed,
         });
-        if (!allowed) expect(changedTables(before, await snapshot())).toEqual([]);
+        if (!allowed)
+          expect(changedTables(before as NonNullable<typeof before>, await snapshot())).toEqual([]);
       }
       await setAgents(ALL_ON);
     });
@@ -1300,7 +1302,7 @@ describe("unpublishing and deleting an EmVB layout through EmDash × agent setti
         await setAgents(settings);
         const allowed =
           row.allowedWhen === "always" || (settings.mcpEnabled && settings.publishPages);
-        const before = await snapshot();
+        const before = allowed ? undefined : await snapshot();
         const result =
           row.action === "unpublish"
             ? await runtime().handleContentUnpublish(COLLECTION[row.collection], id, how)
@@ -1309,7 +1311,8 @@ describe("unpublishing and deleting an EmVB layout through EmDash × agent setti
           settings: label(settings),
           success: allowed,
         });
-        if (!allowed) expect(changedTables(before, await snapshot())).toEqual([]);
+        if (!allowed)
+          expect(changedTables(before as NonNullable<typeof before>, await snapshot())).toEqual([]);
       }
       await setAgents(ALL_ON);
     });

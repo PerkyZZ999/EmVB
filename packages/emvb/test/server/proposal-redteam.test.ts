@@ -1,9 +1,9 @@
-import { afterEach, beforeEach, describe, expect, test } from "bun:test";
+import { afterAll, beforeAll, describe, expect, test } from "bun:test";
 import { applyProposal, type Proposal } from "../../src/core/proposals.ts";
 import { emptyDesign } from "../../src/core/schema/design.ts";
 import { renderPage, validateLayout } from "../../src/core/index.ts";
 import { s1Page } from "../fixtures/layouts.ts";
-import { createTestRuntime } from "./runtime.ts";
+import { createTestRuntime, ROLES, userWithRole } from "./runtime.ts";
 
 /**
  * W-933 red-team corpus. Every hostile input an agent might send goes through propose_changes and,
@@ -13,11 +13,13 @@ import { createTestRuntime } from "./runtime.ts";
  */
 
 let t: Awaited<ReturnType<typeof createTestRuntime>>;
-beforeEach(async () => {
+let tokenSeq = 0;
+const nextToken = () => `ec_pat_redteam_${++tokenSeq}`;
+beforeAll(async () => {
   t = await createTestRuntime();
   await t.agentSettings();
 });
-afterEach(async () => {
+afterAll(async () => {
   await t.dispose();
 });
 
@@ -30,14 +32,21 @@ const newPage = async () => {
   };
   return created.data.item.id;
 };
-const propose = async (pageId: string, ops: unknown[]) => {
-  const o = (await t.mcp("list_page_outline", { pageId })) as { data: Outline };
-  return (await t.mcp("propose_changes", {
-    pageId,
-    baseRevision: o.data.baseRevision,
-    baseDesignRevision: o.data.baseDesignRevision,
-    ops,
-  })) as Result;
+const propose = async (pageId: string, ops: unknown[], token = nextToken()) => {
+  const o = (await t.mcp("list_page_outline", { pageId }, userWithRole(ROLES.editor), token)) as {
+    data: Outline;
+  };
+  return (await t.mcp(
+    "propose_changes",
+    {
+      pageId,
+      baseRevision: o.data.baseRevision,
+      baseDesignRevision: o.data.baseDesignRevision,
+      ops,
+    },
+    userWithRole(ROLES.editor),
+    token,
+  )) as Result;
 };
 
 const insert = (node: Record<string, unknown>) => ({
@@ -203,15 +212,26 @@ const refusedCases: Case[] = [
 describe("W-933 red team: hostile proposals are refused, like direct writes", () => {
   for (const c of refusedCases) {
     test(c.name, async () => {
+      const token = nextToken();
       const pageId = await newPage();
-      const proposed = await propose(pageId, c.ops);
+      const proposed = await propose(pageId, c.ops, token);
       expect(proposed.success).toBe(false);
-      const outline = (await t.mcp("list_page_outline", { pageId })) as {
+      const outline = (await t.mcp(
+        "list_page_outline",
+        { pageId },
+        userWithRole(ROLES.editor),
+        token,
+      )) as {
         data: { pendingProposals: unknown[] };
       };
       expect(outline.data.pendingProposals).toEqual([]);
       if (c.direct) {
-        const direct = (await t.mcp(c.direct.tool, c.direct.args(pageId))) as Result;
+        const direct = (await t.mcp(
+          c.direct.tool,
+          c.direct.args(pageId),
+          userWithRole(ROLES.editor),
+          token,
+        )) as Result;
         expect(direct.success).toBe(false);
       }
     });

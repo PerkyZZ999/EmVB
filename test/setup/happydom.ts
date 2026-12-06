@@ -1,5 +1,6 @@
 import { GlobalRegistrator } from "@happy-dom/global-registrator";
-import { afterEach, expect } from "bun:test";
+import { afterAll, afterEach, expect } from "bun:test";
+import { clearExtensions } from "../../packages/emvb/src/core/extensions/registry.ts";
 
 // Component tests run against the admin URL shape that plugin pages see in the browser.
 // W-850: happy-dom 21 stops loading iframe pages by default (an SSRF guard for untrusted HTML), so
@@ -60,6 +61,8 @@ export function failOnActWarnings(): void {
 }
 
 afterEach(failOnActWarnings);
+// Keep module-level extension registrations from leaking across files under `bun test --no-isolate`.
+afterAll(clearExtensions);
 
 // A failing matcher prints its values, and a happy-dom node reaches the whole window and React
 // fiber graph: one failed `expect(element).toBeNull()` printed gigabytes and got the desktop

@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import { act, createElement } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import {
@@ -144,10 +144,57 @@ describe("extensionNodesIn (W-1086)", () => {
 
 describe("useExtensionOutputs (W-1086)", () => {
   let root: Root | undefined;
+  const realSetTimeout = globalThis.setTimeout;
+  const realClearTimeout = globalThis.clearTimeout;
+  type Entry = { id: number; at: number; fn: () => void };
+  let now = 0;
+  let nextTimerId = 1;
+  let timers: Entry[] = [];
+
+  beforeEach(() => {
+    now = 0;
+    nextTimerId = 1;
+    timers = [];
+    globalThis.setTimeout = ((fn: (...args: unknown[]) => void, ms = 0, ...args: unknown[]) => {
+      const id = nextTimerId++;
+      const delay = Number.isFinite(Number(ms)) ? Math.max(0, Number(ms)) : 0;
+      timers.push({ id, at: now + delay, fn: () => fn(...args) });
+      return id as unknown as ReturnType<typeof setTimeout>;
+    }) as typeof setTimeout;
+    globalThis.clearTimeout = ((id: ReturnType<typeof setTimeout> | undefined) => {
+      timers = timers.filter((t) => t.id !== Number(id));
+    }) as typeof clearTimeout;
+  });
+
   afterEach(async () => {
     await act(async () => root?.unmount());
     root = undefined;
+    timers = [];
+    globalThis.setTimeout = realSetTimeout;
+    globalThis.clearTimeout = realClearTimeout;
   });
+
+  const advance = async (ms: number) => {
+    const target = now + ms;
+    await act(async () => {
+      for (;;) {
+        timers.sort((a, b) => a.at - b.at || a.id - b.id);
+        const next = timers[0];
+        if (!next || next.at > target) break;
+        timers.shift();
+        now = next.at;
+        next.fn();
+        // Flush async fetch + React state updates before checking newly scheduled timers.
+        // oxlint-disable-next-line no-await-in-loop -- step through virtual clock
+        await Promise.resolve();
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await Promise.resolve();
+        // oxlint-disable-next-line no-await-in-loop -- same
+        await Promise.resolve();
+      }
+      now = target;
+    });
+  };
 
   const tile = (text: string) => ({ id: "a0000001", type: "ext:kit/tile", props: { text } });
   const pageWith = (...children: unknown[]) => ({
@@ -178,8 +225,7 @@ describe("useExtensionOutputs (W-1086)", () => {
       latest: () => latest,
     };
   }
-  const settle = () =>
-    act(() => new Promise<void>((done) => setTimeout(done, EXTENSION_OUTPUTS_DEBOUNCE_MS + 80)));
+  const settle = () => advance(EXTENSION_OUTPUTS_DEBOUNCE_MS + 80);
 
   /** A fetcher that answers each asked element, or fails while `failing` is set. */
   function server() {
@@ -211,7 +257,13 @@ describe("useExtensionOutputs (W-1086)", () => {
     const { fetcher, asked } = server();
     const hook = await mountHook(fetcher, pageWith(tile("a")));
     // oxlint-disable-next-line no-await-in-loop -- keystrokes, one after another
-    for (const text of ["ab", "abc", "abcd"]) await hook.set(pageWith(tile(text)));
+    for (const text of ["ab", "abc", "abcd"]) {
+      // Simulate fast keystrokes (10 ms apart): 0 ms debounce fires, 300 ms debounce waits.
+      // oxlint-disable-next-line no-await-in-loop -- keystrokes, one after another
+      await advance(10);
+      // oxlint-disable-next-line no-await-in-loop -- keystrokes, one after another
+      await hook.set(pageWith(tile(text)));
+    }
     await settle();
     expect(asked).toEqual([['{"text":"abcd"}']]);
     expect(hook.outputs()).toEqual([keyOf("abcd")]);
@@ -224,7 +276,7 @@ describe("useExtensionOutputs (W-1086)", () => {
     await settle();
     expect(hook.outputs()).toEqual([]);
     state.failing = false;
-    await act(() => new Promise<void>((done) => setTimeout(done, EXTENSION_OUTPUTS_RETRY_MS)));
+    await advance(EXTENSION_OUTPUTS_RETRY_MS);
     await settle();
     expect(asked).toEqual([['{"text":"a"}'], ['{"text":"a"}']]);
     expect(hook.outputs()).toEqual([keyOf("a")]);
@@ -307,9 +359,7 @@ describe("useExtensionOutputs (W-1086)", () => {
     // oxlint-disable-next-line no-await-in-loop -- retries, one after another
     for (let n = 1; n <= 3; n++) {
       // oxlint-disable-next-line no-await-in-loop -- retries, one after another
-      await act(
-        () => new Promise<void>((done) => setTimeout(done, EXTENSION_OUTPUTS_RETRY_MS * n)),
-      );
+      await advance(EXTENSION_OUTPUTS_RETRY_MS * n);
       // oxlint-disable-next-line no-await-in-loop -- retries, one after another
       await settle();
     }

@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, test } from "bun:test";
+import { afterEach, beforeEach, describe, expect, test } from "bun:test";
 import {
   clearExtensions,
   defineExtension,
@@ -56,6 +56,7 @@ type Route = {
 };
 
 beforeEach(() => clearExtensions());
+afterEach(() => clearExtensions());
 
 describe("editor/extensions/render (W-1086)", () => {
   test("answers each element's checked output with its allowlisted classes", async () => {

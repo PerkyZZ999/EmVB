@@ -43,11 +43,13 @@ export function baselineFrom(diagnostics: { code: string; filename: string }[]):
     .map((rule) => ({ files: [...(byRule.get(rule) ?? [])].toSorted(), rules: { [rule]: "off" } }));
 }
 
-async function findings(config: Config) {
-  const temp = `${ROOT}.oxlintrc.baseline-tmp.json`;
+async function findings(config: Config, files?: readonly string[]) {
+  const temp = `${ROOT}.oxlintrc.baseline-tmp-${process.pid}.json`;
   await Bun.write(temp, JSON.stringify(config));
   try {
-    const out = await $`bunx oxlint -c ${temp} --format=json`.cwd(ROOT).nothrow().quiet();
+    const bin = `${ROOT}node_modules/.bin/oxlint`;
+    const targets = files && files.length > 0 ? [...files] : [];
+    const out = await $`${bin} -c ${temp} --format=json ${targets}`.cwd(ROOT).nothrow().quiet();
     return (
       JSON.parse(out.stdout.toString()) as {
         diagnostics: { code: string; filename: string }[];
@@ -61,9 +63,13 @@ async function findings(config: Config) {
 if (import.meta.main) {
   const config = (await Bun.file(CONFIG).json()) as Config;
   const kept = (config.overrides ?? []).filter((o) => !isBaselineEntry(o, BASELINE_PLUGINS));
-  const fresh = baselineFrom(await findings({ ...config, overrides: kept }));
   if (process.argv.includes("--check")) {
     const current = (config.overrides ?? []).filter((o) => isBaselineEntry(o, BASELINE_PLUGINS));
+    const listed = [...new Set(current.flatMap((o) => o.files))];
+    const exactOnly = listed.length > 0 && listed.every((f) => !/[*?[{]/.test(f));
+    const fresh = baselineFrom(
+      await findings({ ...config, overrides: kept }, exactOnly ? listed : undefined),
+    );
     const have = new Set(
       fresh.flatMap((o) => o.files.map((f) => `${Object.keys(o.rules)[0]} ${f}`)),
     );
@@ -80,6 +86,7 @@ if (import.meta.main) {
     // oxlint-disable-next-line no-console -- a CLI
     console.info("lint baseline: every entry still has a finding");
   } else {
+    const fresh = baselineFrom(await findings({ ...config, overrides: kept }));
     await Bun.write(CONFIG, JSON.stringify({ ...config, overrides: [...kept, ...fresh] }, null, 2));
     await $`bunx oxfmt ${CONFIG}`.cwd(ROOT).quiet();
     // oxlint-disable-next-line no-console -- a CLI

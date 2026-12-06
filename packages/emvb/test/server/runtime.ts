@@ -40,6 +40,23 @@ const bound = <T extends object>(target: T, key: PropertyKey) => {
 export type QueryFault = (sql: string) => Error | null;
 
 /**
+ * WeakMap tracking which SQLite tables received non-SELECT queries on a runtime's `db`, so
+ * `callers.ts` `snapshot()` only re-queries tables that could have changed (expanded transitively
+ * via sqlite_master triggers and CASCADE foreign keys). Any DDL or unrecognized SQL marks `"*"`.
+ */
+export const DB_DIRTY_TABLES = new WeakMap<object, Set<string>>();
+
+function recordSqlWrite(dirty: Set<string>, sql: string): void {
+  const trimmed = sql.trimStart();
+  if (/^select\b/i.test(trimmed)) return;
+  const table = trimmed.match(
+    /^(?:insert(?:\s+or\s+\w+)?\s+into|replace\s+into|update(?:\s+or\s+\w+)?|delete\s+from)\s+["`]?(\w+)["`]?\b/i,
+  )?.[1];
+  if (table) dirty.add(table);
+  else dirty.add("*");
+}
+
+/**
  * W-1169: makes database writes fail as SQLite does, with `code` (`SQLITE_BUSY`, `SQLITE_READONLY`,
  * `SQLITE_FULL`, `SQLITE_IOERR`…): only writes to `table` when given, and only after `skip` of them
  * went through, so a request that writes several times stops half way (a partial write).
@@ -80,6 +97,7 @@ function gated(
   dialect: Dialect,
   before: () => Promise<void> | undefined,
   fault: () => QueryFault | null,
+  onQuery?: (sql: string) => void,
 ): Dialect {
   // One holder at a time; holders release in the order they acquired.
   let held: Promise<void> = Promise.resolve();
@@ -101,7 +119,9 @@ function gated(
               const run = connection.executeQuery.bind(connection);
               connection.executeQuery = (query) => {
                 const error = fault()?.(query.sql);
-                return error ? Promise.reject(error) : run(query);
+                if (error) return Promise.reject(error);
+                onQuery?.(query.sql);
+                return run(query);
               };
             }
             return connection;
@@ -153,6 +173,7 @@ export async function createTestRuntime({
   // W-1168: races let `fc.scheduler` decide which pending database query runs next.
   let gate: (() => Promise<void>) | null = null;
   let fault: QueryFault | null = null;
+  const dirty = new Set<string>(["*"]);
   const runtime = await EmDashRuntime.create({
     // The runtime caches its database per entrypoint, so each test runtime gets its own.
     config: {
@@ -164,6 +185,7 @@ export async function createTestRuntime({
         createDialect({ url: ":memory:" }),
         () => gate?.(),
         () => fault,
+        (sql) => recordSqlWrite(dirty, sql),
       ),
     createStorage: null,
     sandboxEnabled: false,
@@ -173,6 +195,7 @@ export async function createTestRuntime({
     siteInfo: { url: "http://site.test" },
     ...(now ? { now } : {}),
   } as unknown as Parameters<typeof EmDashRuntime.create>[0]);
+  DB_DIRTY_TABLES.set(runtime.db as object, dirty);
   const schema = new SchemaRegistry(runtime.db);
   // W-497: `setUp: false` is a site before "Set up EmVB" (no pages collection).
   if (setUp) await createPagesCollection(schema);
@@ -207,10 +230,15 @@ export async function createTestRuntime({
     });
 
   /** Calls an EmVB MCP tool as EmDash's /_emdash/api/mcp does after its scope and role checks. */
-  const mcp = async (tool: string, input: unknown, user: UserInfo = userWithRole(ROLES.editor)) => {
+  const mcp = async (
+    tool: string,
+    input: unknown,
+    user: UserInfo = userWithRole(ROLES.editor),
+    token = "ec_pat_test",
+  ) => {
     const request = new Request("http://localhost/_emdash/api/mcp", {
       method: "POST",
-      headers: { "content-type": "application/json", authorization: "Bearer ec_pat_test" },
+      headers: { "content-type": "application/json", authorization: `Bearer ${token}` },
     });
     const run = runtime as unknown as {
       handlePluginMcpTool(

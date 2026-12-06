@@ -58,11 +58,12 @@ const shown = (el: Element) => !el.closest("[hidden], [data-closed]");
 export async function untilPopupClosed(): Promise<void> {
   await act(async () => {
     for (let waited = 0; waited < 2000; waited += 10) {
+      if (![...document.querySelectorAll('[role="option"], [role="listbox"]')].some(shown)) break;
       // oxlint-disable-next-line no-await-in-loop -- polls until the popup has closed
       await new Promise((resolve) => setTimeout(resolve, 10));
-      if (![...document.querySelectorAll('[role="option"], [role="listbox"]')].some(shown)) break;
     }
     // The focus manager and portal settle one step after the list goes.
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    await new Promise((resolve) => setTimeout(resolve, 0));
   });
 }
