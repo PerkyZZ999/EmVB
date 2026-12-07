@@ -187,7 +187,8 @@ test("Classes chip menu renames and duplicates", async ({ page, request }) => {
           return copyId;
         })
         .toBeTruthy();
-      expect(await chipIds(page)).toEqual([copyId]);
+      // The draft can save before the chip row re-renders (seen in Firefox): wait for the row.
+      await expect.poll(() => chipIds(page)).toEqual([copyId]);
       await expect(chip(page, copyId ?? "")).toHaveAttribute("aria-pressed", "true");
     } finally {
       if (copyId) await setClass(request, copyId, null);

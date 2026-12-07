@@ -4,7 +4,7 @@ import { emptyDesign, snapshotSection } from "../packages/emvb/src/core/index.ts
 import { heading, s1Page } from "../packages/emvb/test/fixtures/layouts.ts";
 import { api, setUpEmvbOnce } from "./support/api.ts";
 import { loadDraft, saveDesign } from "./support/design.ts";
-import { unique } from "./support/helpers.ts";
+import { downloadedFile, unique } from "./support/helpers.ts";
 
 /**
  * QA_1.7 D-1: EmDash's site export leaves EmVB's plugin storage out, so a site moved that way lost
@@ -82,7 +82,7 @@ test("D-1: Export EmVB data, lose it, Import EmVB data: Site styles, sections, i
   await card.getByRole("button", { name: "Export EmVB data" }).click();
   const download = await downloading;
   expect(download.suggestedFilename()).toMatch(/^emvb-data-\d{4}-\d\d-\d\d\.json$/);
-  const file = JSON.parse(readFileSync(await download.path(), "utf8")) as DataFile;
+  const file = JSON.parse(readFileSync(await downloadedFile(download), "utf8")) as DataFile;
   expect([file.format, file.version]).toEqual(["emvb-data", 1]);
   const ids = (store: string) => file.stores[store]?.map((r) => r.id) ?? [];
   expect(ids("icons")).toContain(iconId);

@@ -149,6 +149,7 @@ async function seedViteCache(platform: "node" | "cloudflare", cacheRel: string) 
 
 async function startContainer(serverPort: number): Promise<() => Promise<void>> {
   const name = `emvb-browsers-${serverPort}`;
+  await mkdir(join(ROOT, "test-results"), { recursive: true });
   Bun.spawnSync(["podman", "rm", "-f", "-t", "2", name], { stdout: "ignore", stderr: "ignore" });
   const net = Bun.spawnSync(["podman", "network", "exists", "emvb-browsers"]);
   if (net.exitCode !== 0) {
@@ -178,6 +179,9 @@ async function startContainer(serverPort: number): Promise<() => Promise<void>> 
       "--ipc=private",
       "-v",
       `${ROOT}/node_modules/.bun/playwright-core@${VERSION}/node_modules/playwright-core:/pw:ro`,
+      // Specs open files they wrote (an HTML export) by their host path: same path, read-only.
+      "-v",
+      `${ROOT}/test-results:${ROOT}/test-results:ro`,
       IMAGE,
       "node",
       "/pw/cli.js",

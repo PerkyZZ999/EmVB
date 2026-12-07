@@ -1,4 +1,11 @@
-import { expect, type FrameLocator, type Locator, type Page } from "@playwright/test";
+import {
+  expect,
+  test,
+  type Download,
+  type FrameLocator,
+  type Locator,
+  type Page,
+} from "@playwright/test";
 
 /** Unique-ish slug/title suffix so specs can run in any order on a shared database. */
 export const unique = () => `${Date.now().toString(36)}${Math.floor(Math.random() * 1e4)}`;
@@ -73,4 +80,11 @@ export async function settleAdminColorScheme(page: Page, colorScheme: "light" | 
 export async function openLayers(page: Page) {
   if ((await overlay(page).locator('[data-emvb-panel="layers"]').count()) > 0) return;
   await overlay(page).getByRole("tab", { name: "Layers" }).click();
+}
+
+/** A download saved on this machine: `path()` fails when the browser runs in the W-1172 container. */
+export async function downloadedFile(download: Download): Promise<string> {
+  const file = test.info().outputPath(`${unique()}-${download.suggestedFilename()}`);
+  await download.saveAs(file);
+  return file;
 }

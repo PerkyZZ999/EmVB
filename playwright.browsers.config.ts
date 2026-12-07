@@ -2,6 +2,7 @@ import { defineConfig, devices, type Project } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import devConfig from "./playwright.config.ts";
 import prodConfig from "./playwright.prod.config.ts";
+import { nightlySpecs } from "./playwright.shared.ts";
 
 /**
  * W-1172: the e2e specs in Firefox, WebKit and Playwright's own Chromium, plus touch phones.
@@ -77,10 +78,13 @@ const ENGINE_LIMITS: Record<string, Pick<Project, "testIgnore" | "grepInvert">> 
   // with WebGL 2 only. WebKitGTK has none inside a worker, so the editor renders on the main
   // thread there (W1172-2).
   firefox: {
-    testIgnore: /image-editor\.prod\.ts$/,
+    // The image editor's own specs, and W-745's nested editor: "Couldn't open the picture" here.
+    // A project's testIgnore replaces the config's, so the nightly specs stay ignored here too.
+    testIgnore: [/(image-editor\.prod|image-save-recovery\.e2e)\.ts$/, ...nightlySpecs],
     // Playwright's Firefox content process crashes ("Page crashed") while axe-core scans the
     // open UIkit modal; WebKit and Chromium pass it.
-    grepInvert: /W-1144: UIkit's Modal opens/,
+    grepInvert:
+      /W-1144: UIkit's Modal opens|W-745: picking an image and closing the nested image editor/,
   },
 };
 
@@ -94,6 +98,8 @@ const variant = (p: Project, suffix: string, device: (typeof PHONES)[keyof typeo
       ...p.use,
       ...use,
       launchOptions: {},
+      // The container runs in UTC; the specs (on the host) compute local times in the host's zone.
+      timezoneId: Intl.DateTimeFormat().resolvedOptions().timeZone,
       browserName: defaultBrowserType,
       ...connect(defaultBrowserType),
     },
@@ -107,10 +113,13 @@ const variant = (p: Project, suffix: string, device: (typeof PHONES)[keyof typeo
  */
 const container = {
   command: [
+    `mkdir -p test-results;`,
     `podman network exists emvb-browsers || podman network create --internal emvb-browsers >/dev/null;`,
     `exec podman run --rm --init --name emvb-browsers-${serverPort} --network emvb-browsers`,
     `-p 127.0.0.1:${serverPort}:${serverPort} --memory 8g --memory-swap 8g --shm-size 1g --ipc=private`,
     `-v "$PWD/node_modules/.bun/playwright-core@${VERSION}/node_modules/playwright-core:/pw:ro"`,
+    // Specs open files they wrote (an HTML export) by their host path: same path, read-only.
+    `-v "$PWD/test-results:$PWD/test-results:ro"`,
     `${IMAGE} node /pw/cli.js run-server --port ${serverPort} --host 0.0.0.0`,
   ].join(" "),
   url: `http://127.0.0.1:${serverPort}/`,

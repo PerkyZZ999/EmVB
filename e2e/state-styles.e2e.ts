@@ -168,6 +168,8 @@ test("state switcher edits Hover on the element and on a class, previews each st
       .poll(async () => (await loadDesign(request)).design.classes?.find((c) => c.id === classId))
       .toMatchObject({ states: { hover: { opacity: 0.6 } } });
     await publishPage(request, id);
+    // The pointer is left where the editor test put it; Firefox hovers what loads under it.
+    await page.mouse.move(0, 0);
     await page.goto(`/${slug}`);
     const live = page.locator(".emvb-e-btn00001");
     const liveClassed = page.locator(`.emvb-k-${classId}`);
@@ -219,6 +221,8 @@ test("published page applies real :hover, :focus-visible and :active styles with
       slug,
     );
     await publishPage(request, id);
+    // The pointer is left where the editor test put it; Firefox hovers what loads under it.
+    await page.mouse.move(0, 0);
     await page.goto(`/${slug}`);
     const live = page.locator(".emvb-e-btn00001");
     const keys = ["background-color", "border-top-color", "opacity", "color"];

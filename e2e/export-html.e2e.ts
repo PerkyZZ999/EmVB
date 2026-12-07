@@ -3,7 +3,7 @@ import { dirname, join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 import { api, createPage, parsed, publishPage, setUpEmvbOnce } from "./support/api.ts";
-import { settleAdminColorScheme, unique } from "./support/helpers.ts";
+import { downloadedFile, settleAdminColorScheme, unique } from "./support/helpers.ts";
 import { uploadEmvbPixel } from "./support/media.ts";
 
 /**
@@ -111,7 +111,7 @@ test("W-963: a published page exports as HTML that works on its own", async ({ p
   );
   await expect(dialog.locator("[data-emvb-export-status]")).toContainText("Downloaded 1 page.");
 
-  const files = unzip(readFileSync(await download.path()));
+  const files = unzip(readFileSync(await downloadedFile(download)));
   // Every file the page needs, its own image included, is in the zip.
   const expected = [
     `${slug}/index.html`,
@@ -380,7 +380,7 @@ test("W-977: an entry of your own collection exports as HTML, from its Canvas ca
     widget.getByRole("button", { name: "Export HTML" }).click(),
   ]);
   await expect(widget.locator('[data-emvb-export-entry-status="done"]')).toBeVisible();
-  const cardFiles = unzip(readFileSync(await fromCard.path()));
+  const cardFiles = unzip(readFileSync(await downloadedFile(fromCard)));
   expect(cardFiles.get(`${slug}/index.html`)?.toString("utf8")).toContain(title);
 
   // From Export pages, choosing the collection and the entry.
@@ -402,7 +402,7 @@ test("W-977: an entry of your own collection exports as HTML, from its Canvas ca
     dialog.getByRole("button", { name: "Export", exact: true }).click(),
   ]);
   await expect(dialog.locator("[data-emvb-export-status]")).toContainText("Downloaded 1 entry.");
-  const files = unzip(readFileSync(await fromDialog.path()));
+  const files = unzip(readFileSync(await downloadedFile(fromDialog)));
   expect(files.get(`${slug}/index.html`)?.toString("utf8")).toContain(title);
   expect(files.get("EXPORT-REPORT.md")?.toString("utf8")).toContain(title);
 });

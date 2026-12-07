@@ -72,7 +72,9 @@ export default function removeRunData() {
 }
 
 /** The demo's SQLite database in this run: the node file, or Wrangler's local D1 file. */
-export function demoDatabase(platform: string): string {
+export function demoDatabase(project: string): string {
+  // An engine project ("node-firefox", W-1172) runs on its base platform's demo and data.
+  const platform = project.startsWith("cloudflare") ? "cloudflare" : "node";
   const data = platformDataDir(platform);
   if (platform === "node") return join(data, "data.db");
   // Wrangler keeps the local D1 database as a SQLite file named by a hash.

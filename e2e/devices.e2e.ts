@@ -125,9 +125,23 @@ test("Tablet and Mobile previews scroll without a scrollbar of their own (W-140)
   await openEditor(page, id, text);
   const root = canvas(page).locator("html");
   const bar = () => root.evaluate((el) => getComputedStyle(el).scrollbarWidth);
-  await expect.poll(bar).toBe("auto");
+  const previewCss = canvas(page).locator("style[data-emvb-preview-css]");
+  // Playwright's headless Firefox hides every scrollbar (`none` on a blank page too), so Desktop
+  // must keep the engine's own value: "auto" in Chromium and WebKit.
+  const engineDefault = await page.evaluate(() => {
+    const blank = document.createElement("iframe");
+    document.body.append(blank);
+    const value = getComputedStyle(
+      blank.contentDocument?.documentElement as Element,
+    ).scrollbarWidth;
+    blank.remove();
+    return value;
+  });
+  await expect.poll(bar).toBe(engineDefault);
+  await expect(previewCss).toHaveCount(0);
   for (const name of ["Mobile", "Tablet"]) {
     await page.getByRole("tab", { name }).click();
+    await expect(previewCss).toHaveCount(1);
     await expect.poll(bar).toBe("none");
     // The page gets the whole frame width: no scrollbar takes a strip of it.
     const frame = await page.locator("iframe[data-emvb-canvas]").evaluate((el) => el.clientWidth);

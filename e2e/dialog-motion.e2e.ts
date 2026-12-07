@@ -155,8 +155,12 @@ for (const preference of ["no-preference", "reduce"] as const) {
         backdrop: preference === "reduce" ? "0s" : "0.15s",
       });
       if (preference === "no-preference") {
-        const focused = await popup.evaluate((element) => element.contains(document.activeElement));
-        expect(focused, action).toBe(true);
+        // Base UI moves focus in a frame after the popup shows; WebKit can be read in between.
+        await expect
+          .poll(() => popup.evaluate((element) => element.contains(document.activeElement)), {
+            message: action,
+          })
+          .toBe(true);
         await page.emulateMedia({ reducedMotion: "reduce" });
         await expect
           .poll(() => motion(popup), { message: action })
