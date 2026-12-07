@@ -75,7 +75,17 @@ export const STOCK_SITES: readonly StockSite[] = stockSites(matrixRows());
  * search.astro and worker.ts don't type-check on 1.4: the 1.4 sites use the template it served
  * until then (synced from v1.3.0) with emdash pinned to 1.4.0.
  */
-const TEMPLATE_14 = "a7bb43df40";
+/**
+ * create-emdash downloads the templates repository's latest sync, not its own version's: since
+ * 2026-12-02 that is EmDash 1.7's, whose worker.ts imports `EmDashWorker`, which
+ * @emdash-cms/cloudflare 1.5 and 1.6 don't export (astro check fails). Each version's sites use
+ * the template synced from it (1.6 had no sync of its own: the 1.5 one).
+ */
+const TEMPLATES: Record<string, string> = {
+  "1.4.0": "a7bb43df40",
+  "1.5.0": "e8f59b91e6",
+  "1.6.0": "e8f59b91e6",
+};
 
 /**
  * The commands that create the site in `dir`'s parent, before EmVB: they need the network, so
@@ -113,7 +123,8 @@ export function createCommands(site: StockSite): { cwd: "parent" | "site"; comma
         },
       ]
     : [];
-  if (site.emdash !== "1.4.0") {
+  const pinned = TEMPLATES[site.emdash];
+  if (!pinned) {
     return [
       create(site.emdash, "--no-install"),
       {
@@ -134,13 +145,13 @@ export function createCommands(site: StockSite): { cwd: "parent" | "site"; comma
   const repo = site.platform === "node" ? "blog" : "blog-cloudflare";
   return [
     // For its .env (the site's secrets); the template itself comes from the pinned commit.
-    create("1.4.0", "--no-install"),
+    create(site.emdash, "--no-install"),
     {
       cwd: "parent",
       command: [
         "sh",
         "-c",
-        `{ cp ${site.name}/.env ${site.name}.env 2>/dev/null || true; } && rm -rf ${site.name} && npx -y giget@latest github:emdash-cms/templates/${repo}#${TEMPLATE_14} ${site.name} && { [ ! -f ${site.name}.env ] || mv ${site.name}.env ${site.name}/.env; }`,
+        `{ cp ${site.name}/.env ${site.name}.env 2>/dev/null || true; } && rm -rf ${site.name} && npx -y giget@latest github:emdash-cms/templates/${repo}#${pinned} ${site.name} && { [ ! -f ${site.name}.env ] || mv ${site.name}.env ${site.name}/.env; }`,
       ],
     },
     {
@@ -148,7 +159,7 @@ export function createCommands(site: StockSite): { cwd: "parent" | "site"; comma
       command: [
         "node",
         "-e",
-        `const f="./package.json",j=require(f);j.name=${JSON.stringify(site.name)};j.dependencies.emdash="1.4.0";if(j.dependencies["@emdash-cms/cloudflare"])j.dependencies["@emdash-cms/cloudflare"]="1.4.0";require("fs").writeFileSync(f,JSON.stringify(j,null,2))`,
+        `const f="./package.json",j=require(f);j.name=${JSON.stringify(site.name)};j.dependencies.emdash=${JSON.stringify(site.emdash)};if(j.dependencies["@emdash-cms/cloudflare"])j.dependencies["@emdash-cms/cloudflare"]=${JSON.stringify(site.emdash)};require("fs").writeFileSync(f,JSON.stringify(j,null,2))`,
       ],
     },
     { cwd: "site", command: ["npm", "install", "--no-audit", "--no-fund"] },

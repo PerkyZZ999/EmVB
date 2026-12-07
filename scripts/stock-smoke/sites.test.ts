@@ -113,7 +113,10 @@ test("W-1098: stock 1.6 uses the exact EmDash version and one Kumo instance", ()
     .map((step) => step.command.join(" "))
     .join("\n");
   expect(commands).toContain("create-emdash@1.6.0 stock-16-cf --template cloudflare:blog");
-  expect(commands).toContain("--save-exact emdash@1.6.0 @emdash-cms/cloudflare@1.6.0");
+  // W-1173: the template synced from 1.5, not the latest (1.7's worker.ts doesn't build on 1.6).
+  expect(commands).toContain("github:emdash-cms/templates/blog-cloudflare#e8f59b91e6");
+  expect(commands).toContain('j.dependencies.emdash="1.6.0"');
+  expect(commands).toContain('j.dependencies["@emdash-cms/cloudflare"]="1.6.0"');
   const packages = {
     "node_modules/emdash": { version: "1.6.0" },
     "node_modules/@emdash-cms/cloudflare": { version: "1.6.0" },

@@ -184,6 +184,8 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
     const canvasScrollbar = await frame
       .locator("html")
       .evaluate((html) => window.innerWidth - html.clientWidth);
+    // vh units resolve against the canvas frame's height, so the other targets get the same one.
+    const canvasHeight = await frame.locator("html").evaluate(() => window.innerHeight);
     const context = await browser.newContext({
       baseURL: testInfo.project.use.baseURL,
       // Cookies only: Firefox writes a state's localStorage with a script, and scripts are off.
@@ -222,7 +224,7 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
       );
       await other.setViewportSize({
         width: DEVICE_PREVIEW_PX.desktop - canvasScrollbar + scrollbar,
-        height: 900,
+        height: canvasHeight,
       });
       return snapshot(other);
     };
