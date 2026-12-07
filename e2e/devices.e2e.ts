@@ -154,7 +154,8 @@ test("Tablet and Mobile previews scroll without a scrollbar of their own (W-140)
     .poll(() => root.evaluate((el) => el.ownerDocument.defaultView?.scrollY ?? 0))
     .toBeGreaterThan(0);
   await page.getByRole("tab", { name: "Desktop" }).click();
-  await expect.poll(bar).toBe("auto");
+  await expect(previewCss).toHaveCount(0);
+  await expect.poll(bar).toBe(engineDefault);
 });
 
 test("the active device tab follows a light/dark switch at once (W-905)", async ({
