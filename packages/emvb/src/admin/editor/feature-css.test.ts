@@ -2,8 +2,11 @@ import { describe, expect, test } from "bun:test";
 import { FEATURE_CSS } from "./feature-css.ts";
 
 describe("feature CSS colors (W-380)", () => {
+  // Focus inside the frame's page (Chromium, Firefox) or on the frame itself (WebKit's Tab).
   test("W-1186: the timeline's previews show keyboard focus (found by the keyboard journey)", () => {
-    expect(FEATURE_CSS).toMatch(/\.emvb-timeline-frame\[data-emvb-focused\] \{ outline: 2px solid/);
+    expect(FEATURE_CSS).toMatch(
+      /\.emvb-timeline-frame\[data-emvb-focused\], \.emvb-timeline-frame:focus-visible \{ outline: 2px solid/,
+    );
   });
   test("W-1186: no text in Kumo's raw warning orange, 4.2:1 on white (found by the box round)", () => {
     expect(FEATURE_CSS.includes("color: var(--text-color-kumo-warning);")).toBe(false);
