@@ -15,8 +15,9 @@ describe("W-1106: emvb.dev extension pages", () => {
     expect(page).toContain("runs in your site with full access");
     expect(page).toContain("{review}");
     if (!daisy) throw new Error("no daisyUI entry");
-    expect(reviewNote(daisy)).toContain("Review pending");
     if (daisy.kind !== "community") throw new Error("daisyUI is a community entry");
+    expect(reviewNote({ ...daisy, reviewedAt: null })).toContain("Review pending");
+    expect(reviewNote(daisy)).toContain("at version 0.2.2.");
     expect(reviewNote({ ...daisy, reviewedAt: "1.2.0" })).toBe(
       "Reviewed by EmVB's maintainers at version 1.2.0. Later versions are listed without another review.",
     );

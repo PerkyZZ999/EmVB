@@ -63,13 +63,13 @@ describe("W-1106: registry entries", () => {
     }
   });
 
-  test("daisyUI is the first community entry, not yet reviewed", () => {
+  test("daisyUI is the first community entry, reviewed at 0.2.2", () => {
     const daisy = registryEntry.parse(JSON.parse(read("emvb-daisyui.json")));
     expect(daisy).toMatchObject({
       kind: "community",
       package: "@theweekendprojects/emvb-daisyui",
       extensionId: "emvb-daisyui",
-      reviewedAt: null,
+      reviewedAt: "0.2.2",
       author: { github: "minemeraj" },
     });
   });

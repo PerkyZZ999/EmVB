@@ -4,7 +4,7 @@
   "package": "@theweekendprojects/emvb-daisyui",
   "extensionId": "emvb-daisyui",
   "kind": "community",
-  "reviewedAt": null,
+  "reviewedAt": "0.2.2",
   "author": {
     "name": "Shahriar Robbani",
     "github": "minemeraj"
