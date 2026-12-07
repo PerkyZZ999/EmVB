@@ -1,0 +1,208 @@
+{
+  "target": "bindings",
+  "found": "W-1166b greybox (greybox, seed 20261207): renderPage with bindings threw TypeError: undefined is not an object (evaluating 'value.trim')",
+  "input": {
+    "layout": {
+      "schemaVersion": 18,
+      "root": {
+        "id": "n0000000",
+        "type": "container",
+        "props": {},
+        "states": {
+          "focus": {
+            "backgroundColor": "#2fe"
+          },
+          "active": {
+            "overflowY": "visible"
+          }
+        },
+        "variant": {
+          "test": "0",
+          "arm": "a",
+          "split": 3
+        },
+        "dir": "ltr",
+        "query": {
+          "min": 3834,
+          "style": {
+            "right": {
+              "var": "brand",
+              "from": "spacing"
+            }
+          }
+        },
+        "children": [
+          {
+            "id": "n0000001",
+            "type": "layout-section",
+            "props": {},
+            "style": {
+              "borderWidth": {
+                "value": 2381,
+                "unit": "%"
+              },
+              "iconShadow": {
+                "x": -2.2310979209933988e-303,
+                "y": 90,
+                "blur": 92,
+                "color": "#abfd"
+              }
+            },
+            "dir": "auto",
+            "query": {
+              "min": 3183,
+              "style": {}
+            },
+            "children": [
+              {
+                "id": "n0000002",
+                "type": "price-table",
+                "props": {
+                  "title": "ｸ",
+                  "description": "photo",
+                  "price": "brand",
+                  "excluded": [],
+                  "featured": true
+                },
+                "htmlId": "b",
+                "dir": "ltr"
+              },
+              {
+                "id": "n0000003",
+                "type": "code-block",
+                "props": {
+                  "code": "2026-12-04"
+                },
+                "states": {
+                  "hover": {
+                    "gridColumnSpan": 1,
+                    "borderRightWidth": {
+                      "value": 9733,
+                      "unit": "ch"
+                    }
+                  },
+                  "active": {
+                    "gap": {
+                      "value": 2.011856195322651e-286,
+                      "unit": "rem"
+                    },
+                    "gridColumnStart": 3,
+                    "borderTopWidth": {
+                      "value": 4123,
+                      "unit": "em"
+                    },
+                    "borderRadius": {
+                      "value": 1.2116942022817576e-290,
+                      "unit": "em"
+                    },
+                    "filter": {
+                      "contrast": 8.028768158842688e-97,
+                      "grayscale": 62
+                    }
+                  }
+                },
+                "bind": {},
+                "query": {
+                  "min": 3390,
+                  "style": {}
+                }
+              },
+              {
+                "id": "n0000004",
+                "type": "post-link",
+                "props": {
+                  "text": "'><style onload=`alert(1)`>",
+                  "newTab": false
+                },
+                "hiddenOn": ["tablet", "desktop", "laptop"],
+                "editorLabel": "ﯛឰ𝠆ᓮժ𐎢ᝉ"
+              }
+            ]
+          },
+          {
+            "id": "n0000005",
+            "type": "grid",
+            "props": {
+              "columns": 3
+            },
+            "attributes": [
+              {
+                "name": "aria-g",
+                "value": "x-1"
+              },
+              {
+                "name": "data-h",
+                "value": "2026-12-04"
+              }
+            ],
+            "editorLabel": "post",
+            "dir": "auto",
+            "children": [
+              {
+                "id": "n0000006",
+                "type": "post-link",
+                "props": {},
+                "editorLabel": "category=news"
+              },
+              {
+                "id": "n0000007",
+                "type": "carousel",
+                "props": {},
+                "attributes": [
+                  {
+                    "name": "aria-pt",
+                    "value": "Title"
+                  },
+                  {
+                    "name": "aria-q",
+                    "value": ""
+                  }
+                ],
+                "editorLabel": "post",
+                "children": []
+              }
+            ]
+          },
+          {
+            "id": "n0000008",
+            "type": "alert",
+            "props": {
+              "variant": "info",
+              "title": "Heads up",
+              "text": "Something your visitors should know."
+            },
+            "bind": {},
+            "container": true
+          }
+        ]
+      }
+    },
+    "data": {
+      "post": {
+        "id": "p1",
+        "slug": "p",
+        "title": "JaVaScRiPt:alert(1)",
+        "excerpt": "red;}body{background:red",
+        "content": "𕱦򏈶󺎜繦򡨓󳂊񖟁𭹰򧇿",
+        "permalink": [],
+        "featuredImageUrl": "\\\\evil.example\\x",
+        "authorUrl": "İıßhttps://example.com/a b)'\"",
+        "fields": ["file:///etc/passwd", "  "]
+      },
+      "site": {
+        "url": "java\tscript:alert(1)",
+        "__proto__": "vbscript:msgbox(1)",
+        "title": "file:///etc/passwd",
+        "tagline": "‮evil‬//evil.example/x"
+      },
+      "params": {
+        "UK": "@charset 'x';",
+        "$| ": "򠔽𸹋\u0007\u0002􍳞񙫴񑗔",
+        "!!": "                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               ",
+        "en%": "\f\u0012",
+        "K_d": "\udfff"
+      },
+      "origin": "https://site.example"
+    }
+  }
+}

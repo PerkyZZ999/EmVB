@@ -1,0 +1,205 @@
+{
+  "target": "validate",
+  "found": "W-1166b greybox (greybox, seed 20261207): an amplified (undefined) layout was accepted",
+  "input": {
+    "doc": {
+      "schemaVersion": 18,
+      "root": {
+        "id": "n0000000",
+        "type": "container",
+        "props": {
+          "tag": "main",
+          "href": "photo",
+          "newTab": false
+        },
+        "devices": {
+          "tablet": {
+            "aspectRatio": "auto",
+            "paddingRight": {
+              "fluid": {
+                "min": 3,
+                "max": 6606
+              }
+            },
+            "color": {
+              "var": "zr",
+              "from": "font"
+            },
+            "borderBottomLeftRadius": {
+              "value": 2118,
+              "unit": "rem"
+            },
+            "transform": {
+              "x": -1323,
+              "y": -263,
+              "scale": 16
+            }
+          },
+          "mobile": {
+            "maxHeight": {
+              "fluid": {
+                "min": 3.4573208658910806e-18,
+                "max": 5198
+              }
+            },
+            "backgroundVideo": "𐪗𝅗𝅥𘮾𐳽𝑐𝅘𝅥𝅱*𘠚"
+          }
+        },
+        "classes": ["-4"],
+        "bind": {
+          "Hello": {
+            "source": "site",
+            "key": "Hello",
+            "outside": true
+          }
+        },
+        "children": [
+          {
+            "id": "n0000001",
+            "type": "part-ref",
+            "props": {
+              "partId": "hQ5E"
+            },
+            "style": {
+              "fontSize": {
+                "value": 4.3499942535403005e-187,
+                "unit": "ch"
+              },
+              "textAlign": "justify",
+              "whiteSpace": "pre-wrap"
+            },
+            "states": {
+              "hover": {},
+              "focus": {
+                "lineHeight": 41,
+                "borderBottomWidth": {
+                  "var": "-"
+                },
+                "borderRadius": {
+                  "value": 2.544672570405603e-176,
+                  "unit": "vh"
+                }
+              },
+              "active": {
+                "height": {
+                  "var": "brand",
+                  "from": "color"
+                },
+                "overflow": "clip"
+              }
+            },
+            "htmlId": "L",
+            "editorLabel": "Hello",
+            "container": true,
+            "children": [
+              {
+                "id": "n0000002",
+                "type": "language-switcher",
+                "props": {},
+                "classes": ["0", "my", "-"],
+                "dir": "rtl",
+                "query": {
+                  "min": 2703,
+                  "style": {
+                    "marginTop": "auto",
+                    "borderBottomLeftRadius": {
+                      "value": 2.6636901817248457e-70,
+                      "unit": "vh"
+                    }
+                  }
+                }
+              }
+            ]
+          },
+          {
+            "id": "n0000003",
+            "type": "theme-toggle",
+            "props": {
+              "label": "tag=a; category=b"
+            },
+            "style": {
+              "paddingTop": {
+                "value": 3.280343189468062e-167,
+                "unit": "ch"
+              },
+              "marginLeft": {
+                "var": "9a",
+                "from": "font"
+              },
+              "bottom": {
+                "value": -545,
+                "unit": "vw"
+              },
+              "fontFamily": {
+                "var": "post",
+                "from": "spacing"
+              },
+              "borderWidth": {
+                "value": 1.4126492238837763e-228,
+                "unit": "%"
+              }
+            },
+            "devices": {
+              "laptop": {
+                "objectPosition": "Hello",
+                "motion": {
+                  "transition": {
+                    "duration": 1762,
+                    "delay": 1811,
+                    "easing": "ease-in",
+                    "property": "transform"
+                  },
+                  "icon": {
+                    "type": "none"
+                  },
+                  "sticky": {
+                    "distance": 1582,
+                    "background": {
+                      "var": "n"
+                    },
+                    "padding": {
+                      "var": "e",
+                      "from": "font"
+                    },
+                    "hide": false
+                  }
+                }
+              },
+              "tablet": {
+                "zIndex": 6381,
+                "fontFamily": "\"Open Sans\", Arial"
+              },
+              "mobile": {
+                "bottom": "auto",
+                "fontFamily": "Inter, sans-serif",
+                "fontStyle": "normal",
+                "iconRotate": -128
+              }
+            },
+            "hiddenOn": ["laptop", "laptop"]
+          }
+        ]
+      }
+    },
+    "amp": {
+      "children": [
+        [
+          {
+            "children": [
+              [
+                {
+                  "children": [
+                    {
+                      "kind": "none",
+                      "n": 0
+                    }
+                  ]
+                }
+              ]
+            ]
+          }
+        ]
+      ]
+    }
+  }
+}

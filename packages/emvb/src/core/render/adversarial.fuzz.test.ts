@@ -176,9 +176,15 @@ function unscopedSelectors(css: string, wrapper: string): string[] {
         depth += masked[end] === "{" ? 1 : masked[end] === "}" ? -1 : 0;
       if (/^@(?:media|supports|layer|container)\b/i.test(prelude)) walk(i + 1, end - 1);
       // A stray } or ; joins the next rule's prelude, which browsers then drop as invalid.
-      else if (!prelude.startsWith("@") && !/[;}]/.test(prelude))
-        for (const s of css.slice(start, i).split(","))
-          if (s.trim() && !s.includes(wrapper)) bad.push(s.trim().slice(0, 60));
+      else if (!prelude.startsWith("@") && !/[;}]/.test(prelude)) {
+        // Split the masked text: a comment is no selector, and a comma in a string splits nothing.
+        let at = start;
+        for (const s of masked.slice(start, i).split(",")) {
+          const real = css.slice(at, at + s.length);
+          at += s.length + 1;
+          if (s.trim() && !s.includes(wrapper)) bad.push(real.trim().slice(0, 60));
+        }
+      }
       i = end - 1;
       start = end;
     }

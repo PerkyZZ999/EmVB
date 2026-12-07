@@ -547,6 +547,16 @@ const ampArb: fc.Arbitrary<Amp> = fc.oneof(
   }),
 );
 
+const AMP_KINDS = new Set<unknown>(["none", "deep", "wide", "bad-items", "many-bad", "long-text"]);
+function toAmp(raw: unknown): Amp {
+  const { kind, n } = (typeof raw === "object" && raw !== null ? raw : {}) as Partial<Amp>;
+  if (!AMP_KINDS.has(kind)) return { kind: "none", n: 0 };
+  return {
+    kind: kind as Amp["kind"],
+    n: Number.isInteger(n) ? Math.min(3, Math.max(0, n as number)) : 0,
+  };
+}
+
 /**
  * The document blown up to the request limits from a small description, so the corpus stays
  * small: 10,000 levels deep, past MAX_NODES wide, an array of bad items filling 512 KB, a bad
@@ -595,7 +605,9 @@ const validate = target<{ doc: unknown; amp: Amp }>({
   name: "validate",
   kind: "json",
   arb: fc.record({ doc: mutatedArb(layoutArb({ maxDepth: 3, maxChildren: 3 }), 3), amp: ampArb }),
-  async run({ doc, amp }) {
+  async run({ doc, amp: raw }) {
+    // The grey-box fuzzer mutates the amplifier too; one it can't read amplifies nothing.
+    const amp = toAmp(raw);
     const input = amplify(doc, amp);
     const heapBefore = process.memoryUsage().heapUsed;
     const result = await timed("validateLayout", BUDGET_MS.input, () => validateLayout(input));
@@ -716,6 +728,13 @@ function hostTyped(raw: BindingData): BindingData {
   const post = raw.post as Record<string, unknown> | undefined;
   return {
     post: {
+      // The fields ThemePostFields requires: every EmVB producer sets them (theme-posts.ts).
+      id: "p1",
+      slug: "p",
+      title: "",
+      excerpt: "",
+      content: "",
+      permalink: "/p",
       ...ofTypes(post, ["string"]),
       fields: ofTypes(post?.["fields"], ["string", "number", "boolean"]),
     } as never,
