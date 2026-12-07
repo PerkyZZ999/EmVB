@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **An Elementor export with an empty class variant imports instead of failing (W-1166).** A `null` entry in a global class's variants made the import stop with a script error; it is now skipped.
+- **An MCP tool given a page's slug instead of its id says the page isn't found (W-1178).** A write by slug, such as `insert_template`, failed with a server error, while a read by slug worked. Tools take the id from `list_pages`, on reads and writes alike.
 - **Exporting EmVB data with a damaged page cursor answers 400 (W-1178).** A cursor EmDash couldn't read made the export route fail with a server error.
 - **Malformed saves of site styles and agent settings get a clear refusal (W-1178).** A site styles save or publish, or an agent settings save, that sent an empty revision or one longer than 128 characters made EmDash's storage throw, and the route answered 500 with a stack in the log. EmVB now refuses it with a 400 first. Found by the OWASP ZAP scan.
 - **Labelling accepted agent changes only works on EmVB entries (W-1178).** The editor's "changes accepted from a proposal" note took any collection: one that doesn't exist answered 500, and another collection's entries could get agent-log entries. It now answers 404 outside EmVB pages, theme parts and canvas collections, as the other proposal routes do.

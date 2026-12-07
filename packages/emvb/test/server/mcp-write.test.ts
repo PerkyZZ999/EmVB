@@ -296,6 +296,17 @@ describe("EmVB MCP write tools (W-457, W-458)", () => {
     });
   });
 
+  test("a page's slug in place of its id is not found, on reads and writes, never a 500 (W-1178)", async () => {
+    await newPage();
+    const page = (await call<{ pages: { slug: string }[] }>("list_pages", {})).pages[0];
+    if (!page?.slug) throw new Error("expected a slug");
+    for (const [tool, input] of [
+      ["get_layout", { pageId: page.slug }],
+      ["insert_template", { pageId: page.slug, templateId: "hero" }],
+    ] as const)
+      expect({ tool, code: (await fail(tool, input)).code }).toEqual({ tool, code: "NOT_FOUND" });
+  });
+
   test("update_site_styles names ids it can't remove and saves nothing for a no-op (W-564)", async () => {
     const first = await call<{ revision: string }>("update_site_styles", {
       variables: { colors: [{ id: "brand", name: "Brand", value: "#0055ff" }] },

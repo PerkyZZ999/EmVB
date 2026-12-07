@@ -64849,6 +64849,20 @@
       "expect": "\\(fail\\).*data/export refuses a cursor"
     },
     {
+      "id": "W-1178/mcp-page-by-slug-500",
+      "requirement": "W-1178",
+      "description": "MCP tools find a page by its slug again: EmDash's update takes ids only, so a write by slug throws 'Content not found' and answers 500 (fuzz, 2026-12-07).",
+      "edits": [
+        {
+          "file": "packages/emvb/src/server/mcp-routes.ts",
+          "search": "    const found = got?.item.id === id ? got : null;\n",
+          "replace": "    const found = got;\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/test/server/mcp-write.test.ts"],
+      "expect": "\\(fail\\).*slug in place of its id"
+    },
+    {
       "id": "W-1172/perf-report-emptied-on-close",
       "requirement": "W-1172",
       "description": "Page weight empties its report as soon as it starts closing again: the focused section button is removed inside the still-open dialog, and in Firefox and WebKit focus falls to <body> instead of going back to the Page weight button.",

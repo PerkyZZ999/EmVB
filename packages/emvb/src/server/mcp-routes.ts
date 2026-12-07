@@ -141,7 +141,10 @@ function pluginPorts(ctx: RouteContext<unknown>): EmvbPorts {
    * get_layout said "No EmVB page". A miss checks the collection once and says NOT_SET_UP instead.
    */
   const versioned = async (id: string) => {
-    const found = content.getVersioned ? await content.getVersioned(PAGES_COLLECTION, id) : null;
+    const got = content.getVersioned ? await content.getVersioned(PAGES_COLLECTION, id) : null;
+    // W-1178: EmDash also finds a page by slug, but its update takes ids only, so a write by slug
+    // threw a 500. Tools take the id (list_pages); a slug is "not found" everywhere.
+    const found = got?.item.id === id ? got : null;
     if (!found) {
       try {
         await content.list(PAGES_COLLECTION, { limit: 1 });
