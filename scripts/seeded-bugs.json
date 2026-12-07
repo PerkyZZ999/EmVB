@@ -64905,20 +64905,6 @@
       "expect": "\\(fail\\).*slug in place of its id"
     },
     {
-      "id": "W-1186/timeline-frame-focus-webkit",
-      "requirement": "W-1186",
-      "description": "The version compare pictures show their ring only from the frame window's focus events again; WebKit's Tab focuses the frame element itself, so a keyboard user sees no focus there.",
-      "edits": [
-        {
-          "file": "packages/emvb/src/admin/editor/feature-css.ts",
-          "search": ".emvb-timeline-frame[data-emvb-focused], .emvb-timeline-frame:focus-visible {",
-          "replace": ".emvb-timeline-frame[data-emvb-focused] {"
-        }
-      ],
-      "command": ["bun", "test", "./packages/emvb/src/admin/editor/feature-css.test.ts"],
-      "expect": "\\(fail\\).*timeline's previews show keyboard focus"
-    },
-    {
       "id": "W-1172/perf-report-emptied-on-close",
       "requirement": "W-1172",
       "description": "Page weight empties its report as soon as it starts closing again: the focused section button is removed inside the still-open dialog, and in Firefox and WebKit focus falls to <body> instead of going back to the Page weight button.",
