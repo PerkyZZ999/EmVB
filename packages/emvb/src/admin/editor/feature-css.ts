@@ -103,8 +103,10 @@ export const FEATURE_CSS = `
 .emvb-timeline-frames figure { margin: 0; }
 .emvb-timeline-frames figcaption { font-size: 12px; color: var(--text-color-kumo-subtle); margin-bottom: 4px; }
 .emvb-timeline-frame { width: 100%; height: 260px; border: 1px solid var(--color-kumo-line); border-radius: 6px; background: var(--color-kumo-base); }
-/* W-1186: a preview is a Tab stop (its page scrolls with the arrow keys); show when it has focus. */
-.emvb-timeline-frame[data-emvb-focused] { outline: 2px solid var(--color-kumo-brand); outline-offset: 2px; }
+/* W-1186: a preview is a Tab stop (its page scrolls with the keys); show when it has focus. */
+.emvb-timeline-shot { border-radius: 6px; }
+.emvb-timeline-shot:focus-visible { outline: 2px solid var(--color-kumo-brand); outline-offset: 2px; }
+.emvb-timeline-shot > .emvb-timeline-frame { display: block; }
 .emvb-timeline-changes { margin: 8px 0; padding: 0; list-style: none; font-size: 13px; display: grid; gap: 4px; }
 .emvb-timeline-changes > li { display: flex; gap: 6px; align-items: baseline; flex-wrap: wrap; }
 .emvb-timeline-kind { font-weight: 600; }

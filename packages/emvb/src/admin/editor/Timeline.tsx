@@ -233,24 +233,48 @@ function Snapshot({
   // W-811: an empty sandbox gave the picture an opaque origin, so the host's own stylesheets were
   // cross-origin requests the host refused (403), and the picture lost the site's styles. Like the
   // canvas, it keeps its origin and still runs no scripts.
-  // W-1186: a Tab stop (the picture scrolls with the arrow keys). Focus moves into the frame's
-  // page, so neither :focus nor the frame's own focus event fires: its window's events drive the ring.
-  const [focused, setFocused] = React.useState(false);
+  // W-1186: a Tab stop that scrolls with the keys. The wrapper takes focus, not the frame: a focused
+  // iframe shows no :focus and, in WebKit, sends the page no focus event, so its ring never drew.
   return (
-    <iframe
-      className="emvb-timeline-frame"
-      title={title}
-      sandbox="allow-same-origin"
-      srcDoc={doc}
-      data-emvb-focused={focused ? "" : undefined}
-      onLoad={(event) => {
-        const view = event.currentTarget.contentWindow;
-        view?.addEventListener("focus", () => setFocused(true));
-        view?.addEventListener("blur", () => setFocused(false));
+    // oxlint-disable-next-line jsx-a11y/no-noninteractive-element-interactions -- a scrollable region's keys scroll it (WAI-ARIA)
+    <div
+      className="emvb-timeline-shot"
+      role="region"
+      aria-label={title}
+      // oxlint-disable-next-line jsx-a11y/no-noninteractive-tabindex -- a scrollable region is a Tab stop (WCAG 2.1.1)
+      tabIndex={0}
+      onKeyDown={(event) => {
+        const view = event.currentTarget.querySelector("iframe")?.contentWindow;
+        const page = view?.innerHeight ?? 0;
+        const by = SCROLL_KEYS[event.key]?.(page, view?.document.documentElement.scrollHeight ?? 0);
+        if (!view || by === undefined || event.altKey || event.ctrlKey || event.metaKey) return;
+        event.preventDefault();
+        if ("top" in by) view.scrollTo({ top: by.top });
+        else view.scrollBy({ top: event.shiftKey && event.key === " " ? -by.dy : by.dy });
       }}
-    />
+    >
+      <iframe
+        className="emvb-timeline-frame"
+        title={title}
+        sandbox="allow-same-origin"
+        srcDoc={doc}
+        tabIndex={-1}
+      />
+    </div>
   );
 }
+
+/** What each key scrolls a version picture by, as a page does. */
+const SCROLL_KEYS: Record<string, (page: number, end: number) => { dy: number } | { top: number }> =
+  {
+    ArrowDown: () => ({ dy: 40 }),
+    ArrowUp: () => ({ dy: -40 }),
+    PageDown: (page) => ({ dy: page * 0.9 }),
+    PageUp: (page) => ({ dy: -page * 0.9 }),
+    " ": (page) => ({ dy: page * 0.9 }),
+    Home: () => ({ top: 0 }),
+    End: (_page, end) => ({ top: end }),
+  };
 
 /** Several saves can have the same visible timestamp. Give each a label in save order. */
 function duplicateTimeLabels(versions: readonly TimelineVersion[]): Map<string, string> {

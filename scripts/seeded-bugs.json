@@ -64557,16 +64557,30 @@
     {
       "id": "W-1186/timeline-preview-no-focus-ring",
       "requirement": "W-1186",
-      "description": "The Version timeline's previews lose their focus ring: a keyboard user tabbing into a preview can't see where focus went.",
+      "description": "The Version timeline's pictures are Tab stops again: a keyboard user tabbing into a picture's frame can't see where focus went (no ring on a focused iframe, and none at all in WebKit).",
       "edits": [
         {
           "file": "packages/emvb/src/admin/editor/Timeline.tsx",
-          "search": "      data-emvb-focused={focused ? \"\" : undefined}\n",
+          "search": "        tabIndex={-1}\n",
           "replace": ""
         }
       ],
       "command": ["bun", "run", "e2e", "e2e/a11y-keyboard.e2e.ts", "--project=node"],
       "expect": "Tab stops with no visible focus"
+    },
+    {
+      "id": "W-1186/timeline-shot-not-focusable",
+      "requirement": "W-1186",
+      "description": "The Version timeline's picture wrapper is no Tab stop: keyboard users can't reach or scroll a version picture, and no focus ring can show.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/Timeline.tsx",
+          "search": "      tabIndex={0}\n      onKeyDown={(event) => {\n",
+          "replace": "      onKeyDown={(event) => {\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/timeline.test.tsx"],
+      "expect": "\\(fail\\).*Tab stop is its wrapper"
     },
     {
       "id": "W-1185/scope-zero-specificity",

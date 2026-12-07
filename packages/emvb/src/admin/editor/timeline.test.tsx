@@ -392,6 +392,57 @@ describe("version timeline dialog (W-315)", () => {
     expect(srcdoc.includes("javascript:")).toBe(false);
   });
 
+  test("W-1186: a version picture's Tab stop is its wrapper, which shows focus and scrolls the picture with the keys", async () => {
+    const fetcher = async () =>
+      Response.json({
+        data: {
+          items: [
+            { id: "r1", createdAt: "2026-10-05T10:00:00Z", data: { layout: layoutWith("Then") } },
+          ],
+        },
+      });
+    await mount(
+      <TimelineDialog
+        open
+        onOpenChange={() => undefined}
+        fetcher={fetcher}
+        collection="emvb_pages"
+        entryId="01PAGE"
+        current={layoutWith("Now")}
+        design={emptyDesign()}
+        onApply={() => undefined}
+      />,
+    );
+    await settle();
+    const shots = [...document.querySelectorAll<HTMLElement>(".emvb-timeline-shot")];
+    expect(shots.length > 0).toBe(true);
+    for (const shot of shots) {
+      const frame = shot.querySelector("iframe");
+      // WebKit gives a focused iframe no ring the page can draw, so the frame is no Tab stop.
+      expect([shot.tabIndex, frame?.tabIndex, shot.getAttribute("aria-label")]).toEqual([
+        0,
+        -1,
+        frame?.getAttribute("title"),
+      ]);
+      const view = frame?.contentWindow;
+      if (!view) throw new Error("no picture window");
+      const moves: unknown[] = [];
+      view.scrollBy = ((options: ScrollToOptions) =>
+        moves.push(options.top)) as typeof view.scrollBy;
+      view.scrollTo = ((options: ScrollToOptions) =>
+        moves.push(`to ${options.top}`)) as typeof view.scrollTo;
+      for (const key of ["ArrowDown", "ArrowUp", "Home", "Tab"]) {
+        const event = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+        act(() => void shot.dispatchEvent(event));
+        expect({ key, prevented: event.defaultPrevented }).toEqual({
+          key,
+          prevented: key !== "Tab",
+        });
+      }
+      expect(moves).toEqual([40, -40, "to 0"]);
+    }
+  });
+
   test("W-811: a version picture keeps its origin, so it can load the host's stylesheets, and runs no scripts", async () => {
     const fetcher = async () =>
       Response.json({

@@ -27,6 +27,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - **An Elementor export with an empty class variant imports instead of failing (W-1166).** A `null` entry in a global class's variants made the import stop with a script error; it is now skipped.
+- **Version timeline pictures show keyboard focus in Safari (W-1186).** Tabbing to a "Saved version" or "Current page" picture showed no focus ring in WebKit. The picture's box is now the Tab stop: it shows the ring in every browser and scrolls the picture with the arrow keys, Page Up/Down, Space, Home and End.
 - **An MCP tool given a page's slug instead of its id says the page isn't found (W-1178).** A write by slug, such as `insert_template`, failed with a server error, while a read by slug worked. Tools take the id from `list_pages`, on reads and writes alike.
 - **Exporting EmVB data with a damaged page cursor answers 400 (W-1178).** A cursor EmDash couldn't read made the export route fail with a server error.
 - **Malformed saves of site styles and agent settings get a clear refusal (W-1178).** A site styles save or publish, or an agent settings save, that sent an empty revision or one longer than 128 characters made EmDash's storage throw, and the route answered 500 with a stack in the log. EmVB now refuses it with a 400 first. Found by the OWASP ZAP scan.
