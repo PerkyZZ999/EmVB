@@ -52,10 +52,14 @@ export function PerfMeterDialog({
   onSelect: (id: string) => void;
 }) {
   const noun = useEditedNoun();
-  const report = React.useMemo(
+  const measured = React.useMemo(
     () => (open && layout ? measurePage(layout, design, parts) : null),
     [open, layout, design, parts],
   );
+  // W-1172: the closing dialog keeps its last report. Emptying it removed the focused section
+  // button, and Firefox and WebKit then drop focus to <body>, so it never went back to the opener.
+  const [report, setReport] = React.useState(measured);
+  if (measured && measured !== report) setReport(measured);
   return (
     <Dialog.Root open={open} onOpenChange={onOpenChange}>
       <Dialog size="base" className="p-6 emvb-perf" data-emvb-perf="">

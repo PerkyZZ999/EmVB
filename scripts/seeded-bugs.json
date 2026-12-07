@@ -64847,6 +64847,20 @@
       ],
       "command": ["bun", "test", "./packages/emvb/test/server/dast-findings.test.ts"],
       "expect": "\\(fail\\).*data/export refuses a cursor"
+    },
+    {
+      "id": "W-1172/perf-report-emptied-on-close",
+      "requirement": "W-1172",
+      "description": "Page weight empties its report as soon as it starts closing again: the focused section button is removed inside the still-open dialog, and in Firefox and WebKit focus falls to <body> instead of going back to the Page weight button.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/PerfMeter.tsx",
+          "search": "  if (measured && measured !== report) setReport(measured);\n",
+          "replace": "  if (measured !== report) setReport(measured);\n"
+        }
+      ],
+      "command": ["bun", "test", "./packages/emvb/src/admin/editor/perf-meter.test.tsx"],
+      "expect": "\\(fail\\).*closing Page weight keeps its report"
     }
   ]
 }

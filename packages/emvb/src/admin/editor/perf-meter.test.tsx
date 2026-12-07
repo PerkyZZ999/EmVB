@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, test } from "bun:test";
 import { emptyDesign, type Layout } from "../../core/index.ts";
-import { cleanup, mount } from "../../../test/dom/mount.ts";
+import { cleanup, mount, rerender } from "../../../test/dom/mount.ts";
 import { AddPanel } from "./panels/AddPanel.tsx";
 import { PerfMeterDialog } from "./PerfMeter.tsx";
 
@@ -90,4 +90,45 @@ test("W-771: sizes that round up never show a trailing .0 or 1000 KB", async () 
     "2 MB",
     "1.1 KB",
   ]);
+});
+
+test("W-1172: closing Page weight keeps its report while the dialog closes, so focus can go home", async () => {
+  const dialog = (open: boolean) => (
+    <PerfMeterDialog
+      open={open}
+      onOpenChange={() => undefined}
+      layout={layout}
+      design={emptyDesign()}
+      onSelect={() => undefined}
+    />
+  );
+  await mount(dialog(true));
+  const section = document.querySelector<HTMLElement>("[data-emvb-perf-section]");
+  section?.focus();
+  expect(document.activeElement).toBe(section);
+  // Firefox and WebKit drop focus to <body> without a blur when the focused button is removed,
+  // and Base UI then has nothing to return focus from: the report must outlive `open`.
+  const popup = document.querySelector('[data-emvb-dialog="perf"]')?.closest('[role="dialog"]');
+  const records: MutationRecord[] = [];
+  const watch = new MutationObserver((list) => records.push(...list));
+  watch.observe(document.body, { childList: true, subtree: true });
+  // A close animation that hasn't ended, as in a browser: Base UI keeps the dialog mounted.
+  const animations = Element.prototype.getAnimations;
+  Element.prototype.getAnimations = () => [{ finished: new Promise(() => undefined) } as Animation];
+  try {
+    await rerender(dialog(false));
+  } finally {
+    Element.prototype.getAnimations = animations;
+    watch.disconnect();
+  }
+  expect(popup?.isConnected).toBe(true);
+  // The report must not be emptied out of a dialog still on the page; only the dialog's own
+  // removal may take the focused button with it.
+  const emptiedInside = records.some(
+    (r) =>
+      r.target !== popup &&
+      popup?.contains(r.target) &&
+      [...r.removedNodes].some((node) => section && node.contains(section)),
+  );
+  expect(emptiedInside).toBe(false);
 });
