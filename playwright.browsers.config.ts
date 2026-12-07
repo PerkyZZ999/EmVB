@@ -82,9 +82,27 @@ const ENGINE_LIMITS: Record<string, Pick<Project, "testIgnore" | "grepInvert">> 
     // A project's testIgnore replaces the config's, so the nightly specs stay ignored here too.
     testIgnore: [/(image-editor\.prod|image-save-recovery\.e2e)\.ts$/, ...nightlySpecs],
     // Playwright's Firefox content process crashes ("Page crashed") while axe-core scans the
-    // open UIkit modal; WebKit and Chromium pass it.
-    grepInvert:
-      /W-1144: UIkit's Modal opens|W-745: picking an image and closing the nested image editor/,
+    // open UIkit modal; WebKit and Chromium pass it. The same crash, every run, after axe's
+    // label-title-only rule or Playwright's own label lookup reads a Kumo field, or a screenshot
+    // follows them (bisected 2026-12-07: no prefs, memory or a11y-service setting avoids it).
+    grepInvert: new RegExp(
+      [
+        "W-1144: UIkit's Modal opens",
+        "W-745: picking an image and closing the nested image editor",
+        "W-1074: WordPress block markup becomes a page",
+        "W-963: a published page exports as HTML",
+        "W-963: published pages copy into a collection",
+        "W-945: an Elementor template becomes a page",
+        "W-1091 \\(#27\\): an Elementor form says it needs connecting",
+        "W-734: bound color saves retain focus",
+      ].join("|"),
+    ),
+  },
+  webkit: {
+    // W-1169's lost-answer specs pass the first upload through route.fetch(); Playwright's WebKit
+    // drops the File part of an intercepted multipart body (505 bytes sent, a 0-byte item stored),
+    // so the stored copy can't match the retry's real one. Chromium keeps the bytes and passes.
+    grepInvert: /W-1169: Retry after a (lost|stored) answer reuses the copy/,
   },
 };
 

@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { api, createPage, publishPage, setUpEmvbOnce } from "./support/api.ts";
-import { unique } from "./support/helpers.ts";
+import { unique, NO_SIGN_IN } from "./support/helpers.ts";
 
 // W-1065: a form in steps with number and date boxes, sent to EmDash Forms as it is.
 
@@ -195,7 +195,11 @@ test("Back returns to the first step with its answers, and focus goes to it", as
 
 test("without JavaScript every step shows", async ({ browser, request, baseURL }) => {
   const { slug } = await publishTrip(request);
-  const context = await browser.newContext({ javaScriptEnabled: false, baseURL });
+  const context = await browser.newContext({
+    javaScriptEnabled: false,
+    storageState: NO_SIGN_IN,
+    baseURL,
+  });
   const page = await context.newPage();
   try {
     await page.goto(`/page-${slug}`);

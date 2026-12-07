@@ -17,6 +17,11 @@ export const overlay = (page: Page): Locator => page.locator("[data-emvb-editor]
 export const canvas = (page: Page): FrameLocator => page.frameLocator("iframe[data-emvb-canvas]");
 
 export const EDITOR = "/_emdash/admin/plugins/emvb/editor";
+/**
+ * A signed-out visitor's storage. A no-JS context must not take the project's signed-in state:
+ * Playwright restores it with page script, so Firefox's `newContext` never returns (W-1172).
+ */
+export const NO_SIGN_IN = { cookies: [], origins: [] };
 
 export const saveStatus = (page: Page): Locator => overlay(page).locator(".emvb-save-status");
 

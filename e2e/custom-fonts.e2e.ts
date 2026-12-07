@@ -36,6 +36,7 @@ const loaded = (el: Element, family: string) =>
   );
 
 test("an uploaded WOFF2 font shows on the canvas and on the public page, served by the site only (W-1072)", async ({
+  browser,
   page,
   request,
   baseURL,
@@ -97,25 +98,30 @@ test("an uploaded WOFF2 font shows on the canvas and on the public page, served 
     await publishSiteStyles(page);
     await publishPage(request, pageId);
 
+    // A visitor's own browser: the editor's page already holds the font, and Firefox then serves
+    // it from memory without a request (W-1172).
+    const visitor = await browser.newContext();
+    const pub = await visitor.newPage();
     const requests: string[] = [];
-    page.on("request", (sent) => requests.push(sent.url()));
-    const fontResponse = page.waitForResponse((response) =>
+    pub.on("request", (sent) => requests.push(sent.url()));
+    const fontResponse = pub.waitForResponse((response) =>
       response.url().includes("/_emdash/api/plugins/emvb/font?id="),
     );
-    await page.goto(`/${slug}`);
+    await pub.goto(`/${slug}`);
     const served = await fontResponse;
     expect(served.status()).toBe(200);
     expect(served.headers()["content-type"]).toBe("font/woff2");
     expect(served.headers()["cache-control"]).toBe("public, max-age=31536000, immutable");
-    const publicHeading = page.getByRole("heading", { name: "Custom font" });
+    const publicHeading = pub.getByRole("heading", { name: "Custom font" });
     await expect.poll(() => publicHeading.evaluate(loaded, family), { timeout: 15_000 }).toBe(true);
-    const css = await page.locator("style").allTextContents();
+    const css = await pub.locator("style").allTextContents();
     expect(css.join("")).toContain("font-display:swap");
     // Zero third-party requests: everything the page loaded came from the site itself.
     const origin = new URL(baseURL ?? "http://127.0.0.1").origin;
     expect(
       requests.filter((url) => !url.startsWith(`${origin}/`) && !url.startsWith("data:")),
     ).toEqual([]);
+    await visitor.close();
   } finally {
     await removeFont(request, id);
   }

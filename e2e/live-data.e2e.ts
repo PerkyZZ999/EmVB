@@ -1,6 +1,6 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createPage, publishPage, setUpEmvbOnce } from "./support/api.ts";
-import { unique } from "./support/helpers.ts";
+import { unique, NO_SIGN_IN } from "./support/helpers.ts";
 
 test.describe.configure({ mode: "serial" });
 
@@ -124,7 +124,7 @@ test("W-1111: the published GET form filters a collection without JavaScript", a
   request,
 }) => {
   const url = await publishFilters(request, false);
-  const context = await browser.newContext({ javaScriptEnabled: false });
+  const context = await browser.newContext({ javaScriptEnabled: false, storageState: NO_SIGN_IN });
   try {
     const page = await context.newPage();
     await page.goto(new URL(url, test.info().project.use.baseURL).href);
