@@ -373,15 +373,16 @@ const jobs: Job[] = [
         tarballs,
         "--logs",
         join(logs, "stock"),
-        // Three sites at a time finishes all 6 sites in 2 waves while fitting beside other jobs.
+        // Two at a time: three (Cloudflare dev servers among them) ran the 10 GB cap out once the
+        // 1.5/1.6 Cloudflare sites built again (2026-12-07).
         "--parallel",
-        "3",
+        "2",
       ],
       after: ["pack"],
       memGB: 10,
       cpu: 4,
       short: true,
-      estMinutes: 3.5,
+      estMinutes: 6,
     },
     {
       name: "box",
@@ -838,8 +839,9 @@ jobs.push({
  * says how to replay it.
  */
 const explorePerNight = Number(option("explore-personas") ?? 4);
-// Each persona runs its own demo dev server (3-4 GB) and an instrumented Chrome (up to 2.5 GB).
-const exploreParallel = Math.min(2, Math.max(1, explorePerNight));
+// One at a time: a persona alone peaked at 8.6 GB (dev server ~3.5 GB, editor renderer up to
+// 4.4 GB); two at once ran a 16 GB cap out mid-run on 2026-12-07.
+const exploreParallel = 1;
 jobs.push({
   name: "explore",
   title: `Bombadil exploration: ${explorePerNight} personas, 10 min each (${exploreParallel} parallel)`,
@@ -856,7 +858,7 @@ jobs.push({
     "--out",
     join(logs, "explore"),
   ],
-  memGB: 16,
+  memGB: 11,
   cpu: exploreParallel,
   maxMinutes: Math.ceil(explorePerNight / exploreParallel) * 14 + 10,
   tags: ["nightly"],

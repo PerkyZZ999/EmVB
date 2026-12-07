@@ -239,9 +239,13 @@ function arg(name: string): string | undefined {
  */
 export function startsDemos(seed: Seed): boolean {
   const cmd = seed.command.join(" ");
-  // W-1174: the screens look check starts two node demos of its own (base and this checkout).
-  if (/\bcompat:look\b.*--screens\b/.test(cmd)) return true;
+  if (startsTwoDemos(seed)) return true;
   return /\bbun run e2e(:[\w-]+)?(\s|$)/.test(cmd) || /\bplaywright test\b/.test(cmd);
+}
+
+/** W-1174: the screens look check starts two node demos of its own (base and this checkout). */
+export function startsTwoDemos(seed: Seed): boolean {
+  return /\bcompat:look\b.*--screens\b/.test(seed.command.join(" "));
 }
 
 /** W-985: an e2e seed that can share a warm dev server (not the production suite). */
@@ -272,20 +276,17 @@ const laneData = (laneRoot: string, lane: number) => join(laneRoot, "e2e/.data",
  * Lane n's ports. A warm lane (laneRoot given) also names its data folder, so every run on its
  * warm server finds that server's database; a cold run makes its own fresh one (W-1035).
  */
-const laneEnv = (
-  lane: number,
-  laneRoot?: string,
-  primaryRoot = join(import.meta.dir, ".."),
-): Record<string, string> => ({
+const laneEnv = (lane: number, laneRoot?: string): Record<string, string> => ({
   ...(laneRoot ? { EMVB_E2E_DATA: laneData(laneRoot, lane) } : {}),
   EMVB_E2E_NODE_PORT: String(lanePort("node", lane)),
   EMVB_E2E_CF_PORT: String(lanePort("cloudflare", lane)),
   // W-986: and the production servers of e2e:prod seeds, ten above the dev servers.
   EMVB_E2E_NODE_PROD_PORT: String(lanePort("node", lane) + 10),
   EMVB_E2E_CF_PROD_PORT: String(lanePort("cloudflare", lane) + 10),
-  // Keep browser-container seeds and compat:look base checkouts isolated from verify's own ports.
+  // Keep browser-container seeds isolated from verify's own ports. compat:look keeps its base
+  // checkout in the lane's own worktree: Vite refuses to serve files from outside it, so a base
+  // in the primary checkout never loaded the admin (2026-12-07: all 14 screens seeds escaped).
   EMVB_PW_SERVER_PORT: String(3570 + lane),
-  EMVB_LOOK_BASE_DIR: join(primaryRoot, ".verify/look-base"),
 });
 
 async function sh(cmd: string[], cwd: string): Promise<string> {
@@ -544,6 +545,20 @@ export function isHeavySeed(seed: Seed): boolean {
 }
 
 /**
+ * A seed that takes the one heavy slot: a folder-wide unit seed, or a script that builds and serves
+ * a demo or sites (the upgrade matrix, ZAP, axe, soak, an explore replay). Three of those at once ran
+ * seeds-all-unit's 12 GB out on 2026-12-07.
+ */
+export function holdsHeavySlot(seed: Seed): boolean {
+  return (
+    isHeavySeed(seed) ||
+    /^bun scripts\/(upgrade-check|explore\/explore|quality\/(zap|a11y-axe|soak))\.ts\b/.test(
+      seed.command.join(" "),
+    )
+  );
+}
+
+/**
  * W-1096: a heavy seed's command with bun's own `--parallel`, so the folder's test files run in
  * `workers` processes (each file on a fresh global, as `bun run check` runs them) instead of one.
  * Only a speed-up: a seed not caught this way runs again exactly as written.
@@ -561,7 +576,7 @@ export function inParallel(seed: Seed, workers: number): Seed {
  * slot is busy (the lane waits for it).
  */
 export function nextSeed(queue: Seed[], heavyBusy: boolean): Seed | undefined {
-  const index = queue.findIndex((s) => !heavyBusy || !isHeavySeed(s));
+  const index = queue.findIndex((s) => !heavyBusy || !holdsHeavySlot(s));
   return index === -1 ? undefined : queue.splice(index, 1)[0];
 }
 
@@ -980,7 +995,7 @@ if (import.meta.main) {
           if (quick.result.status === "caught") done = quick;
         }
         if (!done) {
-          if (heavy) {
+          if (holdsHeavySlot(seed)) {
             // oxlint-disable-next-line no-unmodified-loop-condition -- cleared asynchronously when another lane finishes
             while (heavyBusy) {
               // oxlint-disable-next-line no-await-in-loop -- waits for the heavy slot
@@ -1237,7 +1252,10 @@ if (import.meta.main) {
       return;
     }
     const coldQueue = [...coldE2e];
-    const lanes = Math.max(1, Math.min(requestedE2eLanes, coldQueue.length));
+    // Two screens seeds at once are four demo servers: they ran seeds-all-e2e's 12 GB out (2026-12-07).
+    const lanes = coldQueue.some(startsTwoDemos)
+      ? 1
+      : Math.max(1, Math.min(requestedE2eLanes, coldQueue.length));
     await Promise.all(
       Array.from({ length: lanes }, async (_, lane) => {
         const laneRoot = await worktree(`e2e-${lane}`);

@@ -56675,12 +56675,40 @@
       "edits": [
         {
           "file": "scripts/seeded-bug.ts",
-          "search": "  const index = queue.findIndex((s) => !heavyBusy || !isHeavySeed(s));",
+          "search": "  const index = queue.findIndex((s) => !heavyBusy || !holdsHeavySlot(s));",
           "replace": "  const index = queue.findIndex(() => true);"
         }
       ],
       "command": ["bun", "test", "./scripts/seeded-bug.test.ts"],
       "expect": "\\(fail\\).*W-1096: while a heavy seed runs"
+    },
+    {
+      "id": "W-1160/demo-scripts-skip-heavy-slot",
+      "requirement": "W-1160",
+      "description": "Seeds that build and serve a demo (soak, explore replay, ZAP) run beside a folder-wide seed instead of taking the heavy slot.",
+      "edits": [
+        {
+          "file": "scripts/seeded-bug.ts",
+          "search": "upgrade-check|explore\\/explore|quality\\/(zap|a11y-axe|soak)",
+          "replace": "upgrade-check|quality\\/a11y-axe"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/seeded-bug.test.ts"],
+      "expect": "\\(fail\\).*W-1160: demo-building scripts share the heavy slot"
+    },
+    {
+      "id": "W-1160/screens-seeds-in-parallel",
+      "requirement": "W-1160",
+      "description": "The screens look seeds (two demos each) run two lanes at once.",
+      "edits": [
+        {
+          "file": "scripts/seeded-bug.ts",
+          "search": "  return /\\bcompat:look\\b.*--screens\\b/.test(seed.command.join(\" \"));",
+          "replace": "  return false;"
+        }
+      ],
+      "command": ["bun", "test", "./scripts/seeded-bug.test.ts"],
+      "expect": "\\(fail\\).*W-1160: only the screens look check starts two demos"
     },
     {
       "id": "W-1096/parallel-on-light",
@@ -56829,12 +56857,26 @@
       "edits": [
         {
           "file": "scripts/stock-smoke/sites.ts",
-          "search": "j.dependencies.emdash=\"1.4.0\";",
+          "search": "j.dependencies.emdash=${JSON.stringify(site.emdash)};",
           "replace": ""
         }
       ],
       "command": ["bun", "test", "./scripts/stock-smoke/sites.test.ts"],
       "expect": "\\(fail\\).*W-1096: the 1.4 sites use the template"
+    },
+    {
+      "id": "W-1173/stock-cf-latest-template",
+      "requirement": "W-1173",
+      "description": "The 1.6 stock sites take create-emdash's latest template (EmDash 1.7's worker.ts) instead of the one synced from their version.",
+      "edits": [
+        {
+          "file": "scripts/stock-smoke/sites.ts",
+          "search": "  \"1.6.0\": \"e8f59b91e6\",\n",
+          "replace": ""
+        }
+      ],
+      "command": ["bun", "test", "./scripts/stock-smoke/sites.test.ts"],
+      "expect": "\\(fail\\).*W-1098: stock 1.6 uses the exact EmDash version"
     },
     {
       "id": "W-1096/kept-popup-waits",

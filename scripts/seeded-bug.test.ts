@@ -13,6 +13,8 @@ import {
   inParallel,
   isHeavySeed,
   nextSeed,
+  holdsHeavySlot,
+  startsTwoDemos,
   ownerConflict,
   passedTests,
   startsDemos,
@@ -402,6 +404,29 @@ test("W-1096: a restarted warm server signs in (and warms up) again before it is
     signIn: async () => false,
   });
   expect(await never.ready()).toBe(false);
+});
+
+test("W-1160: demo-building scripts share the heavy slot; a light script and a single test file don't", () => {
+  const run = (command: string[]) => holdsHeavySlot(seed({ command }));
+  expect(run(["bun", "scripts/upgrade-check.ts", "matrix", "--scenarios", "direct"])).toBe(true);
+  expect(run(["bun", "scripts/quality/zap.ts", "--quick", "--port", "6851"])).toBe(true);
+  expect(run(["bun", "scripts/quality/a11y-axe.ts", "--layouts", "100"])).toBe(true);
+  expect(run(["bun", "scripts/quality/soak.ts", "--only", "editor", "--minutes", "2"])).toBe(true);
+  expect(
+    run(["bun", "scripts/explore/explore.ts", "replay", "scripts/explore/corpus/a.json"]),
+  ).toBe(true);
+  expect(run(["bun", "test", "./packages/emvb/src/admin"])).toBe(true);
+  expect(run(["bun", "scripts/quality/sbom.ts"])).toBe(false);
+  expect(run(["bun", "test", "./a.test.ts"])).toBe(false);
+  const zap = seed({ id: "z", command: ["bun", "scripts/quality/zap.ts", "--quick"] });
+  const queue = [zap, seed({ id: "l", command: ["bun", "test", "./a.test.ts"] })];
+  expect(nextSeed(queue, true)?.id).toBe("l");
+});
+
+test("W-1160: only the screens look check starts two demos, so its cold seeds run one at a time", () => {
+  const run = (command: string[]) => startsTwoDemos(seed({ command }));
+  expect(run(["bun", "run", "compat:look", "--screens", "--screen", "panel-add"])).toBe(true);
+  expect(run(["bun", "run", "e2e:browsers", "e2e/engines.e2e.ts"])).toBe(false);
 });
 
 test("W-1096: only seeds that start the demos wait for demo ports; a unit test named e2e doesn't", () => {
