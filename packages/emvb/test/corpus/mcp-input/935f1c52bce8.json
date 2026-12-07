@@ -1,0 +1,14 @@
+{
+  "target": "mcp-input",
+  "found": "mcp insert_template: INTERNAL_ERROR 500 An internal error occurred (seed 20261207)",
+  "input": {
+    "req": {
+      "tool": "insert_template",
+      "input": {
+        "pageId": "a",
+        "templateId": "hero"
+      }
+    },
+    "useIds": false
+  }
+}
