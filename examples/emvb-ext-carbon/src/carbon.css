@@ -3032,7 +3032,7 @@
   place-items: center;
 }
 
-.cds--tag--filter .cds--tag__custom-icon + span > .cds--interactive--tag-children {
+.cds--tag--filter > span > .cds--interactive--tag-children {
   max-inline-size: 100%;
 }
 

@@ -11,7 +11,7 @@
 
 [![Website](https://img.shields.io/badge/website-emvb.dev-1f6feb)](https://emvb.dev) [![npm](https://img.shields.io/npm/v/@perkyzz/emvb)](https://www.npmjs.com/package/@perkyzz/emvb)
 
-A visual page builder plugin for [EmDash CMS](https://github.com/emdash-cms/emdash) 1.4, 1.5 and 1.6. Pages are built in a full-screen editor inside the EmDash admin and published as plain HTML and CSS. It runs on Node (SQLite) and Cloudflare Workers (D1).
+A visual page builder plugin for [EmDash CMS](https://github.com/emdash-cms/emdash) 1.4, 1.5, 1.6 and 1.7. Pages are built in a full-screen editor inside the EmDash admin and published as plain HTML and CSS. It runs on Node (SQLite) and Cloudflare Workers (D1).
 
 ![The EmVB editor](https://raw.githubusercontent.com/PerkyZZ999/EmVB/main/site/public/screenshots/editor-1600.webp)
 
@@ -25,7 +25,7 @@ Library pictures can be cropped, adjusted, filtered and saved as a new media ite
 npm i @perkyzz/emvb
 ```
 
-EmDash 1.4–1.6 sites provide the required peers: `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version each EmDash release pins (2.6.0, 2.15.0 and 2.19.0 respectively). For forms, install `@emdash-cms/plugin-forms` 0.2.9–0.2.12 on 1.4, 0.2.13 on 1.5 or 0.2.14 on 1.6. Keep the Astro version your site's scaffold installs. Releases get stock-install smoke tests on 1.4.0, 1.5.0 and 1.6.0.
+EmDash 1.4–1.7 sites provide the required peers: `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version each EmDash release pins (2.6.0 on 1.4, 2.15.0 on 1.5, 2.19.0 on 1.6 and 1.7). For forms, install `@emdash-cms/plugin-forms` 0.2.9–0.2.12 on 1.4, 0.2.13 on 1.5, 0.2.14 on 1.6 or 0.2.16 on 1.7. Keep the Astro version your site's scaffold installs. Releases get stock-install smoke tests on 1.4.0, 1.5.0, 1.6.0 and 1.7.1.
 
 Dependencies installed with it: `zod` and [`@perkyzz/emvb-icons`](https://www.npmjs.com/package/@perkyzz/emvb-icons), the icon sets for the editor's Icon library. Only the editor loads them; a placed icon is saved into the page as SVG.
 

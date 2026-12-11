@@ -8,7 +8,7 @@ import { EMDASH_SETS } from "../use-emdash.ts";
 
 export type StockSite = {
   name: string;
-  emdash: "1.4.0" | "1.5.0" | "1.6.0";
+  emdash: "1.4.0" | "1.5.0" | "1.6.0" | "1.7.1";
   platform: "node" | "cloudflare";
   /** The visitorCookie the site's config sets ("always" is EmVB's default), which the smoke checks. */
   cookie: "always" | "never";
@@ -17,7 +17,12 @@ export type StockSite = {
 };
 
 /** The forms plugin each EmDash minor installs (Node only). */
-const FORMS: Record<string, string> = { "1.4": "0.2.12", "1.5": "0.2.13", "1.6": "0.2.14" };
+const FORMS: Record<string, string> = {
+  "1.4": "0.2.12",
+  "1.5": "0.2.13",
+  "1.6": "0.2.14",
+  "1.7": "0.2.16",
+};
 
 /**
  * W-1173: one site per EmDash version and runtime of the pairwise rows (scripts/quality/
@@ -26,7 +31,7 @@ const FORMS: Record<string, string> = { "1.4": "0.2.12", "1.5": "0.2.13", "1.6":
  * pairs, so the six sites hold every such pair the rows can give them.
  */
 export function stockSites(rows: readonly Row[]): StockSite[] {
-  const slots = (["1.4", "1.5", "1.6"] as const).flatMap((emdash) =>
+  const slots = (["1.4", "1.5", "1.6", "1.7"] as const).flatMap((emdash) =>
     (["node", "cloudflare"] as const).map((runtime) => {
       const cookies = [
         ...new Set(
@@ -55,7 +60,9 @@ export function stockSites(rows: readonly Row[]): StockSite[] {
   };
   choose([]);
   return slots.map(({ emdash, runtime }, i) => {
-    const version = `${emdash}.0` as StockSite["emdash"];
+    const version = Object.keys(EMDASH_SETS).find((v) =>
+      v.startsWith(`${emdash}.`),
+    ) as StockSite["emdash"];
     const site: StockSite = {
       name: `stock-${emdash.replace(".", "")}${runtime === "cloudflare" ? "-cf" : ""}`,
       emdash: version,

@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 
-/** The installed EmDash's version: 1.6 on main, 1.4 in CI's `emdash-1-4` job (scripts/use-emdash.ts). */
+/** The installed EmDash's version: 1.7 on main, 1.4 in CI's `emdash-1-4` job (scripts/use-emdash.ts). */
 export const EMDASH_VERSION = (
   JSON.parse(readFileSync(Bun.resolveSync("emdash/package.json", import.meta.dir), "utf8")) as {
     version: string;

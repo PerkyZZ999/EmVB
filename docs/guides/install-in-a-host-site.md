@@ -4,7 +4,7 @@ EmVB is a **native** EmDash plugin: add the package, register it in `astro.confi
 
 Project website: <https://emvb.dev>. Package: [`@perkyzz/emvb`](https://www.npmjs.com/package/@perkyzz/emvb).
 
-EmVB 1.4.2 supports EmDash 1.4.0, 1.5.0 and 1.6.0 on Node and Cloudflare. Release checks install the package on stock sites for all three versions and run the full demo browser suite on 1.4.0 and 1.6.0.
+EmVB 1.7.0 supports EmDash 1.4.0, 1.5.0, 1.6.0 and 1.7.1 on Node and Cloudflare. Release checks install the package on stock sites for all four versions and run the full demo browser suite on 1.4.0 and 1.7.1.
 
 ## 1. Install the package
 
@@ -15,7 +15,7 @@ npm i @perkyzz/emvb
 # or: bun add @perkyzz/emvb
 ```
 
-EmVB ships TypeScript source that your site's Vite build compiles. Its peers are `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version EmDash pins: 2.6.0 (1.4), 2.15.0 (1.5) or 2.19.0 (1.6). Keep the Astro version your site came with. EmVB accepts zod 4 from 4.5.4 up so it can share EmDash's copy.
+EmVB ships TypeScript source that your site's Vite build compiles. Its peers are `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version EmDash pins: 2.6.0 (1.4), 2.15.0 (1.5) or 2.19.0 (1.6 and 1.7). Keep the Astro version your site came with. EmVB accepts zod 4 from 4.5.4 up so it can share EmDash's copy.
 
 It also installs two dependencies: `zod` and `@perkyzz/emvb-icons`, the icon sets for the editor's Icon library (pinned to the exact version EmVB was built with). Only the editor loads the icon sets; a placed icon is saved into the page as SVG, so public pages never fetch them.
 
@@ -23,6 +23,7 @@ Optional (forms on EmVB pages): EmDash Forms pins EmDash's exact Kumo version, s
 that matches your EmDash:
 
 ```bash
+npm i @emdash-cms/plugin-forms@0.2.16   # EmDash 1.7 (Kumo 2.19.0)
 npm i @emdash-cms/plugin-forms@0.2.14   # EmDash 1.6 (Kumo 2.19.0)
 npm i @emdash-cms/plugin-forms@0.2.13   # EmDash 1.5 (Kumo 2.15.0)
 npm i @emdash-cms/plugin-forms@0.2.12   # EmDash 1.4 (Kumo 2.6.0; 0.2.9 to 0.2.12 work)

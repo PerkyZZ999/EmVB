@@ -24,7 +24,7 @@ const KITS = ["bulma", "carbon", "uikit", "pure", "spectrum"] as const;
 /** What EmVB runs on and with, from PLAN_1.7 W-1173. */
 export const MATRIX: Factors = {
   engine: ["chromium", "firefox", "webkit"],
-  emdash: ["1.4", "1.5", "1.6"],
+  emdash: ["1.4", "1.5", "1.6", "1.7"],
   runtime: ["node", "cloudflare"],
   viewport: ["phone", "tablet", "laptop", "desktop"],
   theme: ["light", "dark"],

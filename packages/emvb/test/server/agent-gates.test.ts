@@ -66,7 +66,7 @@ const settings = (mcpEnabled: boolean, publishPages = false) =>
   t.agentSettings({ mcpEnabled, publishPages });
 
 // What `beforeSave` sees from an agent: EmDash's actor with `source: "mcp"`, as EmDash passes it to
-// its policy hooks. EmDash 1.4–1.6's MCP `content_create`/`content_update` don't set it on saves
+// its policy hooks. EmDash 1.4–1.7's MCP `content_create`/`content_update` don't set it on saves
 // yet (see "through EmDash's real MCP endpoint" below).
 const agent = { actor: { ...person.actor, source: "mcp" } };
 
@@ -116,7 +116,7 @@ describe("an agent's save of an EmVB layout with agent access off (PM-2)", () =>
   });
 });
 
-// These pin what EmDash 1.4–1.6 actually send. Its MCP `content_create`/`content_update` pass the
+// These pin what EmDash 1.4–1.7 actually send. Its MCP `content_create`/`content_update` pass the
 // actor as `{ id, role }` (no source, no origin), exactly as the admin's REST save does, and
 // `content:beforeDelete` gets `{ id, collection, permanent }` only. So EmVB can't tell an agent's
 // save or delete from a person's, and both still go through with agent access off. When EmDash

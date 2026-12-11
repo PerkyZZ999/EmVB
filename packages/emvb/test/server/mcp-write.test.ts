@@ -304,6 +304,7 @@ describe("EmVB MCP write tools (W-457, W-458)", () => {
       ["get_layout", { pageId: page.slug }],
       ["insert_template", { pageId: page.slug, templateId: "hero" }],
     ] as const)
+      // oxlint-disable-next-line no-await-in-loop -- one tool at a time on the shared test site
       expect({ tool, code: (await fail(tool, input)).code }).toEqual({ tool, code: "NOT_FOUND" });
   });
 

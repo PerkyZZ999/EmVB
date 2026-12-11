@@ -6,5 +6,10 @@ plugin({
   name: "emdash-virtual-config",
   setup(build) {
     build.module("virtual:emdash/config", () => ({ exports: { default: {} }, loader: "object" }));
+    // EmDash 1.7 also reads its build info (not a dev server here).
+    build.module("virtual:emdash/build", () => ({
+      exports: { buildTime: 0, devServer: null },
+      loader: "object",
+    }));
   },
 });

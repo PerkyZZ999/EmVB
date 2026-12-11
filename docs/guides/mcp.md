@@ -207,7 +207,7 @@ Agent publishing is **off** by default. In **AI agents**, an admin can separatel
 ### What the switches don't cover yet
 
 EmDash's own MCP content tools also reach EmVB pages without EmVB's tools. EmVB can only refuse
-what EmDash tells it came from an agent, and EmDash 1.4 to 1.6 don't say so for these:
+what EmDash tells it came from an agent, and EmDash 1.4 to 1.7 don't say so for these:
 
 - `content_create` and `content_update` (without a status) still write EmVB layouts while
   **Let AI agents edit EmVB pages** is off. EmDash reports them to EmVB the same way as a person's

@@ -43,7 +43,7 @@ import { heading, s1Page } from "../fixtures/layouts.ts";
 // EmDash's MCP needs agent access and "publish pages" on. Built in W-1175 (`EmDashMcpWrite`,
 // `EmDashMcpRemove`).
 const EMDASH_MCP_FOLLOWS_AGENT_SETTINGS = true;
-// What EmDash 1.4–1.6 tell EmVB's hooks: `content_create`/`content_update` reach `content:beforeSave`
+// What EmDash 1.4–1.7 tell EmVB's hooks: `content_create`/`content_update` reach `content:beforeSave`
 // with the actor as `{ id, role }` (no source, like an admin save), and `content:beforeDelete` gets
 // no actor at all. So EmVB can't tell those agents from people and they go through; only the
 // unpublish gate holds (see test/server/agent-gates.test.ts). Flip each when EmDash passes it.
@@ -737,7 +737,7 @@ class Restore extends Step {
 }
 
 const MCP_ACTOR = { id: PEOPLE.editorA.id, role: 40, source: "mcp" } as const;
-/** The actor EmDash's MCP `content_create`/`content_update` pass (1.4–1.6: no source). */
+/** The actor EmDash's MCP `content_create`/`content_update` pass (1.4–1.7: no source). */
 const SAVE_ACTOR = EMDASH_SAVE_HOOK_KNOWS_AGENT
   ? MCP_ACTOR
   : { id: MCP_ACTOR.id, role: MCP_ACTOR.role };

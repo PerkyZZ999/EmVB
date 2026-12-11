@@ -37,9 +37,9 @@ describe("W-1016: version bump", () => {
       (f) =>
         f &&
         !listed.has(f) &&
-        // use-emdash.ts lists EmDash versions, which can equal EmVB's (both had a 1.5.0); the
+        // use-emdash.ts and the stock sites list EmDash versions, which can equal EmVB's (both had a 1.5.0); the
         // upgrade check (W-1170) lists every past release.
-        !/^(docs\/|CHANGELOG\.md$|README\.md$|bun\.lock$|scripts\/use-emdash\.ts$|scripts\/upgrade\/|packages\/emvb-icons\/[^/]+\.json$|packages\/emvb\/test\/compat\/)/.test(
+        !/^(docs\/|CHANGELOG\.md$|README\.md$|bun\.lock$|scripts\/use-emdash\.ts$|scripts\/stock-smoke\/sites\.ts$|scripts\/upgrade\/|packages\/emvb-icons\/[^/]+\.json$|packages\/emvb\/test\/compat\/)/.test(
           f,
         ) &&
         /\.(ts|tsx|json|mjs|astro)$/.test(f),

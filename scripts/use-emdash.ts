@@ -12,6 +12,7 @@ export const EMDASH_ZOD: Record<string, string> = {
   "1.4.0": "4.5.4",
   "1.5.0": "4.6.7",
   "1.6.0": "4.6.7",
+  "1.7.1": "4.6.7",
 };
 
 /** What each supported EmDash pins (from its @emdash-cms/admin and the forms plugin it ships with). */
@@ -19,6 +20,7 @@ export const EMDASH_SETS: Record<string, Record<string, string>> = {
   "1.4.0": { emdash: "1.4.0", "@cloudflare/kumo": "2.6.0", "@emdash-cms/plugin-forms": "0.2.12" },
   "1.5.0": { emdash: "1.5.0", "@cloudflare/kumo": "2.15.0", "@emdash-cms/plugin-forms": "0.2.13" },
   "1.6.0": { emdash: "1.6.0", "@cloudflare/kumo": "2.19.0", "@emdash-cms/plugin-forms": "0.2.14" },
+  "1.7.1": { emdash: "1.7.1", "@cloudflare/kumo": "2.19.0", "@emdash-cms/plugin-forms": "0.2.16" },
 };
 
 export function withEmDash(

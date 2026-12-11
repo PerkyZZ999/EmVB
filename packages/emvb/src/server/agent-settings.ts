@@ -169,7 +169,7 @@ async function agentsMayPublish(ctx: PluginContext): Promise<boolean> {
 
 /**
  * W-1175: an agent's delete (`content_delete`) of an EmVB page, theme part or entry holding an
- * EmVB layout needs what publishing needs. EmDash 1.4–1.6 send this hook only `{ id, collection,
+ * EmVB layout needs what publishing needs. EmDash 1.4–1.7 send this hook only `{ id, collection,
  * permanent }`, no actor or origin, so it can't tell an agent from a person and lets every delete
  * through; it refuses an agent's delete once EmDash passes the actor, as on its other hooks.
  */

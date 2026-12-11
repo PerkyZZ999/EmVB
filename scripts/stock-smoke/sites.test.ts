@@ -26,6 +26,8 @@ test("W-1096: all supported EmDash versions, each on Node and Cloudflare", () =>
     "1.5.0 node",
     "1.6.0 cloudflare",
     "1.6.0 node",
+    "1.7.1 cloudflare",
+    "1.7.1 node",
   ]);
   // Both visitorCookie modes are checked on both platforms.
   expect(new Set(STOCK_SITES.filter((s) => s.platform === "node").map((s) => s.cookie)).size).toBe(
@@ -44,13 +46,13 @@ test("W-1173: the sites come from the pairwise rows and hold every version and r
     expect(
       matrixRows().some(
         (r) =>
-          `${r["emdash"]}.0` === s.emdash &&
+          s.emdash.startsWith(`${r["emdash"]}.`) &&
           r["runtime"] === s.platform &&
           r["personalization"] === personalization,
       ),
     ).toBe(true);
   }
-  for (const emdash of ["1.4.0", "1.5.0", "1.6.0"])
+  for (const emdash of ["1.4.0", "1.5.0", "1.6.0", "1.7.1"])
     expect(new Set(STOCK_SITES.filter((s) => s.emdash === emdash).map((s) => s.cookie)).size).toBe(
       2,
     );
@@ -74,7 +76,7 @@ test("W-1096: each config adds EmVB with the hello extension, as the install gui
     expect(config).toContain(
       s.platform === "node" ? 'sqlite({ url: "file:./data.db" })' : 'd1({ binding: "DB"',
     );
-    // The 1.5 and 1.6 templates keep light-dark() native.
+    // The 1.5, 1.6 and 1.7 templates keep light-dark() native.
     expect(config.includes("Features.LightDark")).toBe(s.emdash !== "1.4.0");
   }
 });
