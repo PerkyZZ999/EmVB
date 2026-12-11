@@ -36,7 +36,7 @@
   },
   "devDependencies": {
     "less": "4.9.1",
-    "uikit": "3.25.31"
+    "uikit": "3.25.32"
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.6"
