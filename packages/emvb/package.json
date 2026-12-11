@@ -56,12 +56,12 @@
   },
   "devDependencies": {
     "@cloudflare/kumo": "2.19.0",
-    "@emdash-cms/plugin-forms": "0.2.14",
+    "@emdash-cms/plugin-forms": "0.2.16",
     "@phosphor-icons/react": "2.1.10",
     "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "astro": "7.4.13",
-    "emdash": "1.6.0",
+    "emdash": "1.7.1",
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "vitest": "5.1.2"
