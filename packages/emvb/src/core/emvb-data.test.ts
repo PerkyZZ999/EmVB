@@ -5,7 +5,7 @@ const file = (patch: Record<string, unknown> = {}) =>
   JSON.stringify({
     format: "emvb-data",
     version: 1,
-    emvbVersion: "1.7.0",
+    emvbVersion: "9.9.9",
     exportedAt: "2026-12-05T00:00:00.000Z",
     stores: { icons: [{ id: "00000000000000a1", data: { name: "x" } }] },
     ...patch,
@@ -17,7 +17,7 @@ test("D-1: an EmVB data file reads back with every collection, missing ones empt
   expect(Object.keys(read.data.stores)).toEqual([...EMVB_DATA_STORES]);
   expect(read.data.stores.icons).toEqual([{ id: "00000000000000a1", data: { name: "x" } }]);
   expect(read.data.stores.fonts).toEqual([]);
-  expect(read.data.emvbVersion).toBe("1.7.0");
+  expect(read.data.emvbVersion).toBe("9.9.9");
 });
 
 test("D-1: other files, newer formats and malformed rows are refused before anything is sent", () => {

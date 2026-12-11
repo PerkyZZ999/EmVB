@@ -74,24 +74,24 @@
     },
     "examples/emvb-ext-bulma": {
       "name": "@perkyzz/emvb-kit-bulma",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "devDependencies": {
         "bulma": "1.0.4",
         "sass": "1.108.2",
       },
       "peerDependencies": {
-        "@perkyzz/emvb": "^1.6",
+        "@perkyzz/emvb": "^1.7",
       },
     },
     "examples/emvb-ext-carbon": {
       "name": "@perkyzz/emvb-kit-carbon",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "devDependencies": {
         "@carbon/styles": "1.121.0",
         "sass": "1.108.2",
       },
       "peerDependencies": {
-        "@perkyzz/emvb": "^1.6",
+        "@perkyzz/emvb": "^1.7",
       },
     },
     "examples/emvb-ext-hello": {
@@ -103,17 +103,17 @@
     },
     "examples/emvb-ext-pure": {
       "name": "@perkyzz/emvb-kit-pure",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "devDependencies": {
         "purecss": "3.1.0",
       },
       "peerDependencies": {
-        "@perkyzz/emvb": "^1.6",
+        "@perkyzz/emvb": "^1.7",
       },
     },
     "examples/emvb-ext-spectrum": {
       "name": "@perkyzz/emvb-kit-spectrum",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "devDependencies": {
         "@spectrum-css/actionbutton": "7.2.0",
         "@spectrum-css/avatar": "9.2.0",
@@ -131,25 +131,25 @@
         "@spectrum-css/well": "7.2.0",
       },
       "peerDependencies": {
-        "@perkyzz/emvb": "^1.6",
+        "@perkyzz/emvb": "^1.7",
       },
     },
     "examples/emvb-ext-uikit": {
       "name": "@perkyzz/emvb-kit-uikit",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "devDependencies": {
         "less": "4.9.1",
         "uikit": "3.25.32",
       },
       "peerDependencies": {
-        "@perkyzz/emvb": "^1.6",
+        "@perkyzz/emvb": "^1.7",
       },
     },
     "packages/emvb": {
       "name": "@perkyzz/emvb",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "dependencies": {
-        "@perkyzz/emvb-icons": "1.6.0",
+        "@perkyzz/emvb-icons": "1.7.0",
         "photocn": "0.1.2",
         "zod": ">=4.5.4 <5",
       },
@@ -180,11 +180,11 @@
     },
     "packages/emvb-icons": {
       "name": "@perkyzz/emvb-icons",
-      "version": "1.6.0",
+      "version": "1.7.0",
     },
     "packages/emvb-mcp": {
       "name": "@perkyzz/emvb-mcp",
-      "version": "1.6.0",
+      "version": "1.7.0",
       "bin": {
         "emvb-mcp": "dist/cli.mjs",
       },
@@ -193,7 +193,7 @@
         "@modelcontextprotocol/server": "2.4.0",
       },
       "devDependencies": {
-        "@perkyzz/emvb": "1.6.0",
+        "@perkyzz/emvb": "1.7.0",
         "zod": "~4.5.4",
       },
     },

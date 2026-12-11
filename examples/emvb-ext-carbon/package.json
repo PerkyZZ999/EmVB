@@ -1,6 +1,6 @@
 {
   "name": "@perkyzz/emvb-kit-carbon",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Carbon Design System elements for the EmVB page builder: Link Button, Tag, Tile, Inline Notification, Accordion, Breadcrumb, Link, Progress Bar, Structured List, Data Table and Code Snippet.",
   "keywords": [
     "carbon",
@@ -38,7 +38,7 @@
     "sass": "1.108.2"
   },
   "peerDependencies": {
-    "@perkyzz/emvb": "^1.6"
+    "@perkyzz/emvb": "^1.7"
   },
   "emvb": {
     "extension": "emvb-ext-carbon"

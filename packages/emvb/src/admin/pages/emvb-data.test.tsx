@@ -41,7 +41,7 @@ const file = (text: string) => new File([text], "emvb-data-2026-12-05.json");
 const data = JSON.stringify({
   format: "emvb-data",
   version: 1,
-  emvbVersion: "1.7.0",
+  emvbVersion: "9.9.9",
   exportedAt: "2026-12-05T10:00:00.000Z",
   stores: {
     design: [{ id: "draft", data: {} }],
@@ -75,7 +75,7 @@ test("D-1: Import shows what would change, writes nothing until asked, and keeps
   expect(plan).toContain("Site styles (published and draft): 1 different on this site");
   expect(plan).toContain("Uploaded icons: 1 new, 1 can't be used");
   expect(site.imports.map((s) => s.write)).toEqual([false, false]);
-  expect(document.body.textContent).toContain("Exported from EmVB 1.7.0 on 2026-12-05.");
+  expect(document.body.textContent).toContain("Exported from EmVB 9.9.9 on 2026-12-05.");
   // Cancel is focused first: the safe answer.
   expect(document.activeElement?.textContent).toBe("Cancel");
 

@@ -233,7 +233,7 @@ test("W-1160: summary.json has the run and, per job, result, duration, peak memo
   const summary = summaryJson(
     {
       profile: "nightly",
-      version: "1.7.0",
+      version: "9.9.9",
       gitSha: "abc123",
       budget: { memGB: 24, cpu: 16 },
       wallS: 61,
@@ -246,7 +246,7 @@ test("W-1160: summary.json has the run and, per job, result, duration, peak memo
   expect(summary).toMatchObject({
     profile: "nightly",
     gitSha: "abc123",
-    version: "1.7.0",
+    version: "9.9.9",
     wallS: 61,
   });
   expect(summary.jobs).toEqual([

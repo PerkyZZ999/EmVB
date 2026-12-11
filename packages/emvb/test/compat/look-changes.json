@@ -2,5 +2,21 @@
   "$comment": "W-1075: compat cases whose look changes on purpose (D-065: bug fixes and accessibility). Each entry names the exact new output (sha256 of html, newline, css, printed by bun run compat:look) and the work item; scripts/compat-look.test.ts drops none silently: an entry must match the current render.",
   "changes": [],
   "$screens": "W-1174: editor and published screens whose look changes on purpose (bun run compat:look --screens). Each entry names the screen id and the sha256 of the exact new screenshot (size and pixels) the command prints; nothing is approved automatically.",
-  "screens": []
+  "screens": [
+    {
+      "screen": "panel-agent",
+      "output": "de95d1f535696c760a33a9d5831e51f5eb7af0c484da72d5ae072c559d5e0fe1",
+      "why": "W-1190: EmDash 1.7's admin draws the → arrow from another fallback font."
+    },
+    {
+      "screen": "dialog-palette",
+      "output": "dd9f0f89405896b7c65917ec43d176ad908fd0179aa6649c3307a290a3f16a22",
+      "why": "W-1190: EmDash 1.7's admin draws the ↑↓ and → shortcut arrows from another fallback font."
+    },
+    {
+      "screen": "kit-carbon-light",
+      "output": "5acb9aa99b277cde947f709a983469fdf9b81bfa56d81614ac6ecbb91e1d46e5",
+      "why": "W-1190: Carbon styles 1.121 (Dependabot #70)."
+    }
+  ]
 }

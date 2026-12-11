@@ -11,6 +11,6 @@
   "repository": "https://github.com/PerkyZZ999/EmVB/tree/main/examples/emvb-ext-uikit",
   "license": "MIT",
   "description": "UIkit 3 elements for the EmVB page builder: Badge, Label, Button, Card, Alert, Accordion, Grid, Section, Article, Overlay, Subnav, Breadcrumb, Switcher, Slider and Modal.",
-  "emvb": "^1.6",
+  "emvb": "^1.7",
   "elements": 17
 }

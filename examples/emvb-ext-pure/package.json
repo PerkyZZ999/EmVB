@@ -1,6 +1,6 @@
 {
   "name": "@perkyzz/emvb-kit-pure",
-  "version": "1.6.0",
+  "version": "1.7.0",
   "description": "Pure.css elements for the EmVB page builder: Link Button, Table, Horizontal, Vertical and Dropdown Menus, Grid and Image Grid.",
   "keywords": [
     "emdash",
@@ -37,7 +37,7 @@
     "purecss": "3.1.0"
   },
   "peerDependencies": {
-    "@perkyzz/emvb": "^1.6"
+    "@perkyzz/emvb": "^1.7"
   },
   "emvb": {
     "extension": "emvb-ext-pure"

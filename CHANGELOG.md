@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-11
+
+EmVB 1.7 is a quality release. It adds EmDash 1.7 support and an export and import of EmVB's own data, which EmDash's site export leaves out. New property, fuzz, race, fault, accessibility, cross-browser and security test runs found 47 defects, and 42 of them are fixed here: among them a crafted SVG that could hang the server, agents publishing or unpublishing past their setting, and the editor canvas in Safari. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.
+
 ### Added
 
 - **Export / import EmVB data (W-1170, D-1).** EmDash's own site export and import don't carry plugin storage, so a site moved or restored that way lost its Site styles (published, draft and history), saved sections, uploaded icons, font files, version names, saved undo steps, agent requests and proposals. Administrators now get an **EmVB data** card on Pages VisualBuilder: **Export EmVB data** downloads all of it as one JSON file with its format and EmVB version, and **Import EmVB data** shows what the file would add or change, writes nothing until confirmed, and keeps this site's version of anything that differs unless you choose Replace. Every row is checked again on import (design and section validation, the SVG allowlist, real WOFF2 files under their own checksum, each collection's limit). See [Back up, move or restore a site](docs/guides/install-in-a-host-site.md#back-up-move-or-restore-a-site).
@@ -1057,7 +1061,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.6.0...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.0...HEAD
+[1.7.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.4.2...v1.5.0

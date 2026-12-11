@@ -16,7 +16,7 @@ import {
 
 const summary: Summary = {
   profile: "nightly",
-  version: "1.7.0",
+  version: "9.9.9",
   gitSha: "0123456789abcdef0123456789abcdef01234567",
   wallS: 3600,
   budget: { memGB: 24, cpu: 16 },
