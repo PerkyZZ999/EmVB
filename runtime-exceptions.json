@@ -30,6 +30,16 @@
       "script": ".#e2e:prod",
       "reason": "Same as `.#e2e`: the runner starts the Cloudflare dev server and `wrangler dev`, which crash or hang under the Bun runtime (S0-3). The Node demo's production server still runs on Bun.",
       "evidence": "W-003, spike S0-3"
+    },
+    {
+      "script": ".#e2e:browsers",
+      "reason": "Same as `.#e2e` (it extends playwright.config.ts and starts the same demo servers); the browsers themselves run in the Playwright container (W-1172).",
+      "evidence": "W-003, spike S0-3; W-1172"
+    },
+    {
+      "script": ".#e2e:browsers:prod",
+      "reason": "Same as `.#e2e:prod` (it extends playwright.prod.config.ts); the browsers run in the Playwright container (W-1172).",
+      "evidence": "W-003, spike S0-3; W-1172"
     }
   ]
 }
