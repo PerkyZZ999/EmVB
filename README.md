@@ -17,14 +17,14 @@ Try it without installing anything in the [playground](https://emvb.dev/playgrou
 
 ![The EmVB editor: the element tree, the canvas and the Style panel](site/public/screenshots/editor-1600.webp)
 
-**Current release:** 1.6.0 grows the five official UI kits (Bulma, Carbon, UIkit, Pure.css, Spectrum CSS) into catalogs, publishes them on npm as `@perkyzz/emvb-kit-*`, and opens the [Extension Registry](https://emvb.dev/extensions/). The admin is fully in French when EmDash is, Site styles keep a history you can restore, and extensions know whether they draw in the editor. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
+**Current release:** 1.7.0 is a quality release: it supports EmDash 1.7, exports and imports EmVB's own data (which EmDash's site export leaves out), and fixes 42 defects found by new property, fuzz, race, accessibility, cross-browser and security test runs, including the editor canvas in Safari. Existing layouts and designs keep the same format ([schema reference](docs/SCHEMA.md), layout schema 18 and design schema 17). See the [changelog](CHANGELOG.md) for every release.
 
 ## Requirements
 
-- **EmDash 1.4, 1.5 and 1.6.** CI runs the full browser suite on 1.4.0 and 1.6.0 for release tags. Releases also get stock-install smoke tests on 1.4.0, 1.5.0 and 1.6.0, on Node and Cloudflare. The EmDash peer range is `>=1.4.0 <2`.
+- **EmDash 1.4, 1.5, 1.6 and 1.7.** CI runs the full browser suite on 1.4.0 and 1.7.1 for release tags. Releases also get stock-install smoke tests on 1.4.0, 1.5.0, 1.6.0 and 1.7.1, on Node and Cloudflare. The EmDash peer range is `>=1.4.0 <2`.
 - **Astro 7**, using the version shipped with your EmDash site.
-- **React 19** and `@phosphor-icons/react` ^2.1.10. EmDash pins `@cloudflare/kumo` to 2.6.0 on 1.4, 2.15.0 on 1.5 and 2.19.0 on 1.6.
-- **Optional forms plugin** `@emdash-cms/plugin-forms` 0.2.9–0.2.12 on EmDash 1.4, 0.2.13 on 1.5 and 0.2.14 on 1.6.
+- **React 19** and `@phosphor-icons/react` ^2.1.10. EmDash pins `@cloudflare/kumo` to 2.6.0 on 1.4, 2.15.0 on 1.5 and 2.19.0 on 1.6 and 1.7.
+- **Optional forms plugin** `@emdash-cms/plugin-forms` 0.2.9–0.2.12 on EmDash 1.4, 0.2.13 on 1.5, 0.2.14 on 1.6 and 0.2.16 on 1.7.
 - **AI agents need EmDash 1.2 or later** with `mcp: true`. The local bridge needs Node 20 or later on the agent's computer.
 
 ## Install
@@ -121,7 +121,7 @@ Edit a library picture without leaving the admin: crop, adjust, filters, curves,
 
 **Icons**
 
-An Icon library of 15,070 icons from Lucide, Font Awesome Free, Tabler and Remix Icon, plus your own uploads. Icons can be styled and animated with CSS; Loop forever keeps a spinner turning. See the [icon library guide](docs/guides/icon-library.md).
+An Icon library of 15,493 icons from Lucide, Font Awesome Free, Tabler and Remix Icon, plus your own uploads. Icons can be styled and animated with CSS; Loop forever keeps a spinner turning. See the [icon library guide](docs/guides/icon-library.md).
 
 **Theme Builder**
 
