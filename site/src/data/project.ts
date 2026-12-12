@@ -8,7 +8,7 @@ import { LAYOUT_SCHEMA_VERSION } from "../../../packages/emvb/src/core/schema/la
 export const project = {
   packageName: PACKAGE_NAME,
   version: PLUGIN_VERSION,
-  supportedEmDashVersions: "1.4, 1.5 and 1.6",
+  supportedEmDashVersions: "1.4, 1.5, 1.6 and 1.7",
   schemaVersion: LAYOUT_SCHEMA_VERSION,
   layoutLimitKb: MAX_LAYOUT_BYTES / 1024,
   designLimitKb: MAX_DESIGN_BYTES / 1024,
