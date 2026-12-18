@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "~14.4.10",
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.10",
     "@emdash-cms/cloudflare": "1.8.0",
     "@emdash-cms/plugin-forms": "0.2.17",
     "@perkyzz/emvb": "workspace:*",
@@ -27,8 +27,8 @@
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261207.1",
-    "wrangler": "4.171.1"
+    "@cloudflare/workers-types": "^5.20261211.1",
+    "wrangler": "4.173.1"
   },
   "emdash": {
     "label": "EmVB demo (Cloudflare, local only)",
