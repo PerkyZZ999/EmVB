@@ -217,6 +217,12 @@ To try the editor locally, sign in to the demo admin with the dev-only link <htt
 - [Security policy](SECURITY.md): how to report a vulnerability privately.
 - [Contributing](CONTRIBUTING.md)
 
+## Seen on
+
+- **YouTube:** [Exploring EmVB Visual Builder for EmDash](https://www.youtube.com/watch?v=2NsZVJ3Q4Ks) by [Cold Compile](https://www.youtube.com/@Cold_Compile).
+
+  [![Exploring EmVB Visual Builder for EmDash, by Cold Compile](https://img.youtube.com/vi/2NsZVJ3Q4Ks/hqdefault.jpg)](https://www.youtube.com/watch?v=2NsZVJ3Q4Ks)
+
 ## License
 
 [MIT](LICENSE) © 2026 Charles Wilkin.
