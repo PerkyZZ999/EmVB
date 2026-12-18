@@ -333,8 +333,8 @@ Sources are read-only. They are not a place to store content; use EmDash collect
 ### 8. List it in the registry
 
 Publish the package on npm, then open a pull request that adds its entry to
-[`registry/`](../../registry/README.md). CI loads the published package with the same checks as a
-site build, and a maintainer reviews it once before it appears on
+[`registry/`](../../registry/README.md). A maintainer loads the published package with the same checks as a
+site build (`bun scripts/registry-check.ts`) and reviews it once before it appears on
 [emvb.dev/extensions](https://emvb.dev/extensions/).
 
 ## Remove an extension

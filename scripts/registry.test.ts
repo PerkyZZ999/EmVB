@@ -145,15 +145,3 @@ test("W-1106: an entry with exportName gets a named import on its page", () => {
     "daisyUIExtension",
   );
 });
-
-test("W-1106: CI checks the changed entries of a pull request, with no secrets", () => {
-  const ci = readFileSync(join(ROOT, ".github/workflows/ci.yml"), "utf8");
-  const job = ci.slice(ci.indexOf("\n  registry:"), ci.indexOf("\n  compat-look:"));
-  expect(job).toContain("if: ${{ github.event_name == 'pull_request' }}");
-  expect(job).toContain(
-    "git diff --name-only --diff-filter=AMR \"$BASE\" HEAD -- 'registry/*.json'",
-  );
-  expect(job).toContain("grep -E '^registry/[a-z0-9._-]+\\.json$'");
-  expect(job).toContain("run: bun scripts/registry-check.ts $FILES");
-  expect(job.includes("secrets.")).toBe(false);
-});

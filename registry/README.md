@@ -35,7 +35,7 @@ is still `npm i <package>` plus `emvb({ extensions })` in `astro.config.mjs`.
 
    Leave `reviewedAt` at `null`; a maintainer sets it to the version they reviewed.
 
-3. Open a pull request. CI checks the entry against the schema, packs your package from npm and
+3. Open a pull request. A maintainer runs `bun scripts/registry-check.ts`, which checks the entry against the schema, packs your package from npm and
    loads it through `emvb({ extensions })` with the checks a site build runs. It fails on any build
    warning, a refused element, or a name, id, license or element count that differs from the
    entry. Run the same check locally with `bun scripts/registry-check.ts registry/<file>.json`.

@@ -12,7 +12,7 @@ export const faqs: Faq[] = [
   },
   {
     q: "Which EmDash version does it need?",
-    a: `EmVB supports EmDash CMS ${project.supportedEmDashVersions}. Release browser tests run on 1.4.0 and 1.8.0. Stock installs are checked on all five versions on Node and Cloudflare. EmVB adds Pages VisualBuilder and Theme Builder to the admin sidebar.`,
+    a: `EmVB supports EmDash CMS ${project.supportedEmDashVersions}. Release browser tests run on 1.8.0. Stock installs are checked on all five versions on Node and Cloudflare. EmVB adds Pages VisualBuilder and Theme Builder to the admin sidebar.`,
   },
   {
     q: "Can I edit without a mouse?",

@@ -15,7 +15,6 @@ bun run demo:node    # http://127.0.0.1:4411
 
 ```bash
 bun run check                                   # lint, format, types, dead code, runtime and seed checks, unit and Astro tests
-                                              # GitHub CI runs those same checks
 bun run e2e e2e/<area>.e2e.ts --project=node    # the e2e specs for what you touched
 ```
 

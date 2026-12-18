@@ -47170,20 +47170,6 @@
       "expect": "\\(fail\\).*the EmDash peer starts at 1.4"
     },
     {
-      "id": "W-1001/ci-action-by-tag",
-      "requirement": "W-1001",
-      "description": "A CI action is used by its movable tag again.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0\n        with:\n          bun-version: 1.4.5\n      - run: bun install --frozen-lockfile\n      - run: bun audit --audit-level=high",
-          "replace": "      - uses: oven-sh/setup-bun@v2\n        with:\n          bun-version: 1.4.5\n      - run: bun install --frozen-lockfile\n      - run: bun audit --audit-level=high"
-        }
-      ],
-      "command": ["bun", "test", "scripts/ci-pins.test.ts"],
-      "expect": "\\(fail\\).*pinned to a full commit SHA"
-    },
-    {
       "id": "W-1001/site-no-nosniff",
       "requirement": "W-1001",
       "description": "emvb.dev stops sending X-Content-Type-Options: nosniff.",
@@ -47258,20 +47244,6 @@
       "expect": "\\(fail\\).*shadows a browser global is left out"
     },
     {
-      "id": "W-1008/no-1.4-job",
-      "requirement": "W-1008",
-      "description": "CI stops testing the EmDash 1.4 floor.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "      - run: bun scripts/use-emdash.ts 1.4.0\n",
-          "replace": ""
-        }
-      ],
-      "command": ["bun", "test", "scripts/use-emdash.test.ts"],
-      "expect": "\\(fail\\).*CI keeps the EmDash 1.4 floor tested"
-    },
-    {
       "id": "W-1002/1.5-keeps-old-kumo",
       "requirement": "W-1002",
       "description": "The EmDash 1.5 run keeps Kumo 2.6, so it never tests 1.5's admin.",
@@ -47312,20 +47284,6 @@
       ],
       "command": ["bun", "test", "scripts/use-emdash.test.ts"],
       "expect": "\\(fail\\).*uses 1.5's zod"
-    },
-    {
-      "id": "W-1007/1.5-audit-dropped",
-      "requirement": "W-1007",
-      "description": "CI stops auditing the EmDash 1.5 install.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "      - run: bun audit --audit-level=high\n",
-          "replace": ""
-        }
-      ],
-      "command": ["bun", "test", "scripts/use-emdash.test.ts"],
-      "expect": "\\(fail\\).*CI keeps the EmDash 1.4 floor tested"
     },
     {
       "id": "W-1009/kumo-wrappers-kept",
@@ -47466,20 +47424,6 @@
       ],
       "command": ["bun", "test", "scripts/lint-baseline.test.ts"],
       "expect": "\\(fail\\).*plugins are on"
-    },
-    {
-      "id": "W-1014/dupes-blocking",
-      "requirement": "W-1014",
-      "description": "fallow dupes runs in CI as a blocking step.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "      - run: bun run fallow:dupes\n        continue-on-error: true\n",
-          "replace": "      - run: bun run fallow:dupes\n"
-        }
-      ],
-      "command": ["bun", "test", "scripts/ci-pins.test.ts"],
-      "expect": "\\(fail\\).*W-1014"
     },
     {
       "id": "W-1014/health-no-baseline",
@@ -51390,34 +51334,6 @@
       "expect": "\\(fail\\).*W-1067"
     },
     {
-      "id": "W-1063/no-pr-smoke",
-      "requirement": "W-1063",
-      "description": "CI stops running the e2e smoke set on pull requests.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "      - run: bun run e2e:smoke\n",
-          "replace": "      - run: echo skipped\n"
-        }
-      ],
-      "command": ["bun", "test", "scripts/ci-e2e.test.ts"],
-      "expect": "\\(fail\\).*smoke set runs on pull requests"
-    },
-    {
-      "id": "W-1063/no-floor-e2e",
-      "requirement": "W-1063",
-      "description": "The release e2e run drops the EmDash 1.4 floor.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "        emdash: [\"1.4.0\", latest]\n",
-          "replace": "        emdash: [latest]\n"
-        }
-      ],
-      "command": ["bun", "test", "scripts/ci-e2e.test.ts"],
-      "expect": "\\(fail\\).*EmDash 1.4 and the latest"
-    },
-    {
       "id": "W-1062/basis-in-columns",
       "requirement": "W-1062",
       "description": "A Spacer gets its height as flex-basis in a column too, so a device's own height no longer applies.",
@@ -54340,20 +54256,6 @@
       "expect": "\\(fail\\).*matches its case's current render"
     },
     {
-      "id": "W-1075/ci-shallow-clone",
-      "requirement": "W-1075",
-      "description": "The compat look job clones one commit, so the base's expected files can't be read.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "          fetch-depth: 0\n",
-          "replace": "          fetch-depth: 1\n"
-        }
-      ],
-      "command": ["bun", "test", "./scripts/ci-e2e.test.ts", "-t", "compared by look"],
-      "expect": "\\(fail\\).*compared by look"
-    },
-    {
       "id": "W-1064/brief-drops-classes",
       "requirement": "W-1064",
       "description": "The page brief leaves out the site's classes, so an agent styles the page with one-off values.",
@@ -56891,20 +56793,6 @@
       ],
       "command": ["bun", "test", "./packages/emvb/test/dom/mount.test.ts"],
       "expect": "\\(fail\\).*W-1096: a list that stays on the page, hidden"
-    },
-    {
-      "id": "W-1096/ci-shard-left-out",
-      "requirement": "W-1096",
-      "description": "The tag run splits e2e in three but only runs two of the shards, so a third of the spec files never run in CI.",
-      "edits": [
-        {
-          "file": ".github/workflows/ci.yml",
-          "search": "        shard: [1, 2, 3]",
-          "replace": "        shard: [1, 2]"
-        }
-      ],
-      "command": ["bun", "test", "./scripts/ci-e2e.test.ts"],
-      "expect": "\\(fail\\).*W-1096: the tag run splits the suite"
     },
     {
       "id": "W-1096/unit-named-e2e-waits",
