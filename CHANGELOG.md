@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **EmDash 1.8 (W-1191).** EmVB supports EmDash 1.8.0 (with Forms 0.2.17) alongside 1.4 to 1.7: development, the demos and the site run on it with Astro 7.5, and releases get stock-install smoke tests on 1.8.0 on Node and Cloudflare. EmDash 1.8 pins the same Kumo (2.19.0) and zod (4.6.7) as 1.6 and 1.7, so the peer ranges don't change.
+- **Agents deleting EmVB pages follow the publish setting on EmDash 1.8 (W-1191).** EmDash 1.8 tells plugins who deletes an entry, so with "Agents may publish pages" off (or agent access off), EmVB now refuses an AI agent's `content_delete` of an EmVB page, a theme part or an entry holding an EmVB layout through EmDash's own MCP tools. People in the admin are not affected. On EmDash 1.4 to 1.7 those deletes still go through; see [AI agents](docs/guides/mcp.md#what-the-switches-dont-cover-yet).
+
 ## [1.7.0] - 2026-12-11
 
 EmVB 1.7 is a quality release. It adds EmDash 1.7 support and an export and import of EmVB's own data, which EmDash's site export leaves out. New property, fuzz, race, fault, accessibility, cross-browser and security test runs found 47 defects, and 42 of them are fixed here: among them a crafted SVG that could hang the server, agents publishing or unpublishing past their setting, and the editor canvas in Safari. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.

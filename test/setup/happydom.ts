@@ -6,10 +6,14 @@ import { clearExtensions } from "../../packages/emvb/src/core/extensions/registr
 // W-850: happy-dom 21 stops loading iframe pages by default (an SSRF guard for untrusted HTML), so
 // an iframe got no window; the editor's canvas frame is one. Tests only render EmVB's own markup.
 // Stylesheet loading stays off.
+const nativeStreams = { ReadableStream, WritableStream, TransformStream };
 GlobalRegistrator.register({
   url: "http://127.0.0.1:4411/_emdash/admin/plugins/emvb/pages",
   settings: { enableIframePageLoading: true },
 });
+// W-1191: EmDash 1.8 reads request bodies with `pipeThrough(new TransformStream())`; Bun's native
+// streams refuse happy-dom's TransformStream, so route bodies arrived empty in server tests.
+Object.assign(globalThis, nativeStreams);
 
 // Tells React that component tests wrap updates in act().
 (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;

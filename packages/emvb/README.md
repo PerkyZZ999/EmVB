@@ -25,7 +25,7 @@ Library pictures can be cropped, adjusted, filtered and saved as a new media ite
 npm i @perkyzz/emvb
 ```
 
-EmDash 1.4–1.7 sites provide the required peers: `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version each EmDash release pins (2.6.0 on 1.4, 2.15.0 on 1.5, 2.19.0 on 1.6 and 1.7). For forms, install `@emdash-cms/plugin-forms` 0.2.9–0.2.12 on 1.4, 0.2.13 on 1.5, 0.2.14 on 1.6 or 0.2.16 on 1.7. Keep the Astro version your site's scaffold installs. Releases get stock-install smoke tests on 1.4.0, 1.5.0, 1.6.0 and 1.7.1.
+EmDash 1.4–1.8 sites provide the required peers: `emdash` >=1.4.0 <2, `astro` ^7, `react` and `react-dom` ^19, `@phosphor-icons/react` ^2.1.10 and the exact `@cloudflare/kumo` version each EmDash release pins (2.6.0 on 1.4, 2.15.0 on 1.5, 2.19.0 on 1.6 to 1.8). For forms, install `@emdash-cms/plugin-forms` 0.2.9–0.2.12 on 1.4, 0.2.13 on 1.5, 0.2.14 on 1.6, 0.2.16 on 1.7 or 0.2.17 on 1.8. Keep the Astro version your site's scaffold installs. Releases get stock-install smoke tests on 1.4.0, 1.5.0, 1.6.0, 1.7.1 and 1.8.0.
 
 Dependencies installed with it: `zod` and [`@perkyzz/emvb-icons`](https://www.npmjs.com/package/@perkyzz/emvb-icons), the icon sets for the editor's Icon library. Only the editor loads them; a placed icon is saved into the page as SVG.
 

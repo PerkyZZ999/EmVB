@@ -15,7 +15,7 @@
  * permission-matrix.test.ts fails when a route, tool or token scope has no row here.
  */
 
-import { EMDASH_HAS_EDITED_BY } from "./emdash-version.ts";
+import { EMDASH_DELETE_HOOK_HAS_ACTOR, EMDASH_HAS_EDITED_BY } from "./emdash-version.ts";
 
 /** Who a route is for. */
 export type Access = "public" | "editor" | "admin";
@@ -385,7 +385,7 @@ export const OWNED: Record<string, { "another editor": Owned; admin: Owned }> = 
  * reach EmVB pages without EmVB's tools. The AI agents master switch reads "Let AI agents edit
  * EmVB pages" (off by default): W-1175 (PM-2, Charles 2026-12-04) refuses them while it is off.
  * `changes: "title"` sends the stored layout unchanged with a new title. The cases send the actor
- * with `source: "mcp"`; EmDash 1.4–1.7's MCP tools don't set it on saves yet, so on a real site
+ * with `source: "mcp"`; EmDash 1.4–1.8's MCP tools don't set it on saves yet, so on a real site
  * these still go through (pinned in agent-gates.test.ts).
  */
 export type McpSaveCase = {
@@ -425,14 +425,18 @@ export const MCP_REMOVES: McpRemoveCase[] = [
     allowedWhen: "agents may publish pages",
   })),
   // EmDash 1.4–1.7 run `content:beforeDelete` without the actor or origin, so EmVB can't tell an
-  // agent's delete from a person's (see `beforeDelete` in agent-settings.ts).
-  ...REMOVED.map((collection): McpRemoveCase => ({
-    collection,
-    action: "delete",
-    via: "mcp",
-    allowedWhen: "always",
-    knownDeviation: "EmDash's delete hook gets no actor",
-  })),
+  // agent's delete from a person's (see `beforeDelete` in agent-settings.ts); 1.8 passes it (W-1191).
+  ...REMOVED.map((collection): McpRemoveCase =>
+    EMDASH_DELETE_HOOK_HAS_ACTOR
+      ? { collection, action: "delete", via: "mcp", allowedWhen: "agents may publish pages" }
+      : {
+          collection,
+          action: "delete",
+          via: "mcp",
+          allowedWhen: "always",
+          knownDeviation: "EmDash's delete hook gets no actor",
+        },
+  ),
   { collection: "emvb_pages", action: "unpublish", via: "admin", allowedWhen: "always" },
   { collection: "emvb_pages", action: "delete", via: "admin", allowedWhen: "always" },
 ];

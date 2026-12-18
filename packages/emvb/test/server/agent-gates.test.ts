@@ -4,6 +4,7 @@ import { POST as mcpEndpoint } from "emdash/internal/routes/api/mcp";
 import { PAGES_COLLECTION } from "../../src/constants.ts";
 import { beforeDelete } from "../../src/server/agent-settings.ts";
 import { heading, s1Page } from "../fixtures/layouts.ts";
+import { EMDASH_DELETE_HOOK_HAS_ACTOR } from "./emdash-version.ts";
 import { createTestRuntime, ROLES, userWithRole } from "./runtime.ts";
 
 // W-1175: EmDash's own MCP content tools follow EmVB's agent settings. With "Let AI agents edit
@@ -66,7 +67,7 @@ const settings = (mcpEnabled: boolean, publishPages = false) =>
   t.agentSettings({ mcpEnabled, publishPages });
 
 // What `beforeSave` sees from an agent: EmDash's actor with `source: "mcp"`, as EmDash passes it to
-// its policy hooks. EmDash 1.4–1.7's MCP `content_create`/`content_update` don't set it on saves
+// its policy hooks. EmDash 1.4–1.8's MCP `content_create`/`content_update` don't set it on saves
 // yet (see "through EmDash's real MCP endpoint" below).
 const agent = { actor: { ...person.actor, source: "mcp" } };
 
@@ -116,11 +117,12 @@ describe("an agent's save of an EmVB layout with agent access off (PM-2)", () =>
   });
 });
 
-// These pin what EmDash 1.4–1.7 actually send. Its MCP `content_create`/`content_update` pass the
-// actor as `{ id, role }` (no source, no origin), exactly as the admin's REST save does, and
-// `content:beforeDelete` gets `{ id, collection, permanent }` only. So EmVB can't tell an agent's
-// save or delete from a person's, and both still go through with agent access off. When EmDash
-// passes the source, these fail: flip them, and EMDASH_*_HOOK_KNOWS_AGENT in test/models/server.ts.
+// These pin what EmDash 1.4–1.8 actually send. Its MCP `content_create`/`content_update` pass the
+// actor as `{ id, role }` (no source, no origin), exactly as the admin's REST save does, so EmVB
+// can't tell an agent's save from a person's and it still goes through with agent access off.
+// `content:beforeDelete` gets the actor from EmDash 1.8 (W-1191) and `{ id, collection, permanent }`
+// only before. When EmDash passes the save's source, the save test fails: flip it, and
+// EMDASH_SAVE_HOOK_KNOWS_AGENT in test/models/server.ts.
 describe("through EmDash's real MCP endpoint", () => {
   test("content_update of an EmVB page still saves with agent access off (EmDash gives no source)", async () => {
     await settings(false);
@@ -135,11 +137,13 @@ describe("through EmDash's real MCP endpoint", () => {
     expect(out).toMatchObject({ ok: true });
   });
 
-  test("content_delete of an EmVB page still goes through with agent access off (EmDash gives no actor)", async () => {
+  // W-1191: EmDash 1.8 gives the delete hook the actor; 1.4–1.7 give none.
+  test(`content_delete of an EmVB page with agent access off ${EMDASH_DELETE_HOOK_HAS_ACTOR ? "is refused" : "still goes through (EmDash gives no actor)"}`, async () => {
     await settings(false);
     const id = await make(PAGES_COLLECTION, { title: "Home", layout: s1Page() });
     const out = await emdashTool("content_delete", { collection: PAGES_COLLECTION, id });
-    expect(out).toMatchObject({ ok: true });
+    expect(out).toMatchObject({ ok: !EMDASH_DELETE_HOOK_HAS_ACTOR });
+    if (EMDASH_DELETE_HOOK_HAS_ACTOR) expect((await read(PAGES_COLLECTION, id)).item.id).toBe(id);
   });
 });
 
@@ -188,7 +192,7 @@ describe("an agent's delete of an EmVB layout", () => {
       },
       log: { warn: () => {} },
     }) as unknown as PluginContext;
-  const mcp = { actor: { source: "mcp" } };
+  const mcp = { actor: { id: "agent-user", role: ROLES.editor, source: "mcp" as const } };
   const page = { id: "e1", collection: PAGES_COLLECTION, permanent: false };
   const post = { id: "e1", collection: "pages", permanent: false };
 

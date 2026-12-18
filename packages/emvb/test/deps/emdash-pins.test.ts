@@ -25,6 +25,7 @@ const SUPPORTED_KUMO = {
   "emdash 1.5": "2.15.0",
   "emdash 1.6": "2.19.0",
   "emdash 1.7": "2.19.0",
+  "emdash 1.8": "2.19.0",
 };
 
 describe("EmDash's exact pins (D-030)", () => {

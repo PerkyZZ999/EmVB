@@ -99,8 +99,9 @@ test("an uploaded WOFF2 font shows on the canvas and on the public page, served 
     await publishPage(request, pageId);
 
     // A visitor's own browser: the editor's page already holds the font, and Firefox then serves
-    // it from memory without a request (W-1172).
-    const visitor = await browser.newContext();
+    // it from memory without a request (W-1172). Signed out: EmDash 1.8 sends signed-in API
+    // responses `private, no-store` (W-1191).
+    const visitor = await browser.newContext({ storageState: { cookies: [], origins: [] } });
     const pub = await visitor.newPage();
     const requests: string[] = [];
     pub.on("request", (sent) => requests.push(sent.url()));

@@ -15,8 +15,8 @@
     },
     {
       "screen": "kit-carbon-light",
-      "output": "5acb9aa99b277cde947f709a983469fdf9b81bfa56d81614ac6ecbb91e1d46e5",
-      "why": "W-1190: Carbon styles 1.121 (Dependabot #70)."
+      "output": "e84c8410dea2fc8b928a7cc851a1cf2b9b1f3f53dca9eb94ebddf64887a57d1e",
+      "why": "W-1191: 2 px at the Tile heading's left edge on EmDash 1.8 and Astro 7.5 (W-1190: Carbon styles 1.121)."
     }
   ]
 }

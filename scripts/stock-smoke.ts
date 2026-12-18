@@ -16,6 +16,7 @@
  * template under <sites>/.templates and copied (copy-on-write where the disk can) for each run,
  * so a run only installs the tarballs. Exits non-zero when any site fails.
  */
+import { existsSync } from "node:fs";
 import { mkdir, readdir, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { STOCK_SITES, astroConfig, route, stockDependencyProblem } from "./stock-smoke/sites.ts";
@@ -112,11 +113,20 @@ async function smoke(site: StockSite, index: number, tarballs: string[]): Promis
           HOST: "127.0.0.1",
           PORT: String(prod),
         })
-      : serve(
-          ["npx", "wrangler", "dev", "--ip", "127.0.0.1", "--port", String(prod)],
-          dir,
-          log("prod-server"),
-        );
+      : // W-1191: EmDash 1.8's template configures the Worker in cloudflare.config.ts (no
+        // wrangler.jsonc) and previews the build with `astro preview`, kept in the foreground.
+        existsSync(join(dir, "wrangler.jsonc"))
+        ? serve(
+            ["npx", "wrangler", "dev", "--ip", "127.0.0.1", "--port", String(prod)],
+            dir,
+            log("prod-server"),
+          )
+        : serve(
+            ["npx", "astro", "preview", "--host", "127.0.0.1", "--port", String(prod)],
+            dir,
+            log("prod-server"),
+            { ASTRO_PREVIEW_BACKGROUND: "1" },
+          );
   try {
     if (!(await up(prod))) return fail("production server did not start");
     if ((await run(checks("prod", prod), ROOT, log("smoke-prod"))) !== 0)

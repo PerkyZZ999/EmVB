@@ -44,9 +44,9 @@ describe("pairwise matrix (W-1173)", () => {
       expect(Object.keys(row)).toEqual(names);
       for (const name of names) expect(MATRIX[name]).toContain(row[name]);
     }
-    // Far fewer rows than all combinations (3·3·2·4·2·3·2·6·2·2 = 41,472), at least kit × viewport.
+    // Far fewer rows than all combinations (3·5·2·4·2·3·2·6·2·2 = 34,560), at least kit × viewport.
     expect(rows.length).toBeGreaterThanOrEqual(24);
-    expect(rows.length).toBeLessThanOrEqual(30);
+    expect(rows.length).toBeLessThanOrEqual(36);
   });
 
   test("the same factors always give the same rows", () => {

@@ -4,7 +4,7 @@ EmVB is a **native** EmDash plugin: add the package, register it in `astro.confi
 
 Project website: <https://emvb.dev>. Package: [`@perkyzz/emvb`](https://www.npmjs.com/package/@perkyzz/emvb).
 
-EmVB 1.7.0 supports EmDash 1.4.0, 1.5.0, 1.6.0 and 1.7.1 on Node and Cloudflare. Release checks install the package on stock sites for all four versions and run the full demo browser suite on 1.4.0 and 1.7.1.
+EmVB 1.7.1 supports EmDash 1.4.0, 1.5.0, 1.6.0, 1.7.1 and 1.8.0 on Node and Cloudflare. Release checks install the package on stock sites for all five versions and run the full demo browser suite on 1.4.0 and 1.8.0.
 
 ## 1. Install the package
 

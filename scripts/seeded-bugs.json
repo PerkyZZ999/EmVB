@@ -47418,7 +47418,7 @@
       "edits": [
         {
           "file": "demos/cloudflare/package.json",
-          "search": "\"astro\": \"7.4.14\"",
+          "search": "\"astro\": \"7.5.2\"",
           "replace": "\"astro\": \"7.3.5\""
         }
       ],

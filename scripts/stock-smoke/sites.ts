@@ -8,7 +8,7 @@ import { EMDASH_SETS } from "../use-emdash.ts";
 
 export type StockSite = {
   name: string;
-  emdash: "1.4.0" | "1.5.0" | "1.6.0" | "1.7.1";
+  emdash: "1.4.0" | "1.5.0" | "1.6.0" | "1.7.1" | "1.8.0";
   platform: "node" | "cloudflare";
   /** The visitorCookie the site's config sets ("always" is EmVB's default), which the smoke checks. */
   cookie: "always" | "never";
@@ -22,6 +22,7 @@ const FORMS: Record<string, string> = {
   "1.5": "0.2.13",
   "1.6": "0.2.14",
   "1.7": "0.2.16",
+  "1.8": "0.2.17",
 };
 
 /**
@@ -31,7 +32,7 @@ const FORMS: Record<string, string> = {
  * pairs, so the six sites hold every such pair the rows can give them.
  */
 export function stockSites(rows: readonly Row[]): StockSite[] {
-  const slots = (["1.4", "1.5", "1.6", "1.7"] as const).flatMap((emdash) =>
+  const slots = (["1.4", "1.5", "1.6", "1.7", "1.8"] as const).flatMap((emdash) =>
     (["node", "cloudflare"] as const).map((runtime) => {
       const cookies = [
         ...new Set(
@@ -86,12 +87,14 @@ export const STOCK_SITES: readonly StockSite[] = stockSites(matrixRows());
  * create-emdash downloads the templates repository's latest sync, not its own version's: since
  * 2026-12-02 that is EmDash 1.7's, whose worker.ts imports `EmDashWorker`, which
  * @emdash-cms/cloudflare 1.5 and 1.6 don't export (astro check fails). Each version's sites use
- * the template synced from it (1.6 had no sync of its own: the 1.5 one).
+ * the template synced from it (1.6 had no sync of its own: the 1.5 one). Since 2026-12-16 the
+ * latest is EmDash 1.8's, so 1.7 sites pin the 1.7 sync too.
  */
 const TEMPLATES: Record<string, string> = {
   "1.4.0": "a7bb43df40",
   "1.5.0": "e8f59b91e6",
   "1.6.0": "e8f59b91e6",
+  "1.7.1": "353d548c1e",
 };
 
 /**

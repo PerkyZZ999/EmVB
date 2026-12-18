@@ -207,14 +207,15 @@ Agent publishing is **off** by default. In **AI agents**, an admin can separatel
 ### What the switches don't cover yet
 
 EmDash's own MCP content tools also reach EmVB pages without EmVB's tools. EmVB can only refuse
-what EmDash tells it came from an agent, and EmDash 1.4 to 1.7 don't say so for these:
+what EmDash tells it came from an agent, and EmDash doesn't always say so:
 
 - `content_create` and `content_update` (without a status) still write EmVB layouts while
   **Let AI agents edit EmVB pages** is off. EmDash reports them to EmVB the same way as a person's
   save in the admin.
-- `content_delete` still moves EmVB pages to the trash while agent publishing is off. EmDash
-  doesn't tell EmVB who deletes. `content_permanent_delete` needs an admin's token and an item
-  already in the trash.
+- On EmDash 1.4 to 1.7, `content_delete` still moves EmVB pages to the trash while agent
+  publishing is off, because EmDash doesn't tell EmVB who deletes. From EmDash 1.8, EmVB refuses
+  it unless **Agents may publish pages** is on. `content_permanent_delete` needs an admin's token
+  and an item already in the trash.
 
 EmVB refuses these as soon as EmDash reports them as agent actions. Until then, to keep agents
 away from EmVB pages, give them tokens with only the `mcp:tools:emvb` scope, not EmDash's

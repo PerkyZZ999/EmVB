@@ -28,6 +28,8 @@ test("W-1096: all supported EmDash versions, each on Node and Cloudflare", () =>
     "1.6.0 node",
     "1.7.1 cloudflare",
     "1.7.1 node",
+    "1.8.0 cloudflare",
+    "1.8.0 node",
   ]);
   // Both visitorCookie modes are checked on both platforms.
   expect(new Set(STOCK_SITES.filter((s) => s.platform === "node").map((s) => s.cookie)).size).toBe(
@@ -52,7 +54,7 @@ test("W-1173: the sites come from the pairwise rows and hold every version and r
       ),
     ).toBe(true);
   }
-  for (const emdash of ["1.4.0", "1.5.0", "1.6.0", "1.7.1"])
+  for (const emdash of ["1.4.0", "1.5.0", "1.6.0", "1.7.1", "1.8.0"])
     expect(new Set(STOCK_SITES.filter((s) => s.emdash === emdash).map((s) => s.cookie)).size).toBe(
       2,
     );
