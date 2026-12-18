@@ -44,7 +44,7 @@ test("W-1098: switching the demos to EmDash 1.4 also switches Forms and the Clou
 test("W-1008: CI keeps the EmDash 1.4 floor tested: unit and Astro tests on 1.4.0", () => {
   const ci = readFileSync(join(import.meta.dir, "../.github/workflows/ci.yml"), "utf8");
   expect(ci).toMatch(
-    /use-emdash\.ts 1\.4\.0\n\s+- run: bun install\n\s+- run: bun test \.\/packages \.\/test\n\s+- run: bun run test:astro\n/,
+    /use-emdash\.ts 1\.4\.0\n\s+- run: bun install\n\s+(?:#.*\n\s+)*- run: bun test --parallel \.\/packages \.\/test\n\s+- run: bun run test:astro\n/,
   );
   // The 1.5 base audits with nothing ignored.
   expect(ci).toContain("      - run: bun audit --audit-level=high\n");

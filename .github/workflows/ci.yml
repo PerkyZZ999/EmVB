@@ -48,9 +48,9 @@ jobs:
           bun-version: 1.4.5
       - run: bun scripts/use-emdash.ts 1.4.0
       - run: bun install
-      # Isolated: in one shared process the French admin panel test read text another file left
-      # behind (failed 2 of 3 runs on 1.7.1's CI).
-      - run: bun test --isolate ./packages ./test
+      # Isolated (--parallel implies it): in one shared process the French admin panel test read
+      # text another file left behind (W-1191).
+      - run: bun test --parallel ./packages ./test
       - run: bun run test:astro
       # D-070: EmDash 1.4 pins zod 4.5.4 (GHSA-mrhx-c7xc-m3w5, zod <4.6.6). Every bounded array
       # EmVB parses checks its length before its items, and issues are capped (W-989, S-03).
