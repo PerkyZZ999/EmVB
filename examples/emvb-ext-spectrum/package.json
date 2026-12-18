@@ -1,6 +1,6 @@
 {
   "name": "@perkyzz/emvb-kit-spectrum",
-  "version": "1.7.1",
+  "version": "1.7.2",
   "description": "Adobe Spectrum CSS elements for the EmVB page builder: buttons, links, tags, status lights, avatars, typography, wells, cards, breadcrumbs and progress bars.",
   "keywords": [
     "emdash",

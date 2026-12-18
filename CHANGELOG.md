@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.2] - 2026-12-19
+
+EmVB 1.7.2 is a maintenance release: it brings the MCP SDK 2.5.0 to `@perkyzz/emvb-mcp`, newer icon sets (15,639 icons) and UIkit 3.25.33, and updates the development tooling. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.
+
 ### Changed
 
 - **Dependencies (W-1192, #77 to #81).** `@perkyzz/emvb-mcp` moves to the MCP SDK 2.5.0 (client and server). Lucide 1.91 and Tabler 3.59 bring the Icon library to 15,639 icons, and UIkit 3.25.33 updates its kit. For contributors: Playwright 1.66, oxlint 1.98, oxfmt 0.83 (`.astro` files stay out of formatting), fallow 3.58, evlog 2.40, Lighthouse CI 0.17, Wrangler 4.173.1 and `@astrojs/react` 7.1.10. The Cloudflare demo stays on `@astrojs/cloudflare` 14.4: version 15 needs a `cloudflare.config.ts` in place of `wrangler.jsonc`, a migration left for later. EmDash 1.8's own Cloudflare template already uses 15, and EmVB's stock-install check passes on it.
@@ -1075,7 +1079,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.2...HEAD
+[1.7.2]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.1...v1.6.0
