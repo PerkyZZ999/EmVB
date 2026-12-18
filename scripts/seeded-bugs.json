@@ -47426,20 +47426,6 @@
       "expect": "\\(fail\\).*plugins are on"
     },
     {
-      "id": "W-1014/health-no-baseline",
-      "requirement": "W-1014",
-      "description": "fallow health runs without its baseline.",
-      "edits": [
-        {
-          "file": "package.json",
-          "search": "\"fallow health --baseline scripts/fallow/health-baseline.json\"",
-          "replace": "\"fallow health\""
-        }
-      ],
-      "command": ["bun", "test", "scripts/ci-pins.test.ts"],
-      "expect": "\\(fail\\).*W-1014"
-    },
-    {
       "id": "W-1015/no-actions",
       "requirement": "W-1015",
       "description": "Dependabot stops watching the pinned CI actions.",

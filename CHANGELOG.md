@@ -6,6 +6,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies (W-1192, #77 to #81).** `@perkyzz/emvb-mcp` moves to the MCP SDK 2.5.0 (client and server). Lucide 1.91 and Tabler 3.59 bring the Icon library to 15,639 icons, and UIkit 3.25.33 updates its kit. For contributors: Playwright 1.66, oxlint 1.98, oxfmt 0.83 (`.astro` files stay out of formatting), fallow 3.58, evlog 2.40, Lighthouse CI 0.17, Wrangler 4.173.1 and `@astrojs/react` 7.1.10. The Cloudflare demo stays on `@astrojs/cloudflare` 14.4: version 15 needs a `cloudflare.config.ts` in place of `wrangler.jsonc`, a migration left for later. EmDash 1.8's own Cloudflare template already uses 15, and EmVB's stock-install check passes on it.
+- **No GitHub CI (W-1192).** For contributors: the GitHub Actions workflow is gone; the local gates (`bun run verify:dev`, `bun run verify:prod`) are the checks, and `bun audit --audit-level=high` runs before each release.
+
 ## [1.7.1] - 2026-12-17
 
 EmVB 1.7.1 adds EmDash 1.8 support. On EmDash 1.8, EmVB's agent settings also cover deleting EmVB pages through EmDash's own MCP tools, because EmDash 1.8 now says who deletes. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.
