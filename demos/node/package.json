@@ -11,7 +11,7 @@
   },
   "dependencies": {
     "@astrojs/node": "^11.1.15",
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/react": "^7.1.10",
     "@emdash-cms/plugin-forms": "0.2.16",
     "@perkyzz/emvb": "workspace:*",
     "@perkyzz/emvb-kit-bulma": "workspace:*",
@@ -19,7 +19,7 @@
     "@perkyzz/emvb-kit-pure": "workspace:*",
     "@perkyzz/emvb-kit-spectrum": "workspace:*",
     "@perkyzz/emvb-kit-uikit": "workspace:*",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "emdash": "1.7.1",
     "emvb-ext-hello": "workspace:*",
     "react": "19.3.1",

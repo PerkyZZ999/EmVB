@@ -10,8 +10,8 @@
     "start": "wrangler dev --ip 127.0.0.1 --port 4422"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "~14.4.10",
-    "@astrojs/react": "^7.1.9",
+    "@astrojs/cloudflare": "~15.0.0",
+    "@astrojs/react": "^7.1.10",
     "@emdash-cms/cloudflare": "1.7.1",
     "@emdash-cms/plugin-forms": "0.2.16",
     "@perkyzz/emvb": "workspace:*",
@@ -20,7 +20,7 @@
     "@perkyzz/emvb-kit-pure": "workspace:*",
     "@perkyzz/emvb-kit-spectrum": "workspace:*",
     "@perkyzz/emvb-kit-uikit": "workspace:*",
-    "astro": "7.4.14",
+    "astro": "7.5.1",
     "emdash": "1.7.1",
     "emvb-ext-hello": "workspace:*",
     "react": "19.3.1",
