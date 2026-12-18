@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.1] - 2026-12-17
+
+EmVB 1.7.1 adds EmDash 1.8 support. On EmDash 1.8, EmVB's agent settings also cover deleting EmVB pages through EmDash's own MCP tools, because EmDash 1.8 now says who deletes. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.
+
 ### Changed
 
 - **EmDash 1.8 (W-1191).** EmVB supports EmDash 1.8.0 (with Forms 0.2.17) alongside 1.4 to 1.7: development, the demos and the site run on it with Astro 7.5, and releases get stock-install smoke tests on 1.8.0 on Node and Cloudflare. EmDash 1.8 pins the same Kumo (2.19.0) and zod (4.6.7) as 1.6 and 1.7, so the peer ranges don't change.
@@ -1066,7 +1070,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.0...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.1...HEAD
+[1.7.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.1...v1.6.0
 [1.5.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.5.0...v1.5.1
