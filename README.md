@@ -135,7 +135,7 @@ Edit a library picture without leaving the admin: crop, adjust, filters, curves,
 
 **Icons**
 
-An Icon library of 15,639 icons from Lucide, Font Awesome Free, Tabler and Remix Icon, plus your own uploads. Icons can be styled and animated with CSS; Loop forever keeps a spinner turning. See the [icon library guide](docs/guides/icon-library.md).
+An Icon library of 15,737 icons from Lucide, Font Awesome Free, Tabler and Remix Icon, plus your own uploads. Icons can be styled and animated with CSS; Loop forever keeps a spinner turning. See the [icon library guide](docs/guides/icon-library.md).
 
 **Theme Builder**
 
@@ -156,7 +156,7 @@ Published pages are plain HTML and CSS. The only EmVB scripts on the public site
 
 ## Development
 
-You need [Bun](https://bun.sh) 1.4.5 or later and Node 24. End-to-end tests use Chromium at `/usr/bin/chromium`, or the binary in `EMVB_CHROMIUM`.
+You need [Bun](https://bun.sh) 1.5.0 or later and Node 24. End-to-end tests use Chromium at `/usr/bin/chromium`, or the binary in `EMVB_CHROMIUM`.
 
 ```bash
 bun install
