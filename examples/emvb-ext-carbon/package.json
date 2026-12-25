@@ -34,8 +34,8 @@
     "build:css": "bun build-css.ts && oxfmt src/carbon.css"
   },
   "devDependencies": {
-    "@carbon/styles": "1.121.0",
-    "sass": "1.109.0"
+    "@carbon/styles": "1.122.0",
+    "sass": "2.3.0"
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.7"
