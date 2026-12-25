@@ -144,41 +144,42 @@ function attachTwin(validated: LayoutNode, coerced: Coerced): void {
   });
 }
 
+function rawNode(node: LayoutNode): Record<string, unknown> {
+  const slot = slotNameOf(node);
+  if (slot !== undefined) return { type: SLOT_TYPE, name: slot };
+  const classes = EXT_CLASSES.get(node);
+  const vars = EXT_VARS.get(node);
+  const kids = (node as { children?: LayoutNode[] }).children;
+  const markup = markupOf(node);
+  if (markup) {
+    // Back in its raw form, so the admin's own safeExtensionOutput checks it again.
+    return {
+      id: node.id,
+      type: MARKUP_TYPE,
+      props: {
+        tag: markup.tag,
+        attrs: markup.attrs,
+        ...(markup.text !== undefined ? { text: markup.text } : {}),
+      },
+      ...(Array.isArray(kids) ? { children: kids.map(rawNode) } : {}),
+      ...(classes ? { extClasses: [...classes] } : {}),
+      ...(vars ? { extVars: { ...vars } } : {}),
+    };
+  }
+  return {
+    ...node,
+    ...(Array.isArray(kids) ? { children: kids.map(rawNode) } : {}),
+    ...(classes ? { extClasses: [...classes] } : {}),
+    ...(vars ? { extVars: { ...vars } } : {}),
+  };
+}
+
 /**
  * W-1086: output nodes as plain JSON with their extension classes back in `extClasses`, for the
  * editor route; the admin runs them through `safeExtensionOutput` again with its allowlist.
  */
 export function withExtensionClasses(nodes: readonly LayoutNode[]): unknown[] {
-  const copy = (node: LayoutNode): Record<string, unknown> => {
-    const slot = slotNameOf(node);
-    if (slot !== undefined) return { type: SLOT_TYPE, name: slot };
-    const classes = EXT_CLASSES.get(node);
-    const vars = EXT_VARS.get(node);
-    const kids = (node as { children?: LayoutNode[] }).children;
-    const markup = markupOf(node);
-    if (markup) {
-      // Back in its raw form, so the admin's own safeExtensionOutput checks it again.
-      return {
-        id: node.id,
-        type: MARKUP_TYPE,
-        props: {
-          tag: markup.tag,
-          attrs: markup.attrs,
-          ...(markup.text !== undefined ? { text: markup.text } : {}),
-        },
-        ...(Array.isArray(kids) ? { children: kids.map(copy) } : {}),
-        ...(classes ? { extClasses: [...classes] } : {}),
-        ...(vars ? { extVars: { ...vars } } : {}),
-      };
-    }
-    return {
-      ...node,
-      ...(Array.isArray(kids) ? { children: kids.map(copy) } : {}),
-      ...(classes ? { extClasses: [...classes] } : {}),
-      ...(vars ? { extVars: { ...vars } } : {}),
-    };
-  };
-  return nodes.map(copy);
+  return nodes.map(rawNode);
 }
 
 /**

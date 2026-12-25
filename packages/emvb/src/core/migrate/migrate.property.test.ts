@@ -26,9 +26,9 @@ const upgradeDesign = (doc: unknown) =>
   upgradeLayout(doc, DESIGN_MIGRATIONS, DESIGN_SCHEMA_VERSION);
 
 describe("layout and design upgrades (W-1163)", () => {
-  test("a layout of any schema upgrades to what it was, validates, and upgrades again to itself", () => {
-    fc.assert(
-      fc.property(legacyLayoutArb(), ({ doc, version, expected }) => {
+  test("a layout of any schema upgrades to what it was, validates, and upgrades again to itself", async () => {
+    await fc.assert(
+      fc.asyncProperty(legacyLayoutArb(), ({ doc, version, expected }) => {
         const before = JSON.stringify(doc);
         const up = upgradeLayout(doc);
         expect(up).toEqual({ ok: true, doc: expected, from: version });
@@ -49,9 +49,9 @@ describe("layout and design upgrades (W-1163)", () => {
     );
   });
 
-  test("a design of any schema upgrades to what it was, validates, and upgrades again to itself", () => {
-    fc.assert(
-      fc.property(legacyDesignArb(), ({ doc, version, expected }) => {
+  test("a design of any schema upgrades to what it was, validates, and upgrades again to itself", async () => {
+    await fc.assert(
+      fc.asyncProperty(legacyDesignArb(), ({ doc, version, expected }) => {
         const before = JSON.stringify(doc);
         const up = upgradeDesign(doc);
         expect(up).toEqual({ ok: true, doc: expected, from: version });
@@ -72,9 +72,9 @@ describe("layout and design upgrades (W-1163)", () => {
     );
   });
 
-  test("a newer, missing or malformed version is refused, and nothing else is", () => {
-    fc.assert(
-      fc.property(
+  test("a newer, missing or malformed version is refused, and nothing else is", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.oneof(
           fc.integer({ min: LAYOUT_SCHEMA_VERSION + 1, max: 10_000 }),
           fc.constantFrom<unknown>(-1, 1.5, "18", null, undefined, Number.NaN),
@@ -140,9 +140,9 @@ describe("flat style patches on a nested style (W-1163)", () => {
     maxKeys: 5,
   });
 
-  test("patching is the same as patching the flat style: set keys set, undefined clears", () => {
-    fc.assert(
-      fc.property(flatArb, flatArb, (storedFlat, patch) => {
+  test("patching is the same as patching the flat style: set keys set, undefined clears", async () => {
+    await fc.assert(
+      fc.asyncProperty(flatArb, flatArb, (storedFlat, patch) => {
         const clean = (o: Record<string, unknown>) =>
           Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
         const stored = patchNestedStyle(undefined, clean(storedFlat));

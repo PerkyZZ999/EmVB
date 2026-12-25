@@ -43,9 +43,9 @@ const pageArb = fc.tuple(layoutArb(), designArb());
 const hostilePageArb = fc.tuple(layoutArb({ text: hostileText }), designArb({ text: hostileText }));
 
 describe("renderPage over generated pages (W-1162)", () => {
-  test("total, the same twice, input untouched, and no markup it kept is refused", () => {
-    fc.assert(
-      fc.property(pageArb, ([l, d]) => {
+  test("total, the same twice, input untouched, and no markup it kept is refused", async () => {
+    await fc.assert(
+      fc.asyncProperty(pageArb, ([l, d]) => {
         const { layout, design } = stored(l, d);
         const before = JSON.stringify([layout, design]);
         for (const opts of MODES) {
@@ -59,11 +59,11 @@ describe("renderPage over generated pages (W-1162)", () => {
       }),
       fcParams(),
     );
-  });
+  }, 30_000); // 100 generated pages: over 5 s when every core is busy
 
-  test("hostile text and styles render inert, in every mode", () => {
-    fc.assert(
-      fc.property(hostilePageArb, ([l, d]) => {
+  test("hostile text and styles render inert, in every mode", async () => {
+    await fc.assert(
+      fc.asyncProperty(hostilePageArb, ([l, d]) => {
         const { layout, design } = stored(l, d);
         for (const opts of MODES) {
           const out = renderPage(layout, design, opts);
@@ -100,9 +100,9 @@ const svgMarkupArb = fc
   );
 
 describe("SVG markup (W-1162)", () => {
-  test("what the sanitizer keeps serializes, and sanitizes again to the same tree", () => {
-    fc.assert(
-      fc.property(svgMarkupArb, (markup) => {
+  test("what the sanitizer keeps serializes, and sanitizes again to the same tree", async () => {
+    await fc.assert(
+      fc.asyncProperty(svgMarkupArb, (markup) => {
         const tree = sanitizeSvgMarkup(markup);
         if (!tree) return;
         const html = serialize(tree);
@@ -112,9 +112,9 @@ describe("SVG markup (W-1162)", () => {
     );
   });
 
-  test("a page with any kept SVG renders it whole", () => {
-    fc.assert(
-      fc.property(
+  test("a page with any kept SVG renders it whole", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         layoutArb({ maxDepth: 2 }),
         nodeArb("svg"),
         svgMarkupArb,
@@ -140,9 +140,9 @@ describe("host data in links (W-1162)", () => {
   // A post's media value or slug is stored JSON: it may hold half of a surrogate pair.
   const anyText = fc.string({ unit: "binary", maxLength: 12 });
 
-  test("a media value's id or storage key, and a Loop entry's slug or id, always make a link", () => {
-    fc.assert(
-      fc.property(anyText, anyText, (a, b) => {
+  test("a media value's id or storage key, and a Loop entry's slug or id, always make a link", async () => {
+    await fc.assert(
+      fc.asyncProperty(anyText, anyText, (a, b) => {
         expect(typeof mediaUrlOf({ id: a })).toMatch(/string|undefined/);
         expect(typeof mediaUrlOf({ meta: { storageKey: `${a}/${b}` } })).toMatch(
           /string|undefined/,

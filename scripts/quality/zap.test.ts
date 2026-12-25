@@ -104,13 +104,13 @@ describe("ZAP job (W-1178)", () => {
       expect(new RegExp(nosniff?.where ?? "^").test(path)).toBe(false);
   });
 
-  test("the API inventory calls every EmVB route, with a body its input accepts", () => {
+  test("the API inventory calls every EmVB route, with a body its input accepts", async () => {
     const routes = (
       createPlugin() as unknown as {
         routes: Record<string, { input?: { safeParse(v: unknown): { success: boolean } } }>;
       }
     ).routes;
-    const inventory = routeInventory("01M93BZ2ZMRTZMQF6RHH3TGRBB");
+    const inventory = await routeInventory("01M93BZ2ZMRTZMQF6RHH3TGRBB");
     expect(inventory.map(([r]) => r).toSorted()).toEqual(Object.keys(routes).toSorted());
     for (const [route, body] of inventory) {
       const input = routes[route]?.input;

@@ -220,7 +220,7 @@ function fakeApi() {
 fakeApi.rootRef = { current: null as HTMLDivElement | null };
 
 const Context = React.createContext<ReturnType<typeof fakeApi> | null>(null);
-mock.module(new URL("./engine.ts", import.meta.url).pathname, () => ({
+void mock.module(new URL("./engine.ts", import.meta.url).pathname, () => ({
   planEngine: async () =>
     plan.ok ? { ok: true, renderMode: "worker" } : { ok: false, message: plan.message },
   useImageEditorState: (options: Record<string, unknown>) => {

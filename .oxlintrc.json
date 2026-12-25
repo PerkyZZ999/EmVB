@@ -1,5 +1,4 @@
 {
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
   "plugins": ["typescript", "unicorn", "oxc", "import", "react", "jsx-a11y", "vitest"],
   "categories": {
     "correctness": "error",
@@ -276,11 +275,21 @@
     },
     {
       "files": [
+        "packages/emvb/src/admin/editor/canvas/canvas-styles.test.tsx",
         "packages/emvb/src/admin/editor/codesign-panel.test.tsx",
+        "packages/emvb/src/admin/editor/design-conflict.test.tsx",
+        "packages/emvb/src/admin/editor/design-queue.test.tsx",
         "packages/emvb/src/admin/editor/palette-focus.test.tsx",
+        "packages/emvb/src/admin/editor/panels/settings/background-controls.test.tsx",
+        "packages/emvb/src/admin/editor/panels/settings/element-panel-shapes.test.tsx",
+        "packages/emvb/src/admin/editor/panels/settings/media-reset.test.tsx",
+        "packages/emvb/src/admin/editor/panels/settings/number-row.test.tsx",
         "packages/emvb/src/admin/editor/panels/settings/state-styles.test.tsx",
         "packages/emvb/src/admin/editor/part-status.test.tsx",
-        "packages/emvb/src/admin/editor/shortcut-focus.test.tsx"
+        "packages/emvb/src/admin/editor/saved-sections.test.tsx",
+        "packages/emvb/src/admin/editor/shortcut-focus.test.tsx",
+        "packages/emvb/src/admin/editor/useNodeActions.test.tsx",
+        "packages/emvb/src/admin/extension-outputs.test.ts"
       ],
       "rules": {
         "react/globals": "off"
@@ -391,6 +400,7 @@
         "packages/emvb/src/admin/editor/useSave.ts",
         "packages/emvb/src/admin/image-editor/Canvas.tsx",
         "packages/emvb/src/admin/image-editor/CropOverlay.tsx",
+        "packages/emvb/src/admin/image-editor/parts.tsx",
         "packages/emvb/src/admin/pages/CreateDialog.tsx",
         "packages/emvb/test/models/editor.ts"
       ],

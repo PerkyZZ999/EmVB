@@ -37,14 +37,14 @@ const devCommand = (p: Platform) =>
     : `bun run ${p.script}`;
 /**
  * The node build bakes the run's database path in (its config reads EMVB_DEMO_DATA at build time);
- * Wrangler's production server is told where the dev server keeps the run's local D1 and R2.
+ * The Cloudflare one reads EMVB_DEMO_DATA when `astro preview` starts, to find the dev server's local
+ * D1 and R2. ASTRO_PREVIEW_BACKGROUND=1 keeps it in the foreground under a coding agent.
  */
 const prodCommand = (p: Platform) => {
-  const persist = p.name === "cloudflare" ? ` --persist-to ${platformDataDir(p.name)}` : "";
-  if (!custom(p)) return `bun run ${p.script}:prod${persist}`;
+  if (!custom(p)) return `bun run ${p.script}:prod`;
   return p.name === "node"
     ? `cd ${p.dir} && HOST=127.0.0.1 PORT=${p.prod} bun ./dist/server/entry.mjs`
-    : `cd ${p.dir} && bunx wrangler dev --ip 127.0.0.1 --port ${p.prod}${persist}`;
+    : `cd ${p.dir} && ASTRO_PREVIEW_BACKGROUND=1 bunx astro preview --host 127.0.0.1 --port ${p.prod}`;
 };
 
 /**

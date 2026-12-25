@@ -70,12 +70,14 @@ describe("greybox fuzzer (W-1166b)", () => {
     expect(s.length).toBeLessThanOrEqual(16 * 1024);
   });
 
-  test("JSON mutations leave the parent as it was", () => {
+  test("JSON mutations leave the parent as it was", async () => {
     const parent = JSON.parse(
       '{"root":{"id":"a","children":[{"id":"b"}]},"amp":{"n":1}}',
     ) as unknown;
     const before = JSON.stringify(parent);
-    const children = Array.from({ length: 50 }, (_, i) => mutateValue(parent, rng(i), [parent]));
+    const children = await Promise.all(
+      Array.from({ length: 50 }, (_, i) => mutateValue(parent, rng(i), [parent])),
+    );
     expect(JSON.stringify(parent)).toBe(before);
     expect(children.some((c) => JSON.stringify(c) !== before)).toBe(true);
     // A target reads the root's fields: it stays an object.

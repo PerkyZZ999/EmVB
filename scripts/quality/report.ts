@@ -116,7 +116,6 @@ const TOOLS = [
   "@stryker-mutator/core",
   "@lhci/cli",
   "typescript",
-  "oxlint",
   "emdash",
   "astro",
 ] as const;

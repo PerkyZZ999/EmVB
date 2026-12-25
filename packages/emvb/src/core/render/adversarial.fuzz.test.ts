@@ -30,13 +30,16 @@ const render = (layout: Layout) =>
   renderPage(layout, emptyDesign(), { scope: "emvb-adv", extensionPlaceholders: true });
 
 describe("hostile content in every field of every element (W-1177)", () => {
-  test("renders inert, with a stylesheet that can't be broken out of", () => {
-    fc.assert(
-      fc.property(layoutArb({ text: hostileText, keysPerObject: 5, maxDepth: 4 }), (layout) => {
-        const { html, css } = render(layout);
-        checkInertHtml(html, "page");
-        checkCss(css, "page");
-      }),
+  test("renders inert, with a stylesheet that can't be broken out of", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        layoutArb({ text: hostileText, keysPerObject: 5, maxDepth: 4 }),
+        (layout) => {
+          const { html, css } = render(layout);
+          checkInertHtml(html, "page");
+          checkCss(css, "page");
+        },
+      ),
       fcParams(),
     );
   });
@@ -194,9 +197,9 @@ function unscopedSelectors(css: string, wrapper: string): string[] {
 }
 
 describe("the extension trust boundary (W-1177)", () => {
-  test("a kit's render output stays inside the allowlist, and editors can't reach its runtime", () => {
-    fc.assert(
-      fc.property(
+  test("a kit's render output stays inside the allowlist, and editors can't reach its runtime", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         kitOutput,
         fc.array(
           fc.record({
@@ -253,10 +256,10 @@ describe("the extension trust boundary (W-1177)", () => {
     );
   });
 
-  test("a kit's stylesheet is scoped to its own elements, whatever it tries", () => {
+  test("a kit's stylesheet is scoped to its own elements, whatever it tries", async () => {
     const wrapper = ":where(.emvb-ext--adv)";
-    fc.assert(
-      fc.property(kitCss, (css) => {
+    await fc.assert(
+      fc.asyncProperty(kitCss, (css) => {
         // By design a selector ending in a class is left as written (the class is the kit's own);
         // one that names a class without the kit's prefix is reported at build time.
         const foreign = foreignClassSelectors(css, "uk-");

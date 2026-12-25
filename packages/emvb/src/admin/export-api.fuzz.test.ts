@@ -14,7 +14,7 @@ import { copyableMedia } from "./export-api.ts";
  * API response that a query string or a link dressed up as an image.
  */
 describe("the static export's media copy (W-1177)", () => {
-  test("the export copies only media files, never an API response (S-06)", () => {
+  test("the export copies only media files, never an API response (S-06)", async () => {
     const origin = "https://site.test";
     const apiUrl = fc
       .tuple(
@@ -38,8 +38,8 @@ describe("the static export's media copy (W-1177)", () => {
         ),
       )
       .map(([path, tail]) => path + tail);
-    fc.assert(
-      fc.property(layoutArb({ text: fc.oneof(apiUrl, hostileUrl), maxDepth: 3 }), (layout) => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb({ text: fc.oneof(apiUrl, hostileUrl), maxDepth: 3 }), (layout) => {
         const { html, css } = renderPage(layout, emptyDesign(), { scope: "emvb-adv" });
         for (const url of copyableMedia(mediaUrls(html, css), origin)) {
           const { pathname, search } = new URL(url, origin);

@@ -135,7 +135,11 @@ function sameShape(a: unknown, b: unknown): boolean {
  * root and its own keys keep their kinds (a target reads its input's named parts), so only what's
  * inside them changes.
  */
-export function mutateValue(value: unknown, r: () => number, others: readonly unknown[]): unknown {
+export async function mutateValue(
+  value: unknown,
+  r: () => number,
+  others: readonly unknown[],
+): Promise<unknown> {
   let out = cloneValue(value);
   const ops = 1 + Math.floor(r() * 3);
   for (let k = 0; k < ops; k++) {
@@ -149,7 +153,8 @@ export function mutateValue(value: unknown, r: () => number, others: readonly un
       );
       out = mutateJson(out, { kind: "set", at: Math.floor(r() * 1e9), leaf: graft, times: 1 });
     } else {
-      const [m] = fc.sample(mutationArb, { seed: Math.floor(r() * 2 ** 31), numRuns: 1 });
+      // oxlint-disable-next-line no-await-in-loop -- each mutation applies to the last one's result
+      const [m] = await fc.sample(mutationArb, { seed: Math.floor(r() * 2 ** 31), numRuns: 1 });
       if (m) out = mutateJson(out, m);
     }
     if (!sameShape(out, value)) out = cloneValue(value);
@@ -214,14 +219,14 @@ export async function fuzzTarget(
     fc.sample(target.arb, { seed: Math.floor(r() * 2 ** 31), numRuns: n });
   const pending: unknown[] =
     opts.strategy === "greybox"
-      ? [...corpusEntries(target.name).map((e) => e.input), ...fresh(32)]
+      ? [...corpusEntries(target.name).map((e) => e.input), ...(await fresh(32))]
       : [];
   try {
     while (performance.now() < deadline) {
       let input: unknown;
       if (pending.length > 0) input = pending.shift();
       else if (opts.strategy === "plain" || queue.length === 0 || r() < 0.1) {
-        pending.push(...fresh(16));
+        pending.push(...(await fresh(16)));
         continue;
       } else {
         // Favour recent finds: they sit at the frontier.
@@ -234,7 +239,7 @@ export async function fuzzTarget(
                 target.tokens ?? [],
                 queue.filter((q) => typeof q === "string") as string[],
               )
-            : mutateValue(parent, r, queue);
+            : await mutateValue(parent, r, queue);
       }
       result.runs++;
       const t0 = performance.now();

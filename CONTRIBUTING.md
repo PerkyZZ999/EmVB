@@ -4,7 +4,7 @@ Thanks for helping. This page covers setup, the checks to run, code style and co
 
 ## Set up
 
-You need [Bun](https://bun.sh) 1.4.5 or later and Node 24. End-to-end tests use Chromium at `/usr/bin/chromium`, or the binary in `EMVB_CHROMIUM`.
+You need [Bun](https://bun.sh) 1.5.0 or later and Node 24. End-to-end tests use Chromium at `/usr/bin/chromium`, or the binary in `EMVB_CHROMIUM`.
 
 ```bash
 bun install
@@ -43,7 +43,7 @@ bun run seeded-bugs                              # all of them
 - `--cache` skips seeds already caught with the same seed, edited files and test files. Use it while iterating, not for a release.
 - Stop your own demo servers on those ports first; the runner refuses to start on a busy port.
 - Never weaken, skip or delete a failing test. Fix the code, or explain why the test is wrong.
-- `packages/emvb/src/core` stays free of React, Astro, EmDash, Cloudflare and `node:*` imports. Oxlint and Fallow check this.
+- `packages/emvb/src/core` stays free of React, Astro, EmDash, Cloudflare and `node:*` imports. `bun lint` and Fallow check this.
 - Every string in a layout is untrusted. Output goes through the core serializer and the CSS sanitizers.
 
 ### Property tests (fast-check)
@@ -55,8 +55,8 @@ import * as fc from "fast-check";
 import { fcParams } from "../../../test/arbitraries/fc.ts"; // from src/core/render/
 import { layoutArb } from "../../../test/arbitraries/layout.ts";
 
-test("renders every valid layout", () => {
-  fc.assert(
+test("renders every valid layout", async () => {
+  await fc.assert(
     fc.property(layoutArb(), (layout) => {
       expect(() => renderPage(layout, emptyDesign())).not.toThrow();
     }),

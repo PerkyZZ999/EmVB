@@ -1,6 +1,11 @@
 {
   "$schema": "https://fallow.tools/schema.json",
-  "entry": ["demos/*/src/live.config.ts", "scripts/seed-probe.ts", "scripts/stock-smoke/checks.ts"],
+  "entry": [
+    "demos/*/src/live.config.ts",
+    "demos/cloudflare/cloudflare.config.ts",
+    "scripts/seed-probe.ts",
+    "scripts/stock-smoke/checks.ts"
+  ],
   "supportEntry": ["scripts/explore/{editor,churn,public,open}.ts"],
   "ignorePatterns": [
     "site/**",
@@ -70,6 +75,19 @@
         "allow": ["core"]
       }
     ]
+  },
+  "rules": {
+    "duplicate-export": "error",
+    "dynamic-segment-name-conflict": "error",
+    "high-cognitive-complexity": "error",
+    "high-crap-score": "error",
+    "high-cyclomatic-complexity": "error",
+    "misconfigured-dependency-override": "error",
+    "route-collision": "error",
+    "unresolved-catalog-reference": "error",
+    "unresolved-import": "error",
+    "unused-class-member": "error",
+    "unused-enum-member": "error"
   },
   "ignoreBinaries": ["flock", "setsid"],
   "ignoreExportsUsedInFile": {

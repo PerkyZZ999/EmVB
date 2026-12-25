@@ -90,9 +90,9 @@ function action(
 }
 
 describe("undo and redo over random edits (W-1161)", () => {
-  test("undo gives back each earlier page, redo the later ones, a version is one page", () => {
-    fc.assert(
-      fc.property(
+  test("undo gives back each earlier page, redo the later ones, a version is one page", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         editLayoutArb,
         fc.array(stepArb, { minLength: 1, maxLength: 12 }),
         (layout, steps) => {

@@ -1,7 +1,7 @@
 import { test } from "bun:test";
 import { relative } from "node:path";
 import * as fc from "fast-check";
-import { fcParams, replayCommand } from "../arbitraries/fc.ts";
+import { fcParams, replayCommand, reportMessage } from "../arbitraries/fc.ts";
 import { saveCorpusEntry } from "./corpus.ts";
 import type { FuzzTarget } from "./targets.ts";
 
@@ -21,24 +21,31 @@ export function fuzz(target: FuzzTarget, file: string): void {
   test(
     `${target.name}: every input passes its oracles (W-1166)`,
     async () => {
-      const params = fcParams({
-        plugins: [],
-        interruptAfterTimeLimit: box * 1000,
-        markInterruptAsFailure: false,
-        ...(boxed ? { numRuns: Number.MAX_SAFE_INTEGER } : {}),
-      });
-      const details = await fc.check(
+      let details: fc.RunDetails<[unknown]> | undefined;
+      await fc.assert(
         fc.asyncProperty(target.arb, (input) => target.run(input)),
-        params,
+        fcParams<[unknown]>({
+          noDefaultPlugins: true,
+          plugins: [
+            () => ({
+              onAllRunsComplete: (result) => {
+                details = result;
+              },
+            }),
+            fc.interruptAfterTimeLimit(box * 1000),
+          ],
+          ...(boxed ? { numRuns: Number.MAX_SAFE_INTEGER } : {}),
+        }),
       );
+      if (!details) throw new Error("fast-check reported no result");
       if (!details.failed) return;
-      const report = fc.defaultReportMessage(details) ?? "fuzz target failed";
+      const report = await reportMessage(details);
       const error = details.errorInstance as Error | undefined;
       const saved = details.counterexample
         ? saveCorpusEntry({
             target: target.name,
             found: `${String(error?.message).slice(0, 160)} (seed ${details.seed})`,
-            input: (details.counterexample as unknown[])[0],
+            input: details.counterexample[0],
           })
         : undefined;
       throw new Error(

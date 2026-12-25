@@ -80,7 +80,7 @@ if (import.meta.main) {
     written.push(name);
   }
   // The files are committed, so they get the repository's formatting.
-  await $`bunx oxfmt ${written.flatMap((name) => [join(CORPUS, "cases", `${name}.json`), join(CORPUS, "expected", `${name}.json`)])}`.quiet();
+  await $`bun fmt ${written.flatMap((name) => [join(CORPUS, "cases", `${name}.json`), join(CORPUS, "expected", `${name}.json`)])}`.quiet();
   // oxlint-disable-next-line no-console -- a CLI
   console.log(`compat corpus: added ${written.join(", ")}`);
 }

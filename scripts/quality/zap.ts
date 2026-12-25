@@ -67,16 +67,18 @@ type Routes = Record<string, { input?: z.ZodType }>;
  * Every EmVB route with what to send it: a body its input schema accepts (fixed seed, plain text,
  * the fixture page's id for `pageId`), or nothing (a GET) for a route that takes no input.
  */
-export function routeInventory(pageId: string): [string, unknown][] {
+export function routeInventory(pageId: string): Promise<[string, unknown][]> {
   const routes = (createPlugin() as unknown as { routes: Routes }).routes;
   const opts = {
     text: fc.constant("ZAP sample"),
     key: (key: string) => (key === "pageId" && pageId ? fc.constant(pageId) : undefined),
   };
-  return Object.entries(routes).map(([route, { input }]) => [
-    route,
-    input ? fc.sample(zodArb(input, opts), { numRuns: 1, seed: 1178 })[0] : undefined,
-  ]);
+  return Promise.all(
+    Object.entries(routes).map(async ([route, { input }]): Promise<[string, unknown]> => [
+      route,
+      input ? (await fc.sample(zodArb(input, opts), { numRuns: 1, seed: 1178 }))[0] : undefined,
+    ]),
+  );
 }
 
 /**
@@ -380,7 +382,7 @@ if (import.meta.main) {
             proxy: { server: proxy },
             extraHTTPHeaders: { "X-EmDash-Request": "1" },
           });
-          for (const [route, body] of routeInventory(id ?? "")) {
+          for (const [route, body] of await routeInventory(id ?? "")) {
             const url = `/_emdash/api/plugins/emvb/${route}`;
             // oxlint-disable-next-line no-await-in-loop -- one request at a time
             await (body === undefined ? api.get(url) : api.post(url, { data: body }));

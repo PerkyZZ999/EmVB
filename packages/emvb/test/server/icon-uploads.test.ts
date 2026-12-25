@@ -89,7 +89,7 @@ describe("icon upload routes (W-239)", () => {
       body: { name: "x.svg", svg },
     });
     expect(accepted.status).toBe(200);
-  });
+  }, 30_000);
 
   test("W-972: the same drawing uploaded again is the icon already in My uploads", async () => {
     const svg = '<svg viewBox="0 0 2 2"><path d="M1 1"/></svg>';

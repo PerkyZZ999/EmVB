@@ -160,12 +160,15 @@ test("W-736: timeline progress stays distinct from failures and empty results th
     layout,
     `timeline-feedback-${unique()}`,
   );
-  const revisions = await faults(page, `**/_emdash/api/content/emvb_pages/${id}/revisions?*`, (n) =>
-    n === 1
-      ? { hold: true, reply: busy("Try again.") }
-      : n === 2
-        ? { hold: true, reply: listed([]) }
-        : listed([{ id: "r1", createdAt: "2026-10-15T10:00:00Z", data: { layout } }]),
+  const revisions = await faults(
+    page,
+    `**/_emdash/api/content/emvb_pages/${id}/revisions?*`,
+    (n) =>
+      n === 1
+        ? { hold: true, reply: busy("Try again.") }
+        : n === 2
+          ? { hold: true, reply: listed([]) }
+          : listed([{ id: "r1", createdAt: "2026-10-15T10:00:00Z", data: { layout } }]),
   );
   const agents = await faults(page, "**/_emdash/api/plugins/emvb/agents/page", (n) =>
     n === 1

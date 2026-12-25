@@ -6,6 +6,13 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Changed
+
+- **Dependencies (W-1193, #84 to #87).** `@perkyzz/emvb-mcp` moves to the MCP SDK 2.6.0 (client and server). Lucide 1.96 and Tabler 3.62 bring the Icon library to 15,737 icons; UIkit 3.25.34, Carbon styles 1.122 and Sass 2.3 update their kits. For contributors: Astro 7.5.3, TypeScript 7.1, Playwright 1.66.1, fast-check 5, Fallow 4, StrykerJS 10.2, Bombadil 0.9, Lighthouse CI 0.18, evlog 2.41 and Wrangler 4.177.
+- **fast-check 5 (W-1193).** For contributors: every property is async now, so `fc.assert` and `fc.sample` must be awaited. A forgotten `await` would pass without checking anything, so `bun run lint` fails on one (`typescript/no-floating-promises`, `.oxlintrc.types.json`).
+- **`bun lint` and `bun fmt` (W-1193).** For contributors: Bun 1.5's built-in linter and formatter replace the oxlint and oxfmt packages. They read the same `.oxlintrc.json` and `.oxfmtrc.json`, and the commands stay `bun run lint` and `bun run fmt`. Working on EmVB now needs Bun 1.5.0 or later.
+- **Cloudflare demo on `@astrojs/cloudflare` 15 (W-1193).** For contributors: `cloudflare.config.ts` replaces `wrangler.jsonc`, the demo builds on Node, and `bun run demo:cf:prod` serves the build with `astro preview`.
+
 ## [1.7.2] - 2026-12-19
 
 EmVB 1.7.2 is a maintenance release: it brings the MCP SDK 2.5.0 to `@perkyzz/emvb-mcp`, newer icon sets (15,639 icons) and UIkit 3.25.33, and updates the development tooling. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.

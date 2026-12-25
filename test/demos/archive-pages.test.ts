@@ -11,7 +11,7 @@ type Theme = {
 let theme: Theme;
 const resolved: string[] = [];
 
-mock.module("@perkyzz/emvb/astro", () => ({
+void mock.module("@perkyzz/emvb/astro", () => ({
   themeContextFrom,
   archivePageTitle,
   resolveThemeParts: async (_astro: unknown, ctx: { path: string; page?: number }) => {

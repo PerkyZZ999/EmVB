@@ -31,11 +31,11 @@
     "access": "public"
   },
   "scripts": {
-    "build:css": "bun build-css.ts && oxfmt src/bulma.css"
+    "build:css": "bun build-css.ts && bun fmt src/bulma.css"
   },
   "devDependencies": {
     "bulma": "1.0.4",
-    "sass": "1.109.0"
+    "sass": "2.3.0"
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.7"

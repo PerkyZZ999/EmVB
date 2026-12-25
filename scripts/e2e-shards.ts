@@ -183,10 +183,10 @@ export async function takeStartLock(path: string): Promise<() => void> {
   const ready = await reader.read();
   reader.releaseLock();
   if (ready.done) {
-    lock.stdin.end();
+    void lock.stdin.end();
     throw new Error(`Could not acquire the demo start lock at ${path} (exit ${await lock.exited})`);
   }
   return () => {
-    lock.stdin.end();
+    void lock.stdin.end();
   };
 }

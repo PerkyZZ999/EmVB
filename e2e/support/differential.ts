@@ -20,12 +20,12 @@ import {
  * Generated layouts for the run: deterministic for a seed, bounded in size, without what the
  * allowlist removes, and valid (a strip that leaves an invalid layout drops the sample).
  */
-export function generatedLayouts(seed: number, count: number): Layout[] {
-  return fc
-    .sample(layoutArb({ maxDepth: 3, maxChildren: 3, keysPerObject: 2 }), {
-      seed,
-      numRuns: count * 4,
-    })
+export async function generatedLayouts(seed: number, count: number): Promise<Layout[]> {
+  const samples = await fc.sample(layoutArb({ maxDepth: 3, maxChildren: 3, keysPerObject: 2 }), {
+    seed,
+    numRuns: count * 4,
+  });
+  return samples
     .map(comparable)
     .filter((layout) => layout !== null)
     .slice(0, count);

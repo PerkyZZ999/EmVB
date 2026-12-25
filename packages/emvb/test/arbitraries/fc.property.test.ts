@@ -13,9 +13,9 @@ afterEach(() => {
 });
 
 /** The error `fc.assert` throws for a property that fails on any integer above 1000. */
-function failure(): Error {
+async function failure(): Promise<Error> {
   try {
-    fc.assert(
+    await fc.assert(
       fc.property(fc.integer(), (n) => n <= 1000),
       fcParams({ numRuns: 1000 }),
     );
@@ -26,13 +26,13 @@ function failure(): Error {
 }
 
 describe("fcParams (W-1160)", () => {
-  test("runs EMVB_FC_RUNS times, 100 by default", () => {
+  test("runs EMVB_FC_RUNS times, 100 by default", async () => {
     delete process.env["EMVB_FC_RUNS"];
     expect(fcParams().numRuns).toBe(100);
     process.env["EMVB_FC_RUNS"] = "250";
     let runs = 0;
-    fc.assert(
-      fc.property(fc.nat(), () => {
+    await fc.assert(
+      fc.asyncProperty(fc.nat(), () => {
         runs++;
       }),
       fcParams(),
@@ -41,17 +41,17 @@ describe("fcParams (W-1160)", () => {
     expect(fcParams({ numRuns: 7 }).numRuns).toBe(7);
   });
 
-  test("EMVB_FC_SEED makes a run repeat exactly", () => {
+  test("EMVB_FC_SEED makes a run repeat exactly", async () => {
     process.env["EMVB_FC_SEED"] = "-123456";
-    const first = fc.sample(fc.integer(), { ...fcParams(), numRuns: 20 });
-    const again = fc.sample(fc.integer(), { ...fcParams(), numRuns: 20 });
+    const first = await fc.sample(fc.integer(), { ...fcParams(), numRuns: 20 });
+    const again = await fc.sample(fc.integer(), { ...fcParams(), numRuns: 20 });
     expect(fcParams().seed).toBe(-123456);
     expect(again).toEqual(first);
   });
 
-  test("a failure prints seed, path, the shrunk counterexample and a replay command", () => {
+  test("a failure prints seed, path, the shrunk counterexample and a replay command", async () => {
     process.env["EMVB_FC_SEED"] = "42";
-    const error = failure();
+    const error = await failure();
     // Shrinking works under bun: the smallest failing integer.
     expect(error.message).toContain("Counterexample: [1001]");
     expect(error.message).toContain("seed: 42");
@@ -65,8 +65,8 @@ describe("fcParams (W-1160)", () => {
     process.env["EMVB_FC_PATH"] = replay?.[3] ?? "";
     const seen: number[] = [];
     try {
-      fc.assert(
-        fc.property(fc.integer(), (n) => {
+      await fc.assert(
+        fc.asyncProperty(fc.integer(), (n) => {
           seen.push(n);
           return n <= 1000;
         }),
@@ -78,10 +78,12 @@ describe("fcParams (W-1160)", () => {
     expect(seen[0]).toBe(1001);
   });
 
-  test("without EMVB_FC_SEED the seed is random, and still printed", () => {
+  test("without EMVB_FC_SEED the seed is random, and still printed", async () => {
     delete process.env["EMVB_FC_SEED"];
     expect(fcParams().seed).toBeUndefined();
-    expect(failure().message).toMatch(/Replay: EMVB_FC_SEED=-?\d+ EMVB_FC_PATH=\S+ bun test /);
+    expect((await failure()).message).toMatch(
+      /Replay: EMVB_FC_SEED=-?\d+ EMVB_FC_PATH=\S+ bun test /,
+    );
   });
 
   test("replayCommand leaves the path out when there is none", () => {
@@ -135,7 +137,7 @@ describe("fast-check under bun test (W-1160)", () => {
     expect(error?.message).toContain("Replay:");
   });
 
-  test("fc.commands with modelRun finds a model mismatch and shrinks the sequence", () => {
+  test("fc.commands with modelRun finds a model mismatch and shrinks the sequence", async () => {
     // A stack that silently drops a push once it holds 3 items.
     class Push implements fc.Command<{ n: number }, { items: number[] }> {
       constructor(readonly v: number) {}
@@ -158,8 +160,8 @@ describe("fast-check under bun test (W-1160)", () => {
     }
     let error: Error | undefined;
     try {
-      fc.assert(
-        fc.property(
+      await fc.assert(
+        fc.asyncProperty(
           fc.commands([fc.nat(9).map((v) => new Push(v)), fc.constant(new Pop())]),
           (cmds) => {
             fc.modelRun(() => ({ model: { n: 0 }, real: { items: [] as number[] } }), cmds);

@@ -6,6 +6,7 @@
  * winner is the last of: class desktop, element desktop, class laptop, element laptop, class
  * tablet, element tablet, class mobile, element mobile; in a state, the element's state beats the class's, which beats both.
  */
+import { sameJson } from "../../stable-json.ts";
 import type { Style } from "./style.ts";
 
 export const STATE_NAMES = ["hover", "focus", "active"] as const;
@@ -19,25 +20,6 @@ export type Layers = { desktop: Style; laptop: Style; tablet: Style; mobile: Sty
 
 const DEVICES = ["desktop", "laptop", "tablet", "mobile"] as const;
 type Device = (typeof DEVICES)[number];
-
-/** Values compare by content, whatever their key order. */
-function same(a: unknown, b: unknown): boolean {
-  return stable(a) === stable(b);
-}
-
-function stable(value: unknown): string {
-  const sorted = (v: unknown): unknown =>
-    Array.isArray(v)
-      ? v.map(sorted)
-      : typeof v === "object" && v !== null
-        ? Object.fromEntries(
-            Object.keys(v)
-              .toSorted()
-              .map((k) => [k, sorted((v as Record<string, unknown>)[k])]),
-          )
-        : v;
-  return JSON.stringify(sorted(value)) ?? "undefined";
-}
 
 /** What an element alone shows on a device: its style with the overrides down to it. */
 function elementAt(l: Layers, device: Device): Style {
@@ -75,7 +57,7 @@ export function combineLayers(list: readonly Layers[]): Layers | undefined {
   for (const layers of list) {
     for (const name of [...DEVICES, ...STATE_NAMES]) {
       for (const [key, value] of Object.entries(layers[name])) {
-        if (key in out[name] && !same(out[name][key], value)) return undefined;
+        if (key in out[name] && !sameJson(out[name][key], value)) return undefined;
         out[name][key] = value;
       }
     }
@@ -102,7 +84,7 @@ export function inlineOver(want: Layers, cls: Layers): Layers | undefined {
     const target = elementAt(want, device);
     const shown = cascadeAt(cls, own, device);
     for (const key of new Set([...Object.keys(target), ...Object.keys(shown)])) {
-      if (same(target[key], shown[key])) continue;
+      if (sameJson(target[key], shown[key])) continue;
       if (target[key] === undefined) return undefined;
       own[device][key] = target[key];
     }
@@ -110,7 +92,7 @@ export function inlineOver(want: Layers, cls: Layers): Layers | undefined {
   for (const state of STATE_NAMES) {
     for (const key of new Set([...Object.keys(want[state]), ...Object.keys(cls[state])])) {
       if (key in want[state]) {
-        if (!(key in cls[state]) || !same(cls[state][key], want[state][key])) {
+        if (!(key in cls[state]) || !sameJson(cls[state][key], want[state][key])) {
           own[state][key] = want[state][key];
         }
         continue;
@@ -119,7 +101,7 @@ export function inlineOver(want: Layers, cls: Layers): Layers | undefined {
       // it shows there, which only works when that value is the same on every device.
       const values = DEVICES.map((device) => elementAt(want, device)[key]);
       const first = values[0];
-      if (first === undefined || values.some((v) => !same(v, first))) return undefined;
+      if (first === undefined || values.some((v) => !sameJson(v, first))) return undefined;
       own[state][key] = first;
     }
   }

@@ -5,6 +5,7 @@ import { clipText, MAX_LAYOUT_BYTES } from "./limits.ts";
 import { isRecord } from "./record.ts";
 import { DESIGN_SCHEMA_VERSION, type DesignSystem } from "./schema/design.ts";
 import { LAYOUT_SCHEMA_VERSION, type Layout, type LayoutNode } from "./schema/layout.ts";
+import { stableJson } from "./stable-json.ts";
 import { findNode, newNodeId, nodeChildren, slugify } from "./tree-ops.ts";
 import { byteLength, summarizeIssues, validateDesign, validateLayout } from "./validate.ts";
 
@@ -161,18 +162,8 @@ export function readSavedSection(raw: unknown): { ok: true; section: SavedSectio
 
 /** A class's look, in one comparable form (key order doesn't matter). */
 function lookOf(cls: StyleClass): string {
-  const sorted = (value: unknown): unknown =>
-    Array.isArray(value)
-      ? value.map(sorted)
-      : isRecord(value)
-        ? Object.fromEntries(
-            Object.keys(value)
-              .toSorted()
-              .map((key) => [key, sorted(value[key])]),
-          )
-        : value;
   const { id: _id, name: _name, ...look } = cls;
-  return JSON.stringify(sorted(look));
+  return stableJson(look);
 }
 
 export type ClassMerge = {

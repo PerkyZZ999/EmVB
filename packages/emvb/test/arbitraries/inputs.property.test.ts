@@ -23,9 +23,9 @@ const COVERAGE = { seed: 1160, numRuns: 400 };
 const toolOf = (name: string) => TOOLS.find((t) => t.name === name);
 
 describe("theme part arbitraries (W-1160)", () => {
-  test("generated conditions and triggers pass their validators; broken ones are refused", () => {
-    fc.assert(
-      fc.property(
+  test("generated conditions and triggers pass their validators; broken ones are refused", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         conditionsArb,
         triggersArb,
         invalidConditionsArb,
@@ -45,25 +45,27 @@ describe("theme part arbitraries (W-1160)", () => {
     );
   });
 
-  test("parts of every type, with valid layouts; triggers only on popups", () => {
+  test("parts of every type, with valid layouts; triggers only on popups", async () => {
     const types = new Set<string>();
-    fc.assert(
-      fc.property(themePartArb({ maxDepth: 3 }), (part) => {
+    await fc.assert(
+      fc.asyncProperty(themePartArb({ maxDepth: 3 }), (part) => {
         types.add(part.type);
         expect(validateLayout(part.layout).ok).toBe(true);
         expect(part.triggers !== undefined).toBe(part.type === "popup");
       }),
       fcParams(),
     );
-    const sampled = new Set(fc.sample(themePartArb({ maxDepth: 2 }), COVERAGE).map((p) => p.type));
+    const sampled = new Set(
+      (await fc.sample(themePartArb({ maxDepth: 2 }), COVERAGE)).map((p) => p.type),
+    );
     expect([...sampled].toSorted()).toEqual([...THEME_PART_TYPES].toSorted());
   });
 });
 
 describe("extension arbitraries (W-1160)", () => {
-  test("a valid extension keeps every element, panel and source", () => {
-    fc.assert(
-      fc.property(extensionArb, (ext) => {
+  test("a valid extension keeps every element, panel and source", async () => {
+    await fc.assert(
+      fc.asyncProperty(extensionArb, (ext) => {
         const normalized = normalizeExtension(ext);
         expect(normalized?.manifest.elements.map((e) => e.name)).toEqual(
           ext.elements.map((e) => e.name),
@@ -75,9 +77,9 @@ describe("extension arbitraries (W-1160)", () => {
     );
   });
 
-  test("a broken one is refused, or loses exactly the broken element", () => {
-    fc.assert(
-      fc.property(extensionMutationArb, ({ extension, outcome }) => {
+  test("a broken one is refused, or loses exactly the broken element", async () => {
+    await fc.assert(
+      fc.asyncProperty(extensionMutationArb, ({ extension, outcome }) => {
         const normalized = normalizeExtension(extension);
         if (outcome === "refused") {
           expect(normalized).toBeUndefined();
@@ -88,15 +90,15 @@ describe("extension arbitraries (W-1160)", () => {
       }),
       fcParams(),
     );
-    const seen = new Set(fc.sample(extensionMutationArb, COVERAGE).map((m) => m.mutation));
+    const seen = new Set((await fc.sample(extensionMutationArb, COVERAGE)).map((m) => m.mutation));
     expect([...seen].toSorted()).toEqual(Object.keys(EXTENSION_MUTATIONS).toSorted());
   });
 });
 
 describe("MCP request arbitraries (W-1160)", () => {
-  test("valid requests pass their tool's input schema; invalid ones don't", () => {
-    fc.assert(
-      fc.property(mcpRequestArb(), invalidMcpRequestArb(), (ok, bad) => {
+  test("valid requests pass their tool's input schema; invalid ones don't", async () => {
+    await fc.assert(
+      fc.asyncProperty(mcpRequestArb(), invalidMcpRequestArb(), (ok, bad) => {
         const parsed = toolOf(ok.tool)?.input.safeParse(ok.input);
         expect(parsed?.success ? [] : parsed?.error.issues).toEqual([]);
         expect(toolOf(bad.tool)?.input.safeParse(bad.input).success).toBe(false);
@@ -105,25 +107,25 @@ describe("MCP request arbitraries (W-1160)", () => {
     );
   });
 
-  test("reaches every tool", () => {
-    const seen = new Set(fc.sample(mcpRequestArb(), COVERAGE).map((r) => r.tool));
+  test("reaches every tool", async () => {
+    const seen = new Set((await fc.sample(mcpRequestArb(), COVERAGE)).map((r) => r.tool));
     expect(TOOLS.map((t) => t.name).filter((name) => !seen.has(name))).toEqual([]);
   });
 });
 
 describe("hostileText (W-1160)", () => {
-  test("covers the XSS corpus, bidi controls and very long strings", () => {
-    const seen = fc.sample(hostileText, { seed: 1160, numRuns: 3000 });
+  test("covers the XSS corpus, bidi controls and very long strings", async () => {
+    const seen = await fc.sample(hostileText, { seed: 1160, numRuns: 3000 });
     expect(XSS_CORPUS.filter((s) => !seen.includes(s))).toEqual([]);
     expect(seen.some((s) => s.includes("‮"))).toBe(true);
     expect(seen.some((s) => s.length > 2000)).toBe(true);
   });
 
-  test("hostileUrl and hostileCss stay in their lanes", () => {
-    const urls = fc.sample(hostileUrl, { seed: 1160, numRuns: 200 });
+  test("hostileUrl and hostileCss stay in their lanes", async () => {
+    const urls = await fc.sample(hostileUrl, { seed: 1160, numRuns: 200 });
     expect(urls.some((u) => /^\s*javascript:/i.test(u))).toBe(true);
     expect(urls.some((u) => u.startsWith("//"))).toBe(true);
-    const css = fc.sample(hostileCss, { seed: 1160, numRuns: 200 });
+    const css = await fc.sample(hostileCss, { seed: 1160, numRuns: 200 });
     expect(css.some((c) => c.includes("}"))).toBe(true);
     expect(css.some((c) => c.includes("</style>"))).toBe(true);
   });

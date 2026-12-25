@@ -44299,7 +44299,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/import/elementor/classes.ts",
-          "search": "        if (key in out[name] && !same(out[name][key], value)) return undefined;",
+          "search": "        if (key in out[name] && !sameJson(out[name][key], value)) return undefined;",
           "replace": "        if (key === \"\\u0000\") return undefined;"
         }
       ],
@@ -47376,7 +47376,7 @@
       "edits": [
         {
           "file": "demos/cloudflare/package.json",
-          "search": "\"astro\": \"7.5.2\"",
+          "search": "\"astro\": \"7.5.3\"",
           "replace": "\"astro\": \"7.3.5\""
         }
       ],
@@ -62583,7 +62583,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
-          "search": "    if (slot !== undefined) return { type: SLOT_TYPE, name: slot };\n",
+          "search": "  if (slot !== undefined) return { type: SLOT_TYPE, name: slot };\n",
           "replace": ""
         }
       ],
@@ -62597,8 +62597,8 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
-          "search": "      ...(vars ? { extVars: { ...vars } } : {}),\n    };\n  };\n  return nodes.map(copy);",
-          "replace": "    };\n  };\n  return nodes.map(copy);"
+          "search": "    ...(vars ? { extVars: { ...vars } } : {}),\n  };\n}\n\n/**\n * W-1086",
+          "replace": "  };\n}\n\n/**\n * W-1086"
         }
       ],
       "command": ["bun", "test", "./packages/emvb/src/core/extensions/safe-nodes.test.ts"],
@@ -62611,7 +62611,7 @@
       "edits": [
         {
           "file": "packages/emvb/src/core/extensions/safe-nodes.ts",
-          "search": "          ...(markup.text !== undefined ? { text: markup.text } : {}),\n",
+          "search": "        ...(markup.text !== undefined ? { text: markup.text } : {}),\n",
           "replace": ""
         }
       ],

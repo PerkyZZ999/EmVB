@@ -125,7 +125,7 @@ describe("page saves (W-1168)", () => {
       }),
       fcParams({ numRuns: modelRuns() }),
     );
-  });
+  }, 30_000); // generated schedules: over 5 s when every core is busy
 
   test("a retried save (same body, same _rev, out of order) gets a conflict and keeps the first", async () => {
     const page = await newPage();

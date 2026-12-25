@@ -32,11 +32,11 @@
     "access": "public"
   },
   "scripts": {
-    "build:css": "bun build-css.mjs && oxfmt src/uikit.css"
+    "build:css": "bun build-css.mjs && bun fmt src/uikit.css"
   },
   "devDependencies": {
     "less": "4.9.1",
-    "uikit": "3.25.33"
+    "uikit": "3.25.34"
   },
   "peerDependencies": {
     "@perkyzz/emvb": "^1.7"

@@ -14,7 +14,7 @@ describe("runsOnNode", () => {
     ["bun --bun astro dev", false],
     ["bunx --bun vitest run", false],
     ["bun ./dist/server/entry.mjs", false],
-    ["oxlint --deny-warnings", false],
+    ["bun lint --max-warnings=0", false],
   ])("%s -> %p", (command, expected) => {
     expect(runsOnNode(command)).toBe(expected);
   });

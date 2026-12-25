@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { $ } from "bun";
 import { BASELINE_PLUGINS, baselineFrom, isBaselineEntry, ruleName } from "./lint-baseline.ts";
 
-// W-1012: the react, jsx-a11y and vitest oxlint plugins are on; findings from before them are a
+// W-1012: the react, jsx-a11y and vitest lint plugins are on; findings from before them are a
 // per-file baseline that only shrinks.
 
 test("W-1012: the react, jsx-a11y and vitest plugins are on", async () => {

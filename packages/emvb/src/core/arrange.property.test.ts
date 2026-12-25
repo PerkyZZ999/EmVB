@@ -178,7 +178,15 @@ function expectWrap(layout: Layout, id: string, shell: LayoutNode): Expected {
   if (!at.parent) return { ok: false, reasons: [REASONS.rootFixed] };
   return judged(
     layout,
-    editAt(layout, id, (node) => ({ ...shell, children: [node] }) as LayoutNode),
+    editAt(
+      layout,
+      id,
+      (node) =>
+        ({
+          ...shell,
+          children: [node],
+        }) as LayoutNode,
+    ),
     shell.id,
   );
 }
@@ -506,18 +514,18 @@ const editsArb = fc.tuple(
 );
 
 describe("tree edits against the reference model (W-1161)", () => {
-  test("generated pages break no tree rule the save checks", () => {
-    fc.assert(
-      fc.property(layoutArb(), (layout) => {
+  test("generated pages break no tree rule the save checks", async () => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb(), (layout) => {
         expect(treeProblems(layout).filter((p) => !p.editOnly)).toEqual([]);
       }),
       fcParams(),
     );
   });
 
-  test("every edit is the model's edit or a refusal for a rule it would break", () => {
-    fc.assert(
-      fc.property(editsArb, ([start, ops, nodes, seed]) => {
+  test("every edit is the model's edit or a refusal for a rule it would break", async () => {
+    await fc.assert(
+      fc.asyncProperty(editsArb, ([start, ops, nodes, seed]) => {
         let layout = start;
         for (const [n, op] of ops.entries()) layout = step(layout, op, nodes, n, seed);
         // The result is still a page the server takes.
@@ -530,9 +538,9 @@ describe("tree edits against the reference model (W-1161)", () => {
     );
   });
 
-  test("a full list takes no new item by add, duplicate or paste, and still reorders", () => {
-    fc.assert(
-      fc.property(
+  test("a full list takes no new item by add, duplicate or paste, and still reorders", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fullParentArb,
         fc.nat(),
         fc.integer({ min: 0, max: 13 }),
@@ -562,9 +570,9 @@ describe("tree edits against the reference model (W-1161)", () => {
     );
   });
 
-  test("a page template copy has the template's shape and only fresh ids (W-098)", () => {
-    fc.assert(
-      fc.property(layoutArb(), fc.nat(), (source, seed) => {
+  test("a page template copy has the template's shape and only fresh ids (W-098)", async () => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb(), fc.nat(), (source, seed) => {
         const before = JSON.stringify(source);
         const page = layoutFromPageTemplate(source, repeatingRandom(seed));
         const strip = (node: LayoutNode): unknown => {

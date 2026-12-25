@@ -59,9 +59,9 @@ const hostileStyleArb = fc
   .map(([style, key, value]) => ({ ...(style as object), [key]: value }));
 
 describe("style declarations (W-1162)", () => {
-  test("every declaration of any style, state or hostile value is safe and checks again", () => {
-    fc.assert(
-      fc.property(
+  test("every declaration of any style, state or hostile value is safe and checks again", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc.oneof(zodArb(StyleProps, { text: hostileCss }), hostileStyleArb),
         zodArb(StyleStates, { text: hostileCss }),
         (style, states) => {
@@ -253,9 +253,9 @@ const sheetArb = (own: boolean): fc.Arbitrary<string> =>
 const bodies = (rules: Rule[]) => rules.flatMap((r) => (r.kind === "style" ? [r.body] : []));
 
 describe("scoping (W-1162)", () => {
-  test("scopeCss puts the scope before every selector and keeps every body and at-rule", () => {
-    fc.assert(
-      fc.property(sheetArb(true), fc.constantFrom("page1", "p_2", "Part-3"), (css, token) => {
+  test("scopeCss puts the scope before every selector and keeps every body and at-rule", async () => {
+    await fc.assert(
+      fc.asyncProperty(sheetArb(true), fc.constantFrom("page1", "p_2", "Part-3"), (css, token) => {
         const prefix = `:where(.emvb-s-${token}) `;
         const before = readCss(css);
         const after = readCss(scopeCss(css, token));
@@ -274,9 +274,9 @@ describe("scoping (W-1162)", () => {
     );
   });
 
-  test("an extension's sheet drops @import and @scope and styles only inside its wrapper", () => {
-    fc.assert(
-      fc.property(sheetArb(false), (css) => {
+  test("an extension's sheet drops @import and @scope and styles only inside its wrapper", async () => {
+    await fc.assert(
+      fc.asyncProperty(sheetArb(false), (css) => {
         const wrapper = ":where(.emvb-ext--x1)";
         const out = scopeExtensionCss(css, "x1");
         expect(/@(import|scope)\b/i.test(mask(out))).toBe(false);

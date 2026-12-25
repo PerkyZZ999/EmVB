@@ -31,7 +31,7 @@
     "access": "public"
   },
   "scripts": {
-    "build:css": "bun build-css.ts && oxfmt src/spectrum.css"
+    "build:css": "bun build-css.ts && bun fmt src/spectrum.css"
   },
   "devDependencies": {
     "@spectrum-css/actionbutton": "7.2.0",

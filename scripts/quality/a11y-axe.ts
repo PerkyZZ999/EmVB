@@ -68,9 +68,17 @@ type Finding = {
 
 const px = (value: number) => ({ value, unit: "px" as const });
 const TYPES = Object.keys(ELEMENTS) as ElementType[];
-const stub = (type: string) => ({ id: "stub", type, props: {} }) as LayoutNode;
+const stub = (type: string) =>
+  ({
+    id: "stub",
+    type,
+    props: {},
+  }) as LayoutNode;
 const make = (type: ElementType, id: string) =>
-  ({ id, ...ELEMENTS[type].defaults() }) as LayoutNode;
+  ({
+    id,
+    ...ELEMENTS[type].defaults(),
+  }) as LayoutNode;
 
 /**
  * A page holding one element of `type` with its defaults, after an H1 (so heading order holds).
@@ -240,7 +248,7 @@ const tasks: Task[] = TYPES.map((type) => ({
   kit: true,
 }));
 if (!onlyKit) {
-  const samples = fc.sample(layoutArb({ maxDepth: 4, maxChildren: 4 }), {
+  const samples = await fc.sample(layoutArb({ maxDepth: 4, maxChildren: 4 }), {
     numRuns: layouts,
     seed,
   });

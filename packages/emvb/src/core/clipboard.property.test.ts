@@ -73,9 +73,9 @@ function savedForm(node: LayoutNode): LayoutNode {
 }
 
 describe("clipboard text (W-1161)", () => {
-  test("an element and a style clip read back as they were copied, without sharing objects", () => {
-    fc.assert(
-      fc.property(copiedNodeArb, (generated) => {
+  test("an element and a style clip read back as they were copied, without sharing objects", async () => {
+    await fc.assert(
+      fc.asyncProperty(copiedNodeArb, (generated) => {
         // As saved: text (-0 reads back as 0), through the validator (labels trimmed).
         const orig = savedForm(JSON.parse(JSON.stringify(generated)) as LayoutNode);
         const node = structuredClone(orig);
@@ -116,9 +116,9 @@ describe("clipboard text (W-1161)", () => {
     }));
   const isCount = (v: unknown) => typeof v === "number" && Number.isInteger(v) && v >= 1;
 
-  test("a foreign, newer, malformed or invalid clip is refused for its reason", () => {
-    fc.assert(
-      fc.property(
+  test("a foreign, newer, malformed or invalid clip is refused for its reason", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         headerArb,
         copiedNodeArb,
         invalidLayoutArb({}, ["bad-prop", "bad-id"]),
@@ -447,9 +447,9 @@ function checkNotice(dropped: Dropped): void {
 }
 
 describe("paste (W-1161)", () => {
-  test("a pasted element gets fresh ids and keeps only what the page and the site allow", () => {
-    fc.assert(
-      fc.property(pasteArb, ({ layout, node, design, seed }) => {
+  test("a pasted element gets fresh ids and keeps only what the page and the site allow", async () => {
+    await fc.assert(
+      fc.asyncProperty(pasteArb, ({ layout, node, design, seed }) => {
         const before = JSON.stringify([layout, node, design]);
         const { node: pasted, dropped } = prepareElement(
           node,
@@ -476,13 +476,18 @@ describe("paste (W-1161)", () => {
     );
   });
 
-  test("a pasted style keeps only the site's variables; Icon glyph keys stay on Icons", () => {
-    fc.assert(
-      fc.property(pasteArb, copiedNodeArb, glyphArb, ({ node, design }, target, glyph) => {
+  test("a pasted style keeps only the site's variables; Icon glyph keys stay on Icons", async () => {
+    await fc.assert(
+      fc.asyncProperty(pasteArb, copiedNodeArb, glyphArb, ({ node, design }, target, glyph) => {
         const style = (glyph ?? styleOf(node)) as CopiedStyle;
         const { style: pasted, dropped } = prepareStyle(style, design);
         const holder = (s: CopiedStyle) =>
-          ({ id: "x", type: "divider", props: {}, ...s }) as LayoutNode;
+          ({
+            id: "x",
+            type: "divider",
+            props: {},
+            ...s,
+          }) as LayoutNode;
         const keep = checkRefs(holder(style), holder(pasted), design);
         expect(dropped.variables > 0).toBe(keep.length < refsIn(holder(style)).length);
         checkNotice(dropped);
@@ -499,9 +504,9 @@ describe("paste (W-1161)", () => {
     );
   });
 
-  test("a paste lands after the selection, else inside it, as the drop rules allow", () => {
-    fc.assert(
-      fc.property(pasteArb, fc.nat(), fc.boolean(), ({ layout, node, seed }, pick, inside) => {
+  test("a paste lands after the selection, else inside it, as the drop rules allow", async () => {
+    await fc.assert(
+      fc.asyncProperty(pasteArb, fc.nat(), fc.boolean(), ({ layout, node, seed }, pick, inside) => {
         const ids = idsOf(layout);
         const selected = pick % 7 === 0 ? null : (ids[pick % ids.length] as string);
         const pasted = relabel(node, `p${seed % 1000}x`);

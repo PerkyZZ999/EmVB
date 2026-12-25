@@ -22,9 +22,9 @@ import { hostileText } from "./strings.ts";
 const COVERAGE = { seed: 1160, numRuns: 400 };
 
 describe("layoutArb (W-1160)", () => {
-  test("every generated layout passes validateLayout and nestingIssues, unchanged", () => {
-    fc.assert(
-      fc.property(layoutArb(), (layout) => {
+  test("every generated layout passes validateLayout and nestingIssues, unchanged", async () => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb(), (layout) => {
         const before = JSON.stringify(layout);
         const result = validateLayout(layout);
         expect(result.ok ? [] : result.issues).toEqual([]);
@@ -35,9 +35,9 @@ describe("layoutArb (W-1160)", () => {
     );
   });
 
-  test("hostile text in every free-form field still validates", () => {
-    fc.assert(
-      fc.property(layoutArb({ text: hostileText }), (layout) => {
+  test("hostile text in every free-form field still validates", async () => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb({ text: hostileText }), (layout) => {
         const result = validateLayout(layout);
         expect(result.ok ? [] : result.issues).toEqual([]);
       }),
@@ -45,9 +45,9 @@ describe("layoutArb (W-1160)", () => {
     );
   });
 
-  test("ids are unique, and so are CSS ids", () => {
-    fc.assert(
-      fc.property(layoutArb(), (layout) => {
+  test("ids are unique, and so are CSS ids", async () => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb(), (layout) => {
         const ids: string[] = [];
         const htmlIds: string[] = [];
         eachNode(layout, (node) => {
@@ -61,12 +61,12 @@ describe("layoutArb (W-1160)", () => {
     );
   });
 
-  test("reaches every registered element type, device, state and bindable field", () => {
+  test("reaches every registered element type, device, state and bindable field", async () => {
     const types = new Map<string, number>();
     const devices = new Set<string>();
     const states = new Set<string>();
     let bound = 0;
-    for (const layout of fc.sample(layoutArb(), COVERAGE)) {
+    for (const layout of await fc.sample(layoutArb(), COVERAGE)) {
       eachNode(layout, (node: LayoutNode) => {
         types.set(node.type, (types.get(node.type) ?? 0) + 1);
         for (const d of Object.keys(node.devices ?? {})) devices.add(d);
@@ -84,18 +84,18 @@ describe("layoutArb (W-1160)", () => {
     expect(bound).toBeGreaterThan(20);
   });
 
-  test("bindingsArb binds only fields the element offers", () => {
-    fc.assert(
-      fc.property(fc.constantFrom(...ELEMENT_TYPES).chain(bindingsArb), (bind) => {
+  test("bindingsArb binds only fields the element offers", async () => {
+    await fc.assert(
+      fc.asyncProperty(fc.constantFrom(...ELEMENT_TYPES).chain(bindingsArb), (bind) => {
         expect(Object.keys(bind).length).toBeLessThanOrEqual(8);
       }),
       fcParams(),
     );
   });
 
-  test("nodeArb gives a valid element of the asked type", () => {
-    fc.assert(
-      fc.property(
+  test("nodeArb gives a valid element of the asked type", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         fc
           .constantFrom(...ELEMENT_TYPES)
           .chain((type) => nodeArb(type).map((node) => ({ type, node }))),
@@ -124,9 +124,9 @@ describe("layoutArb (W-1160)", () => {
 });
 
 describe("invalidLayoutArb (W-1160)", () => {
-  test("every mutation is caught with its own code", () => {
-    fc.assert(
-      fc.property(invalidLayoutArb(), ({ layout, mutation, code, reason }) => {
+  test("every mutation is caught with its own code", async () => {
+    await fc.assert(
+      fc.asyncProperty(invalidLayoutArb(), ({ layout, mutation, code, reason }) => {
         const result = validateLayout(layout);
         if (mutation === "nesting") {
           // The save hook refuses these; validateLayout keeps them so stored pages still render.
@@ -143,10 +143,10 @@ describe("invalidLayoutArb (W-1160)", () => {
     );
   });
 
-  test("reaches every mutation and every refusal reason", () => {
+  test("reaches every mutation and every refusal reason", async () => {
     const mutations = new Set<string>();
     const reasons = new Set<string>();
-    for (const bad of fc.sample(invalidLayoutArb({ maxDepth: 2 }), COVERAGE)) {
+    for (const bad of await fc.sample(invalidLayoutArb({ maxDepth: 2 }), COVERAGE)) {
       mutations.add(bad.mutation);
       if (bad.reason) reasons.add(bad.reason);
     }

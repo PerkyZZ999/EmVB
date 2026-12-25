@@ -1641,12 +1641,8 @@
     var(--cds-layout-density-padding-inline, var(--cds-layout-density-padding-inline-normal)),
     var(--cds-layout-density-padding-inline-max)
   );
-  --temp-1lh: (
-    var(--cds-body-compact-01-line-height, 1.28572) * 1em
-  );
-  --temp-expressive-1lh: (
-    var(--cds-body-compact-02-line-height, 1.375) * 1em
-  );
+  --temp-1lh: (var(--cds-body-compact-01-line-height, 1.28572) * 1em);
+  --temp-expressive-1lh: (var(--cds-body-compact-02-line-height, 1.375) * 1em);
   --temp-padding-block-max: calc(
     (var(--cds-layout-size-height-lg) - var(--temp-1lh)) / 2 - 0.0625rem
   );
@@ -7288,8 +7284,9 @@ fieldset[disabled] .cds--form__helper-text {
 
 .cds--snippet--multi .cds--snippet-container {
   inline-size: 100%;
-  mask-composite: intersect;
+  mask-composite: add, intersect, intersect;
   mask-image:
+    linear-gradient(to left, #000000 1rem, transparent 1rem),
     linear-gradient(to right, #000000 calc(100% - 2rem), transparent 100%),
     linear-gradient(to bottom, #000000 calc(100% - 1rem), transparent 100%);
   pointer-events: auto;
@@ -7301,6 +7298,7 @@ fieldset[disabled] .cds--form__helper-text {
 
 [dir="rtl"] .cds--snippet--multi .cds--snippet-container {
   mask-image:
+    linear-gradient(to right, #000000 1rem, transparent 1rem),
     linear-gradient(to left, #000000 calc(100% - 2rem), transparent 100%),
     linear-gradient(to bottom, #000000 calc(100% - 1rem), transparent 100%);
 }

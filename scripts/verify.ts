@@ -245,7 +245,7 @@ const jobs: Job[] = [
   },
   {
     name: "lint",
-    title: "oxlint",
+    title: "bun lint",
     command: ["bun", "run", "lint"],
     memGB: 2,
     cpu: 2,
@@ -255,7 +255,7 @@ const jobs: Job[] = [
   },
   {
     name: "format",
-    title: "oxfmt --check",
+    title: "bun fmt --check",
     command: ["bun", "run", "fmt:check"],
     memGB: 1,
     cpu: 1,

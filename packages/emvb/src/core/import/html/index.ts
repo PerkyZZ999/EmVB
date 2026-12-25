@@ -48,10 +48,11 @@ function mainOf(nodes: readonly HtmlNode[]): HtmlElement | undefined {
   return found.length === 1 ? found[0] : undefined;
 }
 
+const textOf = (list: readonly HtmlNode[]): string =>
+  list.map((item) => (item.kind === "text" ? item.text : textOf(item.children))).join("");
+
 /** The text of the first `h1`, for the page title when there is no `<title>`. */
 function firstHeading(nodes: readonly HtmlNode[]): string | undefined {
-  const textOf = (list: readonly HtmlNode[]): string =>
-    list.map((item) => (item.kind === "text" ? item.text : textOf(item.children))).join("");
   const stack = [...nodes];
   for (let seen = 0; stack.length > 0 && seen < 5000; seen++) {
     const item = stack.shift();

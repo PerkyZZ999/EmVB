@@ -7,10 +7,10 @@ import { differences, generatedLayouts, type Entry } from "../e2e/support/differ
 
 // W-1171: the differential's own parts: its layouts and its comparison.
 
-test("generated layouts are the same for a seed, valid, and free of what the allowlist removes", () => {
-  const layouts = generatedLayouts(1171, 12);
+test("generated layouts are the same for a seed, valid, and free of what the allowlist removes", async () => {
+  const layouts = await generatedLayouts(1171, 12);
   expect(layouts).toHaveLength(12);
-  expect(JSON.stringify(generatedLayouts(1171, 12))).toBe(JSON.stringify(layouts));
+  expect(JSON.stringify(await generatedLayouts(1171, 12))).toBe(JSON.stringify(layouts));
   for (const layout of layouts) {
     expect(validateLayout(layout).ok).toBe(true);
     eachNode(layout, (node) => {

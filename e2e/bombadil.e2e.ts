@@ -211,7 +211,8 @@ test("a countdown shows its ended text at the target, not before (W-1060)", asyn
   const soon = new Date(Date.now() + 3 * 3600 * 1000);
   soon.setUTCSeconds(0, 0);
   const target = soon.getTime();
-  await page.clock.install({ time: target - 5000 });
+  // A minute early: the page clock runs while the page publishes and loads.
+  await page.clock.install({ time: target - 60_000 });
   await publish(page, request, [
     {
       id: "cdwn0001",

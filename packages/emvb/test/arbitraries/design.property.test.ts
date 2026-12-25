@@ -9,9 +9,9 @@ import { hostileText } from "./strings.ts";
 const COVERAGE = { seed: 1160, numRuns: 300 };
 
 describe("designArb (W-1160)", () => {
-  test("every generated design passes validateDesign, unchanged, with unique ids per list", () => {
-    fc.assert(
-      fc.property(designArb(), (design) => {
+  test("every generated design passes validateDesign, unchanged, with unique ids per list", async () => {
+    await fc.assert(
+      fc.asyncProperty(designArb(), (design) => {
         const before = JSON.stringify(design);
         const result = validateDesign(design);
         expect(result.ok ? [] : result.issues).toEqual([]);
@@ -26,9 +26,9 @@ describe("designArb (W-1160)", () => {
     );
   });
 
-  test("hostile names and font stacks still validate", () => {
-    fc.assert(
-      fc.property(designArb({ text: hostileText }), (design) => {
+  test("hostile names and font stacks still validate", async () => {
+    await fc.assert(
+      fc.asyncProperty(designArb({ text: hostileText }), (design) => {
         const result = validateDesign(design);
         expect(result.ok ? [] : result.issues).toEqual([]);
       }),
@@ -36,9 +36,9 @@ describe("designArb (W-1160)", () => {
     );
   });
 
-  test("reaches dark colours, font faces, fluid sizes, every tag default, class states and devices", () => {
+  test("reaches dark colours, font faces, fluid sizes, every tag default, class states and devices", async () => {
     const seen = new Set<string>();
-    for (const d of fc.sample(designArb(), COVERAGE)) {
+    for (const d of await fc.sample(designArb(), COVERAGE)) {
       if (d.variables.colors.some((c) => c.dark)) seen.add("dark");
       if (d.variables.fonts?.some((f) => f.faces?.length)) seen.add("faces");
       if (d.variables.fontSizes?.some((f) => f.fluid)) seen.add("fluid");
@@ -65,9 +65,9 @@ describe("designArb (W-1160)", () => {
 });
 
 describe("invalidDesignArb (W-1160)", () => {
-  test("every mutation is refused with its own code", () => {
-    fc.assert(
-      fc.property(invalidDesignArb(), ({ design, code }) => {
+  test("every mutation is refused with its own code", async () => {
+    await fc.assert(
+      fc.asyncProperty(invalidDesignArb(), ({ design, code }) => {
         const result = validateDesign(design);
         expect(result.ok).toBe(false);
         if (!result.ok) expect(result.issues.map((i) => i.code)).toContain(code);
@@ -76,8 +76,8 @@ describe("invalidDesignArb (W-1160)", () => {
     );
   });
 
-  test("reaches every mutation", () => {
-    const seen = new Set(fc.sample(invalidDesignArb(), COVERAGE).map((d) => d.mutation));
+  test("reaches every mutation", async () => {
+    const seen = new Set((await fc.sample(invalidDesignArb(), COVERAGE)).map((d) => d.mutation));
     expect([...seen].toSorted()).toEqual(Object.keys(DESIGN_MUTATIONS).toSorted());
   });
 });

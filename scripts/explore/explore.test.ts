@@ -4,7 +4,7 @@ import { buildFinding, findingsMarkdown, parseTrace, PROPERTY_PROMISES } from ".
 
 const environment = {
   emvbCommit: "abc",
-  bombadil: "0.8.1",
+  bombadil: "0.9.0",
   platform: "linux-x64",
   demo: "node demo",
   viewport: "1400x900",

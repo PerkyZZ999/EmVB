@@ -117,20 +117,24 @@ function checkKept(nodes: readonly LayoutNode[]): void {
 }
 
 describe("extension output (W-1162)", () => {
-  test("only allowlisted built-ins, classes, vars, markup and slots come out, and they validate", () => {
-    fc.assert(
-      fc.property(fc.oneof(rawArb, fc.array(rawArb, { maxLength: 4 })), fc.nat(), (raw, seed) => {
-        const before = JSON.stringify(raw);
-        const out = safeExtensionOutput(raw, repeatingRandom(seed), ALLOW, VAR_RULE);
-        const page = {
-          schemaVersion: 18,
-          root: { id: "root0001", type: "container", props: {}, children: out },
-        };
-        const checked = validateLayout(page);
-        expect(checked.ok ? [] : checked.issues).toEqual([]);
-        checkKept(out);
-        expect(JSON.stringify(raw)).toBe(before);
-      }),
+  test("only allowlisted built-ins, classes, vars, markup and slots come out, and they validate", async () => {
+    await fc.assert(
+      fc.asyncProperty(
+        fc.oneof(rawArb, fc.array(rawArb, { maxLength: 4 })),
+        fc.nat(),
+        (raw, seed) => {
+          const before = JSON.stringify(raw);
+          const out = safeExtensionOutput(raw, repeatingRandom(seed), ALLOW, VAR_RULE);
+          const page = {
+            schemaVersion: 18,
+            root: { id: "root0001", type: "container", props: {}, children: out },
+          };
+          const checked = validateLayout(page);
+          expect(checked.ok ? [] : checked.issues).toEqual([]);
+          checkKept(out);
+          expect(JSON.stringify(raw)).toBe(before);
+        },
+      ),
       fcParams(),
     );
   });
@@ -152,9 +156,9 @@ describe("extension output (W-1162)", () => {
   const height = (node: LayoutNode): number =>
     1 + Math.max(0, ...((node as { children?: LayoutNode[] }).children ?? []).map(height));
 
-  test("a valid tree within 200 elements and 13 levels comes out whole", () => {
-    fc.assert(
-      fc.property(
+  test("a valid tree within 200 elements and 13 levels comes out whole", async () => {
+    await fc.assert(
+      fc.asyncProperty(
         layoutArb({ maxDepth: 4, maxChildren: 6 }),
         fc.integer({ min: 0, max: 9 }),
         (layout, depth) => {

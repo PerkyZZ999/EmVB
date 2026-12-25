@@ -37,8 +37,8 @@
     "prepack": "bun run build"
   },
   "dependencies": {
-    "@modelcontextprotocol/client": "2.5.0",
-    "@modelcontextprotocol/server": "2.5.0"
+    "@modelcontextprotocol/client": "2.6.0",
+    "@modelcontextprotocol/server": "2.6.0"
   },
   "devDependencies": {
     "@perkyzz/emvb": "1.7.2",

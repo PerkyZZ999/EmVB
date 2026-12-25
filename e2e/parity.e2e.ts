@@ -124,8 +124,8 @@ const DIFF_LAYOUTS = Number(process.env["EMVB_DIFF_LAYOUTS"] ?? 4);
  * less what the allowlist removes from generated layouts too.
  */
 const DIFF_FIXTURES = process.env["EMVB_DIFF_FIXTURES"] === "1";
-const diffLayouts = () => [
-  ...generatedLayouts(DIFF_SEED, DIFF_LAYOUTS),
+const diffLayouts = async () => [
+  ...(await generatedLayouts(DIFF_SEED, DIFF_LAYOUTS)),
   ...(DIFF_FIXTURES
     ? siteNames().flatMap((n) =>
         siteLayouts(loadSite(n)).flatMap((p) => comparable(p.layout) ?? []),
@@ -138,7 +138,7 @@ test(`W-1171: generated layouts render alike in canvas, preview, published page 
   request,
   browser,
 }, testInfo) => {
-  const layouts = diffLayouts();
+  const layouts = await diffLayouts();
   test.setTimeout(60_000 + layouts.length * 30_000);
   // The canvas shows the style draft and the page the published styles: alike only when equal.
   // Other specs on the shared demo can leave a style draft behind; publish it so both match.

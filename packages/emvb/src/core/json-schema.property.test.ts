@@ -63,9 +63,9 @@ const issues = (schema: z.ZodType, doc: unknown) =>
 const SCHEMA_LEVEL_LAYOUT = ["bad-id", "bad-prop", "newer-version"] as const;
 
 describe("JSON Schema exports agree with the validators (W-1187)", () => {
-  test("a valid layout passes the layout schema", () => {
-    fc.assert(
-      fc.property(layoutArb(), (layout) => {
+  test("a valid layout passes the layout schema", async () => {
+    await fc.assert(
+      fc.asyncProperty(layoutArb(), (layout) => {
         expect(validateLayout(layout).ok).toBe(true);
         expect(issues(LAYOUT, layout)).toEqual([]);
       }),
@@ -73,9 +73,9 @@ describe("JSON Schema exports agree with the validators (W-1187)", () => {
     );
   });
 
-  test("a layout broken at the schema level fails the layout schema too", () => {
-    fc.assert(
-      fc.property(invalidLayoutArb({}, SCHEMA_LEVEL_LAYOUT), ({ layout, mutation }) => {
+  test("a layout broken at the schema level fails the layout schema too", async () => {
+    await fc.assert(
+      fc.asyncProperty(invalidLayoutArb({}, SCHEMA_LEVEL_LAYOUT), ({ layout, mutation }) => {
         expect(validateLayout(layout).ok).toBe(false);
         expect({ mutation, passes: LAYOUT.safeParse(layout).success }).toEqual({
           mutation,
@@ -86,16 +86,16 @@ describe("JSON Schema exports agree with the validators (W-1187)", () => {
     );
   });
 
-  test("a valid design passes the design schema; a broken one fails both", () => {
-    fc.assert(
-      fc.property(designArb(), (design) => {
+  test("a valid design passes the design schema; a broken one fails both", async () => {
+    await fc.assert(
+      fc.asyncProperty(designArb(), (design) => {
         expect(validateDesign(design).ok).toBe(true);
         expect(issues(DESIGN, design)).toEqual([]);
       }),
       fcParams(),
     );
-    fc.assert(
-      fc.property(invalidDesignArb(), ({ design, mutation }) => {
+    await fc.assert(
+      fc.asyncProperty(invalidDesignArb(), ({ design, mutation }) => {
         expect(validateDesign(design).ok).toBe(false);
         expect({ mutation, passes: DESIGN.safeParse(design).success }).toEqual({
           mutation,
