@@ -52,49 +52,51 @@ export function StickyControl({
       : undefined;
   return (
     <div className="emvb-style-row emvb-sticky-control" data-emvb-style="stickyMotion">
-      <p className="emvb-field-label">{editorText("When the page scrolls")}</p>
-      <HintedSwitch
-        label={editorText("Hide while scrolling down")}
-        checked={current.hide === true}
-        onCheckedChange={(hide) => set({ hide })}
-        hint={editorText(
-          "It slides back as soon as the visitor scrolls up, and stays while focus is in it.",
-        )}
-      />
-      <ColorControl
-        label={editorText("Background once scrolled")}
-        value={current.background}
-        design={design}
-        onChange={(background) => set({ background })}
-        onDesignChange={onDesignChange}
-      />
-      <HintedSwitch
-        label={editorText("Shadow once scrolled")}
-        checked={current.shadow === true}
-        onCheckedChange={(shadow) => set({ shadow })}
-      />
-      <NumberField
-        fieldKey="stickyPadding"
-        label={editorText("Top and bottom padding once scrolled")}
-        value={paddingPx}
-        spec={PADDING}
-        onCommit={(px) =>
-          set({ padding: px === undefined ? undefined : { value: px, unit: "px" } })
-        }
-      />
-      <NumberField
-        fieldKey="stickyDistance"
-        label={editorText("Changes over the first")}
-        value={current.distance}
-        spec={DISTANCE}
-        inherited={120}
-        onCommit={(distance) => set({ distance })}
-      />
-      <p className="emvb-helper">
-        {editorText(
-          "Browsers without scroll-driven animations, and visitors who prefer reduced motion, see it as it is.",
-        )}
-      </p>
+      <div className="emvb-field-group">
+        <p className="emvb-field-label">{editorText("When the page scrolls")}</p>
+        <HintedSwitch
+          label={editorText("Hide while scrolling down")}
+          checked={current.hide === true}
+          onCheckedChange={(hide) => set({ hide })}
+          hint={editorText(
+            "It slides back as soon as the visitor scrolls up, and stays while focus is in it.",
+          )}
+        />
+        <ColorControl
+          label={editorText("Background once scrolled")}
+          value={current.background}
+          design={design}
+          onChange={(background) => set({ background })}
+          onDesignChange={onDesignChange}
+        />
+        <HintedSwitch
+          label={editorText("Shadow once scrolled")}
+          checked={current.shadow === true}
+          onCheckedChange={(shadow) => set({ shadow })}
+        />
+        <NumberField
+          fieldKey="stickyPadding"
+          label={editorText("Top and bottom padding once scrolled")}
+          value={paddingPx}
+          spec={PADDING}
+          onCommit={(px) =>
+            set({ padding: px === undefined ? undefined : { value: px, unit: "px" } })
+          }
+        />
+        <NumberField
+          fieldKey="stickyDistance"
+          label={editorText("Changes over the first")}
+          value={current.distance}
+          spec={DISTANCE}
+          inherited={120}
+          onCommit={(distance) => set({ distance })}
+        />
+        <p className="emvb-helper">
+          {editorText(
+            "Browsers without scroll-driven animations, and visitors who prefer reduced motion, see it as it is.",
+          )}
+        </p>
+      </div>
       {reset}
     </div>
   );

@@ -51119,6 +51119,29 @@
       "expect": "\\(fail\\).*turning the last effect off clears it"
     },
     {
+      "id": "W-1070/sticky-row-unwrapped",
+      "requirement": "W-1070",
+      "description": "When the page scrolls fields sit as siblings of the style row, so the inspector lays them out in a horizontal flex row.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/StickyControl.tsx",
+          "search": "      <div className=\"emvb-field-group\">\n        <p className=\"emvb-field-label\">{editorText(\"When the page scrolls\")}</p>",
+          "replace": "      <>\n        <p className=\"emvb-field-label\">{editorText(\"When the page scrolls\")}</p>"
+        },
+        {
+          "file": "packages/emvb/src/admin/editor/panels/settings/StickyControl.tsx",
+          "search": "        </p>\n      </div>\n      {reset}",
+          "replace": "        </p>\n      </>\n      {reset}"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "./packages/emvb/src/admin/editor/panels/settings/sticky-control.test.tsx"
+      ],
+      "expect": "\\(fail\\).*fields stack in one column"
+    },
+    {
       "id": "W-1071/panel-ignored",
       "requirement": "W-1071",
       "description": "A popup set as a panel still shows in the middle.",
