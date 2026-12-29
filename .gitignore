@@ -19,6 +19,9 @@ docs/private/
 .dev.vars
 uploads/
 
+# Throwaway logs and the seed runner's worktrees
+scratch/
+
 # Test artefacts
 test-results/
 playwright-report/

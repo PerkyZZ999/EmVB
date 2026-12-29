@@ -13,6 +13,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - **`bun lint` and `bun fmt` (W-1193).** For contributors: Bun 1.5's built-in linter and formatter replace the oxlint and oxfmt packages. They read the same `.oxlintrc.json` and `.oxfmtrc.json`, and the commands stay `bun run lint` and `bun run fmt`. Working on EmVB now needs Bun 1.5.0 or later.
 - **Cloudflare demo on `@astrojs/cloudflare` 15 (W-1193).** For contributors: `cloudflare.config.ts` replaces `wrangler.jsonc`, the demo builds on Node, and `bun run demo:cf:prod` serves the build with `astro preview`.
 
+### Fixed
+
+- **When the page scrolls controls stack in one column (W-1194, #88 by @orionkoch).** Choosing Sticky or Fixed under Position no longer squeezes the When the page scrolls settings into unreadable columns in the inspector.
+- **Seeded bugs on a fresh clone (W-1194, reported in #88).** For contributors: `scratch/`, where the seed runner keeps its worktrees, is now in `.gitignore`. Without that, the runner tried to copy its own worktree and stopped with `ENOTSUP`.
+
 ## [1.7.2] - 2026-12-19
 
 EmVB 1.7.2 is a maintenance release: it brings the MCP SDK 2.5.0 to `@perkyzz/emvb-mcp`, newer icon sets (15,639 icons) and UIkit 3.25.33, and updates the development tooling. Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.
