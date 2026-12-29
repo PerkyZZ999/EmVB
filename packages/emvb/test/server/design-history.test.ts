@@ -80,3 +80,13 @@ test("W-1147: each entry names who saved it, and an unknown user stays unnamed",
   ]);
   expect(lookups.toSorted()).toEqual(["u1", "u2"]);
 });
+
+test("W-1195: a user without a name stays unnamed: editors don't get their email", async () => {
+  const data = { at: "2026-11-30T10:00:00Z", kind: "publish", by: "editor", userId: "u1" };
+  const result = (await designHistoryRoute.handler({
+    storage: { designhistory: { query: async () => ({ items: [{ id: "a", data }] }) } },
+    users: { get: async (id: string) => ({ id, name: null, email: "ada@example.test" }) },
+  } as never)) as { items: Item[] };
+  expect(result.items[0]?.userName).toBeNull();
+  expect(JSON.stringify(result)).not.toContain("ada@example.test");
+});

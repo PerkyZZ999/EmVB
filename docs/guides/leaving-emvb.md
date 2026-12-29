@@ -97,7 +97,7 @@ form"), never guessed at.
 - **Site styles → Export** downloads your colours, fonts, sizes and classes as JSON.
 - **Pages VisualBuilder → Export EmVB data** (administrators) downloads everything in EmVB's
   plugin storage as one JSON file: Site styles and their history, saved sections, uploaded icons,
-  font files, version names, undo steps, agent requests and proposals. EmDash's own site export
+  font files, version names, undo steps, answered agent requests and proposals. EmDash's own site export
   doesn't include them; see [Back up, move or restore a site](install-in-a-host-site.md#back-up-move-or-restore-a-site).
 - The layout format is described in [SCHEMA.md](../SCHEMA.md), with JSON Schemas in
   [docs/schema/](../schema/).

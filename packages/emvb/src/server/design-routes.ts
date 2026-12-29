@@ -166,7 +166,8 @@ export const designHistoryRoute: PluginRoute = {
       [...new Set(records.map((r) => r.userId).filter((id): id is string => Boolean(id)))].map(
         async (id) => {
           const user = await ctx.users?.get(id).catch(() => null);
-          names.set(id, user?.name || user?.email || null);
+          // W-1195: never the email: EmDash lets only admins read users, and editors read this.
+          names.set(id, user?.name || null);
         },
       ),
     );

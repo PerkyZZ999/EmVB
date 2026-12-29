@@ -54,6 +54,15 @@ describe("markupSpec", () => {
     expect(markupSpec({ tag: "a", attrs: { href: "https://example.com/" } })).toBeDefined();
   });
 
+  test("W-1195: a frame can't ask visitors for their camera, microphone or location", () => {
+    const allow = "autoplay; Camera *; microphone; geolocation 'src'; fullscreen *; payment";
+    const attrs = { src: "https://frames.example/", allow };
+    expect(markupSpec({ tag: "iframe", attrs })?.attrs).toEqual({
+      src: "https://frames.example/",
+      allow: "autoplay; fullscreen *",
+    });
+  });
+
   test("refuses text or a value over the length cap", () => {
     expect(markupSpec({ tag: "p", text: "x".repeat(2001) })).toBeUndefined();
   });

@@ -226,6 +226,8 @@ EmDash's own export (`emdash site export` / `site import`, and its admin equival
 2. On the other site, after EmDash's import, open **Pages VisualBuilder**, click **Import EmVB data** and pick the file. EmVB shows what the import would add, what is already there and what is different on this site, and writes nothing until you click **Import**. Items that differ keep this site's version unless you choose **Replace them with the file's**.
 3. Reload the editor.
 
+Agent requests still waiting for an answer stay behind: they last a day, and an import refuses them, so a file can't hand anyone's agent a prompt they didn't write.
+
 Every row is checked again on import, as if it were uploaded: Site styles and saved sections must be valid, icons pass the SVG allowlist, font files must be real WOFF2 files under their own checksum, and each collection keeps its limit. Only administrators can export or import. The file holds every editor's agent requests and undo steps, so keep it as private as a database backup. Version names and undo steps belong to a page's saved versions: they apply again only where EmDash's import keeps the page and version ids.
 
 A copy of the whole database (and the uploads folder) needs none of this: it carries everything.

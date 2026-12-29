@@ -50,7 +50,8 @@ export function loopFilters(content: ContentPort, url: URL) {
       : loop.order;
     const query = { ...loop, order };
     const controls: LoopFilterControls = {
-      action: `${url.origin}${url.pathname}`,
+      // W-1195: the path only, as the Host header is the caller's; `//x` would name a host.
+      action: url.pathname.replace(/^\/+/, "/"),
       preserved: preservedParams(url.searchParams, taxonomyName, sortName),
       ...(loop.sortControls ? { sort: { name: sortName, selected: order } } : {}),
     };

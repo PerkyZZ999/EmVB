@@ -229,6 +229,8 @@ const SPECS: Record<EmvbDataStore, Spec> = {
         )
       )
         return no("Unknown row");
+      // W-1195: a person's own agent acts on their waiting requests, and a file can name anyone.
+      if (stored.status === "open") return no("Waiting requests aren't imported");
       return ok({
         target: stored.target,
         prompt: stored.prompt,
@@ -280,7 +282,10 @@ export const dataExportRoute: PluginRoute<z.infer<typeof ExportInput>> = {
         throw error;
       });
     return {
-      rows: page.items.map(({ id, data }) => ({ id, data })),
+      rows: page.items
+        // W-1195: waiting requests last a day and are private to their author; imports refuse them.
+        .filter(({ data }) => store !== "emvb_requests" || readRequest(data)?.status !== "open")
+        .map(({ id, data }) => ({ id, data })),
       ...(page.hasMore && page.cursor ? { cursor: page.cursor } : {}),
     };
   },

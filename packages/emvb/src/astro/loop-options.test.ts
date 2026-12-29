@@ -47,6 +47,21 @@ const loop = (props: Record<string, unknown>): Layout =>
   }) as Layout;
 
 describe("Loop options (W-330)", () => {
+  test.each([
+    ["https://poisoned.example/news?page=2", "/news"],
+    ["https://site.test//evil.example/x", "/evil.example/x"],
+  ])("W-1195: the filter form's address never names a host (%s)", async (url, action) => {
+    const data = await bindingDataFor(
+      loop({ sortControls: true }),
+      new URL(url),
+      undefined,
+      [],
+      {},
+      content,
+    );
+    expect(data.loopFilters?.["loop0001"]?.action).toBe(action);
+  });
+
   test("filters go to EmDash as `where`; link pattern, image and excerpt fields shape the entries", async () => {
     calls.length = 0;
     const data = await bindingDataFor(

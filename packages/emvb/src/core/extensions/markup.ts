@@ -30,6 +30,27 @@ const MAX_VALUE = 2000;
 /** Attributes whose value is a URL. */
 const URL_ATTRS: ReadonlySet<string> = new Set(["href", "src", "action", "xlink:href"]);
 
+/**
+ * W-1195: what a frame's `allow` may delegate. Camera, microphone, location, payment and the rest
+ * would ask visitors in the site's own name, for whatever address an editor put in the frame.
+ */
+const FRAME_FEATURES: ReadonlySet<string> = new Set([
+  "accelerometer",
+  "autoplay",
+  "clipboard-write",
+  "encrypted-media",
+  "fullscreen",
+  "gyroscope",
+  "picture-in-picture",
+  "web-share",
+]);
+const frameFeatures = (allow: string): string =>
+  allow
+    .split(";")
+    .map((feature) => feature.trim())
+    .filter((feature) => FRAME_FEATURES.has(feature.split(/\s/)[0]?.toLowerCase() ?? ""))
+    .join("; ");
+
 const NAMED_ON_DOCUMENT: ReadonlySet<string> = new Set([
   "img",
   "form",
@@ -88,5 +109,6 @@ function checkedValue(name: string, value: unknown, tag: string): string | undef
   const cleaned = cleanBoundText(value, MAX_VALUE);
   // Checked after cleaning, which trims and drops control characters (" emvb-x" stays refused).
   if (name === "id" && cleaned.startsWith("emvb")) return undefined;
+  if (name === "allow") return frameFeatures(cleaned);
   return URL_ATTRS.has(name) ? sanitizeHref(cleaned) : cleaned;
 }

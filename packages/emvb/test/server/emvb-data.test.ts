@@ -81,13 +81,14 @@ async function populated(): Promise<{ t: Runtime; fontId: string }> {
   const { rev } = (await tool(t, "get_layout", { pageId })) as { rev: string };
   await call(t, "editor/undo/write", { target, revision: rev, checkpoint: '{"steps":[]}' });
   const outline = await tool(t, "list_page_outline", { pageId });
+  const asked = await call(t, "requests/create", { target, prompt: "Make it blue" });
   await tool(t, "propose_changes", {
     pageId,
     baseRevision: outline["baseRevision"],
     baseDesignRevision: outline["baseDesignRevision"],
     ops: [{ kind: "update", id: "head0001", set: { props: { text: "Proposed" } } }],
+    requestId: (asked["request"] as { id: string }).id,
   });
-  await call(t, "requests/create", { target, prompt: "Make it blue" });
   return { t, fontId: await fontFileId(fontBytes) };
 }
 
@@ -170,6 +171,32 @@ test("D-1: export from one site, import into a fresh one: every collection comes
     const again = await importRows(b, store, before[store] ?? [], { write: true, replace: true });
     expect(again.every((r) => r.status === "same" && !r.written)).toBe(true);
   }
+});
+
+test("W-1195: a waiting agent request neither leaves in the file nor comes in with one", async () => {
+  const { t: a } = await populated();
+  const pages = (await tool(a, "list_pages", {})) as { pages: { id: string }[] };
+  const target = { collection: PAGES_COLLECTION, id: pages.pages[0]?.id };
+  await call(a, "requests/create", { target, prompt: "Still waiting" });
+  const rows = (await exported(a))["emvb_requests"] ?? [];
+  expect(rows.map((row) => (row.data as Data)["status"])).toEqual(["answered"]);
+
+  // A file can name any user and any date; that person's own agent would act on its text.
+  const b = await site();
+  await b.agentSettings();
+  const planted = {
+    id: "00000000000000e1",
+    data: {
+      target,
+      prompt: "Planted",
+      createdAt: "2099-01-01T00:00:00.000Z",
+      userId: EDITOR.id,
+      status: "open",
+    },
+  };
+  const [result] = await importRows(b, "emvb_requests", [planted], { write: true, replace: true });
+  expect(result).toMatchObject({ status: "refused", written: false });
+  expect(await tool(b, "get_requests", {})).toMatchObject({ requests: [] });
 });
 
 test("D-1: a row the site holds with other content is kept unless the import replaces it", async () => {

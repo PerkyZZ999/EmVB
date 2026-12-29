@@ -267,6 +267,10 @@ canvas wherever it renders publicly (a Node dev server, where `astro.config` run
 process). On Cloudflare Workers and production builds its code isn't in the server, so the canvas
 shows the placeholder (“Missing extension”) and visitors see nothing; set `module` to fix both.
 
+A markup `iframe` may delegate only `accelerometer`, `autoplay`, `clipboard-write`,
+`encrypted-media`, `fullscreen`, `gyroscope`, `picture-in-picture` and `web-share` in its `allow`
+attribute (since EmVB 1.7.3). Others, such as `camera` or `geolocation`, are left out.
+
 ### What the package is responsible for
 
 EmVB's accessibility check can't see inside extension markup or scripts. The package owns:
