@@ -6,9 +6,20 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [1.7.3] - 2026-12-29
+
+EmVB 1.7.3 is a security and maintenance release: four fixes from a new security audit, a readable layout for the When the page scrolls settings, a newer MCP SDK and newer icon sets (15,777 icons). Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.
+
+### Security
+
+- **A data file can't give your agent instructions (W-1195).** Import EmVB data accepted agent requests still waiting for an answer, under any user's id. If an administrator imported a crafted file, that person's own agent (`emvb-mcp watch`) would have read its text as their request. Imports now refuse waiting requests, and exports leave them out.
+- **Site styles history no longer shows emails (W-1195).** A person without a name was listed by their email address, which EmDash shows to administrators only. Editors now see Unknown user.
+- **Extension frames can't ask for the camera, microphone or location (W-1195).** An `iframe` from an extension keeps only playback, sharing and motion features in its `allow` attribute.
+- **Loop filter forms use a path, not the request's host (W-1195).** Behind a proxy that forwards any Host header and a cache that ignores it, a filter form could have been cached pointing at another site.
+
 ### Changed
 
-- **Dependencies (W-1193, #84 to #87).** `@perkyzz/emvb-mcp` moves to the MCP SDK 2.6.0 (client and server). Lucide 1.96 and Tabler 3.62 bring the Icon library to 15,737 icons; UIkit 3.25.34, Carbon styles 1.122 and Sass 2.3 update their kits. For contributors: Astro 7.5.3, TypeScript 7.1, Playwright 1.66.1, fast-check 5, Fallow 4, StrykerJS 10.2, Bombadil 0.9, Lighthouse CI 0.18, evlog 2.41 and Wrangler 4.177.
+- **Dependencies (W-1193, #84 to #87).** `@perkyzz/emvb-mcp` moves to the MCP SDK 2.6.0 (client and server). Lucide 1.96 and Tabler 3.64 bring the Icon library to 15,777 icons; UIkit 3.25.34, Carbon styles 1.122 and Sass 2.3 update their kits. For contributors: Astro 7.5.4, TypeScript 7.1, Playwright 1.66.1, fast-check 5, Fallow 4.1, StrykerJS 10.3, Bombadil 0.9, Lighthouse CI 0.18, evlog 2.41 and Wrangler 4.177.
 - **fast-check 5 (W-1193).** For contributors: every property is async now, so `fc.assert` and `fc.sample` must be awaited. A forgotten `await` would pass without checking anything, so `bun run lint` fails on one (`typescript/no-floating-promises`, `.oxlintrc.types.json`).
 - **`bun lint` and `bun fmt` (W-1193).** For contributors: Bun 1.5's built-in linter and formatter replace the oxlint and oxfmt packages. They read the same `.oxlintrc.json` and `.oxfmtrc.json`, and the commands stay `bun run lint` and `bun run fmt`. Working on EmVB now needs Bun 1.5.0 or later.
 - **Cloudflare demo on `@astrojs/cloudflare` 15 (W-1193).** For contributors: `cloudflare.config.ts` replaces `wrangler.jsonc`, the demo builds on Node, and `bun run demo:cf:prod` serves the build with `astro preview`.
@@ -1091,7 +1102,8 @@ The first release, published on npm as [`@perkyzz/emvb`](https://www.npmjs.com/p
 - Video embeds use privacy-friendly domains and never autoplay (W-026).
 - The editor canvas is a sandboxed iframe (W-009), and an XSS test corpus runs against the editor and published pages in a real browser (W-042).
 
-[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.2...HEAD
+[Unreleased]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.3...HEAD
+[1.7.3]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.2...v1.7.3
 [1.7.2]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.1...v1.7.2
 [1.7.1]: https://github.com/PerkyZZ999/EmVB/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/PerkyZZ999/EmVB/compare/v1.6.0...v1.7.0

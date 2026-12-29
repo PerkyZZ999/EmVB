@@ -10,7 +10,7 @@
     "start": "ASTRO_PREVIEW_BACKGROUND=1 astro preview --host 127.0.0.1 --port 4422"
   },
   "dependencies": {
-    "@astrojs/cloudflare": "~15.0.0",
+    "@astrojs/cloudflare": "~15.0.1",
     "@astrojs/react": "^7.1.11",
     "@emdash-cms/cloudflare": "1.8.0",
     "@emdash-cms/plugin-forms": "0.2.17",
@@ -20,14 +20,14 @@
     "@perkyzz/emvb-kit-pure": "workspace:*",
     "@perkyzz/emvb-kit-spectrum": "workspace:*",
     "@perkyzz/emvb-kit-uikit": "workspace:*",
-    "astro": "7.5.3",
+    "astro": "7.5.4",
     "emdash": "1.8.0",
     "emvb-ext-hello": "workspace:*",
     "react": "19.3.1",
     "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@cloudflare/workers-types": "^5.20261217.1",
+    "@cloudflare/workers-types": "^5.20261225.1",
     "cf": "1.4.0",
     "wrangler": "4.177.0"
   },
