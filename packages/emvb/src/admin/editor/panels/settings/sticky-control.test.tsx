@@ -46,4 +46,23 @@ describe("When the page scrolls (W-1070)", () => {
     await act(async () => toggle("Shadow once scrolled")?.click());
     expect(sent.at(-1)).toEqual({ hide: true, shadow: true });
   });
+
+  test("fields stack in one column inside the style row", async () => {
+    const root = await mount(
+      <StickyControl
+        value={undefined}
+        design={emptyDesign()}
+        onChange={() => undefined}
+        onDesignChange={async () => undefined}
+        reset={<button type="button">Reset</button>}
+      />,
+    );
+    const row = root.querySelector('[data-emvb-style="stickyMotion"]');
+    expect(row).not.toBeNull();
+    const kids = [...(row?.children ?? [])];
+    expect(kids.map((el) => el.className || el.tagName)).toEqual(["emvb-field-group", "BUTTON"]);
+    expect(kids[0]?.textContent).toContain("When the page scrolls");
+    expect(kids[0]?.querySelector('[data-emvb-control="color"]')).not.toBeNull();
+    expect(row?.querySelector(":scope > [data-emvb-control='color']")).toBeNull();
+  });
 });
