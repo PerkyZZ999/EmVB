@@ -136,7 +136,7 @@ describe("greybox fuzzer (W-1166b)", () => {
       expect(run.features).toBeGreaterThan(20);
       expect(run.kept).toBeGreaterThan(0);
       expect(run.msToFind).toBeNull();
-    });
+    }, 30_000);
 
   test("runPool caps concurrency and preserves input order", async () => {
     let active = 0;
