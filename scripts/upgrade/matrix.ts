@@ -583,7 +583,7 @@ export async function interrupted(ctx: Context, fixture: Fixture, port: number):
  * fresh site must be identical; (2) EmDash's own site export imported into an empty site, followed by
  * Export / import EmVB data (QA_1.7 D-1: EmDash's export leaves plugin storage out), must keep every
  * EmVB page, theme part and their content (ids may change there, so by slug) and every plugin
- * storage row.
+ * storage row but agent requests still waiting for an answer (W-1195).
  */
 export async function backup(ctx: Context, fixture: Fixture, port: number): Promise<Result> {
   const started = performance.now();
@@ -779,6 +779,15 @@ const storageKeys = (s: Snapshot) =>
     (k) => !k.startsWith("agentlog/") && !k.startsWith("presence/"),
   );
 
+/** W-1195: agent requests still waiting for an answer, which must not travel in EmVB's data file. */
+const waitingRequests = (s: Snapshot) =>
+  storageKeys(s).filter(
+    (k) =>
+      k.startsWith("emvb_requests/") &&
+      (s.tables["_plugin_storage"]?.[k]?.["data"] as { status?: unknown } | undefined)?.status ===
+        "open",
+  );
+
 /** Pages and theme parts matched by slug (an import gives them new ids): same content. */
 function compareBySlug(before: Snapshot, after: Snapshot, core: Core): Finding[] {
   const beforeMedia = mediaHashes(before);
@@ -818,7 +827,18 @@ function compareBySlug(before: Snapshot, after: Snapshot, core: Core): Finding[]
         });
     }
   }
-  const gone = missing(storageKeys(before), storageKeys(after));
+  const waiting = waitingRequests(before);
+  const travelled = waiting.filter((k) => storageKeys(after).includes(k));
+  if (travelled.length > 0)
+    findings.push({
+      check: "import",
+      where: "plugin storage",
+      detail: `waiting agent requests travelled: ${travelled.join(", ")}`,
+    });
+  const gone = missing(
+    storageKeys(before).filter((k) => !waiting.includes(k)),
+    storageKeys(after),
+  );
   if (gone.length > 0)
     findings.push({
       check: "import",
