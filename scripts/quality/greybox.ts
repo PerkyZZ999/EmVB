@@ -213,16 +213,17 @@ export async function fuzzTarget(
   const seen = new Set<string>();
   const queue: unknown[] = [];
   let slowest = 0;
-  const start = performance.now();
-  const deadline = start + opts.seconds * 1000;
   const fresh = (n: number) =>
     fc.sample(target.arb, { seed: Math.floor(r() * 2 ** 31), numRuns: n });
   const pending: unknown[] =
     opts.strategy === "greybox"
       ? [...corpusEntries(target.name).map((e) => e.input), ...(await fresh(32))]
       : [];
+  const start = performance.now();
+  const deadline = start + opts.seconds * 1000;
   try {
-    while (performance.now() < deadline) {
+    // At least one run: a slow start must not report a clean target that never ran.
+    while (result.runs === 0 || performance.now() < deadline) {
       let input: unknown;
       if (pending.length > 0) input = pending.shift();
       else if (opts.strategy === "plain" || queue.length === 0 || r() < 0.1) {

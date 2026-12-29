@@ -61683,6 +61683,23 @@
       "expect": "\\(fail\\).*a feature is a product block run"
     },
     {
+      "id": "W-1166b/zero-runs-pass",
+      "requirement": "W-1166b",
+      "description": "A target whose time is up before its first input reports clean with 0 runs.",
+      "edits": [
+        {
+          "file": "scripts/quality/greybox.ts",
+          "search": "    while (result.runs === 0 || performance.now() < deadline) {",
+          "replace": "    while (performance.now() < deadline) {"
+        }
+      ],
+      "command": ["bun", "test", "scripts/quality/greybox.test.ts", "-t", "at least once"],
+      "env": {
+        "EMVB_FUZZ_SAVE": "0"
+      },
+      "expect": "\\(fail\\).*a target runs at least once"
+    },
+    {
       "id": "W-1177/s06-export-copies-api",
       "requirement": "W-1177",
       "description": "S-06 re-seeded: the export reads href too, tests the media extension on the whole URL (query included) and copies any same-origin URL.",

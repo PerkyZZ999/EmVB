@@ -1,8 +1,10 @@
 import { describe, expect, test } from "bun:test";
 import { spawnSync } from "node:child_process";
+import * as fc from "fast-check";
 import {
   bucket,
   coverageFeatures,
+  fuzzTarget,
   mutateString,
   mutateValue,
   rng,
@@ -138,6 +140,15 @@ describe("greybox fuzzer (W-1166b)", () => {
       expect(run.msToFind).toBeNull();
     }, 30_000);
 
+  test("a target runs at least once, even when its time is already up", async () => {
+    let ran = 0;
+    const result = await fuzzTarget(
+      { name: "one-run", kind: "string", arb: fc.string(), run: async () => void ran++ },
+      { seconds: 0, seed: 1, strategy: "plain", save: false },
+    );
+    expect([result.runs, ran]).toEqual([1, 1]);
+  });
+
   test("runPool caps concurrency and preserves input order", async () => {
     let active = 0;
     let peak = 0;
@@ -177,5 +188,5 @@ describe("greybox fuzzer (W-1166b)", () => {
       .map((line) => JSON.parse(line) as TargetRun);
     expect(lines.map((r) => r.target)).toEqual(["embed-url", "css", "share-link"]);
     expect(lines.every((r) => r.runs > 0 && r.msToFind === null)).toBe(true);
-  });
+  }, 30_000);
 });
