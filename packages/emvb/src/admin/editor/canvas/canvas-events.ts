@@ -9,6 +9,7 @@ import {
 } from "../dnd/drop-target.ts";
 import { newElement } from "../dnd/new-element.ts";
 import type { Box } from "./SelectionOverlay.tsx";
+import { scrollCanvasBy } from "./canvas-scroll.ts";
 import { tabPanelIdForLabel } from "./tab-reveal.ts";
 import { dragStash } from "../dnd/drag-stash.ts";
 
@@ -188,7 +189,7 @@ export function useCanvasEvents({
       // Firefox reports pixels when deltaY is read before deltaMode.
       const { deltaX, deltaY } = event;
       const unit = [1, 16, doc.documentElement.clientHeight][event.deltaMode] ?? 1;
-      scroller().scrollBy(deltaX * unit, deltaY * unit);
+      scrollCanvasBy(scroller(), deltaX * unit, deltaY * unit);
     };
     // A finger drags the page, as it did in the frame (the layer sets touch-action: none).
     let finger: { x: number; y: number } | null = null;
@@ -198,7 +199,11 @@ export function useCanvasEvents({
     const touchMove = (event: PointerEvent) => {
       if (event.pointerType !== "touch" || !finger) return;
       const zoom = scale?.current || 1;
-      scroller().scrollBy((finger.x - event.clientX) / zoom, (finger.y - event.clientY) / zoom);
+      scrollCanvasBy(
+        scroller(),
+        (finger.x - event.clientX) / zoom,
+        (finger.y - event.clientY) / zoom,
+      );
       finger = { x: event.clientX, y: event.clientY };
     };
     const touchUp = () => {
@@ -208,8 +213,8 @@ export function useCanvasEvents({
       const { x, y, target } = map(event);
       // Near the top or bottom edge the page scrolls, as the browser did over the frame.
       const edge = doc.documentElement.clientHeight;
-      if (y < EDGE) scroller().scrollBy(0, -STEP);
-      else if (y > edge - EDGE) scroller().scrollBy(0, STEP);
+      if (y < EDGE) scrollCanvasBy(scroller(), 0, -STEP);
+      else if (y > edge - EDGE) scrollCanvasBy(scroller(), 0, STEP);
       if (!paintDrag(event.dataTransfer, x, y, target)) return;
       event.preventDefault();
     };

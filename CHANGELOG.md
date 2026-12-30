@@ -6,6 +6,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Fixed
+
+- **The canvas scrolls instantly and reveals an off-screen selection (W-1196).** A host stylesheet that sets `scroll-behavior: smooth` (loaded through `canvasStyles`) made every wheel, touch and drag-scroll event start a new smooth animation, so the canvas lagged far behind the pointer; the editor now scrolls it with `behavior: "instant"`. Selecting an element in Layers or jumping to it from the command palette also scrolls the canvas to it when it is fully out of view, leaving a margin for its toolbar.
+
 ## [1.7.3] - 2026-12-29
 
 EmVB 1.7.3 is a security and maintenance release: four fixes from a new security audit, a readable layout for the When the page scrolls settings, a newer MCP SDK and newer icon sets (15,777 icons). Nothing changes in the layout or design formats (layout schema 18, design schema 17), and existing sites upgrade in place.

@@ -9,6 +9,7 @@ import {
 } from "../../../core/index.ts";
 import type { PasteRefusal, ClipboardActions } from "../useClipboardActions.ts";
 import { canvasScale, type CanvasZoom } from "./canvas-scale.ts";
+import { revealInViewport } from "./canvas-scroll.ts";
 import type { Box, InvalidDrop } from "./SelectionOverlay.tsx";
 import { followAdminTheme } from "./canvas-theme.ts";
 import { applyStatePreview, type StatePreview } from "./state-preview.ts";
@@ -148,6 +149,10 @@ export function useCanvasSession({
     });
     revealInMenus(doc, selectedId);
   }, [doc, selectedId, vnode, layout]);
+  // After the reveals above, bring an off-screen selection into view (from Layers or the palette).
+  React.useEffect(() => {
+    if (doc) revealInViewport(doc, selectedId);
+  }, [doc, selectedId]);
   const previewId = statePreview?.id === selectedId ? statePreview.id : null;
   const previewState = previewId ? statePreview?.state : undefined;
   React.useEffect(() => {
