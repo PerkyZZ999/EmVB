@@ -64915,6 +64915,74 @@
       ],
       "command": ["bun", "test", "packages/emvb/src/astro/loop-options.test.ts"],
       "expect": "\\(fail\\).*W-1195: the filter form's address"
+    },
+    {
+      "id": "W-1196/canvas-scroll-instant",
+      "requirement": "W-1196",
+      "description": "Canvas scrollBy stops asking for instant scrolling, so a host's scroll-behavior: smooth lags the wheel.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/canvas-scroll.ts",
+          "search": "scroller.scrollBy({ left: x, top: y, behavior: \"instant\" });",
+          "replace": "scroller.scrollBy({ left: x, top: y });"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/canvas/canvas-scroll.test.ts",
+        "-t",
+        "scrollCanvasBy says instant"
+      ],
+      "expect": "\\(fail\\).*says instant"
+    },
+    {
+      "id": "W-1196/canvas-reveal-selection",
+      "requirement": "W-1196",
+      "description": "Selecting an off-screen element leaves the canvas where it is.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/canvas-scroll.ts",
+          "search": "if (inView) return;",
+          "replace": "if (!inView) return;"
+        }
+      ],
+      "command": [
+        "bun",
+        "test",
+        "packages/emvb/src/admin/editor/canvas/canvas-scroll.test.ts",
+        "-t",
+        "an element below the viewport scrolls up"
+      ],
+      "expect": "\\(fail\\).*an element below the viewport"
+    },
+    {
+      "id": "W-1196/canvas-scroll-e2e-wheel",
+      "requirement": "W-1196",
+      "description": "The canvas wheel scrolls smoothly again when the host stylesheet sets scroll-behavior: smooth.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/canvas-scroll.ts",
+          "search": "scroller.scrollBy({ left: x, top: y, behavior: \"instant\" });",
+          "replace": "scroller.scrollBy({ left: x, top: y, behavior: \"auto\" });"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/canvas-scroll.e2e.ts", "--project=node"],
+      "expect": "✘.*wheel scrolling"
+    },
+    {
+      "id": "W-1196/canvas-reveal-e2e",
+      "requirement": "W-1196",
+      "description": "Selecting a layer below the fold no longer scrolls the canvas to it.",
+      "edits": [
+        {
+          "file": "packages/emvb/src/admin/editor/canvas/canvas-scroll.ts",
+          "search": "if (inView) return;",
+          "replace": "if (!inView) return;"
+        }
+      ],
+      "command": ["bun", "run", "e2e", "e2e/canvas-scroll.e2e.ts", "--project=node"],
+      "expect": "✘.*selecting an off-screen layer"
     }
   ]
 }
